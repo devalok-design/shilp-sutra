@@ -140,7 +140,15 @@ export function SiteFooter() {
             , for the world.
           </Text>
           <Text variant="body-xs" className="text-surface-fg-subtle">
-            MIT · © 2026 Devalok Design and Strategy Studio
+            MIT · © 2026 Devalok Design and Strategy Studio ·{' '}
+            {/* Opens the consent preferences (ConsentProvider listens for data-consent-open). */}
+            <button
+              type="button"
+              data-consent-open=""
+              className="cursor-pointer underline-offset-2 transition-colors duration-fast-01 hover:text-surface-fg hover:underline"
+            >
+              Cookie settings
+            </button>
           </Text>
         </div>
       </div>

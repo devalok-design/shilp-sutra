@@ -2,7 +2,7 @@
 
 # @devalok/shilp-sutra
 
-> Radix UI + Tailwind 4 (CSS-first) + CVA design system for Devalok apps, v0.60.0.
+> Radix UI + Tailwind 4 (CSS-first) + CVA design system for Devalok apps, v0.61.0.
 > Built on the same primitives as shadcn/ui but with DIFFERENT prop APIs — never guess from shadcn knowledge; verify every prop.
 > This file is a ROUTER: it tells you what exists and where to get details. Do not look for prop tables here — fetch them per component (MCP tool or per-component doc file below).
 
@@ -125,6 +125,7 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 - [bulk-action-bar](docs/components/composed/bulk-action-bar.md): Floating selection toolbar for bulk actions — re-exported from `ui/bulk-action-bar`
 - [command-palette](docs/components/composed/command-palette.md)
 - [confirm-dialog](docs/components/composed/confirm-dialog.md)
+- [consent](docs/components/composed/consent.md): Cookie consent: headless engine, GTM/gtag/PostHog loaders, banner + preferences dialog
 - [content-card](docs/components/composed/content-card.md): **DEPRECATED (v0.44.0)** — will be removed in the next major
 - [date-picker](docs/components/composed/date-picker.md)
 - [deadline-indicator](docs/components/composed/deadline-indicator.md)

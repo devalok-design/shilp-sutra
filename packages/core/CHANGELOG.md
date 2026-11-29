@@ -1,5 +1,106 @@
 # @devalok/shilp-sutra
 
+## 0.61.0
+
+### Minor Changes
+
+- [#366](https://github.com/devalok-design/shilp-sutra/pull/366) [`a45f7a6`](https://github.com/devalok-design/shilp-sutra/commit/a45f7a6a4c74eb00037010436ab7f8bfe57241e4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Add cookie consent: a headless engine plus a banner and preferences dialog
+
+  New subpath `@devalok/shilp-sutra/composed/consent` (React) and
+  `@devalok/shilp-sutra/composed/consent/engine` (framework-free, server-safe).
+  A port of devalok.in's consent gate so every site built on Shilp Sutra gets the
+  hard parts right once.
+
+  - **Nothing non-essential loads before consent.** Built-in loaders for Google
+    Tag Manager (`gtmLoader`), gtag.js / GA4 (`gtagLoader`) and PostHog
+    (`posthogLoader`) run only after the visitor allows their category. GTM
+    waits for both categories unless `containerGatesTags` says every tag in the
+    container carries a consent requirement.
+  - **Google Consent Mode v2** defaults to denied before any loader:
+    `analytics_storage` follows Analytics; `ad_storage`, `ad_user_data` and
+    `ad_personalization` follow Marketing.
+  - **devalok.in's cookie format, one choice per site:**
+    `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, 180 days, `Path=/`,
+    `SameSite=Lax`, `Secure` on https, host-only. It is deliberately not shared
+    across subdomains: an Accept on one site would enable tools another site
+    never disclosed. Raising `version` asks everyone again; a malformed or
+    old-version cookie counts as no choice.
+  - **Only the categories a site uses.** A category no loader collects under has
+    no row or switch, and Accept all does not grant it.
+  - **Withdrawal** deletes that category's cookies (host and parent domains) and
+    localStorage / sessionStorage keys, stops the vendor (PostHog: stop recording,
+    opt out), and reloads.
+  - **UI** reuses Banner, Dialog, Switch, Button, Badge and Link. Default strings
+    are devalok.in's wording verbatim; per-category vendor lines are a
+    `categoryCopy` prop (`DEVALOK_IN_CATEGORY_COPY` ships devalok.in's own).
+    Reopen preferences with `openConsentPreferences()`, `useConsentPreferences()`
+    or any `[data-consent-open]` element.
+  - **SSR-safe**: no browser API at import or during a server render; the banner
+    never appears in server HTML.
+
+  Additive only — no existing export changes.
+
+- [#308](https://github.com/devalok-design/shilp-sutra/pull/308) [`2800bd0`](https://github.com/devalok-design/shilp-sutra/commit/2800bd0fe7ad14b845a633dbf8fc7b8e8cb120dd) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Ship the `Updated Components` design pass as drawn
+
+  Everything Yogin and Goutham specified on the Figma `Updated Components` page,
+  ported to code. A visual before/after of all twelve proposals — light and dark
+  side by side — is on the `Decisions — 2026-09-05` page of the library file.
+
+  **NotificationCenter gains `recede`, and it is the new default.** Instead of
+  unread stepping forward with an accent wash, read rows step _back_: unread keeps
+  the plain ground, read takes a grey, and every row gets a divider.
+
+  `unreadStyle` keeps its existing three values untouched — `tint`, `strong` and
+  `none` behave exactly as before, so an app that picked one explicitly is
+  unaffected. `recede` is added alongside them and becomes the default, so apps on
+  the default move to the new design.
+
+  Measured against the overlay the list sits in:
+
+  |        | rest                                      | hover                                  |
+  | ------ | ----------------------------------------- | -------------------------------------- |
+  | unread | `surface-base` — 1.000 light / 1.111 dark | `accent-3` — 1.244 / 1.040             |
+  | read   | `neutral-2` — 1.090 light / 1.000 dark    | `surface-panel-active` — 1.230 / 1.445 |
+
+  Two of those are 1.000:1 by design — in light the unread row is the same white
+  as the panel, and in dark the read row is the same grey. The row that matches
+  the panel is the one meant to disappear into it. The dividers carry row
+  structure in both cases, which is why they are unconditional rather than part
+  of the style.
+
+  **Sidebar.** The active item moves to `accent-3` with `accent-11` text, and
+  inline padding goes 8px → 12px (block padding and the collapsed icon rail are
+  unchanged). The animated active indicator and the sub-button move with it —
+  they render the same state and would otherwise disagree.
+
+  **Bottom navbar.** The active item's label moves to `accent-10`, and the top
+  edge from `surface-border-strong` to `surface-border`.
+
+  **ScheduleView.** The event dot drops 8px → 6px, and the selection ring becomes
+  a 1px step-4 edge in place of the 2px `accent-9` ring.
+
+  The spec draws that ring 2px outside a 2px-radius block, so its corners land at
+  4px. A CSS ring follows its element's radius, and reproducing the offset needs
+  `ring-offset-*` with a solid colour — which would punch a panel-coloured halo
+  through any overlapping event and through the today column's accent ground. The
+  ring therefore sits on the block at its existing 2px radius. There is no 4px
+  radius role token; the scale goes 2px to 6px.
+
+  **Toast** gains a 1px `neutral-2` hairline. **Slider**'s handle moves from white
+  to `palette-solid`, following the two design options on the page.
+
+  Nothing here changes a prop type or an export. `unreadStyle` gains a value,
+  which is a widening — existing code keeps compiling.
+
+### Patch Changes
+
+- [#360](https://github.com/devalok-design/shilp-sutra/pull/360) [`dabe38c`](https://github.com/devalok-design/shilp-sutra/commit/dabe38c34bb7d684dfaf4f8b5cd852887fa504dc) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Give the `RichChatInput` editor an accessible name
+
+  Tiptap 3.34 keeps `role="textbox"` on the editable element, and a textbox needs a
+  name. The editor now carries `aria-label` set to the `placeholder` prop (default
+  `Type a message...`). Snapshot tests that capture the editor element will show the
+  new attribute.
+
 ## 0.60.0
 
 ### Minor Changes

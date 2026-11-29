@@ -23,7 +23,6 @@ export interface ConsentPreferencesProps {
 }
 
 type Row = 'essential' | ConsentCategory
-const ROWS: readonly Row[] = ['essential', 'analytics', 'marketing']
 
 /**
  * The cookie preferences dialog. Opens when `openPreferences()` is called —
@@ -36,7 +35,10 @@ const ROWS: readonly Row[] = ['essential', 'analytics', 'marketing']
  * switches as set; Reject all / Accept all are the banner's equal pair.
  */
 export function ConsentPreferences({ className }: ConsentPreferencesProps) {
-  const { preferencesOpen, choice, copy, categoryCopy, policyHref, save, closePreferences, announce } = useConsent()
+  const { engine, preferencesOpen, choice, copy, categoryCopy, policyHref, save, closePreferences, announce } =
+    useConsent()
+  // A category no vendor on this site uses gets no row and no switch.
+  const rows: readonly Row[] = ['essential', ...engine.categories]
   const [draft, setDraft] = React.useState<ConsentChoice>(choice)
   const baseId = React.useId()
 
@@ -46,7 +48,7 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
   }, [preferencesOpen, choice])
 
   const decide = (next: ConsentChoice) => {
-    if (!save(next).reloading) announce(copy.savedAnnouncement(next))
+    if (!save(next).reloading) announce(copy.savedAnnouncement(engine.getState().choice, engine.categories))
   }
 
   return (
@@ -66,7 +68,7 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
         </DialogHeader>
 
         <ul className="m-0 flex list-none flex-col p-0">
-          {ROWS.map((row) => {
+          {rows.map((row) => {
             const id = `${baseId}-${row}`
             const name = copy.categoryNames[row]
             const text = categoryCopy[row]

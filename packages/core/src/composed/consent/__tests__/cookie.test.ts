@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CONSENT_MAX_AGE_SECONDS,
-  consentCookieDomain,
   consentModeState,
   parseConsentCookie,
   serializeConsentCookie,
@@ -75,45 +74,17 @@ describe('parseConsentCookie', () => {
   })
 })
 
-describe('consentCookieDomain', () => {
-  it.each([
-    ['devalok.in', '.devalok.in'],
-    ['shilp-sutra.devalok.in', '.devalok.in'],
-    ['a.b.devalok.in', '.devalok.in'],
-    ['DEVALOK.IN', '.devalok.in'],
-    ['devalok.in.', '.devalok.in'],
-  ])('%s → shared %s', (host, expected) => {
-    expect(consentCookieDomain(host)).toBe(expected)
-  })
-
-  it.each(['localhost', '127.0.0.1', 'evildevalok.in', 'devalok.in.evil.com', 'shilp-sutra.pages.dev', 'example.com'])(
-    '%s → host-only',
-    (host) => {
-      expect(consentCookieDomain(host)).toBeNull()
-    },
-  )
-
-  it('is host-only everywhere when sharedDomain is null', () => {
-    expect(consentCookieDomain('devalok.in', null)).toBeNull()
-  })
-
-  it('accepts another shared domain', () => {
-    expect(consentCookieDomain('app.example.com', 'example.com')).toBe('.example.com')
-    expect(consentCookieDomain('app.example.com', '.example.com')).toBe('.example.com')
-  })
-})
-
 describe('serializeConsentCookie', () => {
   const now = 1_764_000_000_999
 
-  it('writes devalok.in’s exact format and attributes on a devalok.in host', () => {
-    expect(
-      serializeConsentCookie({ analytics: true, marketing: false }, { hostname: 'shilp-sutra.devalok.in', protocol: 'https:', now }),
-    ).toBe(`dv_consent=1.a1.m0.1764000000; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax; Domain=.devalok.in; Secure`)
+  it('writes devalok.in’s exact format, host-only (no Domain), Secure on https', () => {
+    expect(serializeConsentCookie({ analytics: true, marketing: false }, { protocol: 'https:', now })).toBe(
+      `dv_consent=1.a1.m0.1764000000; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax; Secure`,
+    )
   })
 
-  it('is host-only and not Secure on http://localhost', () => {
-    expect(serializeConsentCookie({ analytics: false, marketing: true }, { hostname: 'localhost', protocol: 'http:', now })).toBe(
+  it('is not Secure on http', () => {
+    expect(serializeConsentCookie({ analytics: false, marketing: true }, { protocol: 'http:', now })).toBe(
       'dv_consent=1.a0.m1.1764000000; Max-Age=15552000; Path=/; SameSite=Lax',
     )
   })
@@ -121,7 +92,7 @@ describe('serializeConsentCookie', () => {
   it('carries the configured version, and round-trips', () => {
     const raw = serializeConsentCookie(
       { analytics: true, marketing: true },
-      { hostname: 'example.com', protocol: 'https:', now, version: 4 },
+      { protocol: 'https:', now, version: 4 },
     )
     expect(raw.startsWith('dv_consent=4.a1.m1.')).toBe(true)
     expect(parseConsentCookie(raw.split(';')[0], { version: 4 })).toEqual({

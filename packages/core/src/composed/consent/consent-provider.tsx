@@ -16,7 +16,7 @@ import {
 
 export interface ConsentProviderProps {
   /**
-   * Engine options — loaders, version, shared domain. Read ONCE, on the first
+   * Engine options — loaders, categories, version. Read ONCE, on the first
    * render; later changes are ignored (a new engine would re-run loaders).
    */
   options?: ConsentEngineOptions

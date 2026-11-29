@@ -42,6 +42,7 @@ function setup(props: Partial<ConsentProviderProps> = {}, children: React.ReactN
       {...props}
       options={{
         loaders: [{ id: 'spy', categories: ['analytics'], load }],
+        categories: ['analytics', 'marketing'],
         environment: () => ({ window, document, reload, now: () => 1_764_000_000_000 }),
         ...props.options,
       }}
@@ -213,6 +214,53 @@ describe('ConsentPreferences', () => {
   })
 })
 
+describe('a site with no marketing vendor', () => {
+  function analyticsOnly() {
+    const load = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <ConsentProvider
+        policyHref="/privacy"
+        options={{
+          loaders: [{ id: 'posthog', categories: ['analytics'], load }],
+          environment: () => ({ window, document, reload: vi.fn(), now: () => 1_764_000_000_000 }),
+        }}
+      >
+        <main>Page</main>
+      </ConsentProvider>,
+    )
+    return { user, load }
+  }
+
+  it('hides the Marketing row and its switch', async () => {
+    const { user } = analyticsOnly()
+    await user.click(await screen.findByRole('button', { name: 'Manage preferences' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Cookie preferences' })
+    expect(within(dialog).getByRole('switch', { name: 'Analytics' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('switch', { name: 'Marketing' })).toBeNull()
+    expect(within(dialog).queryByText('Marketing')).toBeNull()
+    expect(within(dialog).getAllByRole('switch')).toHaveLength(2)
+    expect(await axe(dialog)).toHaveNoViolations()
+  })
+
+  it('Accept all does not grant Marketing, and the announcement does not mention it', async () => {
+    const { user, load } = analyticsOnly()
+    await user.click(await screen.findByRole('button', { name: 'Accept all' }))
+    expect(document.cookie).toMatch(/dv_consent=1\.a1\.m0\./)
+    expect(load).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Cookie choices saved. Analytics on.'))
+    expect(screen.getByRole('status')).not.toHaveTextContent('Marketing')
+  })
+
+  it('Accept all in the dialog does not grant it either', async () => {
+    const { user } = analyticsOnly()
+    await user.click(await screen.findByRole('button', { name: 'Manage preferences' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Accept all' }))
+    expect(document.cookie).toMatch(/dv_consent=1\.a1\.m0\./)
+  })
+})
+
 describe('useConsent', () => {
   it('exposes state and actions for a custom UI', async () => {
     function Custom() {
@@ -225,7 +273,7 @@ describe('useConsent', () => {
     }
     const user = userEvent.setup()
     render(
-      <ConsentProvider ui={false} options={{ environment: () => ({ window, document, reload: vi.fn(), now: Date.now }) }}>
+      <ConsentProvider ui={false} options={{ categories: ['analytics', 'marketing'], environment: () => ({ window, document, reload: vi.fn(), now: Date.now }) }}>
         <Custom />
       </ConsentProvider>,
     )

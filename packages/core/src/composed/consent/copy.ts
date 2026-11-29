@@ -33,8 +33,11 @@ export interface ConsentCopy {
   /** Accessible name of that disclosure, given the category name. */
   detailsAbout: (categoryName: string) => string
   categoryNames: Record<'essential' | ConsentCategory, string>
-  /** Announced politely after a choice is saved. */
-  savedAnnouncement: (choice: { analytics: boolean; marketing: boolean }) => string
+  /** Announced politely after a choice is saved. Names only the categories the site offers. */
+  savedAnnouncement: (
+    choice: { analytics: boolean; marketing: boolean },
+    categories: readonly ConsentCategory[],
+  ) => string
 }
 
 export const DEFAULT_CONSENT_COPY: ConsentCopy = {
@@ -53,10 +56,12 @@ export const DEFAULT_CONSENT_COPY: ConsentCopy = {
   details: 'Details',
   detailsAbout: (name) => 'Details about ' + name,
   categoryNames: { essential: 'Essential', analytics: 'Analytics', marketing: 'Marketing' },
-  savedAnnouncement: (c) =>
-    'Cookie choices saved. ' +
-    (c.analytics ? 'Analytics on. ' : 'Analytics off. ') +
-    (c.marketing ? 'Marketing on.' : 'Marketing off.'),
+  savedAnnouncement: (c, categories) =>
+    (
+      'Cookie choices saved. ' +
+      (categories.includes('analytics') ? (c.analytics ? 'Analytics on. ' : 'Analytics off. ') : '') +
+      (categories.includes('marketing') ? (c.marketing ? 'Marketing on.' : 'Marketing off.') : '')
+    ).trim(),
 }
 
 /** One row of the preferences dialog: a one-line summary under the name, and longer details behind a disclosure. */

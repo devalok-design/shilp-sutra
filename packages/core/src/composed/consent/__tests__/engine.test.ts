@@ -76,7 +76,7 @@ describe('accepting', () => {
         order.push(`load with ${JSON.stringify(fake.dataLayer().map((e) => (Array.isArray(e) ? e[1] : (e as { event: string }).event)))}`)
       }),
     })
-    const engine = createConsentEngine({ environment: fake.environment, loaders: [loader] })
+    const engine = createConsentEngine({ environment: fake.environment, categories: ['analytics', 'marketing'], loaders: [loader] })
     engine.start()
     expect(engine.acceptAll()).toEqual({ reloading: false })
     expect(order).toEqual(['load with ["default","update","dv_consent"]'])
@@ -86,7 +86,7 @@ describe('accepting', () => {
       { event: 'dv_consent', dv_analytics: 'granted', dv_marketing: 'granted' },
     ])
     expect(engine.getState()).toMatchObject({ status: 'decided', choice: { analytics: true, marketing: true } })
-    expect(fake.jar.get('dv_consent|.devalok.in')?.value).toBe('1.a1.m1.1764000000')
+    expect(fake.jar.get('dv_consent|')?.value).toBe('1.a1.m1.1764000000')
   })
 
   it('runs a loader once, however often the choice is saved', () => {
@@ -130,7 +130,7 @@ describe('accepting', () => {
     engine.start()
     engine.rejectAll()
     expect(loader.load).not.toHaveBeenCalled()
-    expect(fake.jar.get('dv_consent|.devalok.in')?.value).toBe('1.a0.m0.1764000000')
+    expect(fake.jar.get('dv_consent|')?.value).toBe('1.a0.m0.1764000000')
     expect(engine.getState().status).toBe('decided')
   })
 })
@@ -153,7 +153,7 @@ describe('returning visitor (valid cookie)', () => {
 
   it('reads a host-only cookie written by devalok.in’s gate', () => {
     const fake = createFakeEnvironment({ hostname: 'devalok.in', cookies: [{ name: 'dv_consent', value: '1.a1.m0.5' }] })
-    const engine = createConsentEngine({ environment: fake.environment })
+    const engine = createConsentEngine({ environment: fake.environment, categories: ['analytics', 'marketing'], })
     expect(engine.start().choice).toEqual({ analytics: true, marketing: false })
   })
 
@@ -165,33 +165,70 @@ describe('returning visitor (valid cookie)', () => {
   })
 })
 
-describe('cookie domain', () => {
-  it('on a devalok.in subdomain writes Domain=.devalok.in and removes a host-only duplicate', () => {
-    const fake = createFakeEnvironment({ cookies: [{ name: 'dv_consent', value: '1.a1.m1.5' }] })
+describe('cookie scope: one choice per site', () => {
+  it('writes host-only on a devalok.in subdomain — no Domain attribute', () => {
+    const fake = createFakeEnvironment({ hostname: 'shilp-sutra.devalok.in' })
     const engine = createConsentEngine({ environment: fake.environment })
     engine.start()
     engine.rejectAll()
-    expect(fake.jar.has('dv_consent|')).toBe(false)
-    expect(fake.jar.get('dv_consent|.devalok.in')?.attributes).toBe(
-      'Max-Age=15552000; Path=/; SameSite=Lax; Domain=.devalok.in; Secure',
-    )
+    expect(fake.jar.get('dv_consent|')?.attributes).toBe('Max-Age=15552000; Path=/; SameSite=Lax; Secure')
+    expect(fake.writes.some((w) => /domain=/i.test(w) && w.startsWith('dv_consent='))).toBe(false)
+  })
+
+  it('ignores a choice made on another site (a parent-domain cookie is not this site’s)', () => {
+    // The jar models what a browser would send; a host-only cookie from
+    // devalok.in is never sent to shilp-sutra.devalok.in, so the only way a
+    // foreign choice could arrive is a Domain cookie, which this engine never writes.
+    const fake = createFakeEnvironment({ hostname: 'shilp-sutra.devalok.in' })
+    const engine = createConsentEngine({ environment: fake.environment, loaders: [spyLoader()] })
+    expect(engine.start().status).toBe('undecided')
   })
 
   it('on localhost writes host-only, without Secure on http', () => {
     const fake = createFakeEnvironment({ hostname: 'localhost', protocol: 'http:' })
-    const engine = createConsentEngine({ environment: fake.environment })
+    const engine = createConsentEngine({ environment: fake.environment, loaders: [spyLoader()] })
     engine.start()
     engine.acceptAll()
     expect(fake.jar.get('dv_consent|')?.attributes).toBe('Max-Age=15552000; Path=/; SameSite=Lax')
   })
+})
 
-  it('sharedDomain: null keeps a devalok.in host host-only', () => {
+describe('categories the site does not use', () => {
+  it('are derived from the loaders', () => {
+    expect(createConsentEngine({ loaders: [spyLoader({ categories: ['analytics'] })] }).categories).toEqual(['analytics'])
+    expect(createConsentEngine({ loaders: [gtmLoader({ containerId: 'GTM-ABC123' })] }).categories).toEqual([
+      'analytics',
+      'marketing',
+    ])
+    expect(createConsentEngine().categories).toEqual([])
+  })
+
+  it('can be declared for a vendor outside the loaders', () => {
+    expect(createConsentEngine({ categories: ['marketing'] }).categories).toEqual(['marketing'])
+  })
+
+  it('Accept all does not grant a category no vendor uses', () => {
     const fake = createFakeEnvironment()
-    const engine = createConsentEngine({ environment: fake.environment, sharedDomain: null })
+    const engine = createConsentEngine({ environment: fake.environment, loaders: [spyLoader({ categories: ['analytics'] })] })
     engine.start()
     engine.acceptAll()
-    expect(fake.jar.has('dv_consent|')).toBe(true)
-    expect(fake.jar.has('dv_consent|.devalok.in')).toBe(false)
+    expect(engine.getState().choice).toEqual({ analytics: true, marketing: false })
+    expect(fake.jar.get('dv_consent|')?.value).toBe('1.a1.m0.1764000000')
+    expect(fake.dataLayer()[1]).toEqual(['consent', 'update', expect.objectContaining({ ad_storage: 'denied' })])
+  })
+
+  it('an explicit save cannot grant it either', () => {
+    const fake = createFakeEnvironment()
+    const engine = createConsentEngine({ environment: fake.environment, loaders: [spyLoader({ categories: ['analytics'] })] })
+    engine.start()
+    engine.save({ analytics: false, marketing: true })
+    expect(engine.getState().choice).toEqual({ analytics: false, marketing: false })
+  })
+
+  it('a stored grant for it (e.g. written by devalok.in’s gate on the same host) is not applied', () => {
+    const fake = createFakeEnvironment({ cookies: [{ name: 'dv_consent', value: '1.a1.m1.5' }] })
+    const engine = createConsentEngine({ environment: fake.environment, loaders: [spyLoader({ categories: ['analytics'] })] })
+    expect(engine.start().choice).toEqual({ analytics: true, marketing: false })
   })
 })
 
@@ -214,6 +251,7 @@ describe('withdrawal', () => {
     const loader = spyLoader({ withdraw, forget: { analytics: /^(_ga|ph_)/ } })
     const engine = createConsentEngine({
       environment: fake.environment,
+      categories: ['analytics', 'marketing'], 
       loaders: [loader],
       forget: { marketing: /^(_fuid|_fa)/ },
     })
@@ -227,7 +265,7 @@ describe('withdrawal', () => {
     expect(engine.save({ analytics: false, marketing: true })).toEqual({ reloading: true })
     expect(withdraw).toHaveBeenCalledTimes(1)
     expect(fake.reload).toHaveBeenCalledTimes(1)
-    expect(fake.jar.get('dv_consent|.devalok.in')?.value).toBe('1.a0.m1.1764000000')
+    expect(fake.jar.get('dv_consent|')?.value).toBe('1.a0.m1.1764000000')
     // Consent Mode learns of the withdrawal before the page goes.
     expect(fake.dataLayer().at(-1)).toEqual(['consent', 'update', expect.objectContaining({ analytics_storage: 'denied' })])
   })
@@ -265,7 +303,7 @@ describe('withdrawal', () => {
     const engine = createConsentEngine({ environment: fake.environment, forget: { analytics: /^dv_/ } })
     engine.start()
     engine.rejectAll()
-    expect(fake.jar.has('dv_consent|.devalok.in')).toBe(true)
+    expect(fake.jar.has('dv_consent|')).toBe(true)
   })
 
   it('withdrawing a category no loaded vendor uses does not reload', () => {

@@ -13,6 +13,12 @@ import {
 } from './consent'
 
 /**
+ * Stories run no real vendors, so they declare the categories a site would get
+ * from its loaders.
+ */
+const BOTH = ['analytics', 'marketing'] as const
+
+/**
  * Stories keep the consent cookie in memory, so clicking around Storybook
  * never writes a real `dv_consent` cookie or reloads the frame.
  */
@@ -64,7 +70,7 @@ const meta: Meta<typeof ConsentProvider> = {
     docs: {
       description: {
         component:
-          '**Package:** `@devalok/shilp-sutra/composed/consent` · Cookie consent: a framework-free engine, GTM / gtag / PostHog loaders that never run before consent, and a banner + preferences dialog in devalok.in’s wording. Shares the `dv_consent` cookie across `*.devalok.in`.',
+          '**Package:** `@devalok/shilp-sutra/composed/consent` · Cookie consent: a framework-free engine, GTM / gtag / PostHog loaders that never run before consent, and a banner + preferences dialog in devalok.in’s wording. Same `dv_consent` cookie format as devalok.in, host-only: one choice per site.',
       },
     },
   },
@@ -77,7 +83,7 @@ type Story = StoryObj<typeof ConsentProvider>
 export const FirstVisit: Story = {
   render: () => (
     <ConsentProvider
-      options={{ environment: memoryEnvironment() }}
+      options={{ categories: BOTH, environment: memoryEnvironment() }}
       categoryCopy={DEVALOK_IN_CATEGORY_COPY}
       policyHref="#privacy"
     >
@@ -105,7 +111,7 @@ export const PreferencesOpen: Story = {
 export const Decided: Story = {
   render: () => (
     <ConsentProvider
-      options={{ environment: memoryEnvironment(`dv_consent=1.a1.m0.${Math.floor(Date.now() / 1000)}`) }}
+      options={{ categories: BOTH, environment: memoryEnvironment(`dv_consent=1.a1.m0.${Math.floor(Date.now() / 1000)}`) }}
       categoryCopy={DEVALOK_IN_CATEGORY_COPY}
       policyHref="#privacy"
     >
@@ -122,7 +128,7 @@ export const Decided: Story = {
 export const VersionBumped: Story = {
   render: () => (
     <ConsentProvider
-      options={{ version: 2, environment: memoryEnvironment('dv_consent=1.a1.m1.1764000000') }}
+      options={{ categories: BOTH, version: 2, environment: memoryEnvironment('dv_consent=1.a1.m1.1764000000') }}
       categoryCopy={DEVALOK_IN_CATEGORY_COPY}
       policyHref="#privacy"
     >
@@ -132,13 +138,14 @@ export const VersionBumped: Story = {
 }
 
 /**
- * The Shilp Sutra site's rows: PostHog under Analytics. The line is a marked
- * placeholder until the copywriter writes it.
+ * The Shilp Sutra site's rows: PostHog under Analytics, and no marketing
+ * vendor, so the Marketing row is hidden and Accept all cannot grant it. The
+ * PostHog line is a marked placeholder until the copywriter writes it.
  */
 export const PostHogPlaceholderCopy: Story = {
   render: () => (
     <ConsentProvider
-      options={{ environment: memoryEnvironment(`dv_consent=1.a0.m0.${Math.floor(Date.now() / 1000)}`) }}
+      options={{ categories: ['analytics'], environment: memoryEnvironment(`dv_consent=1.a0.m0.${Math.floor(Date.now() / 1000)}`) }}
       categoryCopy={{
         essential: { summary: DEVALOK_IN_CATEGORY_COPY.essential?.summary },
         analytics: POSTHOG_CATEGORY_COPY_PLACEHOLDER,
@@ -180,7 +187,7 @@ function CustomUi() {
 /** `ui={false}` and `useConsent()`: the engine without the built-in banner. The dialog is still available via `<ConsentPreferences />`. */
 export const HeadlessWithUseConsent: Story = {
   render: () => (
-    <ConsentProvider ui={false} options={{ environment: memoryEnvironment() }}>
+    <ConsentProvider ui={false} options={{ categories: BOTH, environment: memoryEnvironment() }}>
       <CustomUi />
       <ConsentPreferences />
     </ConsentProvider>

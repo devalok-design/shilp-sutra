@@ -20,9 +20,14 @@
  *   because it survives private mode / blocked storage, and other documents on
  *   the same site read the same value. Raising `version` makes every stored
  *   choice stop counting, so everyone is asked again.
- * - SHARED ACROSS *.devalok.in. On devalok.in or any subdomain the cookie is
- *   written with Domain=.devalok.in; anywhere else (localhost, previews, other
- *   domains) it is host-only.
+ * - ONE CHOICE PER SITE. The cookie is host-only (no Domain attribute), so a
+ *   choice made on one site never reaches another. Sharing it across
+ *   subdomains was considered and rejected: an Accept on one site would turn
+ *   on tools a different site runs and never disclosed, which is not informed
+ *   consent. The name and format stay devalok.in's, so the two gates remain
+ *   interchangeable on one host.
+ * - ONLY CATEGORIES THE SITE USES. A category no loader collects under is not
+ *   offered (no row, no switch) and is never granted, not even by Accept all.
  * - TAKING SOMETHING BACK RELOADS THE PAGE. A loaded script cannot be
  *   unloaded, so withdrawing a category a loaded vendor depends on deletes that
  *   category's cookies and storage keys and reloads; the reloaded page reads the
@@ -118,15 +123,14 @@ export interface ConsentEngineOptions {
   version?: number
   /** Default `"dv_consent"`, matching devalok.in. */
   cookieName?: string
-  /**
-   * Registrable domain the choice is shared across. When the page's host is
-   * this domain or a subdomain of it, the cookie is written with
-   * `Domain=.<sharedDomain>`; otherwise host-only. `null` = always host-only.
-   * Default `"devalok.in"`.
-   */
-  sharedDomain?: string | null
   /** Vendors gated by consent. */
   loaders?: readonly ConsentLoader[]
+  /**
+   * The categories this site asks about. Default: every category some loader
+   * lists in its `categories`. Set it only for a vendor that runs outside the
+   * loaders. A category not listed is never shown and never granted.
+   */
+  categories?: readonly ConsentCategory[]
   /** Set Google Consent Mode v2 defaults (denied) and updates on `window.dataLayer`. Default `true`. */
   googleConsentMode?: boolean
   /** Extra cookie / storage-key patterns to clear per category, beyond the loaders' own. */
@@ -158,9 +162,9 @@ export interface ConsentEngine {
   rejectAll(): ConsentSaveResult
   openPreferences(): void
   closePreferences(): void
-  readonly options: Readonly<Required<Pick<ConsentEngineOptions, 'version' | 'cookieName'>>> & {
-    sharedDomain: string | null
-  }
+  /** The categories this site asks about, in display order. */
+  readonly categories: readonly ConsentCategory[]
+  readonly options: Readonly<Required<Pick<ConsentEngineOptions, 'version' | 'cookieName'>>>
 }
 
 // ── Cookie format (pure functions) ──────────────────────────────────────────
@@ -169,10 +173,8 @@ export const CONSENT_COOKIE_NAME = 'dv_consent'
 export const CONSENT_VERSION = 1
 /** 180 days. */
 export const CONSENT_MAX_AGE_SECONDS = 15552000
-export const CONSENT_SHARED_DOMAIN = 'devalok.in'
 
 const NONE: ConsentChoice = Object.freeze({ analytics: false, marketing: false }) as ConsentChoice
-const ALL: ConsentChoice = Object.freeze({ analytics: true, marketing: true }) as ConsentChoice
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -183,7 +185,7 @@ function escapeRegExp(s: string): string {
  *
  * Returns `null` for no cookie, a malformed value, or another version — each
  * of which means "ask again". When several cookies of the name are present (a
- * host-only one and a `.devalok.in` one), the valid record with the latest
+ * stale one under another path or domain), the valid record with the latest
  * timestamp wins.
  */
 export function parseConsentCookie(
@@ -206,42 +208,25 @@ export function parseConsentCookie(
   return best
 }
 
-/**
- * The `Domain` attribute for `hostname`: `.<sharedDomain>` when the host is
- * that domain or a subdomain of it, otherwise `null` (host-only).
- */
-export function consentCookieDomain(hostname: string, sharedDomain: string | null = CONSENT_SHARED_DOMAIN): string | null {
-  if (!sharedDomain) return null
-  const host = hostname.toLowerCase().replace(/\.$/, '')
-  const shared = sharedDomain.toLowerCase().replace(/^\./, '')
-  return host === shared || host.endsWith('.' + shared) ? '.' + shared : null
-}
-
 /** The `Set-Cookie`-style string `document.cookie` is assigned to store `choice`. */
 export function serializeConsentCookie(
   choice: ConsentChoice,
   {
     version = CONSENT_VERSION,
     cookieName = CONSENT_COOKIE_NAME,
-    hostname,
     protocol,
-    sharedDomain = CONSENT_SHARED_DOMAIN,
     now,
   }: {
     version?: number
     cookieName?: string
-    hostname: string
     protocol: string
-    sharedDomain?: string | null
     /** Unix milliseconds. */
     now: number
   },
 ): string {
-  const domain = consentCookieDomain(hostname, sharedDomain)
   return (
     `${cookieName}=${version}.a${choice.analytics ? 1 : 0}.m${choice.marketing ? 1 : 0}.${Math.floor(now / 1000)}` +
     `; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax` +
-    (domain ? `; Domain=${domain}` : '') +
     (protocol === 'https:' ? '; Secure' : '')
   )
 }
@@ -288,9 +273,6 @@ function loaderWants(loader: ConsentLoader, choice: ConsentChoice): boolean {
   return loader.categories.every((c) => choice[c])
 }
 
-function normalise(choice: ConsentChoice): ConsentChoice {
-  return { analytics: !!choice.analytics, marketing: !!choice.marketing }
-}
 
 /**
  * Creates a consent engine. Safe to call during a server render — no browser
@@ -299,8 +281,14 @@ function normalise(choice: ConsentChoice): ConsentChoice {
 export function createConsentEngine(options: ConsentEngineOptions = {}): ConsentEngine {
   const version = options.version ?? CONSENT_VERSION
   const cookieName = options.cookieName ?? CONSENT_COOKIE_NAME
-  const sharedDomain = options.sharedDomain === undefined ? CONSENT_SHARED_DOMAIN : options.sharedDomain
   const loaders = options.loaders ?? []
+  const offered = new Set<ConsentCategory>(options.categories ?? loaders.flatMap((l) => l.categories))
+  const categories = CONSENT_CATEGORIES.filter((c) => offered.has(c))
+  /** A category the site does not ask about is never granted, whatever the input. */
+  const normalise = (c: ConsentChoice): ConsentChoice => ({
+    analytics: !!c.analytics && offered.has('analytics'),
+    marketing: !!c.marketing && offered.has('marketing'),
+  })
   const googleConsentMode = options.googleConsentMode ?? true
   const getEnv = options.environment ?? browserEnvironment
   const onLoaderError =
@@ -432,18 +420,7 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
 
   function write(choice: ConsentChoice) {
     const { window: w, document: d, now } = requireEnv()
-    const domain = consentCookieDomain(w.location.hostname, sharedDomain)
-    // A host-only cookie of the same name would shadow the shared one on
-    // readers that take the first match (devalok.in's gate does), so it goes.
-    if (domain) d.cookie = `${cookieName}=; Max-Age=0; Path=/`
-    d.cookie = serializeConsentCookie(choice, {
-      version,
-      cookieName,
-      hostname: w.location.hostname,
-      protocol: w.location.protocol,
-      sharedDomain,
-      now: now(),
-    })
+    d.cookie = serializeConsentCookie(choice, { version, cookieName, protocol: w.location.protocol, now: now() })
   }
 
   function start(): ConsentState {
@@ -508,7 +485,7 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
       }
     },
     save,
-    acceptAll: () => save(ALL),
+    acceptAll: () => save({ analytics: true, marketing: true }),
     rejectAll: () => save(NONE),
     openPreferences() {
       if (!state.preferencesOpen) setState({ preferencesOpen: true })
@@ -516,7 +493,8 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
     closePreferences() {
       if (state.preferencesOpen) setState({ preferencesOpen: false })
     },
-    options: { version, cookieName, sharedDomain },
+    categories,
+    options: { version, cookieName },
   }
 }
 

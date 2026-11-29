@@ -27,7 +27,7 @@ export interface ConsentBannerProps {
  */
 export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps>(
   ({ className }, ref) => {
-    const { status, copy, policyHref, save, openPreferences, announce } = useConsent()
+    const { engine, status, copy, policyHref, save, openPreferences, announce } = useConsent()
     const textId = React.useId()
     const cardRef = React.useRef<HTMLDivElement | null>(null)
     const [spacer, setSpacer] = React.useState(0)
@@ -61,8 +61,9 @@ export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps
     if (!visible) return null
 
     const decide = (all: boolean) => () => {
-      const choice = { analytics: all, marketing: all }
-      if (!save(choice).reloading) announce(copy.savedAnnouncement(choice))
+      if (save({ analytics: all, marketing: all }).reloading) return
+      // The engine drops categories the site does not offer; announce what was stored.
+      announce(copy.savedAnnouncement(engine.getState().choice, engine.categories))
     }
 
     return (

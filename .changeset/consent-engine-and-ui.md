@@ -17,11 +17,14 @@ hard parts right once.
 - **Google Consent Mode v2** defaults to denied before any loader:
   `analytics_storage` follows Analytics; `ad_storage`, `ad_user_data` and
   `ad_personalization` follow Marketing.
-- **Same cookie as devalok.in**, so the sites read each other:
+- **devalok.in's cookie format, one choice per site:**
   `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, 180 days, `Path=/`,
-  `SameSite=Lax`, `Secure` on https, and `Domain=.devalok.in` on any
-  `*.devalok.in` host (host-only elsewhere). Raising `version` asks everyone
-  again; a malformed or old-version cookie counts as no choice.
+  `SameSite=Lax`, `Secure` on https, host-only. It is deliberately not shared
+  across subdomains: an Accept on one site would enable tools another site
+  never disclosed. Raising `version` asks everyone again; a malformed or
+  old-version cookie counts as no choice.
+- **Only the categories a site uses.** A category no loader collects under has
+  no row or switch, and Accept all does not grant it.
 - **Withdrawal** deletes that category's cookies (host and parent domains) and
   localStorage / sessionStorage keys, stops the vendor (PostHog: stop recording,
   opt out), and reloads.

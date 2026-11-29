@@ -9,7 +9,7 @@ Cookie consent: headless engine, GTM/gtag/PostHog loaders, banner + preferences 
 The engine is framework-free (`createConsentEngine`, also at `@devalok/shilp-sutra/composed/consent/engine` with no React). A port of devalok.in's consent gate: same cookie, same categories, same wording.
 
 ## Props
-    options: ConsentEngineOptions (engine config, read once on first render: loaders, version, sharedDomain, googleConsentMode, forget, onLoaderError)
+    options: ConsentEngineOptions (engine config, read once on first render: loaders, categories, version, googleConsentMode, forget, onLoaderError)
     engine: ConsentEngine (an engine you created with createConsentEngine; takes precedence over options)
     ui: boolean (default: true; render the built-in banner + preferences dialog. false = build your own on useConsent())
     copy: Partial<ConsentCopy> (override any UI string; defaults are devalok.in's wording verbatim)
@@ -20,8 +20,8 @@ The engine is framework-free (`createConsentEngine`, also at `@devalok/shilp-sut
 ### ConsentEngineOptions
     version: number (default: 1; raise to ask everyone again)
     cookieName: string (default: "dv_consent")
-    sharedDomain: string | null (default: "devalok.in"; on that domain or a subdomain the cookie gets Domain=.devalok.in, elsewhere host-only; null = always host-only)
     loaders: ConsentLoader[] (vendors gated by consent)
+    categories: ("analytics" | "marketing")[] (default: every category some loader lists; a category not offered gets no row and is never granted, not even by Accept all)
     googleConsentMode: boolean (default: true; Consent Mode v2 defaults to denied before any loader)
     forget: Partial<Record<"analytics" | "marketing", RegExp>> (extra cookie / storage-key patterns cleared when that category is denied)
     onLoaderError: (error: unknown, loader: ConsentLoader) => void (default: console.error)
@@ -45,7 +45,7 @@ The engine is framework-free (`createConsentEngine`, also at `@devalok/shilp-sut
     onLoaded: (client: PostHogLike) => void
 
 ## Defaults
-    ui=true, version=1, cookieName="dv_consent", sharedDomain="devalok.in", googleConsentMode=true
+    ui=true, version=1, cookieName="dv_consent", googleConsentMode=true
 
 ## Example
 ```jsx
@@ -103,7 +103,8 @@ if (choice.analytics) { /* … */ }
 - **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy).
 - **Context:** `useConsent()` and `useConsentPreferences()` read the provider. `ConsentBanner` and `ConsentPreferences` are exported for custom placement with `ui={false}`.
 - **Part:** `createConsentEngine` is plain TypeScript — no React, no DOM access until `start()`. Import it from `@devalok/shilp-sutra/composed/consent/engine` on a site without React.
-- **Cookie format is devalok.in's:** `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, Max-Age 15552000 (180 days), Path=/, SameSite=Lax, Secure on https. On `*.devalok.in` it is written with `Domain=.devalok.in`, so one choice covers every Devalok site; a host-only duplicate is deleted on write.
+- **Cookie format is devalok.in's:** `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, Max-Age 15552000 (180 days), Path=/, SameSite=Lax, Secure on https. **Host-only — one choice per site.** There is no Domain attribute and no option to add one: a shared cookie would let an Accept on one site turn on tools another site runs and never disclosed, so the consent would not be informed. Same name and format as devalok.in's gate, so the two are interchangeable on one host.
+- **Only the categories the site uses.** A category no loader collects under (and not declared in `categories`) has no row and no switch, and is never granted — Accept all included, and a stored grant for it is ignored.
 - **Consent Mode v2:** defaults are pushed as denied in `start()`, before any loader. analytics_storage follows Analytics; ad_storage, ad_user_data and ad_personalization follow Marketing. A `dv_consent` dataLayer event carries `dv_analytics` / `dv_marketing` after each update (same as devalok.in, for GTM triggers).
 - **Loaders never run before consent.** Each runs at most once per page, when its `when()` holds (default: all its `categories` granted). Custom loaders: `{ id, categories, when?, load(ctx), withdraw?(ctx), forget? }`; `ctx` gives `injectScript(src)` and `gtag(...)`.
 - **Withdrawal reloads.** Taking back a category a loaded vendor uses deletes that category's cookies (on the host and every parent domain) and its localStorage / sessionStorage keys, calls the loader's `withdraw()` (PostHog: stop recording, opt out), then reloads — a loaded script cannot be unloaded.
@@ -116,7 +117,7 @@ if (choice.analytics) { /* … */ }
 - `categoryCopy` has no default: what each category's vendors do is site-specific. `DEVALOK_IN_CATEGORY_COPY` names devalok.in's vendors (Cloudflare, GA4, Factors.ai) — use it only on a site that runs exactly those. `POSTHOG_CATEGORY_COPY_PLACEHOLDER` is a marked placeholder, not publishable copy.
 - `gtmLoader` defaults to loading only when BOTH categories are granted, because Custom HTML tags ignore Consent Mode. Set `containerGatesTags: true` only after every tag in the container has a consent requirement and Tag Assistant shows them blocked.
 - Do NOT also call `posthog.init` yourself or add a GTM snippet to the page head — that loads the vendor before consent. Let the loaders do it.
-- Accept all on one `*.devalok.in` site counts on every other one (shared cookie). Each site's banner must therefore describe what its categories mean in terms that hold across sites.
+- A site with no marketing vendor shows no Marketing row. A vendor that does not run through a loader must have its category declared in `categories`, or that category is never offered and never granted.
 - posthog-js is NOT a dependency of Shilp Sutra; the site installs it and passes `client`.
 
 ## Changes

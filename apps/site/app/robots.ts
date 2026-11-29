@@ -1,5 +1,25 @@
 import type { MetadataRoute } from 'next'
 
+// AI search and assistants, named so the policy reads as deliberate (the
+// devalok.in robots.txt pattern).
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'Amazonbot',
+  'FacebookBot',
+  'meta-externalagent',
+  'CCBot',
+  'Bytespider',
+]
+
 /**
  * robots.txt. Next 15 routes `/robots.txt` to this export at build time.
  *
@@ -12,6 +32,13 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
+        allow: '/',
+        disallow: ['/api/'],
+      },
+      // A crawler that matches a named group ignores the `*` group entirely,
+      // so this group repeats its disallow.
+      {
+        userAgent: AI_CRAWLERS,
         allow: '/',
         disallow: ['/api/'],
       },

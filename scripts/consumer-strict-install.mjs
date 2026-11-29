@@ -74,22 +74,10 @@ const fail = (m, extra) => {
  * forces the waiver to be deleted the moment upstream ships a fix, instead of
  * quietly widening the hole forever.
  */
-const UPSTREAM_DTS_ALLOWLIST = [
-  {
-    id: 'TIPTAP-REACT-EDITOR-NAMESPACE',
-    reason:
-      "@tiptap/react >=3.30.3 emits `index_d_exports.Editor` in its bundled .d.ts, but " +
-      'that namespace only re-exports the React-side symbols — `Editor` lives in ' +
-      '@tiptap/core. Clean in 3.28.0–3.30.2, broken in 3.30.3–3.30.5 (verified by ' +
-      'unpacking each). Types-only: the runtime is unaffected, and consumers on the ' +
-      'create-next-app default of skipLibCheck:true never see it.',
-    match: (line) =>
-      line.includes('@tiptap/react') &&
-      line.includes('error TS2694') &&
-      line.includes('index_d_exports') &&
-      line.includes("'Editor'"),
-  },
-]
+// Empty since 2026-11-29: TIPTAP-REACT-EDITOR-NAMESPACE (@tiptap/react 3.30.3–3.30.5
+// emitting `index_d_exports.Editor`) stopped matching once the installed @tiptap/react
+// moved past the broken range; this gate failed the 0.61.0 release run until it went.
+const UPSTREAM_DTS_ALLOWLIST = []
 
 function run(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {

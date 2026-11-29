@@ -48,6 +48,15 @@ jobs:
       # Deliberately NOT setting TURBO_API / TURBO_TOKEN. The remote cache was
       # self-hosted at turbo-ss.devalok.dev on Railway and that service was
       # deleted on 2026-11-19 — the host no longer resolves.
+      # PostHog for the marketing site (apps/site/components/posthog-provider.tsx).
+      # NEXT_PUBLIC_* is inlined at BUILD time, and the provider is inert without
+      # it. It used to live in the Railway service env and did not move with the
+      # Workers migration, so the live site sent nothing from about 2026-10-23
+      # (PostHog project 216947, last $pageview that day). Restored 2026-11-29.
+      # This is the project's public ingest key (phc_, write-only), the same
+      # class as a GA measurement ID: it ships in every page's JS anyway, so it
+      # lives here in the open, not in a secret nobody can see.
+      NEXT_PUBLIC_POSTHOG_KEY: 'phc_kD5siE5Qs3ALmAce5kvbT8oxvYV2GnPvm8wFmdHWKRB6'
 
     steps:
       - name: Checkout

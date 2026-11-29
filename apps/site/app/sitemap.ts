@@ -7,11 +7,14 @@ import { CLOSES_AT, isOpen } from '@/lib/buildathon'
 const SITE_URL = 'https://shilp-sutra.devalok.in'
 
 /**
- * One entry below depends on the buildathon deadline, so this route revalidates
- * for the same reason /buildathon does. Literal, not an imported constant —
- * Next rejects an identifier here. See the HARD RULE in lib/buildathon.ts.
+ * Built once, at deploy. This route used to revalidate every 900s for the
+ * buildathon deadline, but that passed on 2026-08-04, so isOpen() is false at
+ * every build from now on and freezing it is correct. Revalidating was also
+ * unsafe on Workers: getRegistry() reads the docs from disk, the Worker has no
+ * filesystem, and its catch turns that into an EMPTY component list, which a
+ * background regeneration would then cache as the live sitemap (2026-11-29).
  */
-export const revalidate = 900
+export const dynamic = 'force-static'
 
 /**
  * Auto-generated sitemap. Lists every static route the site renders, plus

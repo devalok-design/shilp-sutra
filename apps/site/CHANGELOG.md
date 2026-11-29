@@ -1,5 +1,12 @@
 # site
 
+## 0.0.32
+
+### Patch Changes
+
+- Updated dependencies [[`f5ef44f`](https://github.com/devalok-design/shilp-sutra/commit/f5ef44ffe67f5ec69d21ca5392292ff219356fa7)]:
+  - @devalok/shilp-sutra@0.61.1
+
 ## 0.0.31
 
 ### Patch Changes

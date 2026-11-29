@@ -74,10 +74,26 @@ const fail = (m, extra) => {
  * forces the waiver to be deleted the moment upstream ships a fix, instead of
  * quietly widening the hole forever.
  */
-// Empty since 2026-11-29: TIPTAP-REACT-EDITOR-NAMESPACE (@tiptap/react 3.30.3–3.30.5
-// emitting `index_d_exports.Editor`) stopped matching once the installed @tiptap/react
-// moved past the broken range; this gate failed the 0.61.0 release run until it went.
-const UPSTREAM_DTS_ALLOWLIST = []
+// TIPTAP-REACT-EDITOR-NAMESPACE (@tiptap/react 3.30.3–3.30.5 emitting
+// `index_d_exports.Editor`) was removed 2026-11-29: it stopped matching once the
+// installed @tiptap/react moved past the broken range.
+const UPSTREAM_DTS_ALLOWLIST = [
+  {
+    id: 'FRAMER-MOTION-MOTIONSTYLE-REACT-19.3',
+    reason:
+      'framer-motion 12.43.0 declares `interface MotionStyle` extending both ' +
+      'MakeMotionHelper<Omit<CSSProperties, …>> and MakeMotionHelper<SVGPathProperties>; ' +
+      'with @types/react 19.3.x (released 2026-11-24/25) the two disagree and TS2320 ' +
+      'fires inside framer-motion/dist/index.d.ts. 0.60.0 passed this gate before ' +
+      '@types/react 19.3 existed. Types-only, upstream, and invisible to consumers on ' +
+      'the create-next-app default of skipLibCheck:true. First seen in release run ' +
+      '46287434783.',
+    match: (line) =>
+      line.includes('framer-motion') &&
+      line.includes('error TS2320') &&
+      line.includes("'MotionStyle'"),
+  },
+]
 
 function run(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {

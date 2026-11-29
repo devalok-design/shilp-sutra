@@ -683,6 +683,16 @@
       "import": "./dist/composed/date-picker/index.js",
       "default": "./dist/composed/date-picker/index.js"
     },
+    "./composed/consent": {
+      "types": "./dist/composed/consent/index.d.ts",
+      "import": "./dist/composed/consent/index.js",
+      "default": "./dist/composed/consent/index.js"
+    },
+    "./composed/consent/engine": {
+      "types": "./dist/composed/consent/engine.d.ts",
+      "import": "./dist/composed/consent/engine.js",
+      "default": "./dist/composed/consent/engine.js"
+    },
     "./shell": {
       "types": "./dist/shell/index.d.ts",
       "import": "./dist/shell/index.js",

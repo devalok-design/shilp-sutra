@@ -71,6 +71,8 @@ const explicitEntries: Record<string, string> = {
   'ui/lib/motion': resolve(__dirname, 'src/ui/lib/motion.ts'),
   'ui/lib/date-utils': resolve(__dirname, 'src/ui/lib/date-utils.ts'),
   'composed/date-picker/index': resolve(__dirname, 'src/composed/date-picker/index.ts'),
+  'composed/consent/index': resolve(__dirname, 'src/composed/consent/index.ts'),
+  'composed/consent/engine': resolve(__dirname, 'src/composed/consent/engine.ts'),
   'composed/lib/string-utils': resolve(__dirname, 'src/composed/lib/string-utils.ts'),
   'motion/index': resolve(__dirname, 'src/motion/index.ts'),
   'motion/primitives-index': resolve(__dirname, 'src/motion/primitives-index.ts'),
@@ -94,7 +96,7 @@ export default defineConfig({
     dts({
       outDir: 'dist',
       include: ['src/**/*.ts', 'src/**/*.tsx'],
-      exclude: ['src/**/*.stories.tsx', 'src/**/*.test.tsx', 'src/**/*.test.ts', 'src/**/*.mdx', 'src/test-setup.ts', 'src/tokens/**/*.tsx'],
+      exclude: ['src/**/*.stories.tsx', 'src/**/*.test.tsx', 'src/**/*.test.ts', 'src/**/__tests__/**', 'src/**/*.mdx', 'src/test-setup.ts', 'src/tokens/**/*.tsx'],
     }),
   ],
   resolve: {

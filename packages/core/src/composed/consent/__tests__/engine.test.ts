@@ -236,17 +236,9 @@ describe('withdrawal', () => {
   function withdrawn() {
     const fake = createFakeEnvironment({
       hostname: 'www.shilp-sutra.devalok.in',
-      cookies: [
-        { name: '_ga', value: 'GA1', domain: '.devalok.in' },
-        { name: '_ga_X1', value: 'GS1', domain: null },
-        { name: '_fuid', value: 'f' },
-        { name: 'theme', value: 'dark' },
-      ],
+      cookies: [{ name: 'theme', value: 'dark' }],
     })
-    fake.localStorage.setItem('ph_phc_x_posthog', '{}')
-    fake.localStorage.setItem('_fai_1', 'x')
     fake.localStorage.setItem('keep', 'me')
-    fake.sessionStorage.setItem('ph_phc_x_window_id', 'w')
     const withdraw = vi.fn()
     const loader = spyLoader({ withdraw, forget: { analytics: /^(_ga|ph_)/ } })
     const engine = createConsentEngine({
@@ -257,6 +249,15 @@ describe('withdrawal', () => {
     })
     engine.start()
     engine.acceptAll()
+    // What the vendors write once allowed. Planted after consent: before it,
+    // the load-time sweep would (rightly) have removed them.
+    const d = fake.env.document
+    d.cookie = '_ga=GA1; Path=/; Domain=.devalok.in'
+    d.cookie = '_ga_X1=GS1; Path=/'
+    d.cookie = '_fuid=f; Path=/'
+    fake.localStorage.setItem('ph_phc_x_posthog', '{}')
+    fake.localStorage.setItem('_fai_1', 'x')
+    fake.sessionStorage.setItem('ph_phc_x_window_id', 'w')
     return { fake, engine, loader, withdraw }
   }
 
@@ -507,5 +508,95 @@ describe('built-in loaders', () => {
       expect(fake.localStorage.data.size).toBe(0)
       expect(fake.reload).toHaveBeenCalled()
     })
+
+    it('leaves no PostHog keys even when opt-out writes them back during withdraw()', async () => {
+      const fake = createFakeEnvironment({ hostname: 'shilp-sutra.devalok.in' })
+      // A client whose opt-out persists, exactly as posthog-js does.
+      const ph = {
+        ...client(),
+        opt_in_capturing: vi.fn(() => {
+          fake.env.document.cookie = 'ph_phc_x_posthog={"distinct_id":"1"}; Path=/; Domain=.devalok.in'
+          fake.localStorage.setItem('ph_phc_x_posthog', '{}')
+          fake.localStorage.setItem('session_registered_properties', '{}')
+          fake.sessionStorage.setItem('ph_phc_x_window_id', 'w')
+        }),
+        opt_out_capturing: vi.fn(() => {
+          fake.env.document.cookie = 'ph_phc_x_posthog={"distinct_id":"1"}; Path=/; Domain=.devalok.in'
+          fake.env.document.cookie = '__ph_opt_in_out_phc_x=0; Path=/'
+          fake.localStorage.setItem('__ph_opt_in_out_phc_x', '0')
+          fake.localStorage.setItem('session_registered_properties', '{}')
+          fake.localStorage.setItem('ph_phc_x_posthog', '{}')
+        }),
+      }
+      fake.localStorage.setItem('unrelated', 'keep')
+      const engine = createConsentEngine({
+        environment: fake.environment,
+        loaders: [posthogLoader({ apiKey: 'phc_x', client: () => ph })],
+      })
+      engine.start()
+      engine.acceptAll()
+      await vi.waitFor(() => expect(ph.opt_in_capturing).toHaveBeenCalled())
+      expect(engine.save({ analytics: false, marketing: false })).toEqual({ reloading: true })
+      // withdraw() ran before the sweep, and nothing it wrote survived.
+      expect(ph.opt_out_capturing.mock.invocationCallOrder[0]).toBeLessThan(fake.reload.mock.invocationCallOrder[0])
+      expect([...fake.jar.keys()].filter((k) => /ph_/i.test(k))).toEqual([])
+      expect([...fake.localStorage.data.keys()]).toEqual(['unrelated'])
+      expect(fake.sessionStorage.data.size).toBe(0)
+    })
+  })
+})
+
+describe('load-time sweep', () => {
+  function stale(cookie?: string) {
+    const fake = createFakeEnvironment({
+      hostname: 'shilp-sutra.devalok.in',
+      cookies: [
+        ...(cookie ? [{ name: 'dv_consent', value: cookie }] : []),
+        { name: 'ph_phc_x_posthog', value: '{}', domain: '.devalok.in' },
+        { name: '__ph_opt_in_out_phc_x', value: '0' },
+        { name: 'theme', value: 'dark' },
+      ],
+    })
+    fake.localStorage.setItem('__ph_opt_in_out_phc_x', '0')
+    fake.localStorage.setItem('session_registered_properties', '{}')
+    fake.localStorage.setItem('ph_phc_x_posthog', '{}')
+    fake.localStorage.setItem('unrelated', 'keep')
+    fake.sessionStorage.setItem('ph_phc_x_window_id', 'w')
+    const ph = { init: vi.fn(), opt_in_capturing: vi.fn(), opt_out_capturing: vi.fn() }
+    const engine = createConsentEngine({
+      environment: fake.environment,
+      loaders: [posthogLoader({ apiKey: 'phc_x', client: () => ph })],
+    })
+    engine.start()
+    return { fake, ph }
+  }
+
+  const leftovers = (fake: ReturnType<typeof createFakeEnvironment>) => ({
+    cookies: [...fake.jar.keys()].filter((k) => /ph_/i.test(k)),
+    local: [...fake.localStorage.data.keys()],
+    session: [...fake.sessionStorage.data.keys()],
+  })
+
+  it('removes stale PostHog keys when Analytics was refused', () => {
+    const { fake, ph } = stale('1.a0.m0.5')
+    expect(leftovers(fake)).toEqual({ cookies: [], local: ['unrelated'], session: [] })
+    expect(fake.jar.has('theme|')).toBe(true)
+    expect(ph.init).not.toHaveBeenCalled()
+  })
+
+  it('removes them when no choice is stored yet', () => {
+    const { fake } = stale()
+    expect(leftovers(fake)).toEqual({ cookies: [], local: ['unrelated'], session: [] })
+  })
+
+  it('removes them when the stored choice is an old version', () => {
+    const { fake } = stale('0.a1.m1.5')
+    expect(leftovers(fake)).toEqual({ cookies: [], local: ['unrelated'], session: [] })
+  })
+
+  it('keeps them when Analytics is granted', () => {
+    const { fake } = stale('1.a1.m0.5')
+    expect(leftovers(fake).cookies).toEqual(['ph_phc_x_posthog|.devalok.in', '__ph_opt_in_out_phc_x|'])
+    expect(fake.localStorage.data.size).toBe(4)
   })
 })

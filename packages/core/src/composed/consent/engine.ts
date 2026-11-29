@@ -429,10 +429,15 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
     if (googleConsentMode) gtag('consent', 'default', consentModeState(NONE))
     const record = parseConsentCookie(env.document.cookie, { version, cookieName })
     if (!record) {
+      // No choice yet means every category is denied: sweep them all.
+      forget(NONE)
       setState({ status: 'undecided', choice: NONE, record: null })
       return state
     }
     const choice = normalise(record)
+    // Sweep every denied category on each load, so keys a vendor wrote back
+    // after a withdrawal (or that an older version of this engine left) go.
+    forget(choice)
     if (choice.analytics || choice.marketing) signal(choice)
     runLoaders(choice)
     setState({ status: 'decided', choice, record })
@@ -443,7 +448,6 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
     const e = requireEnv()
     const choice = normalise(input)
     write(choice)
-    forget(choice)
 
     const mustReload = [...loaded].some(([id, was]) => {
       const loader = loaders.find((l) => l.id === id)!
@@ -455,6 +459,9 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
 
     if (mustReload) {
       if (googleConsentMode) gtag('consent', 'update', consentModeState(choice))
+      // Stop the vendors FIRST, then clear. A vendor's own opt-out writes keys
+      // (PostHog: __ph_opt_in_out_*, its ph_*_posthog cookie), so clearing
+      // before withdraw() left those behind after the reload.
       for (const [id] of loaded) {
         const loader = loaders.find((l) => l.id === id)!
         try {
@@ -463,11 +470,13 @@ export function createConsentEngine(options: ConsentEngineOptions = {}): Consent
           onLoaderError(err, loader)
         }
       }
+      forget(choice)
       setState({ status: 'decided', choice, record, preferencesOpen: false })
       e.reload()
       return { reloading: true }
     }
 
+    forget(choice)
     signal(choice)
     runLoaders(choice)
     setState({ status: 'decided', choice, record, preferencesOpen: false })

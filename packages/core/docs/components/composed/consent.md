@@ -107,7 +107,8 @@ if (choice.analytics) { /* … */ }
 - **Only the categories the site uses.** A category no loader collects under (and not declared in `categories`) has no row and no switch, and is never granted — Accept all included, and a stored grant for it is ignored.
 - **Consent Mode v2:** defaults are pushed as denied in `start()`, before any loader. analytics_storage follows Analytics; ad_storage, ad_user_data and ad_personalization follow Marketing. A `dv_consent` dataLayer event carries `dv_analytics` / `dv_marketing` after each update (same as devalok.in, for GTM triggers).
 - **Loaders never run before consent.** Each runs at most once per page, when its `when()` holds (default: all its `categories` granted). Custom loaders: `{ id, categories, when?, load(ctx), withdraw?(ctx), forget? }`; `ctx` gives `injectScript(src)` and `gtag(...)`.
-- **Withdrawal reloads.** Taking back a category a loaded vendor uses deletes that category's cookies (on the host and every parent domain) and its localStorage / sessionStorage keys, calls the loader's `withdraw()` (PostHog: stop recording, opt out), then reloads — a loaded script cannot be unloaded.
+- **Withdrawal reloads.** Taking back a category a loaded vendor uses first calls the loader's `withdraw()` (PostHog: stop recording, opt out), THEN deletes that category's cookies (on the host and every parent domain) and its localStorage / sessionStorage keys, then reloads — a loaded script cannot be unloaded. Clearing comes last because an opt-out writes keys of its own.
+- **Load-time sweep.** Every page load clears the declared keys of each category that is denied or not yet chosen, so leftovers from a withdrawal or an older version do not persist. Declare a custom vendor's keys in its loader's `forget` (or `options.forget`) and they are swept the same way.
 - **Small screens:** the banner is a fixed card across the bottom; an in-flow spacer of its height is rendered at the end of the provider's children so the page end can always scroll clear of it. It never takes focus and is not modal.
 - **Accessibility:** banner is a labelled `region`; dialog traps focus, closes on Escape without saving and returns focus; each Switch is labelled by its category and described by its summary; saved choices are announced in a polite live region.
 
@@ -121,5 +122,8 @@ if (choice.analytics) { /* … */ }
 - posthog-js is NOT a dependency of Shilp Sutra; the site installs it and passes `client`.
 
 ## Changes
+### v0.61.1
+- **Fixed** PostHog's `ph_*_posthog` cookie and `__ph_opt_in_out_*` / `session_registered_properties` storage keys survived a withdrawal: `withdraw()` now runs before the clear, every load sweeps denied categories, and `posthogLoader` declares all of PostHog's keys.
+
 ### v0.61.0
 - **Added** Initial release: `createConsentEngine`, `gtmLoader`, `gtagLoader`, `posthogLoader`, `ConsentProvider`, `ConsentBanner`, `ConsentPreferences`, `useConsent`, `useConsentPreferences`, `openConsentPreferences`

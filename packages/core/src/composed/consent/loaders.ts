@@ -12,8 +12,12 @@ import type { ConsentChoice, ConsentLoader } from './engine'
 const GOOGLE_ANALYTICS_COOKIES = /^(_ga|_gid|_gat)/i
 /** Google Ads conversion linker. */
 const GOOGLE_ADS_COOKIES = /^(_gcl)/i
-/** PostHog's cookie, localStorage and sessionStorage keys (`ph_<token>_posthog`, `__ph_opt_in_out_<token>`, …). */
-const POSTHOG_KEYS = /^(ph_|__ph)/i
+/**
+ * Every cookie, localStorage and sessionStorage key PostHog writes:
+ * `ph_<token>_posthog` (cookie and storage), `__ph_opt_in_out_<token>` (written
+ * by opt-out itself) and the unprefixed `session_registered_properties`.
+ */
+const POSTHOG_STORAGE_KEYS = /^(ph_|__ph_|session_registered_properties)/i
 
 // ── Google Tag Manager ──────────────────────────────────────────────────────
 
@@ -163,6 +167,6 @@ export function posthogLoader({
       instance.stopSessionRecording?.()
       instance.opt_out_capturing()
     },
-    forget: { analytics: POSTHOG_KEYS },
+    forget: { analytics: POSTHOG_STORAGE_KEYS },
   }
 }

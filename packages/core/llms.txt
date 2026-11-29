@@ -123,6 +123,7 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 - [bulk-action-bar](docs/components/composed/bulk-action-bar.md): Floating selection toolbar for bulk actions — re-exported from `ui/bulk-action-bar`
 - [command-palette](docs/components/composed/command-palette.md)
 - [confirm-dialog](docs/components/composed/confirm-dialog.md)
+- [consent](docs/components/composed/consent.md): Cookie consent: headless engine, GTM/gtag/PostHog loaders, banner + preferences dialog
 - [content-card](docs/components/composed/content-card.md): **DEPRECATED (v0.44.0)** — will be removed in the next major
 - [date-picker](docs/components/composed/date-picker.md)
 - [deadline-indicator](docs/components/composed/deadline-indicator.md)

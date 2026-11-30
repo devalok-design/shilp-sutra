@@ -16,9 +16,9 @@ const AI_CRAWLERS = [
   'Amazonbot',
   'FacebookBot',
   'meta-externalagent',
-  'CCBot',
-  'Bytespider',
 ]
+
+const BLOCKED_CRAWLERS = ['CCBot', 'Bytespider']
 
 /**
  * robots.txt. Next 15 routes `/robots.txt` to this export at build time.
@@ -41,6 +41,11 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: AI_CRAWLERS,
         allow: '/',
         disallow: ['/api/'],
+      },
+      // Bulk-scraping crawlers that feed training sets, not answers: refused.
+      {
+        userAgent: BLOCKED_CRAWLERS,
+        disallow: '/',
       },
     ],
     sitemap: 'https://shilp-sutra.devalok.in/sitemap.xml',

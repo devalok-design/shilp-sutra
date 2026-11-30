@@ -5,6 +5,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Button } from '../ui/button'
 import {
   type ConsentEnvironment,
+  ConsentPreferences,
   ConsentProvider,
   DEVALOK_IN_CATEGORY_COPY,
   openConsentPreferences,

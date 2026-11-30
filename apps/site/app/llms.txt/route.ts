@@ -37,6 +37,8 @@ export async function GET() {
   const lines = [
     '# shilp-sutra',
     '',
+    '<!-- Descriptions in this file are placeholders, copied from text the site already publishes. Arundhati (Devalok copy) will rewrite them; do not treat them as final copy. -->',
+    '',
     `> ${SITE_DESCRIPTION}`,
     '',
     '## For AI agents',

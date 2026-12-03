@@ -54,7 +54,7 @@ export async function GET() {
     ...docs,
     '',
     '## Components',
-    `- [Components](${SITE_URL}/components): 125 accessible React components from shilp-sutra. UI primitives, composed patterns, app shell. Builder-ready, brand-aware, RSC-safe per import.`,
+    `- [Components](${SITE_URL}/components): ${components.length} accessible React components from shilp-sutra. UI primitives, composed patterns, app shell. Builder-ready, brand-aware, RSC-safe per import.`,
     ...components.map((c) => `- [${c.name}](${SITE_URL}/components/${c.slug}): \`${c.importPath}\``),
     '',
     '## Blocks',

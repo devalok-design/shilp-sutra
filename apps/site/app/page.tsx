@@ -3,11 +3,39 @@ import { Hero } from '@/components/hero'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import type { Metadata } from 'next'
+import { SHILP_SUTRA_VERSION } from '@/lib/version'
 
 // The home page's own canonical. The root layout no longer sets one, because
 // Next inherited it into every route (see app/layout.tsx).
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
+}
+
+// What the project IS, for search engines and answer engines (SEO estate audit
+// 2026-12-03: no JSON-LD anywhere on the site). Every value is a fact already
+// published elsewhere: the description is packages/core/package.json's, the
+// repository is the one package.json names, the publisher is devalok.in's own
+// Organization @id so the two sites resolve to one entity.
+const SOURCE_CODE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  '@id': 'https://shilp-sutra.devalok.in/#source',
+  name: 'shilp-sutra',
+  description:
+    'Devalok Design System — accessible React components, OKLCH design tokens, and Tailwind 4 CSS-first setup. Ships with AI-agent setup recipes.',
+  url: 'https://shilp-sutra.devalok.in/',
+  codeRepository: 'https://github.com/devalok-design/shilp-sutra',
+  programmingLanguage: 'TypeScript',
+  runtimePlatform: 'React',
+  license: 'https://opensource.org/licenses/MIT',
+  version: SHILP_SUTRA_VERSION,
+  sameAs: ['https://www.npmjs.com/package/@devalok/shilp-sutra'],
+  publisher: {
+    '@type': 'Organization',
+    '@id': 'https://devalok.in/#organization',
+    name: 'Devalok',
+    url: 'https://devalok.in',
+  },
 }
 
 /**
@@ -30,6 +58,11 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        // `<` escaped so no string value can close the script element.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(SOURCE_CODE_LD).replace(/</g, '\\u003c') }}
+      />
       <SiteHeader />
       <main id="main" className="flex-1">
         <Hero />

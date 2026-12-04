@@ -75,7 +75,7 @@ The whole Sidebar ecosystem is driven by `SidebarContext` — the Provider owns 
 
 **Who reads the context:**
 - `Sidebar` — applies collapsed / expanded / off-canvas styles based on `state`
-- `SidebarTrigger` — calls `toggleSidebar()` on click; reflects aria-expanded
+- `SidebarTrigger` — calls `toggleSidebar()` on click; sets `aria-expanded` (the mobile sheet on mobile, the panel on desktop), `aria-controls` (the sidebar panel's id, from `sidebarId` in context) and `aria-keyshortcuts="Control+B Meta+B"`. Name defaults to "Toggle Sidebar" — pass `aria-label` to change it, and `aria-keyshortcuts` to change the hint
 - `SidebarMenuButton` — uses `state === 'collapsed'` to show its `tooltip` (hidden label appears only when sidebar is icon-width)
 - `SidebarInset` — main content area adjusts its left offset based on sidebar width + state
 - `SidebarRail` — invisible hit target on the outer edge for click-to-toggle

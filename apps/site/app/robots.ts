@@ -16,9 +16,10 @@ const AI_CRAWLERS = [
   'Amazonbot',
   'FacebookBot',
   'meta-externalagent',
+  'CCBot', // allowed again (Founder 2026-12-06)
 ]
 
-const BLOCKED_CRAWLERS = ['CCBot', 'Bytespider']
+const BLOCKED_CRAWLERS = ['Bytespider']
 
 /**
  * robots.txt. Next 15 routes `/robots.txt` to this export at build time.

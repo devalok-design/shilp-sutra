@@ -49,6 +49,13 @@ describe('IconButton', () => {
     expect(screen.getByRole('button')).toBeInTheDocument()
   })
 
+  it('maps size xs to icon-xs (28px) and keeps the touch target', () => {
+    render(<IconButton icon={<TestIcon />} aria-label="Add" size="xs" />)
+    const button = screen.getByRole('button')
+    expect(button.className).toContain('h-ds-xs-plus')
+    expect(button.className).toContain('touch-target')
+  })
+
   it('handles click events', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()

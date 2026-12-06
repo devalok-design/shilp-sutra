@@ -217,7 +217,7 @@ function buildServer(ctx = {}) {
 
   server.tool(
     'check_slop',
-    'Pre-emit DESIGN-QUALITY gate (complements validate_snippet, which checks correctness). Paste the component source; returns anti-slop findings (gradient text, purple gradients, side-stripes, eyebrow kickers, tracked-caps overuse, hover-lift, heavy shadow, glassmorphism, missing reduced-motion/alt, raw colours), strengths detected (type ramp, tokens-not-hex, focus states, tonal surfaces), and ranked DO-guidance (hierarchy, type scale, whitespace, one accent, tonal depth, purposeful motion). Deterministic, no LLM. Fix P0/P1, keep the strengths, pull unmet guidance in. Silence a false positive with `// slop-allow: <id> <reason>`.',
+    'Pre-emit DESIGN-QUALITY gate (complements validate_snippet, which checks correctness). Paste the component source; returns anti-slop findings (gradient text, purple gradients, side-stripes, eyebrow kickers, tracked-caps overuse, hover-lift, heavy shadow, glassmorphism, missing reduced-motion/alt, raw colours), strengths detected (type ramp, tokens-not-hex, focus states, tonal surfaces), and ranked DO-guidance (hierarchy, type scale, whitespace, one accent, tonal depth, purposeful motion). Deterministic, no LLM. Fix P0/P1, keep the strengths, pull unmet guidance in. Silence a false positive with `// slop-allow: <id> <reason>` on the line or the line above (in JSX: `{/* slop-allow: <id> <reason> */}`; for a structural finding, above or inside the flagged element).',
     { code: z.string().describe('The component source you are about to write (JSX/TSX/CSS).') },
     instrument(ctx, 'check_slop', tools.checkSlop)
   )

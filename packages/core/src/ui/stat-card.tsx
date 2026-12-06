@@ -425,7 +425,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
       </>
     )
 
-    // href → wrap Card in the framework Link (Card stays the shell; hover-lift inside).
+    // href → wrap Card in the framework Link (Card stays the shell; interactive hover inside).
     if (href) {
       return (
         <MotionPreference>

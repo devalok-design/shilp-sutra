@@ -89,9 +89,9 @@ function ButtonGesturesDemo() {
 
 function InteractiveCardDemo() {
   return (
-    <Section title="Interactive Card — whileHover + whileTap springs">
+    <Section title="Interactive Card — whileTap spring">
       <p className="text-ds-sm text-surface-fg-muted">
-        Cards with <code>interactive</code> variant lift on hover and compress on tap.
+        Cards with <code>interactive</code> shift tone on hover (no movement) and compress on tap.
       </p>
       <div className="grid grid-cols-3 gap-ds-04" style={{ maxWidth: 600 }}>
         {['Analytics', 'Reports', 'Settings'].map((title) => (

@@ -56,6 +56,22 @@ export interface SearchInputProps extends Omit<React.InputHTMLAttributes<HTMLInp
 const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   ({ className, value, onClear, loading, size = 'md', placeholder, ...props }, ref) => {
     const hasValue = value !== undefined && value !== ''
+    const inputRef = React.useRef<HTMLInputElement | null>(null)
+    const mergedRef = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node
+      },
+      [ref],
+    )
+
+    // The clear button unmounts once the value is empty. Move focus back to
+    // the field so it does not fall to <body>.
+    const handleClear = () => {
+      onClear?.()
+      inputRef.current?.focus()
+    }
 
     const endContent = loading ? (
       <Spinner size="sm" />
@@ -73,7 +89,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
               type="button"
               variant="ghost"
               size="icon-xs"
-              onClick={onClear}
+              onClick={handleClear}
               aria-label="Clear search"
               title="Clear"
             >
@@ -87,7 +103,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     return (
       <MotionPreference>
         <Input
-          ref={ref}
+          ref={mergedRef}
           size={size}
           startSection={<Icon icon={IconSearch} />}
           endSection={endContent}

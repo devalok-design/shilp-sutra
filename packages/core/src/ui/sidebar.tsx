@@ -353,7 +353,9 @@ const SidebarTrigger = forwardRef<
       }}
       {...props}
     >
-      <Icon icon={IconLayoutSidebarLeftCollapse} size="sm" />
+      {/* children replace the default glyph (the spread above passes them to
+          Button, but these JSX children take precedence) */}
+      {props.children ?? <Icon icon={IconLayoutSidebarLeftCollapse} size="sm" />}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )

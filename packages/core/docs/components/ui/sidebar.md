@@ -91,6 +91,7 @@ The whole Sidebar ecosystem is driven by `SidebarContext` — the Provider owns 
 - SidebarProvider MUST wrap both Sidebar and SidebarInset
 - Use SidebarMenuButton for nav items (supports tooltip in collapsed state)
 - `tooltip` is only visible when sidebar is collapsed — providing one doesn't duplicate the visible label
+- `SidebarTrigger` renders a sidebar glyph by default; pass children (e.g. `<Icon icon={IconMenu2} />`) to draw your own instead. Its icons follow an ancestor `IconProvider`'s stroke
 - Cookie-based state persistence means the sidebar defaults to its prior state on page reload — use `defaultOpen` to override if needed
 
 ## Changes

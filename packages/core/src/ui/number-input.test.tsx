@@ -77,6 +77,30 @@ describe('NumberInput', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
+  it('clamps an increment that would step past max', async () => {
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    render(<NumberInput value={8} max={10} step={5} onValueChange={onValueChange} />)
+
+    const increase = screen.getByRole('button', { name: 'Increase value' })
+    expect(increase).toBeEnabled()
+    await user.click(increase)
+
+    expect(onValueChange).toHaveBeenCalledWith(10)
+  })
+
+  it('clamps a decrement that would step past min', async () => {
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    render(<NumberInput value={2} min={0} step={5} onValueChange={onValueChange} />)
+
+    const decrease = screen.getByRole('button', { name: 'Decrease value' })
+    expect(decrease).toBeEnabled()
+    await user.click(decrease)
+
+    expect(onValueChange).toHaveBeenCalledWith(0)
+  })
+
   it('disables increment button when value equals max', () => {
     render(<NumberInput value={10} max={10} />)
     expect(screen.getByRole('button', { name: 'Increase value' })).toBeDisabled()

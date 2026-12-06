@@ -1,5 +1,6 @@
 import { fireEvent,render, screen } from '@testing-library/react'
 import { act,renderHook } from '@testing-library/react'
+import * as React from 'react'
 import { vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -359,6 +360,37 @@ describe('TreeItem features', () => {
 // ────────────────────────────────────────────────────────────────────────────
 
 describe('TreeView keyboard navigation', () => {
+  it('keeps keyboard navigation with a callback ref and forwards the node', () => {
+    const refFn = vi.fn()
+    const { container } = render(
+      <TreeView ref={refFn}>
+        <TreeItem itemId="1" label="Documents" />
+        <TreeItem itemId="2" label="Photos" />
+      </TreeView>,
+    )
+    const tree = container.querySelector('[role="tree"]')!
+    expect(refFn).toHaveBeenCalledWith(tree)
+    const firstRow = container.querySelector('[data-tree-item="1"]') as HTMLElement
+    firstRow.focus()
+    fireEvent.keyDown(tree, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(container.querySelector('[data-tree-item="2"]'))
+  })
+
+  it('keeps keyboard navigation with an object ref and forwards the node', () => {
+    const ref = React.createRef<HTMLUListElement>()
+    const { container } = render(
+      <TreeView ref={ref}>
+        <TreeItem itemId="1" label="Documents" />
+        <TreeItem itemId="2" label="Photos" />
+      </TreeView>,
+    )
+    const tree = container.querySelector('[role="tree"]')!
+    expect(ref.current).toBe(tree)
+    ;(container.querySelector('[data-tree-item="1"]') as HTMLElement).focus()
+    fireEvent.keyDown(tree, { key: 'End' })
+    expect(document.activeElement).toBe(container.querySelector('[data-tree-item="2"]'))
+  })
+
   it('ArrowDown moves focus to next visible item', () => {
     const { container } = render(
       <TreeView defaultExpanded={['1']}>

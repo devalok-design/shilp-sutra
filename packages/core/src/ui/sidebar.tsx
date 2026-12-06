@@ -13,6 +13,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -49,6 +50,8 @@ type SidebarContext = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  /** DOM id of the sidebar panel — `SidebarTrigger` points `aria-controls` at it. */
+  sidebarId: string
 }
 
 const SidebarContext = createContext<SidebarContext | null>(null)
@@ -83,6 +86,7 @@ const SidebarProvider = forwardRef<
     ref,
   ) => {
     const isMobile = useIsMobile()
+    const sidebarId = useId()
     const [openMobile, setOpenMobile] = useState(false)
     const [_open, _setOpen] = useState(defaultOpen)
     const open = openProp ?? _open
@@ -131,6 +135,7 @@ const SidebarProvider = forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        sidebarId,
       }),
       [
         state,
@@ -140,6 +145,7 @@ const SidebarProvider = forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        sidebarId,
       ],
     )
 
@@ -243,11 +249,12 @@ const Sidebar = forwardRef<
     },
     ref,
   ) => {
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const { isMobile, state, openMobile, setOpenMobile, sidebarId } = useSidebar()
 
     if (collapsible === 'none') {
       return (
         <aside
+          id={sidebarId}
           aria-label="Sidebar"
           className={cn(
             'flex h-full w-(--sidebar-width) flex-col bg-surface-base text-surface-fg',
@@ -277,7 +284,7 @@ const Sidebar = forwardRef<
             responsive={false}
           >
             <SidebarSwipeWrapper side={side} onClose={() => setOpenMobile(false)}>
-              <aside aria-label="Sidebar" className="flex h-full w-full flex-col">{children}</aside>
+              <aside id={sidebarId} aria-label="Sidebar" className="flex h-full w-full flex-col">{children}</aside>
             </SidebarSwipeWrapper>
           </SheetContent>
         </Sheet>
@@ -321,6 +328,7 @@ const Sidebar = forwardRef<
           {...props}
         >
           <aside
+            id={sidebarId}
             aria-label="Sidebar"
             data-sidebar="sidebar"
             className="flex h-full w-full flex-col bg-surface-base group-data-[variant=floating]:rounded-surface group-data-[variant=floating]:shadow-raised"
@@ -334,11 +342,20 @@ const Sidebar = forwardRef<
 )
 Sidebar.displayName = 'Sidebar'
 
+/**
+ * Button that toggles the sidebar. Exposes its state to assistive technology:
+ * `aria-expanded` follows the sidebar (the mobile sheet on mobile, the panel on
+ * desktop), `aria-controls` points at the sidebar panel, and `aria-keyshortcuts`
+ * announces the built-in Cmd/Ctrl+B shortcut.
+ *
+ * The accessible name defaults to "Toggle Sidebar"; pass `aria-label` to change
+ * it (e.g. a localised label). Pass `aria-keyshortcuts` to override the hint.
+ */
 const SidebarTrigger = forwardRef<
   ElementRef<typeof Button>,
   ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, isMobile, open, openMobile, sidebarId } = useSidebar()
 
   return (
     <Button
@@ -347,6 +364,9 @@ const SidebarTrigger = forwardRef<
       variant="ghost"
       size="icon-md"
       className={cn('h-ds-xs-plus w-ds-xs-plus', className)}
+      aria-expanded={isMobile ? openMobile : open}
+      aria-controls={sidebarId}
+      aria-keyshortcuts="Control+B Meta+B"
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()

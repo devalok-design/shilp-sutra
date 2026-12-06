@@ -9,12 +9,13 @@ import { cn } from './lib/utils'
 
 /** Map friendly sizes to icon-* sizes for the underlying Button */
 const sizeMap = {
+  xs: 'icon-xs',
   sm: 'icon-sm',
   md: 'icon-md',
   lg: 'icon-lg',
 } as const
 
-type IconButtonSize = 'sm' | 'md' | 'lg'
+type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
 /**
  * Props for IconButton — a square or circular icon-only button built on top of `<Button>`,
@@ -25,7 +26,7 @@ type IconButtonSize = 'sm' | 'md' | 'lg'
  *
  * **Shape:** `'square'` (default, rounded corners) | `'circle'` (fully round, great for avatar-adjacent actions)
  *
- * **Size:** `'sm'` | `'md'` (default) | `'lg'` — maps to `icon-sm/md/lg` sizes internally.
+ * **Size:** `'xs'` | `'sm'` | `'md'` (default) | `'lg'` — maps to `icon-xs/sm/md/lg` sizes internally.
  *
  * **All `Button` axes** flow through: variants `solid` | `soft` | `outline` | `ghost` | `link`,
  * colors `accent` | `error` | `success` | `warning` | `info` | `neutral` (see `Button`).
@@ -71,11 +72,11 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
       <Button
         ref={ref}
         size={sizeMap[size]}
-        // sm (32px) / md (40px) are below the 44px touch target — expand the press
-        // region with an invisible ::before (visual size unchanged). lg is 48px.
+        // xs (28px) / sm (32px) / md (40px) are below the 44px touch target — expand
+        // the press region with an invisible ::before (visual size unchanged). lg is 48px.
         className={cn(
           shape === 'circle' && 'rounded-pill',
-          (size === 'sm' || size === 'md') && 'touch-target',
+          size !== 'lg' && 'touch-target',
           className,
         )}
         loading={loading}

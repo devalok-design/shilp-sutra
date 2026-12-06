@@ -161,6 +161,47 @@ describe('Combobox', () => {
     expect(onValueChange).toHaveBeenCalledWith('banana')
   })
 
+  it('selects the single remaining match on Enter without arrowing to it', async () => {
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    render(<Combobox options={fruits} onValueChange={onValueChange} />)
+
+    await user.click(screen.getByRole('combobox'))
+    await user.type(screen.getByPlaceholderText('Search...'), 'cher')
+    await user.keyboard('{Enter}')
+
+    expect(onValueChange).toHaveBeenCalledWith('cherry')
+  })
+
+  it('does not select on Enter while the search still matches several options', async () => {
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    render(<Combobox options={fruits} onValueChange={onValueChange} />)
+
+    await user.click(screen.getByRole('combobox'))
+    await user.type(screen.getByPlaceholderText('Search...'), 'rr')
+    await user.keyboard('{Enter}')
+
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('does not select a disabled single match on Enter', async () => {
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <Combobox
+        options={[...fruits.slice(0, 2), { value: 'cherry', label: 'Cherry', disabled: true }]}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('combobox'))
+    await user.type(screen.getByPlaceholderText('Search...'), 'cher')
+    await user.keyboard('{Enter}')
+
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
   it('navigates options with ArrowUp', async () => {
     const onValueChange = vi.fn()
     const user = userEvent.setup()

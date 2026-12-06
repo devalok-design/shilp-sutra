@@ -30,7 +30,7 @@
 ## Composability
 - **FormField auto-consumption:** Inside `<FormField>`, inherits `aria-describedby`, `aria-invalid`, `aria-required`. `state` from FormField context drives the border color unless overridden.
 - **IconProvider cascade:** The `+` and `−` stepper icons auto-size via IconProvider per the input size (xs/sm/md/lg → xs/sm/sm/md icons).
-- **Controlled only** (design choice): no `defaultValue` — pair `value` + `onValueChange` every time. The min/max bounds disable the stepper buttons automatically when reached.
+- **Controlled only** (design choice): no `defaultValue` — pair `value` + `onValueChange` every time. The min/max bounds disable the stepper buttons automatically when reached. A step that would pass a bound lands on the bound (value 8, step 5, max 10 → 10).
 - **Label pairing:** Manual via `<Label htmlFor="x" />` + `<NumberInput id="x" />`.
 
 ## Gotchas

@@ -50,7 +50,7 @@
 - Use AlertDialog for destructive / irreversible actions; use Dialog for everything else.
 
 ## Gotchas
-- AlertDialogAction does NOT have color="error" styling — add it yourself via className or wrap a Button with `asChild`
+- AlertDialogAction does NOT have color="error" styling — add it yourself via className or wrap a Button with `asChild`. With `asChild`, Action and Cancel drop their own button classes, so the wrapped Button's `variant`, `color` and `size` apply as written
 - Do NOT add a close-on-outside-click handler — the non-dismissible behavior is the whole point
 - AlertDialogCancel receives initial focus; don't flip the convention
 

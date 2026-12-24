@@ -44,7 +44,6 @@ export async function GET() {
     '## For AI agents',
     // Titles and bodies from the resource cards on app/agents/page.tsx.
     `- [For AI editors](${SITE_URL}/agents): Claude Code, Cursor, Codex, Aider. Install the shilp-sutra Agent Skill once and the library lives inside your editor. Current shape, current props, current gotchas. Built on the agentskills.io standard.`,
-    `- [Hosted MCP](${SITE_URL}/mcp): Live Model Context Protocol server. Your agent queries the current component APIs, tokens, and upgrade guidance on demand, over MCP, with no files to sync.`,
     '- [llms.txt](https://raw.githubusercontent.com/devalok-design/shilp-sutra/main/packages/core/llms.txt): The router index. Setup playbook, peer-dep matrix, breaking changes, design rules, and pointers into per-component docs. Inject this into any chat.',
     '- [Agent Skill](https://github.com/devalok-design/shilp-sutra/tree/main/skills/shilp-sutra): Anthropic-format installable skill. Ships every setup playbook, component reference, theming guide, and troubleshoot tree.',
     '- [AGENTS.md](https://github.com/devalok-design/shilp-sutra/blob/main/AGENTS.md): Agent contract at the repo root. The rules every coding agent should follow when working on shilp-sutra or a consumer of it.',

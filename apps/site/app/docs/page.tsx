@@ -4,7 +4,6 @@ import {
   IconArrowRight,
   IconBolt,
   IconBrandReact,
-  IconCode,
   IconPalette,
   IconRocket,
   IconServer,
@@ -109,34 +108,6 @@ export default function DocsIndexPage() {
               title="Pick your stack. Ship in five minutes."
               subtitle="Framework recipes, theming, server components, and troubleshooting. The same recipes ship inside the npm package."
             />
-
-            {/* For AI editors — first-class path. The MCP serves version-exact
-                docs so agents stop guessing. */}
-            <section className="flex flex-col gap-ds-04 rounded-surface border border-accent-6 bg-accent-2 p-ds-06">
-              <div className="flex items-center gap-ds-02">
-                <IconCode size={16} className="text-accent-11" />
-                <Text variant="label-sm" className="font-semibold uppercase tracking-wide text-accent-11">
-                  For AI editors
-                </Text>
-              </div>
-              <Text variant="heading-sm" className="text-surface-fg">
-                Point your editor at the docs MCP.
-              </Text>
-              <Text variant="body-sm" className="max-w-2xl text-surface-fg-muted">
-                Cursor, Claude, Copilot, and Aider can read every component, prop, token, and setup
-                step straight from the source. Add the server once and stop pasting docs into chat.
-              </Text>
-              <code className="w-fit rounded-control bg-surface-base px-ds-03 py-ds-02 font-mono text-ds-sm text-surface-fg">
-                https://shilp-sutra.devalok.in/mcp
-              </code>
-              <Link
-                href="/agents"
-                className="inline-flex w-fit items-center gap-ds-01 text-ds-sm text-accent-11 hover:text-accent-12"
-              >
-                Full editor setup
-                <IconArrowRight size={14} />
-              </Link>
-            </section>
 
             <section className="flex flex-col gap-ds-05">
               <header className="flex flex-col gap-ds-02 max-w-3xl">

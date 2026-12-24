@@ -14,7 +14,6 @@ import { track } from '@/lib/analytics'
 const INSTALL_PROMPT = `Set up the shilp-sutra design system in this project.
 1. Install it: npm i @devalok/shilp-sutra
 2. In the global stylesheet, after \`@import "tailwindcss";\`, add: @import "@devalok/shilp-sutra/css";
-3. Use its docs MCP at https://shilp-sutra.devalok.in/mcp to look up components and tokens.
 Then build my UI with shilp-sutra components and theme everything from one accent colour.`
 
 export function CopyInstallButton() {

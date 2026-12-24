@@ -28,7 +28,6 @@ const linkGroups = [
   {
     heading: 'For AI',
     links: [
-      { label: 'Docs MCP', href: '/docs' },
       {
         label: 'AGENTS.md',
         href: 'https://github.com/devalok-design/shilp-sutra/blob/main/AGENTS.md',

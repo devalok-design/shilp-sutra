@@ -173,20 +173,6 @@ export default function BuildathonPage() {
               </ul>
             </div>
           )}
-
-          {/* Evergreen either way: check_slop is a standing part of the DS, and
-              "how considered it looks" is still one of the three criteria. */}
-          <Text
-            variant="body-md"
-            className="mt-ds-06 max-w-[42rem] text-pretty text-surface-fg-muted"
-          >
-            Judging includes how considered it looks. Before you ship any interface, run{' '}
-            <Text variant="code" as="code" className="text-surface-fg">
-              check_slop
-            </Text>{' '}
-            from our MCP over your components. It reads the design back to you and names what is
-            generic.
-          </Text>
         </section>
 
         {open ? (
@@ -273,7 +259,7 @@ export default function BuildathonPage() {
                 above, and we will write to every team that entered.
               </Text>
               <Text variant="body-lg" className="mt-ds-04 text-pretty text-surface-fg-muted">
-                Shilp Sutra itself carries on. The design system and its hosted MCP server are open
+                Shilp Sutra itself carries on. The design system is open
                 and free to use, buildathon or not.
               </Text>
               <div className="mt-ds-07 flex flex-col items-start gap-ds-03 sm:flex-row sm:items-center">

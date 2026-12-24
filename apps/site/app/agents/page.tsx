@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { IconArrowRight, IconBrandGithub, IconFileText, IconMessage, IconPlug, IconRobot, IconTerminal } from '@tabler/icons-react'
+import { IconArrowRight, IconBrandGithub, IconFileText, IconMessage, IconRobot, IconTerminal } from '@tabler/icons-react'
 import { Button } from '@devalok/shilp-sutra/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@devalok/shilp-sutra/ui/card'
 import { Text } from '@devalok/shilp-sutra/ui/text'
@@ -50,13 +50,6 @@ const resources = [
     href: 'https://github.com/devalok-design/shilp-sutra/blob/main/packages/core/llms.txt',
   },
   {
-    icon: IconPlug,
-    title: 'Hosted MCP',
-    body: 'Live Model Context Protocol server. Your agent queries the current component APIs, tokens, and upgrade guidance on demand, over MCP, with no files to sync.',
-    cmd: 'https://shilp-sutra.devalok.in/mcp',
-    href: 'https://shilp-sutra.devalok.in/mcp',
-  },
-  {
     icon: IconTerminal,
     title: 'AGENTS.md',
     body: 'Agent contract at the repo root. The rules every coding agent should follow when working on shilp-sutra or a consumer of it.',
@@ -68,8 +61,8 @@ const resources = [
 const chatSurfaces = [
   {
     name: 'claude.ai / Claude Desktop',
-    body: 'Connect the MCP directly for version-exact docs on demand, or add the chat skill.',
-    cmd: 'claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp',
+    body: 'Add the chat skill.',
+    cmd: null,
     href: 'https://github.com/devalok-design/shilp-sutra/blob/main/skills/shilp-sutra/chat-skill/SKILL.md',
   },
   {
@@ -96,7 +89,7 @@ export default function AgentsPage() {
             eyebrow="For your AI editor"
             title="Your AI editor already knows shilp-sutra."
             subtitle="One install. Every release."
-            description="We ship an installable skill, an llms.txt router, a hosted MCP server, and AGENTS.md with every release so your coding agent doesn't guess at the library. Install once, never paste docs into chat again."
+            description="We ship an installable skill, an llms.txt router, and AGENTS.md with every release so your coding agent doesn't guess at the library. Install once, never paste docs into chat again."
           />
 
           <div className="max-w-3xl rounded-control border border-accent-7 bg-accent-2 p-ds-06 mb-ds-12">
@@ -188,7 +181,7 @@ export default function AgentsPage() {
               <Text variant="body-sm" className="text-surface-fg-muted">
                 Chat assistants have no editor to load the skill, so they fall back to
                 shadcn or MUI answers that do not match this library. Give yours the
-                orientation below, then let it read the MCP for the rest.
+                orientation below.
               </Text>
             </header>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-ds-04">

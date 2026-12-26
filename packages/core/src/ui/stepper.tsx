@@ -152,6 +152,27 @@ const Step = React.forwardRef<HTMLDivElement, StepProps>(
     const state: StepState = _index < activeStep ? 'completed' : _index === activeStep ? 'active' : 'pending'
     const isClickable = state === 'completed' && !!onStepClick
 
+    // Choosing a completed step makes it the current step, which swaps its
+    // <button> for plain content. The browser drops focus to <body> when the
+    // button unmounts, so move focus to this step's (same) list item instead.
+    const stepRef = React.useRef<HTMLDivElement>(null)
+    const composedRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        stepRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
+      },
+      [ref],
+    )
+    const restoreFocusRef = React.useRef(false)
+    React.useEffect(() => {
+      if (!restoreFocusRef.current) return
+      restoreFocusRef.current = false
+      if (state !== 'active') return
+      const focused = document.activeElement
+      if (!focused || focused === document.body) stepRef.current?.focus()
+    }, [state])
+
     const stepContent = (
       <>
         <div
@@ -202,7 +223,7 @@ const Step = React.forwardRef<HTMLDivElement, StepProps>(
     if (isClickable) {
       return (
         <div
-          ref={ref}
+          ref={composedRef}
           data-step=""
           data-state={state}
           role="listitem"
@@ -216,7 +237,10 @@ const Step = React.forwardRef<HTMLDivElement, StepProps>(
             type="button"
             tabIndex={0}
             aria-label={`Go to step ${_index + 1}: ${label}`}
-            onClick={() => onStepClick(_index)}
+            onClick={() => {
+              restoreFocusRef.current = true
+              onStepClick(_index)
+            }}
             className={cn(
               'flex items-center gap-ds-03 cursor-pointer select-none',
               'rounded-control px-ds-02 py-ds-01 -mx-ds-02 -my-ds-01',
@@ -234,15 +258,20 @@ const Step = React.forwardRef<HTMLDivElement, StepProps>(
 
     return (
       <div
-        ref={ref}
+        ref={composedRef}
         data-step=""
         data-state={state}
         role="listitem"
         aria-current={state === 'active' ? 'step' : undefined}
         aria-label={`Step ${_index + 1}: ${label}, ${state === 'completed' ? 'completed' : state === 'active' ? 'current' : 'upcoming'}`}
+        // Focus target after a completed step is chosen (see restoreFocusRef);
+        // -1 keeps it out of the Tab order.
+        tabIndex={onStepClick && state === 'active' ? -1 : undefined}
         className={cn(
           'flex items-center gap-ds-03',
           orientation === 'vertical' && 'py-ds-02',
+          onStepClick && state === 'active' &&
+            'rounded-control focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-8 focus-visible:ring-offset-2',
           className,
         )}
         {...restProps}

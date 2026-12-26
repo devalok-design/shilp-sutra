@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Starts an action. Comes in several variants, sizes and colors, with icon slots and built-in loading and async feedback states.
+
 ## Props
     variant: "solid" | "soft" | "outline" | "ghost" | "link"
     color: "accent" | "error" | "success" | "warning" | "info" | "neutral"

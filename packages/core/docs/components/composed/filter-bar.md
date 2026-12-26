@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A toolbar for filtering lists: a search field, single and multiple select filters, and a control that clears them all.
+
 ## Exports
 FilterBar, FilterSelect, FilterMultiSelect
 

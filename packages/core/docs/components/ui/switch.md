@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A toggle for a setting that takes effect right away, with sizes, colors and error states.
+
 ## Props
     checked: boolean
     onCheckedChange: (checked: boolean) => void

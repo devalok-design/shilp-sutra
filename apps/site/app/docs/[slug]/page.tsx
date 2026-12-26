@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { Text } from '@devalok/shilp-sutra/ui/text'
+import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
 import { Markdown } from '@/components/markdown'
 import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getAllDocSlugs, getCategoryLabel, getDoc, getDocMeta, groupedDocs } from '@/lib/docs-registry'
+import { pageMetadata } from '@/lib/page-metadata'
 
 export async function generateStaticParams() {
   return getAllDocSlugs().map((slug) => ({ slug }))
@@ -18,7 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const meta = getDocMeta(slug)
   if (!meta) return { title: 'Not found' }
-  return { alternates: { canonical: `/docs/${slug}` }, title: meta.title, description: `${getCategoryLabel(meta.category)} guide for shilp-sutra: ${meta.title}.` }
+  return pageMetadata({
+    path: `/docs/${slug}`,
+    title: meta.title,
+    description: `${getCategoryLabel(meta.category)} guide for shilp-sutra: ${meta.title}.`,
+  })
 }
 
 export default async function DocPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -58,8 +64,14 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
             />
           </aside>
           <article className="min-w-0">
+            <Breadcrumbs
+              items={[
+                { label: 'Docs', href: '/docs' },
+                { label: doc.title, href: `/docs/${slug}` },
+              ]}
+            />
             <PageHeader eyebrow={getCategoryLabel(doc.category)} title={doc.title} />
-            <Markdown source={doc.source} />
+            <Markdown source={doc.source.replace(/^#\s+.+\n/, '')} />
 
             <nav className="mt-ds-12 pt-ds-06 border-t border-surface-border-subtle grid grid-cols-2 gap-ds-04">
               {prev ? (

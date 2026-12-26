@@ -77,7 +77,36 @@ export interface FileUploadProps
 
 const DEFAULT_MAX_SIZE = 10 * 1024 * 1024 // 10MB
 
+/** Types for files the system hands over with an empty `type`. Windows and some
+ *  Android pickers do this for HEIC photos, and others when no app claims the
+ *  extension. Only used when `file.type` is empty. */
+const TYPE_BY_EXTENSION: Record<string, string> = {
+  avif: 'image/avif',
+  bmp: 'image/bmp',
+  gif: 'image/gif',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  jpeg: 'image/jpeg',
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  svg: 'image/svg+xml',
+  tif: 'image/tiff',
+  tiff: 'image/tiff',
+  webp: 'image/webp',
+  mkv: 'video/x-matroska',
+  mov: 'video/quicktime',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  m4a: 'audio/mp4',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  csv: 'text/csv',
+  pdf: 'application/pdf',
+}
+
 function fileMatchesAccept(file: File, accept: string): boolean {
+  const extension = file.name.toLowerCase().split('.').pop() ?? ''
+  const fileType = file.type || TYPE_BY_EXTENSION[extension] || ''
   return accept
     .split(',')
     .map((t) => t.trim())
@@ -85,8 +114,8 @@ function fileMatchesAccept(file: File, accept: string): boolean {
       if (type.startsWith('.'))
         return file.name.toLowerCase().endsWith(type.toLowerCase())
       if (type.endsWith('/*'))
-        return file.type.startsWith(type.slice(0, type.indexOf('/') + 1))
-      return file.type === type
+        return fileType.startsWith(type.slice(0, type.indexOf('/') + 1))
+      return fileType === type
     })
 }
 

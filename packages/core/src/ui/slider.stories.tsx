@@ -42,6 +42,16 @@ export const Disabled: Story = {
     disabled: true,
     className: 'w-60',
   },
+  // Radix renders Root and Thumb as spans with data-disabled, so a `disabled:`
+  // variant never matches. Measure the real computed style, which jsdom cannot.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const thumb = canvas.getByRole('slider')
+    const root = thumb.closest('[data-palette]') as HTMLElement
+    await expect(root).toHaveAttribute('data-disabled')
+    await expect(Number(getComputedStyle(root).opacity)).toBeLessThan(1)
+    await expect(getComputedStyle(thumb).pointerEvents).toBe('none')
+  },
 }
 
 export const Sizes: Story = {

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A modal window over the page that traps focus and closes on Escape. Use it for a short task or a form.
+
 ## Compound Components
     Dialog (root)
       DialogTrigger

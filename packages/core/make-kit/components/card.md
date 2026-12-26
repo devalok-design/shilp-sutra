@@ -102,7 +102,7 @@ wrap the text column in `<CardSection>`, which re-establishes py + gap from the 
 
 | Prop | Type | Notes |
 |---|---|---|
-| `interactive` | `boolean` | Adds hover lift + `cursor-pointer`. Make the whole card clickable. Provide `onClick` and `aria-label`. |
+| `interactive` | `boolean` | Adds a tonal hover, press feedback + `cursor-pointer` (no hover lift). Make the whole card clickable. Provide `onClick` and `aria-label`. |
 
 ### CardAction (corner slot)
 

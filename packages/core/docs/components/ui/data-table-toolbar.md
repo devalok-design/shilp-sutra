@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+The controls above a data table: search, column visibility, row density and CSV export.
+
 ## Props
     table: Table<TData> (TanStack table instance)
     globalFilter: boolean

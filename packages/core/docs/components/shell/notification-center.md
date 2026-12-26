@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+A bell with an unread count that opens a scrolling list of notifications, with mark as read, dismiss and load more.
+
 ## Props
     notifications?: Notification[]
     unreadCount?: number (derived from notifications if not provided)

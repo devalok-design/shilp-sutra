@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A single-line text field with sizes, validation states, and start and end slots for icons, labels or buttons.
+
 ## Props
     size: "xs" | "sm" | "md" | "lg"
     state: InputState

@@ -27,7 +27,10 @@ const CollapsibleContent = React.forwardRef<
       // animationend arrives: settle once the first frame shows none running.
       if (node) {
         requestAnimationFrame(() => {
-          if (node.isConnected && node.dataset.state === 'open' && node.getAnimations().length === 0) {
+          // getAnimations is missing in jsdom and in Safari before 13.1: no
+          // way to see a running animation there, so treat it as settled.
+          const running = typeof node.getAnimations === 'function' ? node.getAnimations().length : 0
+          if (node.isConnected && node.dataset.state === 'open' && running === 0) {
             node.dataset.settled = ''
           }
         })

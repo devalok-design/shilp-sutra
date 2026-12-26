@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+The place toast messages appear. Mount it once in your root layout.
+
 ## Props
     position: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
     closeButton: boolean

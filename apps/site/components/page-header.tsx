@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 /**
  * Page header — five slots, every one optional except title. Threaded
@@ -36,7 +36,7 @@ export function PageHeader({
         <div className="text-ds-xs text-surface-fg-subtle">{eyebrow}</div>
       )}
       <h1 className="font-display text-[length:var(--typo-heading-2xl-size)] font-[number:var(--typo-heading-2xl-weight)] leading-[var(--typo-heading-2xl-leading)] tracking-[var(--typo-heading-2xl-tracking)] text-surface-fg text-balance">
-        {title}
+        {breakable(title)}
       </h1>
       {subtitle && (
         <p className="text-ds-lg text-surface-fg-muted leading-snug max-w-2xl text-balance">{subtitle}</p>
@@ -47,4 +47,15 @@ export function PageHeader({
       {meta && <div className="mt-ds-04">{meta}</div>}
     </header>
   )
+}
+
+/** Lets a long component name wrap between its words on a phone: Notification|Preferences. */
+function breakable(title: ReactNode) {
+  if (typeof title !== 'string') return title
+  return title.split(/(?<=[a-z])(?=[A-Z])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ))
 }

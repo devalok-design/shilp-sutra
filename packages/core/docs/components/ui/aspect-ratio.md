@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Keeps an image, video or embed at a fixed width-to-height ratio as its container resizes.
+
 ## Props
     ratio: number (e.g. 16/9, 4/3, 1)
 

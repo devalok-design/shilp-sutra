@@ -77,6 +77,27 @@ describe('FileUpload', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 
+  it.each([
+    ['IMG_0001.HEIC', '', 'image/*', true],
+    ['scan.pdf', '', 'application/pdf', true],
+    ['scan.pdf', '', 'image/*', false],
+    ['notes.xyz', '', 'image/*', false],
+    ['noextension', '', 'image/*', false],
+    // A type the system did give is trusted over the name.
+    ['photo.jpg', 'application/pdf', 'image/*', false],
+  ])('%s with type "%s" against accept="%s" → accepted: %s', async (name, type, accept, accepted) => {
+    const onFiles = vi.fn()
+    // applyAccept off: the drop path, where only the component checks the file.
+    const user = userEvent.setup({ applyAccept: false })
+    render(<FileUpload onFiles={onFiles} accept={accept} />)
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+
+    await user.upload(input, createFile(name, 100, type))
+
+    expect(onFiles).toHaveBeenCalledTimes(accepted ? 1 : 0)
+    expect(screen.queryAllByRole('alert')).toHaveLength(accepted ? 0 : 1)
+  })
+
   it('shows error prop text via role="alert"', () => {
     render(<FileUpload onFiles={vi.fn()} error="Upload failed" />)
     const alert = screen.getByRole('alert')

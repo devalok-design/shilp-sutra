@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A menu of actions that opens from a button, with groups, submenus, checkboxes, radio items and shortcut hints.
+
 ## Compound Components
     DropdownMenu (root)
       DropdownMenuTrigger

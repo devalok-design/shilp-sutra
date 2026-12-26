@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import * as React from 'react'
 import { describe, expect,it } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -199,6 +200,42 @@ describe('Table', () => {
       </Table>,
     )
     expect(screen.getByRole('columnheader')).toHaveClass('text-body-sm', 'font-medium', 'text-surface-fg-muted', 'py-(--table-py)')
+  })
+
+  describe('containerProps / containerRef', () => {
+    it('keeps the default scroll wrapper when neither is given', () => {
+      render(<Table><TableBody><TableRow><TableCell>A</TableCell></TableRow></TableBody></Table>)
+      const wrapper = screen.getByRole('table').parentElement!
+      expect(wrapper.tagName).toBe('DIV')
+      expect(wrapper).toHaveClass('relative', 'w-full', 'overflow-auto')
+      expect(wrapper.getAttribute('style')).toBeNull()
+    })
+
+    it('merges className and passes style and other props to the wrapper', () => {
+      render(
+        <Table
+          containerProps={{ className: 'rounded-ds-md', style: { maxHeight: 240 }, 'data-testid': 'scroller' } as React.HTMLAttributes<HTMLDivElement>}
+        >
+          <TableBody><TableRow><TableCell>A</TableCell></TableRow></TableBody>
+        </Table>,
+      )
+      const wrapper = screen.getByTestId('scroller')
+      expect(wrapper).toBe(screen.getByRole('table').parentElement)
+      expect(wrapper).toHaveClass('relative', 'w-full', 'overflow-auto', 'rounded-ds-md')
+      expect(wrapper.style.maxHeight).toBe('240px')
+    })
+
+    it('forwards containerRef to the wrapper and ref to the table', () => {
+      const containerRef = React.createRef<HTMLDivElement>()
+      const tableRef = React.createRef<HTMLTableElement>()
+      render(
+        <Table ref={tableRef} containerRef={containerRef}>
+          <TableBody><TableRow><TableCell>A</TableCell></TableRow></TableBody>
+        </Table>,
+      )
+      expect(tableRef.current).toBe(screen.getByRole('table'))
+      expect(containerRef.current).toBe(tableRef.current!.parentElement)
+    })
   })
 
   describe('numeric', () => {

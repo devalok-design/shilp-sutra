@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { describeConformance } from '../test-utils/conformance'
@@ -85,6 +86,36 @@ describe('SearchInput', () => {
     await user.click(screen.getByRole('button', { name: 'Clear search' }))
 
     expect(onClear).toHaveBeenCalledOnce()
+  })
+
+  it('moves focus back to the input after clearing from the keyboard', async () => {
+    const user = userEvent.setup()
+    function Controlled() {
+      const [value, setValue] = React.useState('query')
+      return (
+        <SearchInput
+          placeholder="Search"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onClear={() => setValue('')}
+        />
+      )
+    }
+    render(<Controlled />)
+
+    const input = screen.getByPlaceholderText('Search')
+    const clear = screen.getByRole('button', { name: 'Clear search' })
+    clear.focus()
+    await user.keyboard('{Enter}')
+
+    expect(input).toHaveValue('')
+    expect(input).toHaveFocus()
+  })
+
+  it('forwards a callback ref to the input', () => {
+    const ref = vi.fn()
+    render(<SearchInput placeholder="Search" ref={ref} />)
+    expect(ref).toHaveBeenCalledWith(screen.getByPlaceholderText('Search'))
   })
 
   it('renders disabled state', () => {

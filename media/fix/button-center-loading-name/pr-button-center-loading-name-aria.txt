@@ -1,0 +1,3 @@
+Button loading loadingPosition="center" children="Save" (Chromium, dom-accessibility-api computeAccessibleName)
+BEFORE (main, label span visibility:hidden): button "Loading..."
+AFTER  (label span opacity:0):              button "Save Loading..."

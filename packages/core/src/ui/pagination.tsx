@@ -27,7 +27,7 @@ const PaginationContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ul
     ref={ref}
-    className={cn('flex flex-row items-center gap-ds-02', className)}
+    className={cn('flex flex-row flex-wrap items-center justify-center gap-ds-02', className)}
     {...props}
   />
 ))

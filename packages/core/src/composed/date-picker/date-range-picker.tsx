@@ -140,7 +140,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     }
 
     return (
-      <div className="flex flex-row gap-ds-04">
+      <div className="flex flex-row gap-ds-04 max-sm:flex-col">
         {Array.from({ length: monthCount }, (_, i) => (
           <CalendarGrid
             key={i}
@@ -234,9 +234,14 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
         }}
       >
         {hasPresets ? (
-          <div className="flex flex-row gap-ds-04">
-            <div className="min-w-[140px] border-r border-surface-border-strong pr-ds-04">
-              <Presets presets={presets} onSelect={handlePresetSelect} />
+          <div className="flex flex-row gap-ds-04 max-sm:flex-col">
+            {/* Below sm (the phone bottom sheet) presets become a wrapping chip row above the calendar */}
+            <div className="min-w-[140px] border-r border-surface-border-strong pr-ds-04 max-sm:min-w-0 max-sm:border-r-0 max-sm:border-b max-sm:pr-0 max-sm:pb-ds-04">
+              <Presets
+                presets={presets}
+                onSelect={handlePresetSelect}
+                className="max-sm:flex-row max-sm:flex-wrap max-sm:gap-ds-02 max-sm:[&>button]:w-auto max-sm:[&>button]:rounded-pill max-sm:[&>button]:border max-sm:[&>button]:border-surface-border-strong"
+              />
             </div>
             <div>{renderView()}</div>
           </div>

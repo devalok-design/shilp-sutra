@@ -124,6 +124,8 @@ const DevadootIcon = React.memo(function DevadootIcon({
       >
         <defs>
           {/* Animated gradient — colors + rotation create the sweep */}
+          {/* Every stop needs an initial colour: without one framer loops from
+              transparent and the icon fades out. Each starts on its neighbour's. */}
           <motion.linearGradient
             id={gradientId}
             x1="0"
@@ -134,16 +136,19 @@ const DevadootIcon = React.memo(function DevadootIcon({
           >
             <motion.stop
               offset="0%"
+              initial={{ stopColor: stops.s2 }}
               animate={{ stopColor: stops.s1 }}
               transition={{ duration: state === 'processing' ? 3 : 5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
             />
             <motion.stop
               offset="50%"
+              initial={{ stopColor: stops.s1 }}
               animate={{ stopColor: stops.s2 }}
               transition={{ duration: state === 'processing' ? 3 : 5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut', delay: 0.5 }}
             />
             <motion.stop
               offset="100%"
+              initial={{ stopColor: stops.s2 }}
               animate={{ stopColor: stops.s3 }}
               transition={{ duration: state === 'processing' ? 3 : 5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut', delay: 1 }}
             />

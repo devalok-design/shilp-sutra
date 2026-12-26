@@ -27,6 +27,18 @@ A button that holds only an icon. TypeScript requires an accessible label.
 <IconButton icon={<Icon icon={IconTrash} />} variant="solid" color="error" aria-label="Delete" />
 ```
 
+## Accessibility
+- `aria-label` is required, and TypeScript reports an error without it. It is the only name the button has.
+- Enter and Space activate it.
+- `loading` sets `aria-busy` and disables the button.
+- `xs`, `sm` and `md` are smaller than 44px, so each has an invisible 44px touch area. Leave space between them so the areas don't overlap.
+
+## Do and don't
+- **Do** describe the action, and the thing it acts on when there are several: "Delete invoice 204".
+- **Do** add a Tooltip with the same words when the icon isn't widely known.
+- **Don't** describe the picture: "Trash can".
+- **Don't** use one for the main action on a page. Use Button with a label.
+
 ## Composability
 - **Built on Button internally** — inherits ALL Button features: variant, color, loading, onClickAsync, processing, ButtonGroup context consumption, asChild. Use IconButton when your button is icon-only; use Button for label-plus-icon.
 - **aria-label is TypeScript-enforced** — the library makes it impossible to forget. This is the key accessibility constraint for icon-only buttons.

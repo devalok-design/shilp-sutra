@@ -275,4 +275,88 @@ describe('Select', () => {
       expect(screen.getByRole('option', { name: 'Apple' })).toBeInTheDocument()
     })
   })
+
+  describe('chip variants', () => {
+    const STATUSES = [
+      { id: 'todo', name: 'To Do' },
+      { id: 'doing', name: 'In Progress' },
+      { id: 'review', name: 'In Review' },
+      { id: 'done', name: 'Done' },
+    ]
+    function renderChip(
+      variant: 'chip' | 'chip-soft',
+      { onValueChange = vi.fn(), open }: { onValueChange?: (v: string) => void; open?: boolean } = {},
+    ) {
+      return render(
+        <Select defaultValue="doing" onValueChange={onValueChange} open={open}>
+          <SelectTrigger variant={variant} size="xs" data-palette="accent" aria-label="Status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUSES.map((st) => (
+              <SelectItem key={st.id} value={st.id}>
+                {st.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>,
+      )
+    }
+
+    it('chip: plain pill that sizes to its value', () => {
+      renderChip('chip')
+      const trigger = screen.getByRole('combobox', { name: 'Status' })
+      expect(trigger).toHaveClass('rounded-pill', 'w-auto', 'bg-transparent', 'px-ds-03', '[&>span]:flex')
+      expect(trigger).not.toHaveClass('w-full', 'px-ds-04', 'bg-field')
+    })
+
+    it('chip-soft: filled from data-palette', () => {
+      renderChip('chip-soft')
+      const trigger = screen.getByRole('combobox', { name: 'Status' })
+      expect(trigger).toHaveClass('rounded-pill', 'w-auto', 'bg-palette-soft', 'text-palette-text')
+      expect(trigger).toHaveAttribute('data-palette', 'accent')
+    })
+
+    it('press scale is off under reduced motion', () => {
+      renderChip('chip-soft')
+      expect(screen.getByRole('combobox')).toHaveClass('active:scale-[0.97]', 'motion-reduce:active:scale-100')
+    })
+
+    it.each(['chip', 'chip-soft'] as const)('%s: no axe violations, closed', async (variant) => {
+      const { container } = renderChip(variant)
+      expect(await axe(container)).toHaveNoViolations()
+    })
+
+    it.each(['chip', 'chip-soft'] as const)('%s: no axe violations, open', async (variant) => {
+      renderChip(variant, { open: true })
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+      // Content portals to body; `region` is a page-landmark rule, not a component one.
+      expect(
+        await axe(document.body, { rules: { region: { enabled: false } } }),
+      ).toHaveNoViolations()
+    })
+
+    it('opens on the current value with the keyboard', async () => {
+      const user = userEvent.setup()
+      renderChip('chip-soft')
+      screen.getByRole('combobox', { name: 'Status' }).focus()
+      await user.keyboard('{Enter}')
+      const current = screen.getByRole('option', { name: 'In Progress' })
+      expect(current).toHaveAttribute('aria-selected', 'true')
+      expect(current).toHaveFocus()
+    })
+
+    it('typing a letter jumps to the matching option; Enter picks it', async () => {
+      const onValueChange = vi.fn()
+      const user = userEvent.setup()
+      renderChip('chip', { onValueChange })
+      screen.getByRole('combobox', { name: 'Status' }).focus()
+      await user.keyboard('{Enter}')
+      await user.keyboard('d')
+      expect(screen.getByRole('option', { name: 'Done' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      expect(onValueChange).toHaveBeenCalledWith('done')
+      expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent('Done')
+    })
+  })
 })

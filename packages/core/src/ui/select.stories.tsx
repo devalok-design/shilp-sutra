@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as React from 'react'
 import { within, userEvent, expect, waitFor } from 'storybook/test'
 import {
   Select,
@@ -11,6 +12,17 @@ import {
   SelectValue,
 } from './select'
 import { Label } from './label'
+import { Dot, type DotColor } from './dot'
+import { Icon } from './icon'
+import { Avatar, AvatarFallback } from './avatar'
+import {
+  IconAlertTriangleFilled,
+  IconArrowDown,
+  IconArrowUp,
+  IconCalendar,
+  IconMinus,
+} from '@tabler/icons-react'
+import axe from 'axe-core'
 
 const meta: Meta<typeof Select> = {
   title: 'Components/Selectors/Select',
@@ -224,4 +236,191 @@ export const ValidationColors: Story = {
       </div>
     </div>
   ),
+}
+
+// ── Property chips (status, priority) ─────────────────────
+
+const CHIP_STATUSES: { id: string; name: string; palette: DotColor }[] = [
+  { id: 'todo', name: 'To Do', palette: 'neutral' },
+  { id: 'doing', name: 'In Progress', palette: 'accent' },
+  { id: 'review', name: 'In Review', palette: 'info' },
+  { id: 'done', name: 'Done', palette: 'success' },
+]
+
+// Icons take the palette's text step (11): step 9 orange on its own soft fill
+// is 1.59:1, below the 3:1 floor for icons.
+const CHIP_PRIORITIES = [
+  { id: 'URGENT', name: 'Urgent', icon: IconAlertTriangleFilled, palette: 'error' },
+  { id: 'HIGH', name: 'High', icon: IconArrowUp, palette: 'warning' },
+  { id: 'MEDIUM', name: 'Medium', icon: IconMinus, palette: 'neutral' },
+  { id: 'LOW', name: 'Low', icon: IconArrowDown, palette: 'neutral' },
+] as const
+
+type ChipLook = 'chip' | 'chip-soft'
+
+function StatusChip({ look, defaultValue = 'doing', defaultOpen }: { look: ChipLook; defaultValue?: string; defaultOpen?: boolean }) {
+  const [value, setValue] = React.useState(defaultValue)
+  const current = CHIP_STATUSES.find((st) => st.id === value) ?? CHIP_STATUSES[0]
+  return (
+    <Select value={value} onValueChange={setValue} defaultOpen={defaultOpen}>
+      <SelectTrigger variant={look} size="sm" data-palette={current.palette} aria-label="Status">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="min-w-[180px]">
+        {CHIP_STATUSES.map((st) => (
+          <SelectItem key={st.id} value={st.id}>
+            <span className="inline-flex items-center gap-ds-03">
+              <Dot color={st.palette} size="sm" />
+              {st.name}
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function PriorityChip({ look, defaultValue = 'HIGH' }: { look: ChipLook; defaultValue?: string }) {
+  const [value, setValue] = React.useState(defaultValue)
+  const current = CHIP_PRIORITIES.find((p) => p.id === value) ?? CHIP_PRIORITIES[0]
+  return (
+    <Select value={value} onValueChange={setValue}>
+      <SelectTrigger variant={look} size="sm" data-palette={current.palette} aria-label="Priority">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="min-w-[150px]">
+        {CHIP_PRIORITIES.map((p) => (
+          <SelectItem key={p.id} value={p.id}>
+            <span className="inline-flex items-center gap-ds-02">
+              <span data-palette={p.palette} className="inline-flex text-palette-text">
+                <Icon icon={p.icon} size="xs" />
+              </span>
+              {p.name}
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+/**
+ * `variant="chip-soft"` (filled, colour from `data-palette`) and
+ * `variant="chip"` (plain: dot and word, grey only on hover) for inline
+ * one-of-N properties. Same Select underneath: opens on the current value,
+ * arrows move, typing a letter jumps.
+ */
+export const PropertyChips: Story = {
+  render: () => (
+    <div className="flex flex-col gap-ds-05">
+      {(['chip-soft', 'chip'] as const).map((look) => (
+        <div key={look} className="flex flex-col gap-ds-03">
+          <Label>{look === 'chip-soft' ? 'Filled: variant="chip-soft"' : 'Plain: variant="chip"'}</Label>
+          <div className="flex flex-wrap items-center gap-ds-03">
+            <StatusChip look={look} defaultValue="todo" />
+            <StatusChip look={look} defaultValue="doing" />
+            <StatusChip look={look} defaultValue="review" />
+            <StatusChip look={look} defaultValue="done" />
+          </div>
+          <div className="flex flex-wrap items-center gap-ds-03">
+            {CHIP_PRIORITIES.map((p) => (
+              <PriorityChip key={p.id} look={look} defaultValue={p.id} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+}
+
+function TaskCardDemo({ look }: { look: ChipLook }) {
+  return (
+    <div className="flex w-[300px] flex-col gap-ds-03 rounded-ds-lg bg-surface-panel p-ds-04">
+      <div className="flex items-center gap-ds-02">
+        <StatusChip look={look} />
+        <div className="ml-auto">
+          <PriorityChip look={look} />
+        </div>
+      </div>
+      <p className="text-body-md font-semibold text-surface-fg">Copyediting pass (all 3 docs)</p>
+      <div className="flex items-center gap-ds-02 text-body-sm text-error-11">
+        <Icon icon={IconCalendar} size="xs" />
+        Due 24 Jul
+      </div>
+      <Avatar size="sm">
+        <AvatarFallback>IM</AvatarFallback>
+      </Avatar>
+    </div>
+  )
+}
+
+/** A Karm-like task card: status and priority as filled chips (`chip-soft`). */
+export const TaskCard: Story = {
+  render: () => <TaskCardDemo look="chip-soft" />,
+}
+
+/** The same card with plain chips (`chip`): dot and word, grey only on hover. */
+export const TaskCardPlain: Story = {
+  render: () => <TaskCardDemo look="chip" />,
+}
+
+/**
+ * Test-only: axe (incl. colour contrast, real CSS) on both chip looks, closed
+ * and open, in light and dark; keyboard opens on the current value and
+ * type-to-jump works.
+ */
+export const ChipA11yScan: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex flex-col gap-ds-04">
+      <div className="flex items-center gap-ds-03" data-testid="soft">
+        <StatusChip look="chip-soft" />
+        <PriorityChip look="chip-soft" />
+        <PriorityChip look="chip-soft" defaultValue="URGENT" />
+        <PriorityChip look="chip-soft" defaultValue="MEDIUM" />
+      </div>
+      <div className="flex items-center gap-ds-03" data-testid="plain">
+        <StatusChip look="chip" defaultValue="done" />
+        <PriorityChip look="chip" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const root = document.documentElement
+    // Closed: the whole page. Open: the listbox itself. (Radix hides the rest
+    // of the page with aria-hidden while the list is open and traps focus in
+    // the list; axe's aria-hidden-focus still flags the hidden triggers.)
+    const scan = async (label: string, context: Element = document.body) => {
+      const res = await axe.run(context, { rules: { region: { enabled: false } } })
+      const msg = res.violations.map(
+        (v) => `${label}: ${v.id} ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any.map((c) => c.message).join(';')}`).join(', ')}`,
+      )
+      await expect(msg).toEqual([])
+    }
+    const wasDark = root.classList.contains('dark')
+    try {
+      for (const theme of ['light', 'dark'] as const) {
+        root.classList.toggle('dark', theme === 'dark')
+        // Chip fills transition their background; read contrast after it lands.
+        await new Promise((r) => setTimeout(r, 400))
+        await scan(`${theme} closed`)
+        const status = within(canvas.getByTestId('soft')).getByRole('combobox', { name: 'Status' })
+        status.focus()
+        await userEvent.keyboard('{Enter}')
+        const current = await within(document.body).findByRole('option', { name: 'In Progress' })
+        await waitFor(() => expect(current).toHaveFocus())
+        const listbox = within(document.body).getByRole('listbox')
+        // Let the open animation settle so contrast is read at full opacity.
+        await new Promise((r) => setTimeout(r, 400))
+        await scan(`${theme} open`, listbox)
+        await userEvent.keyboard('d')
+        await waitFor(() => expect(within(document.body).getByRole('option', { name: 'Done' })).toHaveFocus())
+        await userEvent.keyboard('{Escape}')
+        await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull())
+      }
+    } finally {
+      root.classList.toggle('dark', wasDark)
+    }
+  },
 }

@@ -452,7 +452,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       if (loading && loadingPosition === 'center') {
         return (
           <span className="relative inline-flex items-center justify-center">
-            <span className="invisible">{contentElements}</span>
+            {/* opacity-0, not invisible: visibility:hidden drops the label from the accessible name */}
+            <span className="opacity-0">{contentElements}</span>
             <span className="absolute inset-0 flex items-center justify-center">
               <Spinner size={BUTTON_TO_SPINNER_SIZE[resolvedSize]} variant="bare" />
             </span>

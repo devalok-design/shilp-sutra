@@ -388,10 +388,20 @@ const SidebarRail = forwardRef<HTMLButtonElement, ComponentProps<'button'>>(
 )
 SidebarRail.displayName = 'SidebarRail'
 
-const SidebarInset = forwardRef<HTMLDivElement, ComponentProps<'main'>>(
-  ({ className, ...props }, ref) => {
+export type SidebarInsetProps = ComponentProps<'main'> & {
+  /**
+   * Element to render. Defaults to `'main'`, which gives the page its main
+   * landmark. Pass `'div'` (or `'section'`) when your app renders its own
+   * `<main>` inside the inset, so the page keeps exactly one main landmark.
+   * @default 'main'
+   */
+  as?: 'main' | 'div' | 'section'
+}
+
+const SidebarInset = forwardRef<HTMLDivElement, SidebarInsetProps>(
+  ({ as: Comp = 'main', className, ...props }, ref) => {
     return (
-      <main
+      <Comp
         ref={ref}
         className={cn(
           'relative flex min-h-svh flex-1 flex-col bg-surface-base',

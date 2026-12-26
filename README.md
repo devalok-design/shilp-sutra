@@ -36,11 +36,10 @@ pnpm add -D @devalok/eslint-plugin-shilp-sutra
 ### 1. Install with required peers
 
 ```bash
-pnpm add @devalok/shilp-sutra framer-motion
+pnpm add @devalok/shilp-sutra framer-motion @tabler/icons-react
+pnpm add -D tailwindcss@^4
 # Only if you render a <Toaster />:
 pnpm add sonner
-# Only if you use rich text / icons already peer-declared in your app:
-pnpm add tailwindcss@^4
 ```
 
 ### 2. Wire Tailwind 4 in your CSS entry
@@ -294,9 +293,18 @@ import { PageHeader } from '@devalok/shilp-sutra/composed/page-header'
 
 All other components require client-side React and include `"use client"`.
 
-## Optional Peer Dependencies
+## Peer Dependencies
 
-Only install the packages you actually use:
+**Required**, whichever components you use:
+
+| Package | Version | Why |
+|---------|---------|-----|
+| `react`, `react-dom` | `^18 \|\| ^19` | |
+| `framer-motion` | `^12.0.0` | Motion contexts must be a single copy shared with your app |
+| `@tabler/icons-react` | `^3.0.0` | Imported by most components for their internal icons, including `Button` |
+| `tailwindcss` | `^4.0.0` | Your CSS entry imports it alongside `@devalok/shilp-sutra/css` |
+
+**Optional**, install only the packages for the features you use:
 
 | Feature | Packages to install |
 |---------|---------------------|
@@ -304,12 +312,9 @@ Only install the packages you actually use:
 | **Rich Text Editor** (`./composed/rich-text-editor`) | `@tiptap/core` `@tiptap/extension-highlight` `@tiptap/extension-image` `@tiptap/extension-list` `@tiptap/extension-mention` `@tiptap/extension-text-align` `@tiptap/extensions` `@tiptap/markdown` `@tiptap/pm` `@tiptap/react` `@tiptap/starter-kit` `@tiptap/suggestion` |
 | **Rich Chat Input** (`./composed/rich-chat-input`) | the Rich Text Editor list, plus `date-fns` |
 | **DataTable** (`./ui/data-table`) | `@tanstack/react-table` `@tanstack/react-virtual` |
-| **Icons** (various components) | `@tabler/icons-react` |
 | **Date components** (`./composed/date-picker`) | `date-fns` |
 | **OTP Input** (`./ui/input-otp`) | `input-otp` |
 | **Markdown rendering** | `react-markdown` |
-
-`react` and `react-dom` (`^18 || ^19`) are the only required peer dependencies.
 
 ## Package Exports
 
@@ -327,7 +332,7 @@ Only install the packages you actually use:
 | `@devalok/shilp-sutra/shell` | 8 app shell components |
 | `@devalok/shilp-sutra/shell/<name>` | Per-component exports (e.g. `./shell/top-bar`) |
 | `@devalok/shilp-sutra/hooks` | `useToast`, `useColorMode`, `useIsMobile` |
-| `@devalok/shilp-sutra/fonts/*` | Inter and Ranade variable font files (WOFF2) |
+| `@devalok/shilp-sutra/fonts/*` | Inter, Manrope and Ranade variable font files (WOFF2), with their licences in `fonts/LICENSES.md` |
 
 > Devalok/Karm first-party brand logos live in a separate `@devalok/shilp-sutra-brand` package — internal to Devalok apps and not required to use the design system.
 
@@ -397,7 +402,7 @@ pnpm format             # Prettier
 - class-variance-authority (CVA)
 - Vite 8 (Rolldown bundler, library mode)
 - Storybook 10 (development + documentation)
-- Inter + Ranade variable fonts (WOFF2)
+- Inter, Manrope and Ranade variable fonts (WOFF2)
 
 ## Credits
 
@@ -406,7 +411,8 @@ pnpm format             # Prettier
 - [Tailwind CSS](https://tailwindcss.com) -- Utility-first CSS framework
 - [class-variance-authority](https://cva.style) -- Variant management
 - [Inter](https://rsms.me/inter/) -- Typography (SIL Open Font License)
-- [Ranade by Indian Type Foundry](https://www.fontshare.com/fonts/ranade) -- Display typography
+- [Manrope](https://github.com/sharanda/manrope) -- Display typography (SIL Open Font License)
+- [Ranade by Indian Type Foundry](https://www.fontshare.com/fonts/ranade) -- Accent typography (Indian Type Foundry licence, [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl))
 - [Storybook](https://storybook.js.org) -- Component documentation
 - Sapta Varna -- Cultural color system heritage
 

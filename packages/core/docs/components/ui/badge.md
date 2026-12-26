@@ -12,7 +12,7 @@
     endIcon: ReactElement | null
     dot: boolean (shows animated leading dot indicator)
     onClick: () => void (makes badge interactive as button)
-    selected: boolean (toggle state — shows check icon when true)
+    selected: boolean (toggle state — shows check icon when true; with onClick, sets aria-pressed)
     disabled: boolean
     onDismiss: () => void (shows dismiss X button)
     maxWidth: number (enables truncation with title tooltip)
@@ -42,7 +42,7 @@
 - **Interactive modes:**
   - `onClick` alone → renders as `<button>` (standard interactive badge)
   - `onDismiss` alone → renders as `<span>` with an inner X button
-  - Both → renders as `<div role="button">` (avoids invalid nested buttons) — the X button inside handles its own click isolation
+  - Both → renders as a `<span>` holding two sibling buttons: the label button (gets `onClick`) and the X button (gets `onDismiss`). Two Tab stops, never one button inside another. `ref` points at the outer `<span>`
 - **asChild:** Use with router Links for nav-style badges (`<Badge asChild><Link href="/tags/react">React</Link></Badge>`).
 - **Custom colors via CSS variables:** Set `color="custom"` + inline style `style={{ '--badge-color': '#...' }}`. For solid variant, also set `--badge-fg-color` for the foreground.
 - **Icon slots auto-size via IconProvider** — same cascade as Button. Don't set explicit size on nested `<Icon>`.
@@ -51,7 +51,8 @@
 ## Gotchas
 - DO NOT use variant="destructive" — use variant="solid" color="error"
 - Badge is now interactive when `onClick` is provided (renders as `<button>`)
-- When both `onClick` and `onDismiss` are provided, renders as `div[role="button"]` to avoid nested buttons
+- When both `onClick` and `onDismiss` are provided, the outer element is a plain `<span>` (not focusable, no `role`); focus the inner label button instead
+- `selected` together with `onClick` adds `aria-pressed`, so screen readers announce the badge as a toggle that is on or off
 - Chip is deprecated — use Badge with `onClick` for interactive tags
 - `color="custom"` requires `--badge-color` CSS variable (and optionally `--badge-fg-color` for solid variant)
 

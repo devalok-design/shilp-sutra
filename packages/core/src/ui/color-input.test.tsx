@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -10,6 +10,40 @@ describeConformance(
   'ColorInput',
   (props) => <ColorInput value="#d33163" {...props} />,
 )
+
+describe('ColorInput inline label contrast', () => {
+  // WCAG relative luminance + contrast ratio, for the test's own check.
+  const lum = (r: number, g: number, b: number) => {
+    const c = [r, g, b].map((v) => {
+      const s = v / 255
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const parse = (css: string) => css.match(/[\d.]+/g)!.map(Number)
+  const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+
+  // Blue and Amber are presets; the two greys sit where 0.8-alpha black fails.
+  it.each(['#1479B0', '#DF911A', '#308639', '#787D78', '#4B7D87'])(
+    'label on %s reaches 4.5:1',
+    async (bg) => {
+      render(<ColorInput value={bg} variant="inline" />)
+      const button = screen.getByRole('button')
+      const [br, bgG, bb] = hex(bg)
+      // motion animates in from transparent; wait until the swatch settles.
+      await waitFor(
+        () => expect(button.style.backgroundColor).toBe(`rgb(${br}, ${bgG}, ${bb})`),
+        { timeout: 3000 },
+      )
+      const [r, g, b, a = 1] = parse(button.style.color)
+      // Composite the (possibly translucent) text colour over the swatch.
+      const fg = lum(r * a + br * (1 - a), g * a + bgG * (1 - a), b * a + bb * (1 - a))
+      const back = lum(br, bgG, bb)
+      const ratio = (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05)
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+})
 
 describe('ColorInput', () => {
   it('renders trigger with color value', () => {

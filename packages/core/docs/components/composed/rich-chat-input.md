@@ -12,6 +12,8 @@ Compact rich text chat input for unified human+AI workspaces. Built on TipTap.
     onSubmit: (message: RichChatInputMessage) => void (REQUIRED)
     placeholder: string (default: "Type a message...")
     disabled: boolean (default: false)
+    aria-label: string — names the composer region (a landmark) for screen readers; give each composer on a page its own (default: "Message composer")
+    aria-labelledby: string — id of a visible element that names the composer region; wins over aria-label
     content: string — initial HTML (not reactive; use for message editing)
     variant: 'compact' | 'expanded' | 'minimal' | 'inline' (default: 'compact')
     enterBehavior: 'send' | 'newline' (default: 'send')

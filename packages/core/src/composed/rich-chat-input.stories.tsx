@@ -209,19 +209,19 @@ export const AllVariants: Story = {
         <p style={{ marginBottom: 8, fontSize: 13, fontWeight: 600, color: 'var(--color-surface-fg-muted)' }}>
           Compact (default)
         </p>
-        <RichChatInput onSubmit={() => {}} placeholder="Compact variant..." />
+        <RichChatInput onSubmit={() => {}} placeholder="Compact variant..." aria-label="Compact composer" />
       </div>
       <div>
         <p style={{ marginBottom: 8, fontSize: 13, fontWeight: 600, color: 'var(--color-surface-fg-muted)' }}>
           Expanded
         </p>
-        <RichChatInput onSubmit={() => {}} variant="expanded" placeholder="Expanded variant..." />
+        <RichChatInput onSubmit={() => {}} variant="expanded" placeholder="Expanded variant..." aria-label="Expanded composer" />
       </div>
       <div>
         <p style={{ marginBottom: 8, fontSize: 13, fontWeight: 600, color: 'var(--color-surface-fg-muted)' }}>
           Minimal
         </p>
-        <RichChatInput onSubmit={() => {}} variant="minimal" placeholder="Minimal variant..." />
+        <RichChatInput onSubmit={() => {}} variant="minimal" placeholder="Minimal variant..." aria-label="Minimal composer" />
       </div>
     </div>
   ),

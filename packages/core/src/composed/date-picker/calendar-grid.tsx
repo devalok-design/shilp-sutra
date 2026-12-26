@@ -24,7 +24,7 @@ import { cn } from '../../ui/lib/utils'
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-/** First column of the grid (0 = Sunday, as date-fns' default). Kept in one place so it can become a prop. */
+/** Default first column of the grid (0 = Sunday, as date-fns' default). The `weekStartsOn` prop overrides it. */
 const WEEK_STARTS_ON = 0
 
 /**
@@ -66,6 +66,13 @@ export interface CalendarGridProps extends Omit<React.ComponentPropsWithoutRef<'
   hideNextNav?: boolean
   /** Events to display as dot indicators on dates */
   events?: CalendarEvent[]
+  /** First day of the week: 0 = Sunday, 1 = Monday. @default 0 */
+  weekStartsOn?: 0 | 1
+  /**
+   * The day to mark as today (and to land on when nothing is selected).
+   * Pass it to follow a time zone other than the device's. @default new Date()
+   */
+  today?: Date
 }
 
 export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
@@ -85,9 +92,12 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
   hidePrevNav,
   hideNextNav,
   events,
+  weekStartsOn = WEEK_STARTS_ON,
+  today: todayProp,
   className,
   ...props
 }, forwardedRef) {
+  const today = todayProp ?? new Date()
   const gridRef = React.useRef<HTMLDivElement>(null)
 
   const eventsByDate = React.useMemo(() => {
@@ -104,8 +114,8 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
 
   const monthStart = startOfMonth(currentMonth)
   const monthEnd = endOfMonth(currentMonth)
-  const calendarStart = startOfWeek(monthStart, { weekStartsOn: WEEK_STARTS_ON })
-  const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: WEEK_STARTS_ON })
+  const calendarStart = startOfWeek(monthStart, { weekStartsOn })
+  const calendarEnd = endOfWeek(monthEnd, { weekStartsOn })
 
   const days: Date[] = []
   let day = calendarStart
@@ -113,6 +123,7 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
     days.push(day)
     day = addDays(day, 1)
   }
+  const weekdayOrder = Array.from({ length: 7 }, (_, i) => (i + weekStartsOn) % 7)
   const weeks: Date[][] = []
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
 
@@ -152,7 +163,6 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
   const pickDefaultTabStop = (): Date | undefined => {
     const anchor = selected ?? rangeStart
     if (anchor && isAvailable(anchor)) return anchor
-    const today = new Date()
     if (isAvailable(today)) return today
     return days.find(isAvailable)
   }
@@ -206,7 +216,7 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
     if (!dateStr) return
 
     const current = new Date(dateStr + 'T00:00:00')
-    const offset = (current.getDay() - WEEK_STARTS_ON + 7) % 7
+    const offset = (current.getDay() - weekStartsOn + 7) % 7
     let next: Date | null = null
     let step: 1 | -1 = 1
 
@@ -311,14 +321,14 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
         onKeyDown={handleKeyDown}
       >
         <div role="row" className="grid grid-cols-7 gap-0">
-          {WEEKDAYS.map((wd, i) => (
+          {weekdayOrder.map((i) => (
             <div
-              key={wd}
+              key={WEEKDAYS[i]}
               role="columnheader"
               aria-label={WEEKDAYS_LONG[i]}
               className="flex h-ds-sm items-center justify-center text-label-xs font-semibold uppercase tracking-wider text-surface-fg-subtle"
             >
-              {wd}
+              {WEEKDAYS[i]}
             </div>
           ))}
         </div>
@@ -331,7 +341,7 @@ export const CalendarGrid = React.forwardRef<HTMLDivElement, CalendarGridProps>(
               const isSelected = selected && isSameDay(d, selected)
               const inRange = isInRange(d)
               const edge = isRangeEdge(d)
-              const isToday = isSameDay(d, new Date())
+              const isToday = isSameDay(d, today)
               const dateKey = format(d, 'yyyy-MM-dd')
               const dayEvents = eventsByDate.get(dateKey) ?? []
 

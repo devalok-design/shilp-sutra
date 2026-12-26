@@ -741,6 +741,71 @@ describe('DataTable — onRowClick', () => {
     expect(onRowClick).toHaveBeenCalledWith(data[0])
   })
 
+  describe('keyboard', () => {
+    it('makes clickable rows Tab-reachable, and leaves plain rows out of the tab order', async () => {
+      const { unmount } = render(<DataTable columns={columns} data={data} />)
+      expect(screen.getAllByRole('row')[1]).not.toHaveAttribute('tabindex')
+      unmount()
+      render(<DataTable columns={columns} data={data} onRowClick={() => {}} />)
+      const user = userEvent.setup()
+      // Tab past the sortable header buttons until a row takes focus.
+      for (let i = 0; i < 10 && document.activeElement?.tagName !== 'TR'; i++) {
+        await user.tab()
+      }
+      expect(document.activeElement).toBe(screen.getAllByRole('row')[1])
+    })
+
+    it('calls onRowClick once on Enter', async () => {
+      const onRowClick = vi.fn()
+      render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+      const user = userEvent.setup()
+      screen.getAllByRole('row')[2].focus()
+      await user.keyboard('{Enter}')
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+      expect(onRowClick).toHaveBeenCalledWith(data[1])
+    })
+
+    it('calls onRowClick once on Space', async () => {
+      const onRowClick = vi.fn()
+      render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+      const user = userEvent.setup()
+      screen.getAllByRole('row')[1].focus()
+      await user.keyboard(' ')
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+      expect(onRowClick).toHaveBeenCalledWith(data[0])
+    })
+
+    it('ignores held-key repeats', async () => {
+      const onRowClick = vi.fn()
+      render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+      const user = userEvent.setup()
+      screen.getAllByRole('row')[1].focus()
+      await user.keyboard('{Enter>3/}')
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not fire onRowClick for Enter or Space pressed in the row checkbox', async () => {
+      const onRowClick = vi.fn()
+      render(
+        <DataTable columns={columns} data={data} selectable onRowClick={onRowClick} />,
+      )
+      const user = userEvent.setup()
+      screen.getAllByLabelText('Select row')[0].focus()
+      await user.keyboard('{Enter}')
+      await user.keyboard(' ')
+      expect(onRowClick).not.toHaveBeenCalled()
+    })
+
+    it('has no a11y violations with clickable, selectable rows', async () => {
+      const { container } = render(
+        <DataTable columns={columns} data={data} selectable onRowClick={() => {}} />,
+      )
+      screen.getAllByRole('row')[1].focus()
+      const results = await axe(container)
+      expect(results).toHaveNoViolations()
+    })
+  })
+
   it('adds cursor-pointer class when onRowClick is provided', () => {
     render(<DataTable columns={columns} data={data} onRowClick={() => {}} />)
     const rows = screen.getAllByRole('row')

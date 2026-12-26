@@ -145,7 +145,7 @@ Do not guess — most of these failures look identical from the outside but have
 
 ## Browsing the system
 
-- **Storybook** (live previews, every story, MCP server available when running locally): https://devalok-design.github.io/shilp-sutra/
+- **Component docs** (props and live examples): https://shilp-sutra.devalok.in/components
 - **Component reference (this skill)**: `references/components.md` (router); full API per component via `docs/components/` or `mcp-manifest.json` in the installed package.
 - **Source**: https://github.com/devalok-design/shilp-sutra — `packages/core/src/ui/*.tsx` are the CVA sources of truth.
 

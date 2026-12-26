@@ -11,7 +11,6 @@ The Devalok Design System -- tokens, components, and patterns for React & Next.j
 [![bundle size](https://img.shields.io/bundlephobia/minzip/@devalok/shilp-sutra?label=minzip)](https://bundlephobia.com/package/@devalok/shilp-sutra)
 [![license MIT](https://img.shields.io/npm/l/@devalok/shilp-sutra?color=blue)](./LICENSE)
 [![provenance](https://img.shields.io/badge/provenance-sigstore-success?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
-[![Storybook](https://img.shields.io/badge/Storybook-ff4785?logo=storybook&logoColor=white)](https://devalok-design.github.io/shilp-sutra/)
 [![AI agents ready](https://img.shields.io/badge/AI%20agents-AGENTS.md-7c3aed)](./AGENTS.md)
 [![Themer](https://img.shields.io/badge/Themer-shilp--sutra.devalok.in%2Fthemer-d946a6)](https://shilp-sutra.devalok.in/themer)
 [![Figma Make kit](https://img.shields.io/badge/Figma_Make-kit_ready-a259ff)](https://shilp-sutra.devalok.in/figma-make)

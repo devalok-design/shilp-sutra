@@ -6,8 +6,8 @@ contact_links:
   - name: Setup question (read first)
     url: https://github.com/devalok-design/shilp-sutra/blob/main/packages/core/docs/recipes/troubleshoot.md
     about: Most install / setup problems are answered in the troubleshoot decision tree.
-  - name: Storybook component reference
-    url: https://devalok-design.github.io/shilp-sutra/
+  - name: Component reference
+    url: https://shilp-sutra.devalok.in/components
     about: Browse components, variants, props, and live examples.
   - name: AI agent contract
     url: https://github.com/devalok-design/shilp-sutra/blob/main/AGENTS.md

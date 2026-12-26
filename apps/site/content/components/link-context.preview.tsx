@@ -31,7 +31,7 @@ export function LinkContextHero() {
       <div className="flex flex-col items-start gap-ds-03">
         <ProjectLink />
         <Text variant="body-sm" className="text-surface-fg-muted">
-          {path ? `The router link opened ${path}` : 'This link is drawn by the component given to LinkProvider.'}
+          {path ? `The router link opened ${path.slice(1)}` : 'This link is drawn by the component given to LinkProvider.'}
         </Text>
       </div>
     </LinkProvider>
@@ -40,5 +40,5 @@ export function LinkContextHero() {
 
 function ProjectLink() {
   const Link = useLink()
-  return <Link href="/projects" className="text-accent-11 underline">Projects</Link>
+  return <Link href="#/projects" className="text-accent-11 underline">Projects</Link>
 }

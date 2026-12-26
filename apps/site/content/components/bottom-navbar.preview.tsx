@@ -5,19 +5,19 @@ import { IconCalendar, IconChecklist, IconHome } from '@tabler/icons-react'
 import { BottomNavbar } from '@devalok/shilp-sutra/shell/bottom-navbar'
 
 const ITEMS = [
-  { title: 'Home', href: '/home', icon: <IconHome /> },
-  { title: 'Tasks', href: '/tasks', icon: <IconChecklist />, badge: 3 },
-  { title: 'Calendar', href: '/calendar', icon: <IconCalendar /> },
+  { title: 'Home', href: '#/home', icon: <IconHome /> },
+  { title: 'Tasks', href: '#/tasks', icon: <IconChecklist />, badge: 3 },
+  { title: 'Calendar', href: '#/calendar', icon: <IconCalendar /> },
 ]
 
 /** Keeps a click on a demo link inside the frame. */
 function useDemoPath() {
-  const [path, setPath] = useState('/home')
+  const [path, setPath] = useState('#/home')
   const onClickCapture = (event: MouseEvent) => {
     const link = (event.target as HTMLElement).closest('a')
     if (!link) return
     event.preventDefault()
-    setPath(link.getAttribute('href') ?? '/home')
+    setPath(link.getAttribute('href') ?? '#/home')
   }
   return { path, onClickCapture }
 }
@@ -29,7 +29,7 @@ export function BottomNavbarHero() {
       onClickCapture={onClickCapture}
       className="relative h-72 w-full max-w-xs overflow-hidden rounded-ds-md border border-surface-border-subtle bg-surface-panel p-ds-05 text-ds-sm text-surface-fg-muted"
     >
-      Current path: {path}
+      Current path: {path.slice(1)}
       <BottomNavbar className="absolute md:flex" currentPath={path} primaryItems={ITEMS} />
     </div>
   )

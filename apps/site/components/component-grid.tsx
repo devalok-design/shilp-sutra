@@ -33,7 +33,8 @@ export function ComponentGrid({
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.slug.includes(q) ||
-        item.importPath.toLowerCase().includes(q),
+        item.importPath.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q),
     )
   }, [items, query])
 
@@ -95,6 +96,7 @@ export function ComponentGrid({
                           className="text-surface-fg-subtle group-hover:text-surface-fg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-fast-02 ease-productive-standard shrink-0 mt-1"
                         />
                       </div>
+                      <p className="text-ds-sm text-surface-fg-muted line-clamp-2">{item.summary}</p>
                       <code className="text-ds-xs font-mono text-surface-fg-subtle truncate">{item.importPath}</code>
                       <div className="flex flex-wrap items-center gap-ds-02 mt-auto pt-ds-02">
                         <span className="inline-flex items-center px-ds-02 py-[1px] rounded-control-inner bg-surface-overlay text-ds-xs text-surface-fg-subtle font-mono">

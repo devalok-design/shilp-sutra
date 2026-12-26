@@ -23,8 +23,40 @@ export type ComponentMeta = {
   layer: Layer
   functionCategory: FunctionCategoryKey
   importPath: string
+  /** The doc's opening paragraph as plain text: what the component is for. */
+  summary: string
   serverSafe: boolean
   variants: string[]
+}
+
+/** Parts of other components that the package does not export. No page for these. */
+function isInternal(raw: string) {
+  return /^# .*\(Internal\)|^> Internal sub-component/m.test(raw)
+}
+
+/**
+ * Splits a doc into its opening paragraph and the rest, both without the H1 and
+ * the header bullets.
+ */
+export function splitIntro(raw: string): { intro: string; rest: string } {
+  const firstSection = raw.search(/^## /m)
+  const end = firstSection === -1 ? raw.length : firstSection
+  const head = raw
+    .slice(0, end)
+    .replace(/^#\s+.+$/m, '')
+    .replace(/^([-*]\s+.+\n)+/m, '')
+  const body = (head + raw.slice(end)).trim()
+  if (/^(##|>)/.test(body)) return { intro: '', rest: body }
+  const [intro] = body.split(/\n\s*\n/, 1)
+  return { intro, rest: body.slice(intro.length).trim() }
+}
+
+function toPlainText(markdown: string) {
+  return markdown
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function parse(layer: Layer, slug: string, raw: string): ComponentMeta {
@@ -51,6 +83,7 @@ function parse(layer: Layer, slug: string, raw: string): ComponentMeta {
     layer,
     functionCategory: categoryForSlug(slug),
     importPath,
+    summary: toPlainText(splitIntro(raw).intro),
     serverSafe,
     variants,
   }
@@ -79,8 +112,9 @@ export async function getRegistry(): Promise<ComponentMeta[]> {
       if (file.startsWith('_')) continue
       const slug = file.replace(/\.md$/, '')
       if (seen.has(slug)) continue
-      seen.add(slug)
       const raw = await fs.readFile(join(dir, file), 'utf8')
+      if (isInternal(raw)) continue
+      seen.add(slug)
       all.push(parse(layer, slug, raw))
     }
   }

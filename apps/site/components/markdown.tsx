@@ -96,11 +96,12 @@ const components: Components = {
     )
   },
   code: ({ children, className, ...rest }) => {
-    const match = typeof className === 'string' ? className.match(/language-(\w+)/) : null
-    if (match) {
-      return (
-        <MarkdownCodeBlock code={nodeToText(children).replace(/\n$/, '')} language={match[1]} />
-      )
+    const text = nodeToText(children)
+    // Only block code ends in a newline. Indented blocks (the Props lists) and bare
+    // fences are blocks with no language class.
+    if (text.endsWith('\n')) {
+      const language = typeof className === 'string' ? className.match(/language-(\w+)/)?.[1] : undefined
+      return <MarkdownCodeBlock code={text.replace(/\n$/, '')} language={language} />
     }
     return (
       <code

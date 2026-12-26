@@ -13,6 +13,7 @@ import { FUNCTION_CATEGORIES } from '@/lib/component-categories'
 import {
   extractExampleCode,
   findLayerForSlug,
+  splitIntro,
   getComponentDocRaw,
   getRegistry,
   groupByFunction,
@@ -26,6 +27,17 @@ const LAYER_LABELS: Record<Layer, string> = {
   composed: 'Composed pattern',
   shell: 'Shell',
   ai: 'AI',
+}
+
+/** Whole sentences of the summary that fit a search result, then the package name if there is room. */
+function metaDescription(summary: string) {
+  let out = ''
+  for (const sentence of summary.split(/(?<=[.!?])\s+/)) {
+    if (out && out.length + sentence.length > 155) break
+    out = out ? `${out} ${sentence}` : sentence
+  }
+  const suffix = ' A React component from the Shilp Sutra design system.'
+  return out.length + suffix.length <= 160 ? out + suffix : out
 }
 
 export async function generateStaticParams() {
@@ -43,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({
     path: `/components/${slug}`,
     title: item.name,
-    description: `${item.name} from shilp-sutra. ${item.serverSafe ? 'Server-safe.' : 'Client component.'} Variants: ${item.variants.join(', ') || 'no variant axes'}.`,
+    description: metaDescription(item.summary),
   })
 }
 
@@ -59,9 +71,8 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   const raw = await getComponentDocRaw(layer, slug)
   if (!raw) notFound()
 
-  // Strip the H1 and the leading bullets block from the markdown — we render
-  // those ourselves above the content. What's left starts at the first H2.
-  const stripped = raw.replace(/^#\s+.+$/m, '').replace(/^([-*]\s+.+\n)+/m, '').trim()
+  // The H1, header bullets and opening paragraph are rendered in the page header.
+  const { rest: stripped } = splitIntro(raw)
 
   // The version history runs longer than the reference on many pages, so it
   // sits in a closed <details> at the end instead of the reading flow.
@@ -113,6 +124,7 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
               </span>
             }
             title={item.name}
+            subtitle={item.summary}
             meta={
               <div className="flex flex-wrap items-center gap-ds-04">
                 <code className="text-ds-sm font-mono text-surface-fg-muted">{item.importPath}</code>

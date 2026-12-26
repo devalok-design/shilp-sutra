@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FilePreview } from './file-preview'
+import { expect, waitFor, within } from 'storybook/test'
+import { focusWithRing, describeClips, ringTestStory } from '#.storybook/focus-ring'
 
 const meta: Meta<typeof FilePreview> = {
   title: 'Patterns/FilePreview',
@@ -104,4 +106,17 @@ export const BrokenImage: Story = {
     className: 'max-w-2xl',
   },
   name: 'Error state (broken URL)',
+}
+
+/** The volume slider's handle keeps its whole focus ring once the slider has slid open. */
+export const TestVolumeFocusRing: Story = {
+  ...ringTestStory,
+  name: 'Test: volume slider focus ring',
+  args: AudioMinimal.args,
+  play: async ({ canvasElement }) => {
+    // The volume thumb is the slider whose range is 0..1 (the seek bar's is 0..100).
+    const thumb = within(canvasElement).getAllByRole('slider').find((el) => el.getAttribute('aria-valuemax') === '1')!
+    await focusWithRing(thumb)
+    await waitFor(() => expect(describeClips(thumb)).toBe(''), { timeout: 2000 })
+  },
 }

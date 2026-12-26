@@ -22,7 +22,7 @@ const sliderTrackVariants = cva(
 )
 
 const sliderThumbVariants = cva(
-  'touch-target block rounded-pill bg-palette-solid shadow-raised transition-[color,transform,box-shadow] duration-fast-02 ease-productive-standard hover:shadow-raised-hover active:scale-[1.15] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-action-disabled',
+  'touch-target block rounded-pill bg-palette-solid shadow-raised transition-[color,transform,box-shadow] duration-fast-02 ease-productive-standard hover:shadow-raised-hover active:scale-[1.15] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-action-disabled data-[disabled]:pointer-events-none',
   {
     variants: {
       size: {
@@ -147,13 +147,14 @@ function collectMarks(
 const SliderRoot = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   SliderProps
->(({ className, 'aria-label': ariaLabel, value, defaultValue, size: sizeProp = 'md', color: colorProp = 'accent', marks, showValue = false, formatValue, children, ...props }, ref) => {
+>(({ className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedByProp, 'aria-required': ariaRequiredProp, 'aria-invalid': ariaInvalidProp, value, defaultValue, size: sizeProp = 'md', color: colorProp = 'accent', marks, showValue = false, formatValue, children, ...props }, ref) => {
   const size = sizeProp ?? 'md'
   const color = colorProp ?? 'accent'
   const fieldCtx = useFormField()
   const isError = fieldCtx.state === 'error'
-  const ariaDescribedBy = props['aria-describedby'] ?? fieldCtx.helperTextId
-  const ariaRequired = props['aria-required'] ?? fieldCtx.required
+  const ariaDescribedBy = ariaDescribedByProp ?? fieldCtx.helperTextId
+  const ariaRequired = ariaRequiredProp ?? fieldCtx.required
+  const ariaInvalid = ariaInvalidProp ?? (isError || undefined)
 
   // Determine how many thumbs to render from controlled or default value
   const resolvedValue = value ?? defaultValue ?? [0]
@@ -189,11 +190,11 @@ const SliderRoot = React.forwardRef<
       data-palette={color}
       value={value}
       defaultValue={defaultValue}
-      aria-invalid={isError || undefined}
-      aria-describedby={ariaDescribedBy}
-      aria-required={ariaRequired || undefined}
       className={cn(
         'relative flex w-full touch-none select-none items-center',
+        // Root and Thumb are spans carrying data-disabled, so a `disabled:`
+        // variant never matches. Dim the whole control (track, fill, thumb) once.
+        'data-[disabled]:opacity-action-disabled',
         // Ticks sit under the track, so the control needs room for them or the
         // captions collide with whatever follows in the form.
         hasMarks && 'mb-ds-05',
@@ -247,6 +248,11 @@ const SliderRoot = React.forwardRef<
           aria-labelledby={
             thumbCount === 1 && !ariaLabel ? fieldCtx.labelId : undefined
           }
+          // The thumb is what takes focus, so the field's error, description
+          // and required state go here. On the Root span they were never read.
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
+          aria-required={ariaRequired || undefined}
           className={sliderThumbVariants({ size, color })}
         >
           {/* Rendered INSIDE the thumb so it tracks the handle for free —

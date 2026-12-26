@@ -198,9 +198,9 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
       const index = itemCounter++
       const isFocused = index === focusedIndex
       return (
-        <MotionPreference>
+        // The key sits on the outermost element the map returns.
+        <MotionPreference key={item.id}>
           <motion.button
-            key={item.id}
             id={`msp-item-${index}`}
             type="button"
             role="option"
@@ -209,7 +209,10 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
             data-multiselect-item=""
             data-focused={isFocused ? '' : undefined}
             initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
+            // Motion leaves the final opacity inline, which beats the
+            // disabled:opacity-action-disabled class, so a disabled row
+            // animates to the disabled token itself.
+            animate={{ opacity: item.disabled ? 'var(--action-disabled-opacity)' : 1, x: 0 }}
             transition={{ ...springs.snappy, delay: index * 0.02 }}
             onClick={() => toggle(item.id)}
             className={cn(

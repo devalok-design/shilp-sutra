@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { NotificationCenter } from './notification-center'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+
 import type { Notification } from './notification-center'
+import { NotificationCenter } from './notification-center'
 
 // ── Helpers ──────────────────────────────────────────────────
 
@@ -345,5 +347,43 @@ export const WithActions: Story = {
       },
       ...mockNotifications.slice(4),
     ],
+  },
+}
+
+/**
+ * Trigger in the middle of an 800 px tall window with a footer. Neither side
+ * has room for the full panel, so the popover caps itself to the space Radix
+ * reports and the list scrolls inside it.
+ */
+export const MidPageTrigger: Story = {
+  parameters: {
+    viewport: {
+      defaultViewport: 'desktop800',
+      options: { desktop800: { name: 'Desktop 1280x800', styles: { width: '1280px', height: '800px' } } },
+    },
+  },
+  args: {
+    notifications: mockNotifications,
+    footerSlot: <button type="button" className="text-body-sm text-accent-11">View all</button>,
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ height: 'calc(100vh - 4rem)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /notifications/i }))
+    const panel = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[role="dialog"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    // Let the open animation settle before measuring.
+    await new Promise((r) => setTimeout(r, 600))
+    const rect = panel.getBoundingClientRect()
+    await expect(rect.top).toBeGreaterThanOrEqual(0)
+    await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight)
   },
 }

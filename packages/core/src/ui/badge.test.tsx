@@ -1,6 +1,8 @@
 import { IconPlus } from '@tabler/icons-react'
 import { fireEvent,render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
 import { Badge } from './badge'
@@ -48,11 +50,80 @@ describe('Badge', () => {
     expect(click).toHaveBeenCalledOnce()
   })
 
-  it('onClick + onDismiss uses div with role=button for outer', () => {
-    render(<Badge onClick={() => {}} onDismiss={() => {}}>Test</Badge>)
-    // The outer element should be a div with role="button"
-    const outer = screen.getByRole('button', { name: /remove/i }).closest('[role="button"]')
-    expect(outer).toBeInTheDocument()
+  describe('onClick + onDismiss', () => {
+    it('renders two sibling buttons, never one inside the other', () => {
+      render(<Badge onClick={() => {}} onDismiss={() => {}}>Test</Badge>)
+      const main = screen.getByRole('button', { name: 'Test' })
+      const remove = screen.getByRole('button', { name: 'Remove Test' })
+      expect(main.contains(remove)).toBe(false)
+      expect(remove.parentElement?.closest('button, [role="button"]')).toBeNull()
+      expect(main.parentElement?.closest('button, [role="button"]')).toBeNull()
+    })
+
+    it('passes axe nested-interactive', async () => {
+      const { container } = render(
+        <Badge onClick={() => {}} onDismiss={() => {}} selected>
+          Test
+        </Badge>,
+      )
+      const results = await axe(container)
+      expect(results).toHaveNoViolations()
+    })
+
+    it('click and dismiss each fire once, by mouse', async () => {
+      const user = userEvent.setup()
+      const click = vi.fn()
+      const dismiss = vi.fn()
+      render(<Badge onClick={click} onDismiss={dismiss}>Test</Badge>)
+      await user.click(screen.getByRole('button', { name: 'Test' }))
+      expect(click).toHaveBeenCalledOnce()
+      expect(dismiss).not.toHaveBeenCalled()
+      await user.click(screen.getByRole('button', { name: 'Remove Test' }))
+      expect(dismiss).toHaveBeenCalledOnce()
+      expect(click).toHaveBeenCalledOnce()
+    })
+
+    it('click and dismiss each fire once, by keyboard (two Tab stops)', async () => {
+      const user = userEvent.setup()
+      const click = vi.fn()
+      const dismiss = vi.fn()
+      render(<Badge onClick={click} onDismiss={dismiss}>Test</Badge>)
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Test' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      await user.keyboard(' ')
+      expect(click).toHaveBeenCalledTimes(2)
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Remove Test' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      expect(dismiss).toHaveBeenCalledOnce()
+      expect(click).toHaveBeenCalledTimes(2)
+    })
+
+    it('disabled blocks the label button', () => {
+      const click = vi.fn()
+      render(<Badge onClick={click} onDismiss={() => {}} disabled>Test</Badge>)
+      expect(screen.getByRole('button', { name: 'Test' })).toBeDisabled()
+    })
+  })
+
+  describe('selected + onClick announces on/off (aria-pressed)', () => {
+    it('toggles aria-pressed with selected', () => {
+      const { rerender } = render(<Badge onClick={() => {}} selected={false}>Filter</Badge>)
+      expect(screen.getByRole('button', { name: 'Filter' })).toHaveAttribute('aria-pressed', 'false')
+      rerender(<Badge onClick={() => {}} selected>Filter</Badge>)
+      expect(screen.getByRole('button', { name: 'Filter' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('also on the label button when dismissible', () => {
+      render(<Badge onClick={() => {}} onDismiss={() => {}} selected>Filter</Badge>)
+      expect(screen.getByRole('button', { name: 'Filter' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('no aria-pressed when selected is not passed (plain clickable badge)', () => {
+      render(<Badge onClick={() => {}}>Action</Badge>)
+      expect(screen.getByRole('button', { name: 'Action' })).not.toHaveAttribute('aria-pressed')
+    })
   })
 
   it('selected adds check icon when interactive', () => {

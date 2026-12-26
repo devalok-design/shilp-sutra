@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
+import { BadgeIndicator } from './badge-indicator'
 import { Dot } from './dot'
 import { Icon } from './icon'
 import type { IconInput } from './lib/icon-input'
@@ -344,12 +345,63 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
 )
 Badge.displayName = 'Badge'
 
-import { BadgeGroup } from './badge-group'
-import { BadgeIndicator } from './badge-indicator'
+// BadgeGroup lives in this file on purpose (`./badge-group` re-exports it). It
+// renders Badge, and Badge attaches it as `Badge.Group`: as two modules they
+// import each other, and the built chunk left `Badge.Group` undefined.
+const GAP_CLASSES = {
+  tight: 'gap-1',
+  default: 'gap-1.5',
+  loose: 'gap-2',
+} as const
+
+interface BadgeGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+  max?: number
+  gap?: keyof typeof GAP_CLASSES
+  size?: BadgeProps['size']
+  onOverflowClick?: () => void
+  children: React.ReactNode
+}
+
+const BadgeGroup = React.forwardRef<HTMLDivElement, BadgeGroupProps>(function BadgeGroup(
+  { max, gap = 'default', size, onOverflowClick, className, children, ...rest },
+  ref,
+) {
+  const childArray = React.Children.toArray(children)
+  const total = childArray.length
+  const hasOverflow = max !== undefined && total > max
+  const visible = hasOverflow ? childArray.slice(0, max) : childArray
+  const overflowCount = hasOverflow ? total - max! : 0
+
+  return (
+    <div
+      ref={ref}
+      className={cn('flex flex-wrap items-center', GAP_CLASSES[gap], className)}
+      {...rest}
+    >
+      {visible}
+      {hasOverflow && (
+        // With onClick, Badge renders a real, keyboard-reachable <button>; add a
+        // label since "+N" alone isn't descriptive to a screen reader.
+        <Badge
+          variant="outline"
+          color="neutral"
+          size={size ?? 'sm'}
+          onClick={onOverflowClick}
+          aria-label={onOverflowClick ? `Show ${overflowCount} more` : undefined}
+        >
+          +{overflowCount}
+        </Badge>
+      )}
+    </div>
+  )
+})
+
+BadgeGroup.displayName = 'BadgeGroup'
+
 
 const BadgeCompound = Object.assign(Badge, {
   Indicator: BadgeIndicator,
   Group: BadgeGroup,
 })
 
-export { BadgeCompound as Badge, type BadgeColor,type BadgeProps, badgeVariants }
+export { BadgeCompound as Badge, type BadgeColor, BadgeGroup, type BadgeGroupProps, type BadgeProps, badgeVariants }

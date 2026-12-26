@@ -27,6 +27,24 @@ function renderPopover(props: Partial<React.ComponentProps<typeof MultiSelectPop
   }
 }
 
+// Runs first in this file: React warns about a missing key only once per
+// component per module load, so a later test would see nothing.
+describe('MultiSelectPopover keys', () => {
+  it('renders option rows without a React key warning', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const user = userEvent.setup()
+      renderPopover()
+      await user.click(screen.getByRole('button', { name: 'Select people' }))
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+      const keyWarnings = spy.mock.calls.filter((args) => String(args[0]).includes('unique "key"'))
+      expect(keyWarnings).toEqual([])
+    } finally {
+      spy.mockRestore()
+    }
+  })
+})
+
 describe('MultiSelectPopover', () => {
   it('renders the trigger', () => {
     renderPopover()

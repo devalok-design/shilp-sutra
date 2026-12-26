@@ -561,6 +561,46 @@ describe('DataTable — server-side pagination', () => {
 })
 
 // ============================================================
+// Built-in toggle columns keep their DOM node across re-renders
+// ============================================================
+
+describe('DataTable — expand/select toggles keep focus', () => {
+  // The _expand / _select cell renderers used to be recreated on every render.
+  // flexRender mounts a function cell as a component, so a new function = a new
+  // component type = React unmounts the old <button>/<Checkbox> and mounts a new
+  // one. Keyboard focus fell to <body> after every toggle.
+  it('the expand button keeps focus after Enter toggles it', async () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        expandable
+        renderExpanded={(row) => <div>{row.email}</div>}
+      />,
+    )
+    const user = userEvent.setup()
+    const button = screen.getAllByLabelText('Expand row')[0]
+    button.focus()
+    await user.keyboard('{Enter}')
+
+    expect(button).toBeInTheDocument()
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(button).toHaveFocus()
+  })
+
+  it('the row checkbox keeps focus after Space toggles it', async () => {
+    render(<DataTable columns={columns} data={data} selectable />)
+    const user = userEvent.setup()
+    const checkbox = screen.getAllByLabelText('Select row')[0]
+    checkbox.focus()
+    await user.keyboard(' ')
+
+    expect(checkbox).toBeInTheDocument()
+    expect(checkbox).toHaveFocus()
+  })
+})
+
+// ============================================================
 // Feature 6: Single-expand mode
 // ============================================================
 

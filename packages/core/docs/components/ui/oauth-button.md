@@ -15,11 +15,14 @@ Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus S
 ## OAuthButton props
     provider: "google" | "apple" | "github" | "microsoft" | "x" | "linkedin" | "facebook" | "discord" | "slack" | "gitlab" | "sso" | "email" | "passkey" (required)
     intent: "continue" | "signin" | "signup" (default "continue") — drives the verb in the label
-    appearance: "brand" | "outline" | "dark" (default "brand") — visual treatment
+    variant: "solid" | "soft" | "outline" | "ghost" (default "solid") — same looks as Button
+    appearance: "brand" | "outline" | "dark" — DEPRECATED, use variant. "outline" maps to outline; "brand" and "dark" map to solid
     icon: ReactNode — override the default Tabler glyph with a brand-multicolour SVG
     iconOnly: boolean — compact icon-only button; provider name preserved in aria-label
     compact: boolean — short label ("Google" not "Continue with Google"); aria-label keeps long form
-    lastUsed: boolean — inline right-edge pill inside the button (a stronger pattern is reorder, below)
+    lastUsed: boolean — small "Last used" pill on the top-right corner (a stronger pattern is reorder, below)
+    lastUsedLabel: string — replace the pill text
+    lastUsedSlot: ReactNode | (defaults) => ReactNode — replace the whole pill
     helperText: ReactNode — reassurance copy rendered below the button
     children: ReactNode — override the default label entirely (i18n / custom copy)
     size: inherited from Button ("xs" | "sm" | "md" | "lg" | compact + icon variants)
@@ -27,7 +30,7 @@ Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus S
 
 ## Data attributes
 - `data-provider="<provider>"` — useful for analytics filtering
-- `data-oauth-appearance="<appearance>"`
+- `data-oauth-variant="<variant>"`
 
 ## OAuthGroup props
     orientation: "vertical" | "horizontal" (default "vertical")
@@ -50,7 +53,7 @@ Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus S
     disabled: boolean
 
 ## Defaults
-    intent="continue", appearance="brand", iconOnly=false, lastUsed=false
+    intent="continue", variant="solid", iconOnly=false, lastUsed=false
 
 ## Example
 ```jsx
@@ -62,8 +65,8 @@ Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus S
 </OAuthGroup>
 <OAuthDivider />
 <OAuthGroup>
-  <OAuthButton provider="passkey" appearance="outline" />
-  <OAuthButton provider="email" appearance="outline" />
+  <OAuthButton provider="passkey" variant="outline" />
+  <OAuthButton provider="email" variant="outline" />
 </OAuthGroup>
 
 // Async loading + success/error feedback
@@ -82,7 +85,7 @@ Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus S
 ```
 
 ## Composability
-- **Built on Button.** Async state machine, loading/processing, sizes, and `fullWidth` are inherited. `variant` and `color` are managed internally — pass `appearance` instead.
+- **Built on Button.** Async state machine, loading/processing, sizes, and `fullWidth` are inherited. `variant` works as it does on Button. `color` is not accepted.
 - **Tabler peer dep.** Default glyphs come from `@tabler/icons-react`. To match a provider's official multicolour mark, pass `icon={<YourSvg />}`.
-- **Brand-colour backgrounds.** `appearance="brand"` uses each provider's published button colour. `appearance="outline"` falls back to DS-neutral. `appearance="dark"` unifies every provider into an Apple-style black-on-white (light) / white-on-black (dark) treatment — useful when you want a row to feel visually consistent across providers.
+- **No provider colours.** Every provider uses the same Button surface, so a row of them looks consistent. The provider shows in the glyph and the label.
 - **Last-used hint.** Storage is the consumer's responsibility — pass `lastUsed={user.lastProvider === 'google'}`.

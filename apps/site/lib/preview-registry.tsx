@@ -8,11 +8,13 @@ import { AccordionHero, AccordionVariants } from "@/content/components/accordion
 import { ActivityFeedHero, ActivityFeedVariants } from "@/content/components/activity-feed.preview"
 import { AlertDialogHero, AlertDialogVariants } from "@/content/components/alert-dialog.preview"
 import { AlertHero, AlertVariants } from "@/content/components/alert.preview"
+import { AspectRatioHero, AspectRatioVariants } from "@/content/components/aspect-ratio.preview"
 import { AutocompleteHero, AutocompleteVariants } from "@/content/components/autocomplete.preview"
 import { AvatarGroupHero, AvatarGroupVariants } from "@/content/components/avatar-group.preview"
 import { AvatarHero, AvatarVariants } from "@/content/components/avatar.preview"
 import { BadgeGroupHero, BadgeGroupVariants } from "@/content/components/badge-group.preview"
 import { BadgeHero, BadgeVariants } from "@/content/components/badge.preview"
+import { BadgeIndicatorHero, BadgeIndicatorVariants } from "@/content/components/badge-indicator.preview"
 import { BannerHero, BannerVariants } from "@/content/components/banner.preview"
 import { BreadcrumbHero, BreadcrumbVariants } from "@/content/components/breadcrumb.preview"
 import { ButtonGroupHero, ButtonGroupVariants } from "@/content/components/button-group.preview"
@@ -25,10 +27,12 @@ import { ColorInputHero, ColorInputVariants } from "@/content/components/color-i
 import { ColorSwatchHero, ColorSwatchVariants } from "@/content/components/color-swatch.preview"
 import { ComboboxHero, ComboboxVariants } from "@/content/components/combobox.preview"
 import { ConfirmDialogHero, ConfirmDialogVariants } from "@/content/components/confirm-dialog.preview"
+import { ContainerHero } from "@/content/components/container.preview"
 import { ContentCardHero, ContentCardVariants } from "@/content/components/content-card.preview"
 import { ContextMenuHero, ContextMenuVariants } from "@/content/components/context-menu.preview"
 import { DataTableHero, DataTableVariants } from "@/content/components/data-table.preview"
 import { DeadlineIndicatorHero, DeadlineIndicatorVariants } from "@/content/components/deadline-indicator.preview"
+import { DevalokGrainHero, DevalokGrainVariants } from "@/content/components/devalok-grain.preview"
 import { DialogHero, DialogVariants } from "@/content/components/dialog.preview"
 import { DiffHero, DiffVariants } from "@/content/components/diff.preview"
 import { DotHero, DotVariants } from "@/content/components/dot.preview"
@@ -38,7 +42,9 @@ import { FileUploadHero, FileUploadVariants } from "@/content/components/file-up
 import { FormSectionHero, FormSectionVariants } from "@/content/components/form-section.preview"
 import { FormHero, FormVariants } from "@/content/components/form.preview"
 import { HoverCardHero, HoverCardVariants } from "@/content/components/hover-card.preview"
+import { IconHero, IconVariants } from "@/content/components/icon.preview"
 import { IconButtonHero, IconButtonVariants } from "@/content/components/icon-button.preview"
+import { IconGroupHero, IconGroupVariants } from "@/content/components/icon-group.preview"
 import { InputOtpHero, InputOtpVariants } from "@/content/components/input-otp.preview"
 import { InputHero, InputVariants } from "@/content/components/input.preview"
 import { LabelHero, LabelVariants } from "@/content/components/label.preview"
@@ -47,6 +53,7 @@ import { MarkdownViewerHero, MarkdownViewerVariants } from "@/content/components
 import { MenubarHero, MenubarVariants } from "@/content/components/menubar.preview"
 import { NavigationMenuHero, NavigationMenuVariants } from "@/content/components/navigation-menu.preview"
 import { NumberInputHero, NumberInputVariants } from "@/content/components/number-input.preview"
+import { OAuthButtonHero, OAuthButtonVariants } from "@/content/components/oauth-button.preview"
 import { PageHeaderHero, PageHeaderVariants } from "@/content/components/page-header.preview"
 import { PaginationHero, PaginationVariants } from "@/content/components/pagination.preview"
 import { PopoverHero, PopoverVariants } from "@/content/components/popover.preview"
@@ -65,20 +72,25 @@ import { SkeletonHero, SkeletonVariants } from "@/content/components/skeleton.pr
 import { SliderHero, SliderVariants } from "@/content/components/slider.preview"
 import { SpinnerHero, SpinnerVariants } from "@/content/components/spinner.preview"
 import { SplitButtonHero, SplitButtonVariants } from "@/content/components/split-button.preview"
+import { StackHero, StackVariants } from "@/content/components/stack.preview"
 import { StatCardHero, StatCardVariants } from "@/content/components/stat-card.preview"
 import { StatFlashHero, StatFlashVariants } from "@/content/components/stat-flash.preview"
 import { StatusBadgeHero, StatusBadgeVariants } from "@/content/components/status-badge.preview"
 import { StepperHero, StepperVariants } from "@/content/components/stepper.preview"
+import { SurfaceHero, SurfaceVariants } from "@/content/components/surface.preview"
 import { SwitchHero, SwitchVariants } from "@/content/components/switch.preview"
 import { TableRowLinkHero, TableRowLinkVariants } from "@/content/components/table-row-link.preview"
 import { TableHero, TableVariants } from "@/content/components/table.preview"
 import { TabsHero, TabsVariants } from "@/content/components/tabs.preview"
+import { TextHero, TextVariants } from "@/content/components/text.preview"
 import { TextareaHero, TextareaVariants } from "@/content/components/textarea.preview"
+import { ToastHero, ToastVariants } from "@/content/components/toast.preview"
 import { ToggleGroupHero, ToggleGroupVariants } from "@/content/components/toggle-group.preview"
 import { ToggleHero, ToggleVariants } from "@/content/components/toggle.preview"
 import { TooltipHero, TooltipVariants } from "@/content/components/tooltip.preview"
 import { TreeViewHero, TreeViewVariants } from "@/content/components/tree-view.preview"
 import { TruncatedTextHero, TruncatedTextVariants } from "@/content/components/truncated-text.preview"
+import { VisuallyHiddenHero } from "@/content/components/visually-hidden.preview"
 
 export type ComponentPreview = { Hero: ComponentType; Variants?: ComponentType }
 
@@ -87,11 +99,13 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "activity-feed": { Hero: ActivityFeedHero, Variants: ActivityFeedVariants },
   "alert-dialog": { Hero: AlertDialogHero, Variants: AlertDialogVariants },
   alert: { Hero: AlertHero, Variants: AlertVariants },
+  "aspect-ratio": { Hero: AspectRatioHero, Variants: AspectRatioVariants },
   autocomplete: { Hero: AutocompleteHero, Variants: AutocompleteVariants },
   "avatar-group": { Hero: AvatarGroupHero, Variants: AvatarGroupVariants },
   avatar: { Hero: AvatarHero, Variants: AvatarVariants },
   "badge-group": { Hero: BadgeGroupHero, Variants: BadgeGroupVariants },
   badge: { Hero: BadgeHero, Variants: BadgeVariants },
+  "badge-indicator": { Hero: BadgeIndicatorHero, Variants: BadgeIndicatorVariants },
   banner: { Hero: BannerHero, Variants: BannerVariants },
   breadcrumb: { Hero: BreadcrumbHero, Variants: BreadcrumbVariants },
   "button-group": { Hero: ButtonGroupHero, Variants: ButtonGroupVariants },
@@ -104,10 +118,12 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "color-swatch": { Hero: ColorSwatchHero, Variants: ColorSwatchVariants },
   combobox: { Hero: ComboboxHero, Variants: ComboboxVariants },
   "confirm-dialog": { Hero: ConfirmDialogHero, Variants: ConfirmDialogVariants },
+  container: { Hero: ContainerHero },
   "content-card": { Hero: ContentCardHero, Variants: ContentCardVariants },
   "context-menu": { Hero: ContextMenuHero, Variants: ContextMenuVariants },
   "data-table": { Hero: DataTableHero, Variants: DataTableVariants },
   "deadline-indicator": { Hero: DeadlineIndicatorHero, Variants: DeadlineIndicatorVariants },
+  "devalok-grain": { Hero: DevalokGrainHero, Variants: DevalokGrainVariants },
   dialog: { Hero: DialogHero, Variants: DialogVariants },
   diff: { Hero: DiffHero, Variants: DiffVariants },
   dot: { Hero: DotHero, Variants: DotVariants },
@@ -117,7 +133,9 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "form-section": { Hero: FormSectionHero, Variants: FormSectionVariants },
   form: { Hero: FormHero, Variants: FormVariants },
   "hover-card": { Hero: HoverCardHero, Variants: HoverCardVariants },
+  icon: { Hero: IconHero, Variants: IconVariants },
   "icon-button": { Hero: IconButtonHero, Variants: IconButtonVariants },
+  "icon-group": { Hero: IconGroupHero, Variants: IconGroupVariants },
   "input-otp": { Hero: InputOtpHero, Variants: InputOtpVariants },
   input: { Hero: InputHero, Variants: InputVariants },
   label: { Hero: LabelHero, Variants: LabelVariants },
@@ -126,6 +144,7 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   menubar: { Hero: MenubarHero, Variants: MenubarVariants },
   "navigation-menu": { Hero: NavigationMenuHero, Variants: NavigationMenuVariants },
   "number-input": { Hero: NumberInputHero, Variants: NumberInputVariants },
+  "oauth-button": { Hero: OAuthButtonHero, Variants: OAuthButtonVariants },
   "page-header": { Hero: PageHeaderHero, Variants: PageHeaderVariants },
   pagination: { Hero: PaginationHero, Variants: PaginationVariants },
   popover: { Hero: PopoverHero, Variants: PopoverVariants },
@@ -144,20 +163,25 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   slider: { Hero: SliderHero, Variants: SliderVariants },
   spinner: { Hero: SpinnerHero, Variants: SpinnerVariants },
   "split-button": { Hero: SplitButtonHero, Variants: SplitButtonVariants },
+  stack: { Hero: StackHero, Variants: StackVariants },
   "stat-card": { Hero: StatCardHero, Variants: StatCardVariants },
   "stat-flash": { Hero: StatFlashHero, Variants: StatFlashVariants },
   "status-badge": { Hero: StatusBadgeHero, Variants: StatusBadgeVariants },
   stepper: { Hero: StepperHero, Variants: StepperVariants },
+  surface: { Hero: SurfaceHero, Variants: SurfaceVariants },
   switch: { Hero: SwitchHero, Variants: SwitchVariants },
   "table-row-link": { Hero: TableRowLinkHero, Variants: TableRowLinkVariants },
   table: { Hero: TableHero, Variants: TableVariants },
   tabs: { Hero: TabsHero, Variants: TabsVariants },
+  text: { Hero: TextHero, Variants: TextVariants },
   textarea: { Hero: TextareaHero, Variants: TextareaVariants },
+  toast: { Hero: ToastHero, Variants: ToastVariants },
   "toggle-group": { Hero: ToggleGroupHero, Variants: ToggleGroupVariants },
   toggle: { Hero: ToggleHero, Variants: ToggleVariants },
   tooltip: { Hero: TooltipHero, Variants: TooltipVariants },
   "tree-view": { Hero: TreeViewHero, Variants: TreeViewVariants },
   "truncated-text": { Hero: TruncatedTextHero, Variants: TruncatedTextVariants },
+  "visually-hidden": { Hero: VisuallyHiddenHero },
 }
 
 export function hasPreview(slug: string): boolean { return slug in PREVIEW_MAP }

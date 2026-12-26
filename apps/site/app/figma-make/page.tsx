@@ -23,13 +23,14 @@ import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { concatGroup, fileCount, getGuidelineGroups } from '@/lib/make-kit-content'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/figma-make' },
+export const metadata: Metadata = pageMetadata({
+  path: '/figma-make',
   title: 'Figma Make kit',
   description:
     'Generate apps in Figma Make against the production shilp-sutra design system. Register the npm package as a Make kit, paste twenty-six guideline files, and ship prototypes that match the same conventions as production code.',
-}
+})
 
 const KIT_VERSION = SHILP_SUTRA_VERSION
 

@@ -12,6 +12,7 @@ const LAYER_LABELS: Record<Layer, string> = {
   ui: 'Building blocks',
   composed: 'Patterns',
   shell: 'App layout',
+  ai: 'AI',
 }
 
 
@@ -88,7 +89,7 @@ export function ComponentGrid({
                   <li key={`${item.layer}/${item.slug}`}>
                     <Link href={`/components/${item.slug}`} className={CARD_INTERACTIVE + ' flex flex-col gap-ds-03 h-full'}>
                       <div className="flex items-start justify-between gap-ds-03">
-                        <h3 className={CARD_TITLE}>{item.name}</h3>
+                        <h4 className={CARD_TITLE}>{item.name}</h4>
                         <IconArrowUpRight
                           size={16}
                           className="text-surface-fg-subtle group-hover:text-surface-fg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-fast-02 ease-productive-standard shrink-0 mt-1"

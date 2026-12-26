@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { IconArrowUpRight, IconShieldCheck } from '@tabler/icons-react'
+import { IconShieldCheck } from '@tabler/icons-react'
 import { Text } from '@devalok/shilp-sutra/ui/text'
+import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
 import { Markdown } from '@/components/markdown'
 import { PageHeader } from '@/components/page-header'
@@ -16,8 +16,17 @@ import {
   getComponentDocRaw,
   getRegistry,
   groupByFunction,
+  type Layer,
 } from '@/lib/component-registry'
 import { getPreview, hasPreview } from '@/lib/preview-registry'
+import { pageMetadata } from '@/lib/page-metadata'
+
+const LAYER_LABELS: Record<Layer, string> = {
+  ui: 'Primitive',
+  composed: 'Composed pattern',
+  shell: 'Shell',
+  ai: 'AI',
+}
 
 export async function generateStaticParams() {
   const items = await getRegistry()
@@ -31,11 +40,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const items = await getRegistry()
   const item = items.find((i) => i.slug === slug && i.layer === layer)
   if (!item) return { title: 'Not found' }
-  return {
-    alternates: { canonical: `/components/${slug}` },
+  return pageMetadata({
+    path: `/components/${slug}`,
     title: item.name,
     description: `${item.name} from shilp-sutra. ${item.serverSafe ? 'Server-safe.' : 'Client component.'} Variants: ${item.variants.join(', ') || 'no variant axes'}.`,
-  }
+  })
 }
 
 export default async function ComponentDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -53,6 +62,10 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   // Strip the H1 and the leading bullets block from the markdown — we render
   // those ourselves above the content. What's left starts at the first H2.
   const stripped = raw.replace(/^#\s+.+$/m, '').replace(/^([-*]\s+.+\n)+/m, '').trim()
+
+  // The version history runs longer than the reference on many pages, so it
+  // sits in a closed <details> at the end instead of the reading flow.
+  const [reference, changes] = stripped.split(/^## Changes\s*$/m)
 
   const preview = hasPreview(slug) ? getPreview(slug) : null
   const exampleCode = extractExampleCode(raw)
@@ -79,20 +92,18 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
             />
           </aside>
           <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="mb-ds-06">
-            <Link
-              href="/components"
-              className="inline-flex items-center gap-ds-02 text-ds-sm text-surface-fg-muted hover:text-surface-fg transition-colors duration-fast-01"
-            >
-              ← All components
-            </Link>
-          </nav>
+          <Breadcrumbs
+            items={[
+              { label: 'Components', href: '/components' },
+              { label: item.name, href: `/components/${slug}` },
+            ]}
+          />
 
           <PageHeader
             eyebrow={
               <span className="inline-flex flex-wrap items-center gap-ds-02">
                 <span>
-                  {item.layer} · {item.layer === 'ui' ? 'Primitive' : item.layer === 'composed' ? 'Composed pattern' : 'Shell'}
+                  {item.layer} · {LAYER_LABELS[item.layer]}
                 </span>
                 {item.serverSafe && (
                   <span className="inline-flex items-center gap-ds-01 rounded-control-inner bg-success-3 text-success-11 px-ds-02 py-[1px] font-mono normal-case tracking-normal">
@@ -105,14 +116,6 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
             meta={
               <div className="flex flex-wrap items-center gap-ds-04">
                 <code className="text-ds-sm font-mono text-surface-fg-muted">{item.importPath}</code>
-                <Link
-                  href={item.storybookUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-ds-02 text-ds-sm text-surface-fg-muted hover:text-surface-fg transition-colors duration-fast-01"
-                >
-                  View in Storybook <IconArrowUpRight size={14} />
-                </Link>
               </div>
             }
           />
@@ -120,14 +123,14 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
           {preview ? (
             <>
               <section aria-labelledby="preview" className="mb-ds-09">
-                <Text id="preview" variant="heading-md" className="text-surface-fg mb-ds-04">
+                <Text as="h2" id="preview" variant="heading-md" className="text-surface-fg mb-ds-04">
                   Preview
                 </Text>
                 <PreviewCodeTabs preview={<preview.Hero />} code={exampleCode} />
               </section>
               {preview.Variants && (
                 <section aria-labelledby="variants" className="mb-ds-09">
-                  <Text id="variants" variant="heading-md" className="text-surface-fg mb-ds-04">
+                  <Text as="h2" id="variants" variant="heading-md" className="text-surface-fg mb-ds-04">
                     Variants
                   </Text>
                   <preview.Variants />
@@ -140,20 +143,24 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
                 Live preview coming
               </Text>
               <Text variant="body-sm" className="text-surface-fg mt-ds-02">
-                Hand-curated previews ship in rolling waves. {' '}
-                <Link href={item.storybookUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                  See it live in Storybook →
-                </Link>
+                Hand-curated previews ship in rolling waves.
               </Text>
             </section>
           )}
 
           <section aria-labelledby="reference">
-            <Text id="reference" variant="heading-md" className="text-surface-fg mb-ds-04">
+            <Text as="h2" id="reference" variant="heading-md" className="text-surface-fg mb-ds-04">
               Reference
             </Text>
-            <Markdown source={stripped} />
+            <Markdown source={reference} />
           </section>
+
+          {changes && (
+            <details className="mt-ds-09 rounded-control border border-surface-border-subtle px-ds-05 py-ds-04">
+              <summary className="cursor-pointer text-ds-md font-semibold text-surface-fg">Changes by version</summary>
+              <Markdown source={changes} />
+            </details>
+          )}
           </div>
         </div>
       </main>

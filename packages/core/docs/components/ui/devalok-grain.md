@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Devalok's brand texture: a fine noise grain and soft gradient laid over any surface.
+
 ## Props
     intensity: "subtle" | "medium" | "heavy" — grain intensity level
     surface: "solid" | "soft" — affects noise opacity ('solid' for filled backgrounds, 'soft' for tinted/muted)

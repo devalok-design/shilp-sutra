@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A full-width message for news that affects the whole page or app, with action and dismiss slots.
+
 ## Props
     color: "info" | "success" | "warning" | "error" | "neutral"
     actions: ReactNode (optional action slot for one or more buttons; wraps on narrow viewports)

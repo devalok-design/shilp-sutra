@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A modal that asks for a decision and stays open until the person picks an action. Use it before something that cannot be undone.
+
 ## Props
     open: boolean (controlled)
     onOpenChange: (open: boolean) => void

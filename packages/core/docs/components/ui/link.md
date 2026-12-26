@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A styled text link, inline or standalone, that can wrap your framework's own link component.
+
 ## Props
     inline: boolean (default: true — "inline" or "block" display)
     asChild: boolean (merge with child element, e.g. Next.js Link)

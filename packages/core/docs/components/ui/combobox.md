@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A searchable select for one or several options. The value always comes from the list.
+
 ## Props
     options: ComboboxOption[] (REQUIRED) — { value: string, label: string, description?: string, icon?: ReactNode, disabled?: boolean }
     size: "xs" | "sm" | "md" | "lg" (trigger height)

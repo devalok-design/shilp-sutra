@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Gray placeholders shaped like text, avatars, cards or charts, shown while the real content loads.
+
 ## Props
 ### Skeleton (base)
     variant: "rectangle" | "circle" | "text"

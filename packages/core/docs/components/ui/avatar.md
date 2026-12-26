@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A person's photo, or their initials when there is none, with sizes, shapes, a status dot and a badge slot.
+
 ## Props
     size: "xs" | "sm" | "md" | "lg" | "xl"
     shape: "circle" | "square" | "rounded"

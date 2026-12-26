@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A set of toggle buttons where one or several can be on, such as text alignment or formatting controls.
+
 ## Props
 ### ToggleGroup
     type: "single" | "multiple"

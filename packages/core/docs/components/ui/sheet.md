@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A panel that slides in from an edge of the screen for a side task. On mobile it comes up from the bottom.
+
 ## Props
 ### SheetContent
     side: "top" | "bottom" | "left" | "right"

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A searchable emoji grid, on its own or in a popover, with an optional self-hosted emoji dataset.
+
 ## Exports
 EmojiPicker, EmojiPickerPopover
 

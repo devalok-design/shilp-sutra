@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Shows what changed between two versions of text or JSON, side by side or inline, with collapsed unchanged lines and accept or reject per change.
+
 ## Props
     before: string (committed / old version)
     after: string (pending / new version)

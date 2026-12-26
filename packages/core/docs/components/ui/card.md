@@ -9,7 +9,7 @@
     color: "default" | "accent" | "error" | "success" | "warning" | "info" | "neutral" (border accent color)
     size: "sm" | "md" | "lg" (sets --card-spacing / --card-gap once; container + slots + CardAction + CardBleed all read the pair)
     orientation: "vertical" | "horizontal" (vertical is default; horizontal = row layout with media pane + <CardSection> column)
-    interactive: boolean (enables hover shadow lift + pointer cursor)
+    interactive: boolean (enables tonal hover, press feedback + pointer cursor)
 
 ### CardAction
     placement: "top-right" (default) | "top-left" | "bottom-right" | "bottom-left"
@@ -56,7 +56,7 @@
 - **Composes:** stat-card (specializes) — StatCard builds ON Card's surface model; the same applies to any metric/widget card you write — specialize Card, never re-roll its border/padding/shadow surface.
 
 ## Gotchas
-- Use `interactive` prop for clickable cards — adds hover lift and pointer cursor
+- Use `interactive` prop for clickable cards — adds a tonal hover (`surface-panel-hover`), a press scale and pointer cursor. It does not lift on hover
 - Don't add padding classes to Card or its slots — override `--card-spacing` instead
 - Bare text as a direct child of Card gets no horizontal inset (wrap it in CardContent); dev builds warn
 

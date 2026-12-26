@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect,it } from 'vitest'
 
 import { describeConformance } from '../test-utils/conformance'
@@ -199,5 +200,22 @@ describe('Card', () => {
       )
       expect(screen.getByTestId('action')).toHaveClass('-m-ds-02')
     })
+  })
+})
+
+describe('Card interactive', () => {
+  it('does not move on hover; the hover is tonal', async () => {
+    const user = userEvent.setup()
+    render(
+      <Card interactive data-testid="card">
+        <CardContent>Open project</CardContent>
+      </Card>,
+    )
+    const card = screen.getByTestId('card')
+    await user.hover(card)
+    // Give a spring time to start if one were wired to hover.
+    await new Promise((r) => setTimeout(r, 300))
+    expect(card.style.transform).not.toMatch(/translateY/)
+    expect(card).toHaveClass('hover:bg-surface-panel-hover')
   })
 })

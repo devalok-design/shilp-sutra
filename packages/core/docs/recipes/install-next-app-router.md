@@ -212,7 +212,7 @@ Specifically, **remove these scaffold lines**:
 - The `className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}` on `<html>`
 - The `className="min-h-full flex flex-col"` on `<body>`
 
-If you want to keep Geist alongside shilp-sutra's fonts, leave the `Geist` imports — but know that shilp-sutra's `font-sans` token resolves to Inter (body) and Ranade (display), not to the scaffold's `--font-geist-sans`. Loading both is wasted bytes.
+If you want to keep Geist alongside shilp-sutra's fonts, leave the `Geist` imports — but know that shilp-sutra's `font-sans` token resolves to Inter (body) and its `font-display` token to Manrope (headings), not to the scaffold's `--font-geist-sans`. Loading both is wasted bytes.
 
 `suppressHydrationWarning` on `<html>` is required because `next-themes` writes the `class` attribute before React hydrates. Without it, every page logs a hydration warning.
 
@@ -247,7 +247,7 @@ pnpm dev
 
 Open `http://localhost:3000`. You should see:
 
-- The heading rendered in **Ranade** (display font), the buttons in **Inter** (body font)
+- The heading rendered in **Manrope** (display font), the buttons in **Inter** (body font)
 - The primary button on a saturated accent background, the soft button with a tinted background and no border, the outline button with a border and transparent background
 - No hydration warning in the browser console
 - No 404 for fonts (fonts are bundled inside the package; `next/font` is not required)

@@ -70,8 +70,39 @@ export const Toaster = React.forwardRef<HTMLDivElement, ToasterProps>(
     ref,
   ) => {
     React.useEffect(() => registerToaster(), [])
+
+    // sonner pauses every toast while its list is "expanded". Alt+T (the
+    // hotkey) expands it, and only mouseleave or Escape collapse it again:
+    // leaving the toasts with Tab left them paused forever. When focus leaves
+    // a toast list and the pointer is not over it, collapse the list through
+    // sonner's own mouseleave handler. relatedTarget is this wrapper, so React
+    // fires mouseleave only on the elements inside it.
+    const wrapperRef = React.useRef<HTMLDivElement>(null)
+    const composedRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        wrapperRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
+      },
+      [ref],
+    )
+    React.useEffect(() => {
+      const wrapper = wrapperRef.current
+      if (!wrapper) return
+      const handleFocusOut = (event: FocusEvent) => {
+        const list = (event.target as Element).closest('[data-sonner-toaster]')
+        if (!list) return
+        const next = event.relatedTarget as Node | null
+        if (next && list.contains(next)) return
+        if (list.matches(':hover')) return
+        list.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: wrapper }))
+      }
+      wrapper.addEventListener('focusout', handleFocusOut)
+      return () => wrapper.removeEventListener('focusout', handleFocusOut)
+    }, [])
+
     return (
-      <div ref={ref} className={cn('z-toast', className)}>
+      <div ref={composedRef} className={cn('z-toast', className)}>
         <SonnerToaster
           position={position}
           closeButton={closeButton}

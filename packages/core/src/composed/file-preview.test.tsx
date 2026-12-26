@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -66,5 +66,54 @@ describe('FilePreview', () => {
       <FilePreview url="test.png" fileName="photo.png" />,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('ImagePreview keyboard shortcuts', () => {
+  async function renderLoaded() {
+    const utils = render(
+      <div>
+        <input aria-label="Comment" />
+        <FilePreview url="photo.jpg" />
+      </div>,
+    )
+    const img = await waitFor(() => {
+      const el = utils.container.querySelector('img')
+      expect(el).toBeInTheDocument()
+      return el as HTMLImageElement
+    })
+    fireEvent.load(img)
+    // The preview container is the element that carries the mouse handlers.
+    const preview = img.closest('[tabindex="-1"]') as HTMLElement
+    return { ...utils, img, preview }
+  }
+  const isFullscreen = (el: HTMLElement) => el.className.includes('fixed')
+
+  it('typing "f" in a text field while the pointer rests on the image types the letter, not fullscreen', async () => {
+    const { preview } = await renderLoaded()
+    const input = screen.getByRole('textbox', { name: 'Comment' })
+    fireEvent.mouseEnter(preview)
+    input.focus()
+    for (const key of ['f', '+', '-', '0']) {
+      const notPrevented = fireEvent.keyDown(input, { key })
+      expect(notPrevented).toBe(true)
+    }
+    expect(isFullscreen(preview)).toBe(false)
+  })
+
+  it('"f" still toggles fullscreen when focus is inside the preview', async () => {
+    const { preview } = await renderLoaded()
+    const zoomOut = screen.getByRole('button', { name: /zoom out/i })
+    zoomOut.focus()
+    const notPrevented = fireEvent.keyDown(zoomOut, { key: 'f' })
+    expect(notPrevented).toBe(false)
+    expect(isFullscreen(preview)).toBe(true)
+  })
+
+  it('"f" still toggles fullscreen on hover when nothing else has focus', async () => {
+    const { preview } = await renderLoaded()
+    fireEvent.mouseEnter(preview)
+    fireEvent.keyDown(document.body, { key: 'f' })
+    expect(isFullscreen(preview)).toBe(true)
   })
 })

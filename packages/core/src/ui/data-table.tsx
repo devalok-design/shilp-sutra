@@ -433,8 +433,11 @@ export function DataTable<TData, TValue>({
     [],
   )
 
-  // Checkbox column prepended when selectable is enabled
-  const selectColumn: ColumnDef<TData, unknown> = {
+  // Checkbox column prepended when selectable is enabled.
+  // Memoized (like expandColumn below): flexRender mounts a function cell as a
+  // component, so a fresh `cell` function each render is a new component type
+  // and React remounts the control, dropping keyboard focus to <body>.
+  const selectColumn = useMemo<ColumnDef<TData, unknown>>(() => ({
     id: '_select',
     header: ({ table: t }) => (
       <Checkbox
@@ -457,11 +460,11 @@ export function DataTable<TData, TValue>({
     enableSorting: false,
     enableColumnFilter: false,
     enableHiding: false,
-  }
+  }), [])
 
   // Expand toggle column — aria-expanded lives on the BUTTON (not the row),
   // in a dedicated column with a visually-hidden header (Roselli expando spec).
-  const expandColumn: ColumnDef<TData, unknown> = {
+  const expandColumn = useMemo<ColumnDef<TData, unknown>>(() => ({
     id: '_expand',
     header: () => <span className="sr-only">Expand rows</span>,
     cell: ({ row }) => (
@@ -485,7 +488,7 @@ export function DataTable<TData, TValue>({
     enableSorting: false,
     enableColumnFilter: false,
     enableHiding: false,
-  }
+  }), [])
 
   // Assemble all columns in order: select?, expand?, ...user columns
   const allColumns = [

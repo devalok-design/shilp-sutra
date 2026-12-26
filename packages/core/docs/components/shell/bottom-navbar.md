@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+A tab bar fixed to the bottom of mobile screens, with a "More" sheet for the items that do not fit.
+
 ## Props
     currentPath?: string (optional)
     user?: BottomNavbarUser | null (drives per-item role gating, optional)

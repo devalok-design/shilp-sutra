@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Shows or hides one section of content from a trigger. Use Accordion for a set of sections.
+
 ## Props
     open: boolean (controlled)
     onOpenChange: (open: boolean) => void

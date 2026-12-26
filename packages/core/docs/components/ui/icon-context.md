@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Passes a shared icon size and stroke down the tree, so icons match the control they sit in.
+
 ## Exports
     IconContext — React.Context<IconContextValue>
     IconProvider — Provider component (props: size?, stroke?, children)

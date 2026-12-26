@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A rich text editor built on TipTap, with a matching viewer for showing the saved content.
+
 Exports: RichTextEditor, RichTextViewer
 
 ## Props

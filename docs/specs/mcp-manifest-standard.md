@@ -122,7 +122,7 @@ Parse rules:
 
 ## 4. Router `llms.txt` (replaces cheatsheet in 0.45)
 
-Conforms to llmstxt.org: H1 package name → blockquote (what it is, one paragraph, MCP-first instruction) → H2 sections. Target ≤3K tokens. Contents: MCP connect snippet + tool one-liners; component index as `[name](docs/components/tier/name.md): one-liner` (llms.txt link-line convention, pointing at tarball-relative paths for MCP-less fallback); token categories list; fallback order statement. No prop tables, no examples — those live behind `get_component`.
+Conforms to llmstxt.org: H1 package name → blockquote (what it is, one paragraph, MCP-first instruction) → H2 sections. Target ≤3K tokens. Contents: MCP connect snippet + tool one-liners; component index as `[name](docs/components/tier/name.md)` (llms.txt link-line convention, pointing at tarball-relative paths for MCP-less fallback; summaries stay in the docs and the manifest to hold the token cap, except deprecation notes); token categories list; fallback order statement. No prop tables, no examples — those live behind `get_component`.
 
 `llms-full.txt` and `llms-quick.txt` are removed in 0.45 (breaking; changeset + Karm DS notice required).
 

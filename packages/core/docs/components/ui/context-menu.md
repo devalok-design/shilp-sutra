@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A menu that opens on right-click, or on long-press for touch screens.
+
 ## Compound Components
     ContextMenu (root)
       ContextMenuTrigger (right-click target)

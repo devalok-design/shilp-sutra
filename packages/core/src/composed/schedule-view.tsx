@@ -313,7 +313,9 @@ function DayColumn({
                 'absolute overflow-hidden rounded-control-inner px-ds-02 py-ds-01',
                 'cursor-pointer text-start text-body-xs font-medium',
                 'transition-colors ease-productive-standard duration-fast-02 hover:bg-surface-panel-hover',
-                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9',
+                // Inset, like the slot buttons: an event at the first or last hour
+                // touches the scroll grid's edge, which cut an outside ring.
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-9',
                 'motion-safe:active:scale-[0.98]',
                 // Designed 2026-08/09: a 1px step-4 edge in place of the 2px
                 // accent-9 ring. The ring is the only marker of selection on an

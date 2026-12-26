@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A vertical timeline of events with actors, timestamps and colored dots. Supports grouping by time (today, yesterday, this week), a compact density and loading more entries.
+
 ## Props
     items: ActivityItem[] (REQUIRED) — { id, actor?: { name, image? }, action: string|ReactNode, timestamp: Date|string, icon?, color?: 'default'|'success'|'warning'|'error'|'info', detail?: ReactNode }
     onLoadMore?: () => void — "Load more" button callback

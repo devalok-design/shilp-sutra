@@ -167,7 +167,12 @@ export interface DataTableProps<TData, TValue> {
    * scroll extent and how many rows render before the first measurement pass.
    */
   virtualRowHeight?: number
-  /** Maximum height of the scrollable container in pixels (default 600) */
+  /**
+   * Maximum height of the table's scroll container in pixels. With
+   * `virtualRows` it defaults to 600. With `stickyHeader` (and no
+   * `virtualRows`) there is no cap unless you pass one, and the header only
+   * sticks once you do.
+   */
   maxHeight?: number
 
   // --- Server-side sorting ---
@@ -204,7 +209,14 @@ export interface DataTableProps<TData, TValue> {
   singleExpand?: boolean
 
   // --- Sticky header ---
-  /** When true, the table header sticks to the top on scroll */
+  /**
+   * When true, the header sticks to the top of the table's own scroll box
+   * while the rows scroll. Pass `maxHeight` to give the table that box (with
+   * `virtualRows` it already has one, 600px by default). Without a height the
+   * table grows to its content and the header scrolls away with the page: the
+   * table's wrapper keeps `overflow-auto` for horizontal scroll, and that
+   * blocks sticking to the page.
+   */
   stickyHeader?: boolean
 
   // --- Row click ---
@@ -286,7 +298,7 @@ export function DataTable<TData, TValue>({
   renderExpanded,
   virtualRows = false,
   virtualRowHeight = 48,
-  maxHeight = 600,
+  maxHeight,
   onSort,
   emptyState,
   loading = false,
@@ -433,8 +445,11 @@ export function DataTable<TData, TValue>({
     [],
   )
 
-  // Checkbox column prepended when selectable is enabled
-  const selectColumn: ColumnDef<TData, unknown> = {
+  // Checkbox column prepended when selectable is enabled.
+  // Memoized (like expandColumn below): flexRender mounts a function cell as a
+  // component, so a fresh `cell` function each render is a new component type
+  // and React remounts the control, dropping keyboard focus to <body>.
+  const selectColumn = useMemo<ColumnDef<TData, unknown>>(() => ({
     id: '_select',
     header: ({ table: t }) => (
       <Checkbox
@@ -457,11 +472,11 @@ export function DataTable<TData, TValue>({
     enableSorting: false,
     enableColumnFilter: false,
     enableHiding: false,
-  }
+  }), [])
 
   // Expand toggle column — aria-expanded lives on the BUTTON (not the row),
   // in a dedicated column with a visually-hidden header (Roselli expando spec).
-  const expandColumn: ColumnDef<TData, unknown> = {
+  const expandColumn = useMemo<ColumnDef<TData, unknown>>(() => ({
     id: '_expand',
     header: () => <span className="sr-only">Expand rows</span>,
     cell: ({ row }) => (
@@ -485,7 +500,7 @@ export function DataTable<TData, TValue>({
     enableSorting: false,
     enableColumnFilter: false,
     enableHiding: false,
-  }
+  }), [])
 
   // Assemble all columns in order: select?, expand?, ...user columns
   const allColumns = [
@@ -680,7 +695,22 @@ export function DataTable<TData, TValue>({
 
   // Determine if we need a scroll wrapper for virtualization
   const tableContent = (
-    <Table density={density} aria-busy={loading || undefined}>
+    <Table
+      density={density}
+      aria-busy={loading || undefined}
+      // Table's own wrapper is the scroll container: a sticky header sticks to
+      // its nearest scrollport, and this wrapper always is one (overflow-auto,
+      // kept for horizontal scroll). So bound IT, rather than an outer div that
+      // the header can never see.
+      containerRef={scrollContainerRef}
+      // virtualRows always had a 600px box; stickyHeader is capped only when
+      // the caller asks for a height, so no existing table changes size.
+      containerProps={
+        virtualRows || (stickyHeader && maxHeight !== undefined)
+          ? { style: { maxHeight: `${maxHeight ?? 600}px` } }
+          : undefined
+      }
+    >
       <DataTableHeader stickyHeader={stickyHeader} />
       <DataTableBody
         loading={loading}
@@ -728,7 +758,9 @@ export function DataTable<TData, TValue>({
               className={cn(
                 'flex-1 bg-transparent text-body-md',
                 'text-surface-fg placeholder:text-surface-fg-subtle',
-                'outline-hidden',
+                'outline-hidden rounded-control',
+                // Input's focus treatment; invisible at rest (no border, no fill).
+                'focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
               )}
             />
           </div>
@@ -742,13 +774,6 @@ export function DataTable<TData, TValue>({
             noResultsText={noResultsText}
             emptyState={emptyState}
           />
-        ) : virtualRows ? (
-          <div
-            ref={scrollContainerRef}
-            style={{ maxHeight: `${maxHeight}px`, overflowY: 'auto' }}
-          >
-            {tableContent}
-          </div>
         ) : (
           tableContent
         )}

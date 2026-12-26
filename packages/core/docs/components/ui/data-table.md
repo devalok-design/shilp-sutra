@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A table for real datasets, built on TanStack Table: sorting, filters, pagination, selection, inline editing and virtual rows.
+
 ## Props
     columns: ColumnDef<TData, TValue>[] (TanStack column definitions)
     data: TData[]
@@ -28,8 +30,8 @@
     loading: boolean — show skeleton shimmer rows
     emptyState: ReactNode — custom empty state (takes precedence over noResultsText)
     noResultsText: string (default "No results.")
-    stickyHeader: boolean — sticky table header
-    onRowClick: (row: TData) => void — row click handler (excludes interactive element clicks)
+    stickyHeader: boolean — header sticks to the top of the table's own scroll box; pair it with maxHeight (virtualRows already has a 600px box). Without a height the table grows to its content and the header scrolls away with the page
+    onRowClick: (row: TData) => void — row click handler (excludes interactive element clicks). Rows become Tab stops and fire it on Enter/Space
     rowClassName: (row: TData) => string | undefined — conditional per-row class (the <tr> in table mode, the Card in card mode)
     bulkActions: BulkAction<TData>[] — floating action bar on selection — { label, onClick, icon?: IconInput, color?: 'accent'|'error', disabled? }
     bulkActionsPosition: 'bottom' | 'top' | 'inline' — where the bulk-actions bar renders (default 'bottom')
@@ -40,13 +42,13 @@
     onCellEdit: (rowIndex: number, columnId: string, value: unknown) => void — fired on cell edit commit
     virtualRows: boolean — virtualize rows for large datasets
     virtualRowHeight: number — ESTIMATED row height in px (default 48); real heights are measured after mount
-    maxHeight: number — max height of the virtual scroll container in px (default 600)
+    maxHeight: number — max height of the table's scroll box in px. Default 600 with virtualRows; with stickyHeader alone there is no cap unless you pass one
     mobileView: 'card' | 'table' — stacked cards below the sm breakpoint (default 'table')
     columnPinning: { left?: string[], right?: string[] }
     density: 'compact' | 'standard' | 'comfortable'
 
 ## Defaults
-    pageSize=10, noResultsText="No results.", enableExport=true, mobileView='table', virtualRowHeight=48, maxHeight=600, density='standard'
+    pageSize=10, noResultsText="No results.", enableExport=true, mobileView='table', virtualRowHeight=48, maxHeight=600 (virtualRows only), density='standard'
 
 ## Example
 ```jsx
@@ -84,7 +86,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - `selectableFilter: (row) => boolean` disables selection on specific rows (e.g. archived items).
 
 **Row click model:**
-- `onRowClick` fires on row-level click BUT excludes clicks on checkboxes, buttons, links, and inputs automatically. No manual `stopPropagation` needed for standard interactive elements.
+- `onRowClick` fires on row-level click BUT excludes clicks on checkboxes, buttons, links, and inputs automatically. No manual `stopPropagation` needed for standard interactive elements. With `onRowClick` set, each row is also a Tab stop (`tabIndex=0`, row-level focus ring) and Enter or Space on the focused row calls it once; keys pressed inside those inner controls are left to them. For real navigation prefer `TableRowLink` (cmd/ctrl+click, middle-click, context menu work).
 
 **Virtualization:** `virtualRows={true}` enables row virtualization via `@tanstack/react-virtual`. Turn it on for 1000+ row datasets; the scroll container must have a bounded height. Rows stay in normal table flow (each windowed row is its own `<tbody>` measured by the virtualizer, with spacer row groups reserving the un-rendered remainder), so column widths keep tracking `<thead>` and `virtualRowHeight` is only the pre-measurement estimate.
 
@@ -103,12 +105,16 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - onRowClick does NOT fire when clicking checkboxes, buttons, links, or inputs
 - Use density="compact" for Karm-style h-9 rows
 - `virtualRows={true}` requires a bounded scroll container — unbounded height silently disables virtualization
+- `stickyHeader` sticks inside the table's own scroll box, never to the page. Wrapping DataTable in your own `max-height` + `overflow-auto` div does NOT make the header stick (Table's `overflow-auto` wrapper sits between them); pass `maxHeight` instead
 - `onSelectionChange` does NOT fire on mount, and does NOT fire when selection is synced from the `selectedIds` prop — only on genuine selection changes
 - `filterableColumns` is ignored unless `filterable` is also set
 - `rowClassName` returns are passed through `cn()` verbatim — a class that does not exist in the token set silently does nothing (use the real scale steps, e.g. `bg-error-3`, not invented names like `bg-error-subtle`)
 
 ## Changes
 ### Unreleased
+- **Fixed** Rows with `onRowClick` were mouse-only. They are now Tab stops with a row-level focus ring, and Enter/Space activates them once (ignoring keys from inner checkboxes, buttons, links, inputs).
+- **Fixed** The global search input (toolbar and standalone) had no visible focus. It now shows Input's `focus-visible` ring; its rest look is unchanged.
+- **Fixed** `stickyHeader` did not stick: Table's `overflow-auto` wrapper was the header's scrollport and never scrolled vertically. That wrapper is now the single scroll box, capped by `maxHeight`; with `virtualRows` it replaces the old outer scroll div at the same height (600px default).
 - **Added** `bulkActions[].icon?: IconInput` — icon rendered before the label in a bulk-action button.
 - **Added** `bulkActionsPosition?: 'bottom' | 'top' | 'inline'` — where the bulk-actions bar renders (default `'bottom'`, matching prior behavior).
 

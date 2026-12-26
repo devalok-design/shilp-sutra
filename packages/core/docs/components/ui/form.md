@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Wraps a form control with its helper text and validation state, and connects them for screen readers.
+
 ## Props
 ### FormField
     state: "helper" | "error" | "warning" | "success" (default: "helper")

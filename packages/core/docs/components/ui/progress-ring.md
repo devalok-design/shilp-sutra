@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A circular progress indicator with an optional value label, or several rings in one for comparing goals.
+
 ## Props
 
 ### ProgressRing

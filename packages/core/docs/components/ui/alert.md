@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+An inline message for information, success, warnings or errors, with an optional title and dismiss button.
+
 ## Props
     variant: "subtle" | "solid" | "outline"
     color: "info" | "success" | "warning" | "error" | "neutral"

@@ -72,14 +72,7 @@ jobs:
       id-token: write
       contents: write
       pull-requests: write
-    # Job-level env so the Chromatic step's `if:` can gate on its presence.
-    # GitHub Actions DOES NOT allow `secrets.*` references inside step-level
-    # `if:` expressions — the previous fix was wrong. Promoting the secret to
-    # a job-level env means `env.CHROMATIC_PROJECT_TOKEN` IS visible in `if:`
-    # and evaluates to empty when the secret is not configured. See:
-    # https://docs.github.com/en/actions/learn-github-actions/contexts#context-availability
     env:
-      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
       # Turbo SAFETY: the release path never uses the remote cache. No
       # TURBO_API/TURBO_TOKEN here (turbo falls back to ephemeral local cache),
       # and TURBO_FORCE bypasses even that — every build/test/typecheck in a
@@ -91,10 +84,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Full history required by Chromatic so it can compute visual
-          # baselines across commits. Default `fetch-depth: 1` gives only
-          # the tip commit, which makes Chromatic fail with
-          # "✖ Found only one commit". Mirrors visual-review.yml.
+          # Full history: the "Detect affected packages" step diffs against
+          # the previous release commit.
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -146,7 +137,7 @@ jobs:
 
       # ── Affected detection ──────────────────────────────────────────────
       # The heavy gates below (core test suite, Next consumer smokes, CSS
-      # coverage audits, Chromatic) exercise @devalok/shilp-sutra (core).
+      # coverage audits) exercise @devalok/shilp-sutra (core).
       # A brand/eslint-only release (e.g. a logo asset change) does not touch
       # any of them, so running them just makes the publish wait ~10min for
       # nothing. Detect whether packages/core changed in this push; if not,
@@ -267,41 +258,6 @@ jobs:
       - name: Compiled-CSS coverage (Webpack)
         if: ${{ steps.affected.outputs.core == 'true' && hashFiles('tests/smoke-consumer-next15/package.json') != '' }}
         run: node scripts/audit-compiled-css.mjs --variant next15-webpack
-
-      # Chromatic visual regression gate. Uploads a snapshot of every
-      # Storybook story. Behavior depends on release mode:
-      #
-      #   - PRERELEASE (pre-mode, publishing to @next): uploads snapshots
-      #     but does NOT block on diffs. The whole point of an RC is to
-      #     surface visual changes for review BEFORE committing to a
-      #     baseline — blocking here creates a chicken-and-egg where you
-      #     can't show reviewers the diffs because you can't publish.
-      #     `exitZeroOnChanges: true` + `autoAcceptChanges: true` uploads
-      #     and auto-baselines so the @next publish proceeds.
-      #
-      #   - STABLE (no pre.json, publishing to @latest): blocks on any
-      #     unreviewed diff. Stable publishes MUST have explicit approval
-      #     of every visual change, because they bind the new baseline.
-      #
-      # Gate is skipped when CHROMATIC_PROJECT_TOKEN secret is not set so
-      # the workflow remains green until the secret is configured.
-      # The token is promoted to a job-level env (see `env:` block above)
-      # because GitHub Actions does NOT allow secrets.* in step-level if:.
-      - name: Chromatic visual review
-        if: ${{ steps.affected.outputs.core == 'true' && env.CHROMATIC_PROJECT_TOKEN != '' }}
-        uses: chromaui/action@v11
-        with:
-          projectToken: ${{ env.CHROMATIC_PROJECT_TOKEN }}
-          # `build-storybook` script lives at repo root, not in
-          # packages/core — mirror the working config from
-          # .github/workflows/visual-review.yml which has been
-          # publishing Chromatic builds reliably.
-          buildScriptName: build-storybook
-          # Prerelease: upload + auto-accept (non-blocking).
-          # Stable: upload + block on diff.
-          exitZeroOnChanges: ${{ needs.guard.outputs.prerelease == 'true' }}
-          autoAcceptChanges: ${{ needs.guard.outputs.prerelease == 'true' }}
-          onlyChanged: true
 
       # ── Publish ─────────────────────────────────────────────────────────
       # OIDC-only auth via Trusted Publishers configured on npmjs.com.

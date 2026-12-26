@@ -1,5 +1,11 @@
 # @devalok/shilp-sutra-brand
 
+## 0.8.1
+
+### Patch Changes
+
+- [#400](https://github.com/devalok-design/shilp-sutra/pull/400) [`fd73a8c`](https://github.com/devalok-design/shilp-sutra/commit/fd73a8cc6df89c9ee14213f0d1ed76a5479a76b4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: replace links to the retired public Storybook with the component pages on shilp-sutra.devalok.in, and stop pointing install guides at the hosted MCP, which is offline. The Next.js App Router guide now names component docs that exist. No code changes.
+
 ## 0.8.0
 
 ### Minor Changes

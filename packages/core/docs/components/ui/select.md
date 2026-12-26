@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A dropdown for choosing one value from a short list, with sizes, variants and validation states.
+
 ## Props
 ### SelectTrigger
     variant: "default" | "outline" | "ghost"

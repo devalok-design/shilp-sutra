@@ -40,14 +40,20 @@ const PopoverTrigger = PopoverPrimitive.Trigger
 
 const PopoverAnchor = PopoverPrimitive.Anchor
 
+interface PopoverContentProps extends React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> {
+  /** When true (default), PopoverContent renders as a bottom sheet titled "Options" on mobile (<768px). Set false to always render the anchored popover. */
+  responsive?: boolean
+}
+
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = 'center', sideOffset = 4, children, ...props }, ref) => {
+  PopoverContentProps
+>(({ className, align = 'center', sideOffset = 4, responsive, children, ...props }, ref) => {
   const isMobileRaw = useIsMobile()
+  const isMobile = responsive !== false && isMobileRaw
   const { open, onClose } = React.useContext(PopoverOpenContext)
 
-  if (isMobileRaw) {
+  if (isMobile) {
     return (
       <BottomSheet
         open={open}
@@ -94,6 +100,6 @@ const PopoverContent = React.forwardRef<
 })
 PopoverContent.displayName = PopoverPrimitive.Content.displayName
 
-export type PopoverContentProps = React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
+export type { PopoverContentProps }
 
 export { Popover, PopoverAnchor,PopoverContent, PopoverTrigger }

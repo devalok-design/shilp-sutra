@@ -203,7 +203,9 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
         onKeyDown={handleKeyDown}
         className={cn(
           'p-ds-01 rounded-surface bg-segment-track',
-          fullWidth ? 'flex w-full' : 'inline-flex w-fit',
+          // Hugging mode wraps when the options are wider than the parent, so on
+          // a phone every option stays visible and the page never scrolls sideways.
+          fullWidth ? 'flex w-full' : 'inline-flex w-fit max-w-full flex-wrap',
           disabled && 'opacity-action-disabled pointer-events-none',
           className,
         )}

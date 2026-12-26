@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+A small sample of any color, for showing values that are only known at runtime.
+
 ## Props
     color: string (any valid CSS color — hex, rgb, oklch, etc.)
     size: "sm" | "md" | "lg"

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Fills an empty list or page with an icon, a short explanation and a next step.
+
 Note: EmptyState was server-safe prior to v0.18.0 but is NO LONGER server-safe due to Framer Motion dependency.
 
 ## Props

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import { Popover, PopoverContent,PopoverTrigger } from './popover'
@@ -94,5 +94,48 @@ describe('Popover', () => {
     await user.click(screen.getByRole('button', { name: 'Open popover' }))
     const results = await axe(container)
     expect(results).toHaveNoViolations()
+  })
+})
+
+describe('Popover below 768px', () => {
+  const originalWidth = window.innerWidth
+
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 375 })
+  })
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: originalWidth })
+  })
+
+  it('renders content as a bottom sheet by default', () => {
+    render(
+      <Popover open>
+        <PopoverTrigger asChild>
+          <button>Trigger</button>
+        </PopoverTrigger>
+        <PopoverContent className="custom-popover">Mobile content</PopoverContent>
+      </Popover>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Options' })).toBeInTheDocument()
+    expect(screen.getByText('Mobile content').closest('.w-72')).toBeNull()
+  })
+
+  it('stays an anchored popover when responsive={false}', async () => {
+    const { container } = render(
+      <Popover open>
+        <PopoverTrigger asChild>
+          <button>Trigger</button>
+        </PopoverTrigger>
+        <PopoverContent responsive={false} className="custom-popover">
+          Desktop content
+        </PopoverContent>
+      </Popover>,
+    )
+    expect(screen.queryByRole('dialog', { name: 'Options' })).not.toBeInTheDocument()
+    const content = screen.getByText('Desktop content').closest('.custom-popover')
+    expect(content).toHaveClass('w-72')
+    expect(content).not.toHaveAttribute('responsive')
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

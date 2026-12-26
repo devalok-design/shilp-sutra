@@ -81,7 +81,11 @@ function isLightColor(hex: string): boolean {
     const s = c / 255
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
   })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4
+  // Black text beats white when (L + 0.05) / 0.05 > 1.05 / (L + 0.05), i.e.
+  // L > sqrt(0.0525) - 0.05 ≈ 0.179. With opaque black / white this picks
+  // the higher-contrast label for every colour (worst case 4.58:1). The old
+  // 0.4 cut-off put white on mid-tones such as Amber #DF911A (2.56:1).
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > Math.sqrt(0.0525) - 0.05
 }
 
 // ── Format mode type ──
@@ -319,7 +323,7 @@ const ColorInput = React.forwardRef<HTMLDivElement, ColorInputProps>(
                   )}
                   animate={{
                     backgroundColor: internalColor,
-                    color: isLightColor(internalColor) ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)',
+                    color: isLightColor(internalColor) ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)',
                   }}
                   whileHover={{ y: -1, boxShadow: '0 4px 12px rgba(0,0,0,0.12)' }}
                   whileTap={{ scale: 0.97 }}

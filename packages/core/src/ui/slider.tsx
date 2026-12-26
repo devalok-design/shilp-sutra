@@ -112,6 +112,18 @@ export interface SliderProps
   showValue?: boolean | 'always' | 'interact'
   /** Format the bubble's text. Defaults to the raw number. */
   formatValue?: (value: number) => React.ReactNode
+  /**
+   * Accessible name for each thumb, by index. A range slider needs these
+   * because one `aria-label` cannot tell two handles apart:
+   * `thumbLabels={['Minimum price', 'Maximum price']}`.
+   *
+   * A thumb with no entry keeps its default name: `aria-label` (or the
+   * FormField label) on a single-thumb slider, and the built-in "Minimum" /
+   * "Maximum" ("Value 1 of 3" for three or more) on a range. Inside a FormField
+   * a range thumb without an entry is named by the field label followed by
+   * that default, e.g. "Price Minimum".
+   */
+  thumbLabels?: string[]
 }
 
 /** Normalise the two authoring forms into one list, sorted by position. */
@@ -137,8 +149,9 @@ function collectMarks(
  * Pass `defaultValue={[50]}` for a single thumb, or `defaultValue={[25, 75]}`
  * for a range slider with two thumbs. One `<Thumb>` is rendered per value entry.
  *
- * When using multiple thumbs, provide per-thumb labels via the `aria-label` array
- * on the `value`/`defaultValue` entries, or wrap each in a labelled form field.
+ * When using multiple thumbs, name each one with `thumbLabels`, or put the slider
+ * in a labelled FormField. Without either, the thumbs are named "Minimum" and
+ * "Maximum".
  *
  * **Sizes:** `sm` | `md` (default) | `lg`
  *
@@ -147,7 +160,7 @@ function collectMarks(
 const SliderRoot = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   SliderProps
->(({ className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedByProp, 'aria-required': ariaRequiredProp, 'aria-invalid': ariaInvalidProp, value, defaultValue, size: sizeProp = 'md', color: colorProp = 'accent', marks, showValue = false, formatValue, children, ...props }, ref) => {
+>(({ className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedByProp, 'aria-required': ariaRequiredProp, 'aria-invalid': ariaInvalidProp, value, defaultValue, size: sizeProp = 'md', color: colorProp = 'accent', marks, showValue = false, formatValue, thumbLabels, children, ...props }, ref) => {
   const size = sizeProp ?? 'md'
   const color = colorProp ?? 'accent'
   const fieldCtx = useFormField()
@@ -181,6 +194,7 @@ const SliderRoot = React.forwardRef<
   )
   const [interacting, setInteracting] = React.useState(false)
   const bubbleVisible = bubble === 'always' || (bubble === 'interact' && interacting)
+  const thumbIdBase = React.useId()
 
   return (
     <SliderPrimitive.Root
@@ -229,24 +243,39 @@ const SliderRoot = React.forwardRef<
         </div>
       )}
 
-      {Array.from({ length: thumbCount }, (_, i) => (
+      {Array.from({ length: thumbCount }, (_, i) => {
+        const thumbLabel =
+          thumbLabels?.[i] ?? (thumbCount === 1 ? (ariaLabel as string | undefined) : undefined)
+        const thumbId = `${thumbIdBase}-thumb-${i}`
+        return (
         <SliderPrimitive.Thumb
           key={i}
+          id={thumbId}
           onPointerDown={() => setInteracting(true)}
           onPointerUp={() => setInteracting(false)}
           onFocus={() => setInteracting(true)}
           onBlur={() => setInteracting(false)}
-          aria-label={thumbCount === 1 ? (ariaLabel as string | undefined) : undefined}
+          // The primitive sets its own "Minimum"/"Maximum" label and THEN
+          // spreads these props, so passing `aria-label={undefined}` wiped that
+          // default and left both range thumbs with no name. Only pass a label
+          // when there is one.
+          {...(thumbLabel ? { 'aria-label': thumbLabel } : {})}
           // `role="slider"` lives on the THUMB, and Radix renders Root as a
           // <span> — not a labellable element — so `<Label htmlFor>` cannot name
           // this control the way it names Input/Select. Without an explicit
           // aria-label the thumb had NO accessible name even inside
           // FormField + Label. Point it at the field's label instead.
           //
-          // Single-thumb only: with a range, one label cannot disambiguate the
-          // two thumbs, so the consumer must name each (`aria-label` per thumb).
+          // With a range, one label cannot disambiguate the two thumbs, so a
+          // range thumb is named by the field label followed by its own
+          // default ("Price Minimum"): the second id is the thumb itself, which
+          // contributes its aria-label.
           aria-labelledby={
-            thumbCount === 1 && !ariaLabel ? fieldCtx.labelId : undefined
+            thumbLabel || !fieldCtx.labelId
+              ? undefined
+              : thumbCount === 1
+                ? fieldCtx.labelId
+                : `${fieldCtx.labelId} ${thumbId}`
           }
           // The thumb is what takes focus, so the field's error, description
           // and required state go here. On the Root span they were never read.
@@ -274,7 +303,8 @@ const SliderRoot = React.forwardRef<
             </span>
           )}
         </SliderPrimitive.Thumb>
-      ))}
+        )
+      })}
     </SliderPrimitive.Root>
   )
 })

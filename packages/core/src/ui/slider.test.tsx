@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect,it } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
 import { FormField, FormHelperText } from './form'
@@ -226,5 +227,69 @@ describe('Slider inside FormField', () => {
       </>,
     )
     expect(screen.getByRole('slider')).toHaveAccessibleDescription('Drag to set volume')
+  })
+})
+
+describe('Slider thumb names', () => {
+  it('a range keeps the built-in Minimum / Maximum names', async () => {
+    const { container } = render(<Slider defaultValue={[20, 80]} />)
+    const thumbs = screen.getAllByRole('slider')
+    expect(thumbs.map((t) => t.getAttribute('aria-label'))).toEqual(['Minimum', 'Maximum'])
+    expect(thumbs[0]).toHaveAccessibleName('Minimum')
+    expect(thumbs[1]).toHaveAccessibleName('Maximum')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('an aria-label on a range does not wipe the per-thumb names', () => {
+    render(<Slider aria-label="Price" defaultValue={[20, 80]} />)
+    const thumbs = screen.getAllByRole('slider')
+    expect(thumbs[0]).toHaveAccessibleName('Minimum')
+    expect(thumbs[1]).toHaveAccessibleName('Maximum')
+  })
+
+  it('thumbLabels names each thumb', async () => {
+    const { container } = render(
+      <Slider defaultValue={[20, 80]} thumbLabels={['Lowest price', 'Highest price']} />,
+    )
+    expect(screen.getByRole('slider', { name: 'Lowest price' })).toHaveAttribute('aria-valuenow', '20')
+    expect(screen.getByRole('slider', { name: 'Highest price' })).toHaveAttribute('aria-valuenow', '80')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('a thumb without a thumbLabels entry keeps its default', () => {
+    render(<Slider defaultValue={[20, 80]} thumbLabels={['From']} />)
+    const thumbs = screen.getAllByRole('slider')
+    expect(thumbs[0]).toHaveAccessibleName('From')
+    expect(thumbs[1]).toHaveAccessibleName('Maximum')
+  })
+
+  it('thumbLabels[0] names a single thumb when there is no aria-label', () => {
+    render(<Slider defaultValue={[50]} thumbLabels={['Volume']} />)
+    expect(screen.getByRole('slider')).toHaveAccessibleName('Volume')
+  })
+
+  it('inside a FormField, range thumbs are named by the field label plus their own name', async () => {
+    const { container } = render(
+      <FormField>
+        <Label>Price</Label>
+        <Slider defaultValue={[20, 80]} />
+      </FormField>,
+    )
+    const thumbs = screen.getAllByRole('slider')
+    expect(thumbs[0]).toHaveAccessibleName('Price Minimum')
+    expect(thumbs[1]).toHaveAccessibleName('Price Maximum')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('inside a FormField, thumbLabels win over the field label', () => {
+    render(
+      <FormField>
+        <Label>Price</Label>
+        <Slider defaultValue={[20, 80]} thumbLabels={['Lowest price', 'Highest price']} />
+      </FormField>,
+    )
+    const thumbs = screen.getAllByRole('slider')
+    expect(thumbs[0]).toHaveAccessibleName('Lowest price')
+    expect(thumbs[1]).toHaveAccessibleName('Highest price')
   })
 })

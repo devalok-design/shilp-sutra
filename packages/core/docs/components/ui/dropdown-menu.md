@@ -33,6 +33,19 @@ A menu of actions that opens from a button, with groups, submenus, checkboxes, r
 </DropdownMenu>
 ```
 
+## Accessibility
+- The trigger is announced as opening a menu. Items have the `menuitem` role, and checkbox and radio items are announced with their state.
+- Enter, Space or Down arrow opens the menu and moves focus to the first item.
+- Up and Down arrows move between items and stop at the ends. Home and End go to the first and last item. Typing a letter jumps to a matching item.
+- Escape closes the menu and returns focus to the trigger. Tab does nothing while the menu is open.
+- An icon-only trigger needs an `aria-label`.
+
+## Do and don't
+- **Do** use it for actions on one thing, such as a row or a file.
+- **Do** put destructive items last, after a separator.
+- **Don't** use it to pick a form value. Use Select or Combobox.
+- **Don't** hide the main action in a menu. Give it a button.
+
 ## Composability
 - Radix DropdownMenu underneath — same prop surface (`open`, `onOpenChange`, `defaultOpen`, `modal`).
 - **Item variants** stack cleanly: `DropdownMenuCheckboxItem` for multi-select toggles, `DropdownMenuRadioGroup` + `DropdownMenuRadioItem` for single-select, `DropdownMenuSub` + `DropdownMenuSubTrigger/SubContent` for nested submenus. Each has its own keyboard model pre-wired.

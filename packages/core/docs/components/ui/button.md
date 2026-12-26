@@ -36,6 +36,19 @@ Starts an action. Comes in several variants, sizes and colors, with icon slots a
 <Button variant="soft" color="warning" size="compact-sm" shape="pill">Overdue</Button>
 ```
 
+## Accessibility
+- Renders a native `<button>`. Enter and Space activate it.
+- `loading` sets `aria-busy` and disables the button, so it leaves the tab order until loading ends.
+- `processing` sets `aria-busy`. With `processingDisabled` (the default) it also sets `aria-disabled`, and the button stays in the tab order.
+- An icon-only button has no text to announce. Use IconButton, or pass `aria-label`.
+- With `asChild`, the child element keeps its own role, so a link is still announced as a link.
+
+## Do and don't
+- **Do** use one solid button for the main action in a group, and `variant="soft"` for the others.
+- **Do** start the label with a verb: "Save changes", "Send invite".
+- **Don't** use a button to move to another page. Use Link, or `asChild` around your router's link.
+- **Don't** use color alone to mark a destructive action. Say what it does: "Delete project".
+
 ## Composability
 - **Context:** ButtonGroup — auto-inherits variant/color/size/weight/shape/disabled when nested inside `<ButtonGroup>`; explicit props on the individual Button override; the context also drives position-aware border-radius (first/middle/last within an attached group).
 - **Context:** IconProvider — icons in `startIcon`/`endIcon` auto-size per the button size (xs→sm, sm→sm, md→md, lg→md, icon-xs→xs, icon-lg→lg); don't pass explicit `size` to `<Icon>` inside Button.

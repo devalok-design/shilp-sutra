@@ -37,6 +37,19 @@ A modal window over the page that traps focus and closes on Escape. Use it for a
 </Dialog>
 ```
 
+## Accessibility
+- Has the `dialog` role. `DialogTitle` gives it its name and `DialogDescription` its description.
+- Opening it moves focus to the first control inside. Tab stays within the dialog.
+- Escape closes it, and focus goes back to the trigger.
+- The close button in the corner is announced as "Close".
+- `DialogTitle` is required. Wrap it in VisuallyHidden if the design has no visible title.
+
+## Do and don't
+- **Do** use it for one short task that people finish or leave.
+- **Do** name the action on the main button: "Save changes", not "OK".
+- **Don't** use it to confirm something destructive. Use AlertDialog, which doesn't close on an outside click.
+- **Don't** open a dialog from another dialog. Close the first one, or use a page.
+
 ## Composability
 - Built on Radix Dialog primitives — every standard Radix prop passes through (`open`, `onOpenChange`, `defaultOpen`, `modal`).
 - **Trigger composition:** `<DialogTrigger asChild>` renders the wrapped element as the trigger — typical pattern is `<DialogTrigger asChild><Button>...</Button></DialogTrigger>`. Without `asChild`, a default button is injected.

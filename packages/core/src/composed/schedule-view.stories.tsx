@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ScheduleView, type ScheduleEvent } from './schedule-view'
+import { expect, within } from 'storybook/test'
+import { focusWithRing, describeClips, ringTestStory } from '#.storybook/focus-ring'
 
 const baseDate = new Date(2026, 2, 10) // Tuesday, March 10 2026
 
@@ -132,5 +134,17 @@ export const CustomHours: Story = {
     ],
     startHour: 6,
     endHour: 22,
+  },
+}
+
+/** An event in the first hour touches the scroll grid's top edge; its focus ring must not be cut. */
+export const TestEventFocusRing: Story = {
+  ...ringTestStory,
+  name: 'Test: event focus ring at the grid edge',
+  args: CustomHours.args,
+  play: async ({ canvasElement }) => {
+    const event = within(canvasElement).getByRole('button', { name: /Early Meeting/ })
+    await focusWithRing(event)
+    await expect(describeClips(event)).toBe('')
   },
 }

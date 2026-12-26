@@ -11,7 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '../../ui/popover'
-import { CalendarGrid } from './calendar-grid'
+import { CalendarGrid, focusCalendarTabStop } from './calendar-grid'
 import { MonthPicker } from './month-picker'
 import { YearPicker } from './year-picker'
 
@@ -153,6 +153,11 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
         className="w-auto border-surface-border-strong bg-surface-overlay p-ds-04"
         align="start"
         sideOffset={4}
+        aria-label="Choose a date"
+        onOpenAutoFocus={(e) => {
+          // Open onto the selected day (or today), not the "Previous month" button
+          if (focusCalendarTabStop(e.target)) e.preventDefault()
+        }}
       >
         {renderView()}
       </PopoverContent>

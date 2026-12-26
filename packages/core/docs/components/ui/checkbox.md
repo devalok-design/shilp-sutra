@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A checkbox for turning one option on or off, with indeterminate, error and disabled states.
+
 ## Props
     checked: boolean | "indeterminate"
     onCheckedChange: (checked: boolean | "indeterminate") => void

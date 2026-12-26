@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Picks a number, or a range with two thumbs, by dragging along a track. Supports marks at chosen values.
+
 ## Props
     size: "sm" | "md" | "lg" (track height and thumb dimensions)
     color: "accent" | "success" | "warning" | "error" (thumb border + focus ring color)

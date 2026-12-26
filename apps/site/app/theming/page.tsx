@@ -6,13 +6,14 @@ import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { ThemingHub } from '@/components/themer/ThemingHub'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/theming' },
+export const metadata: Metadata = pageMetadata({
+  path: '/theming',
   title: 'Theming',
   description:
     'Build your own brand on shilp-sutra. Pick an archetype, paste your brand color, take a wizard, or dial OKLCH by hand — one page, one live preview, install + CSS to paste.',
-}
+})
 
 export default function ThemingPage() {
   return (

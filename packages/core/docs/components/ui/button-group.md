@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Joins related buttons into one horizontal or vertical control and shares size, color and variant between them.
+
 ## Props
     variant: ButtonProps['variant'] (propagated to children via context)
     color: ButtonProps['color'] (propagated to children)

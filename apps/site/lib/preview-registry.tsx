@@ -26,31 +26,43 @@ import { CollapsibleHero, CollapsibleVariants } from "@/content/components/colla
 import { ColorInputHero, ColorInputVariants } from "@/content/components/color-input.preview"
 import { ColorSwatchHero, ColorSwatchVariants } from "@/content/components/color-swatch.preview"
 import { ComboboxHero, ComboboxVariants } from "@/content/components/combobox.preview"
+import { CommandPaletteHero } from "@/content/components/command-palette.preview"
 import { ConfirmDialogHero, ConfirmDialogVariants } from "@/content/components/confirm-dialog.preview"
 import { ContainerHero } from "@/content/components/container.preview"
 import { ContentCardHero, ContentCardVariants } from "@/content/components/content-card.preview"
 import { ContextMenuHero, ContextMenuVariants } from "@/content/components/context-menu.preview"
 import { DataTableHero, DataTableVariants } from "@/content/components/data-table.preview"
+import { DatePickerHero, DatePickerVariants } from "@/content/components/date-picker.preview"
 import { DeadlineIndicatorHero, DeadlineIndicatorVariants } from "@/content/components/deadline-indicator.preview"
 import { DevalokGrainHero, DevalokGrainVariants } from "@/content/components/devalok-grain.preview"
 import { DialogHero, DialogVariants } from "@/content/components/dialog.preview"
 import { DiffHero, DiffVariants } from "@/content/components/diff.preview"
 import { DotHero, DotVariants } from "@/content/components/dot.preview"
 import { DropdownMenuHero, DropdownMenuVariants } from "@/content/components/dropdown-menu.preview"
+import { EmojiPickerHero } from "@/content/components/emoji-picker.preview"
 import { EmptyStateHero, EmptyStateVariants } from "@/content/components/empty-state.preview"
+import { ErrorBoundaryHero, ErrorBoundaryVariants } from "@/content/components/error-boundary.preview"
+import { FilePreviewHero } from "@/content/components/file-preview.preview"
 import { FileUploadHero, FileUploadVariants } from "@/content/components/file-upload.preview"
+import { FilterBarHero } from "@/content/components/filter-bar.preview"
 import { FormSectionHero, FormSectionVariants } from "@/content/components/form-section.preview"
 import { FormHero, FormVariants } from "@/content/components/form.preview"
+import { GlobalLoadingHero } from "@/content/components/global-loading.preview"
 import { HoverCardHero, HoverCardVariants } from "@/content/components/hover-card.preview"
 import { IconHero, IconVariants } from "@/content/components/icon.preview"
 import { IconButtonHero, IconButtonVariants } from "@/content/components/icon-button.preview"
 import { IconGroupHero, IconGroupVariants } from "@/content/components/icon-group.preview"
+import { InlineEditHero, InlineEditVariants } from "@/content/components/inline-edit.preview"
 import { InputOtpHero, InputOtpVariants } from "@/content/components/input-otp.preview"
 import { InputHero, InputVariants } from "@/content/components/input.preview"
 import { LabelHero, LabelVariants } from "@/content/components/label.preview"
 import { LinkHero, LinkVariants } from "@/content/components/link.preview"
+import { LoadingSkeletonHero, LoadingSkeletonVariants } from "@/content/components/loading-skeleton.preview"
 import { MarkdownViewerHero, MarkdownViewerVariants } from "@/content/components/markdown-viewer.preview"
+import { MasterDetailHero } from "@/content/components/master-detail.preview"
+import { MemberPickerHero } from "@/content/components/member-picker.preview"
 import { MenubarHero, MenubarVariants } from "@/content/components/menubar.preview"
+import { MultiSelectPopoverHero } from "@/content/components/multi-select-popover.preview"
 import { NavigationMenuHero, NavigationMenuVariants } from "@/content/components/navigation-menu.preview"
 import { NumberInputHero, NumberInputVariants } from "@/content/components/number-input.preview"
 import { OAuthButtonHero, OAuthButtonVariants } from "@/content/components/oauth-button.preview"
@@ -117,31 +129,43 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "color-input": { Hero: ColorInputHero, Variants: ColorInputVariants },
   "color-swatch": { Hero: ColorSwatchHero, Variants: ColorSwatchVariants },
   combobox: { Hero: ComboboxHero, Variants: ComboboxVariants },
+  "command-palette": { Hero: CommandPaletteHero },
   "confirm-dialog": { Hero: ConfirmDialogHero, Variants: ConfirmDialogVariants },
   container: { Hero: ContainerHero },
   "content-card": { Hero: ContentCardHero, Variants: ContentCardVariants },
   "context-menu": { Hero: ContextMenuHero, Variants: ContextMenuVariants },
   "data-table": { Hero: DataTableHero, Variants: DataTableVariants },
+  "date-picker": { Hero: DatePickerHero, Variants: DatePickerVariants },
   "deadline-indicator": { Hero: DeadlineIndicatorHero, Variants: DeadlineIndicatorVariants },
   "devalok-grain": { Hero: DevalokGrainHero, Variants: DevalokGrainVariants },
   dialog: { Hero: DialogHero, Variants: DialogVariants },
   diff: { Hero: DiffHero, Variants: DiffVariants },
   dot: { Hero: DotHero, Variants: DotVariants },
   "dropdown-menu": { Hero: DropdownMenuHero, Variants: DropdownMenuVariants },
+  "emoji-picker": { Hero: EmojiPickerHero },
   "empty-state": { Hero: EmptyStateHero, Variants: EmptyStateVariants },
+  "error-boundary": { Hero: ErrorBoundaryHero, Variants: ErrorBoundaryVariants },
+  "file-preview": { Hero: FilePreviewHero },
   "file-upload": { Hero: FileUploadHero, Variants: FileUploadVariants },
+  "filter-bar": { Hero: FilterBarHero },
   "form-section": { Hero: FormSectionHero, Variants: FormSectionVariants },
   form: { Hero: FormHero, Variants: FormVariants },
+  "global-loading": { Hero: GlobalLoadingHero },
   "hover-card": { Hero: HoverCardHero, Variants: HoverCardVariants },
   icon: { Hero: IconHero, Variants: IconVariants },
   "icon-button": { Hero: IconButtonHero, Variants: IconButtonVariants },
   "icon-group": { Hero: IconGroupHero, Variants: IconGroupVariants },
+  "inline-edit": { Hero: InlineEditHero, Variants: InlineEditVariants },
   "input-otp": { Hero: InputOtpHero, Variants: InputOtpVariants },
   input: { Hero: InputHero, Variants: InputVariants },
   label: { Hero: LabelHero, Variants: LabelVariants },
   link: { Hero: LinkHero, Variants: LinkVariants },
+  "loading-skeleton": { Hero: LoadingSkeletonHero, Variants: LoadingSkeletonVariants },
   "markdown-viewer": { Hero: MarkdownViewerHero, Variants: MarkdownViewerVariants },
+  "master-detail": { Hero: MasterDetailHero },
+  "member-picker": { Hero: MemberPickerHero },
   menubar: { Hero: MenubarHero, Variants: MenubarVariants },
+  "multi-select-popover": { Hero: MultiSelectPopoverHero },
   "navigation-menu": { Hero: NavigationMenuHero, Variants: NavigationMenuVariants },
   "number-input": { Hero: NumberInputHero, Variants: NumberInputVariants },
   "oauth-button": { Hero: OAuthButtonHero, Variants: OAuthButtonVariants },

@@ -69,6 +69,17 @@ Gray placeholders shaped like text, avatars, cards or charts, shown while the re
 <SkeletonImage height="h-64" />
 ```
 
+## Accessibility
+- The shapes are hidden from screen readers.
+- Wrap them in SkeletonGroup. It has the `status` role and `aria-busy`, and reads out its `label`, such as "Loading projects".
+- The movement stops when someone has asked for reduced motion.
+
+## Do and don't
+- **Do** match the size and position of the content that will replace it.
+- **Do** use one SkeletonGroup for each area that loads.
+- **Don't** use it for something that takes under a second or so. Show nothing.
+- **Don't** use it for an action, such as saving. Use the button's `loading` prop.
+
 ## Composability
 - Server-safe — can render in RSC trees during server-side loading states.
 - **Pattern:** One SkeletonGroup per load region (wraps with `role="status"` + `aria-busy="true"` + announces the `label`). Inside, compose the individual shape skeletons (Avatar, Text, Button, Chart, Image) to mirror the structure that will appear when loaded.

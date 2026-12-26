@@ -54,6 +54,19 @@ common cases, or the compound parts (`Progress.Root` / `Track` / `Indicator` /
 </Progress.Root>
 ```
 
+## Accessibility
+- The track has the `progressbar` role with its current, lowest and highest values.
+- It needs a name. `label` shows text and connects it. If the bar has no visible label, pass `aria-label`.
+- With no `value`, screen readers announce that something is in progress, without a number. The movement stops when someone has asked for reduced motion.
+- Changes in value are not announced. When the work finishes, say so with a toast or text on the page.
+- Colour from `autoColor` is not announced.
+
+## Do and don't
+- **Do** use a value whenever you can measure one.
+- **Do** say what is happening: "Uploading 3 files".
+- **Don't** use it for steps in a form. Use Stepper.
+- **Don't** let a bar jump back. It makes the rest hard to trust.
+
 ## Composability
 - **Two APIs, one component.** The smart `<Progress>` composes the parts for you; reach for the compound parts when you need a custom layout (label above the bar, value inside, multiple bars) or multi-segment fills. Structure follows Ark UI / Chakra; `Progress.Segment` follows Mantine.
 - **`Progress.Track` is the accessible progressbar** (role=progressbar, aria-valuenow/min/max from `Root`'s value). Give it a name via `aria-label`, or a `Progress.Label` + matching `aria-labelledby`. The smart form wires this from the `label` prop / a passed `aria-label` automatically.

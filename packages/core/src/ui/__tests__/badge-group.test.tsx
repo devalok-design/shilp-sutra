@@ -7,6 +7,19 @@ import { Badge } from '../badge'
 import { BadgeGroup } from '../badge-group'
 
 describe('BadgeGroup', () => {
+  // The source never broke here; the built-package guard is scripts/ssr-smoke-test.mjs.
+  it('renders as Badge.Group', () => {
+    render(
+      <Badge.Group>
+        <Badge>A</Badge>
+        <Badge>B</Badge>
+      </Badge.Group>,
+    )
+    expect(Badge.Group).toBe(BadgeGroup)
+    expect(screen.getByText('A')).toBeInTheDocument()
+    expect(screen.getByText('B')).toBeInTheDocument()
+  })
+
   it('renders all children when under max', () => {
     render(
       <BadgeGroup>

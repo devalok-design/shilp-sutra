@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     branches: [main]
 
 # Two pushes to a PR in quick succession ran the whole suite twice and kept both results.
@@ -12,7 +14,9 @@ concurrency:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    # GitHub-hosted by default. A team member can run this on the studio devbox runner instead by adding
+    # the `run-on-devbox` label to a PR from a branch in this repo, or via "Run workflow". Fork PRs never do.
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'run-on-devbox'))) && fromJSON('["self-hosted","devbox-public"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
 
     # Turborepo remote cache REMOVED 2026-11-20. It was self-hosted on Railway at

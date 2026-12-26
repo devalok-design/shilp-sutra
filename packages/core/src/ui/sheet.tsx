@@ -211,7 +211,9 @@ const SheetContent = React.forwardRef<
       {open && (
         <SheetPortal forceMount>
           <SheetOverlay />
-          <SheetPrimitive.Content forceMount asChild>
+          {/* Radix Content props (onEscapeKeyDown, onOpenAutoFocus, ...) must reach Radix;
+              Slot (asChild) still forwards DOM props to the motion.div. */}
+          <SheetPrimitive.Content forceMount asChild {...props}>
             <motion.div
               ref={composedRef}
               className={cn(sheetVariants({ side: effectiveSide }), className)}
@@ -235,7 +237,6 @@ const SheetContent = React.forwardRef<
                     }
                   : undefined
               }
-              {...motionProps(props)}
             >
               {isMobile && (
                 <div className="flex justify-center pt-ds-03 pb-ds-02">

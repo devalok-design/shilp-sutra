@@ -55,12 +55,13 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
   const isSaving = savingProp || saving
   const isEmpty = !value
 
-  // Sync DOM text when value changes externally (and not focused)
+  // Sync DOM text when value changes externally (and not focused).
+  // An empty value shows the placeholder, matching the rendered children.
   React.useEffect(() => {
     if (!focused && editRef.current) {
-      editRef.current.textContent = value
+      editRef.current.textContent = value || placeholder
     }
-  }, [value, focused])
+  }, [value, focused, placeholder])
 
   function handleFocus() {
     if (readOnly || isSaving) return

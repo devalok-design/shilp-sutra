@@ -757,17 +757,65 @@ export const BulkActionsInline: Story = {
 
 // --- Sticky Header ---
 
+/**
+ * Scrolls the element that actually scrolls the rows, then checks the header is
+ * still pinned to its top edge. Reads real layout, so it fails if anything
+ * between the header and the scroller becomes the sticky scrollport (the bug
+ * where Table's own `overflow-auto` wrapper swallowed `sticky top-0`).
+ */
+async function expectHeaderSticksOnScroll(canvasElement: HTMLElement) {
+  const thead = canvasElement.querySelector('thead')!
+  let scroller: HTMLElement | null = thead.parentElement
+  while (scroller && scroller.scrollHeight <= scroller.clientHeight) {
+    scroller = scroller.parentElement
+  }
+  if (!scroller || scroller === canvasElement.ownerDocument.documentElement) {
+    throw new Error('no bounded vertical scroll container around the table')
+  }
+  scroller.scrollTop = 200
+  await waitFor(() => expect(scroller!.scrollTop).toBeGreaterThan(0))
+  await waitFor(() => {
+    const offset =
+      thead.getBoundingClientRect().top - scroller!.getBoundingClientRect().top
+    expect(Math.abs(offset)).toBeLessThanOrEqual(1)
+  })
+}
+
+/**
+ * `stickyHeader` + `maxHeight`: the table becomes its own scroll box, capped at
+ * `maxHeight`, so the header sticks while wide tables keep their horizontal
+ * scroll. (A height on an outer wrapper div cannot do this: Table's own
+ * `overflow-auto` wrapper sits between it and the header.)
+ */
 export const StickyHeader: Story = {
   render: () => (
-    <div style={{ maxHeight: 300, overflow: 'auto' }}>
-      <DataTable
-        columns={columns}
-        data={largeData.slice(0, 30)}
-        stickyHeader
-        sortable
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={largeData.slice(0, 30)}
+      stickyHeader
+      maxHeight={300}
+      sortable
+    />
   ),
+  play: async ({ canvasElement }) => {
+    await expectHeaderSticksOnScroll(canvasElement)
+  },
+}
+
+/** `stickyHeader` + `virtualRows`: the header stays put inside the virtual scroll box. */
+export const StickyHeaderVirtualized: Story = {
+  render: () => (
+    <DataTable
+      columns={plainColumns}
+      data={hugeData}
+      virtualRows
+      maxHeight={300}
+      stickyHeader
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectHeaderSticksOnScroll(canvasElement)
+  },
 }
 
 // --- Single Expand ---

@@ -561,6 +561,46 @@ describe('DataTable — server-side pagination', () => {
 })
 
 // ============================================================
+// Built-in toggle columns keep their DOM node across re-renders
+// ============================================================
+
+describe('DataTable — expand/select toggles keep focus', () => {
+  // The _expand / _select cell renderers used to be recreated on every render.
+  // flexRender mounts a function cell as a component, so a new function = a new
+  // component type = React unmounts the old <button>/<Checkbox> and mounts a new
+  // one. Keyboard focus fell to <body> after every toggle.
+  it('the expand button keeps focus after Enter toggles it', async () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        expandable
+        renderExpanded={(row) => <div>{row.email}</div>}
+      />,
+    )
+    const user = userEvent.setup()
+    const button = screen.getAllByLabelText('Expand row')[0]
+    button.focus()
+    await user.keyboard('{Enter}')
+
+    expect(button).toBeInTheDocument()
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(button).toHaveFocus()
+  })
+
+  it('the row checkbox keeps focus after Space toggles it', async () => {
+    render(<DataTable columns={columns} data={data} selectable />)
+    const user = userEvent.setup()
+    const checkbox = screen.getAllByLabelText('Select row')[0]
+    checkbox.focus()
+    await user.keyboard(' ')
+
+    expect(checkbox).toBeInTheDocument()
+    expect(checkbox).toHaveFocus()
+  })
+})
+
+// ============================================================
 // Feature 6: Single-expand mode
 // ============================================================
 
@@ -646,14 +686,36 @@ describe('DataTable — singleExpand', () => {
 // ============================================================
 
 describe('DataTable — stickyHeader', () => {
-  it('adds sticky classes to TableHeader when stickyHeader is true', () => {
-    render(<DataTable columns={columns} data={data} stickyHeader />)
-    const thead = document.querySelector('thead')
-    expect(thead).toHaveClass('sticky')
-    expect(thead).toHaveClass('top-0')
-    expect(thead).toHaveClass('z-10')
+  // Real sticking needs layout, so the StickyHeader / StickyHeaderVirtualized
+  // stories scroll in Chromium and measure the header. Here: the structure that
+  // makes it possible. A sticky header sticks to its NEAREST scroll container,
+  // which is Table's own `overflow-auto` wrapper, so that wrapper must be the
+  // element with the height cap (an outer box never sees the header).
+  it('caps Table\'s own scroll wrapper, the header\'s nearest scrollport, when maxHeight is given', () => {
+    render(<DataTable columns={columns} data={data} stickyHeader maxHeight={300} />)
+    const thead = document.querySelector('thead')!
+    expect(thead).toHaveClass('sticky', 'top-0', 'z-10')
     // raised, not base — the sticky bar must match the card surface the table lives on
     expect(thead).toHaveClass('bg-surface-panel')
+    const wrapper = thead.closest('table')!.parentElement!
+    expect(wrapper).toHaveClass('overflow-auto')
+    expect(wrapper.style.maxHeight).toBe('300px')
+    // nothing above it carries a second height cap
+    expect(wrapper.parentElement!.style.maxHeight).toBe('')
+  })
+
+  it('leaves the table uncapped when stickyHeader is set without maxHeight', () => {
+    render(<DataTable columns={columns} data={data} stickyHeader />)
+    const wrapper = document.querySelector('table')!.parentElement!
+    expect(wrapper.style.maxHeight).toBe('')
+  })
+
+  it('keeps the 600px default scroll box for virtualRows, on the same wrapper', () => {
+    render(<DataTable columns={columns} data={data} virtualRows stickyHeader />)
+    const wrapper = document.querySelector('table')!.parentElement!
+    expect(wrapper).toHaveClass('overflow-auto')
+    expect(wrapper.style.maxHeight).toBe('600px')
+    expect(wrapper.parentElement!.style.maxHeight).toBe('')
   })
 
   it('does not add sticky classes when stickyHeader is false', () => {
@@ -1325,7 +1387,9 @@ function mockVirtualLayout({ viewport = 500, rowGroup = 48 } = {}) {
       configurable: true,
       get(this: HTMLElement) {
         if (this.tagName === 'TBODY') return rowGroup
-        if (this.style?.overflowY === 'auto') return viewport
+        // The scroll viewport is Table's own wrapper, the one element given an
+        // inline max-height (its overflow comes from the `overflow-auto` class).
+        if (this.style?.maxHeight) return viewport
         return 0
       },
     })

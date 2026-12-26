@@ -51,6 +51,16 @@ export const selectTriggerVariants = cva(
           'border border-surface-border-interactive bg-transparent focus-visible:border-accent-7',
         ghost:
           'border border-transparent bg-transparent hover:bg-surface-panel-hover focus-visible:border-accent-7',
+        // Property chips (status, priority, ...): an inline trigger that sizes to
+        // its value, pill-shaped. Hover is a tonal shift only; press scales to
+        // 0.97 and that turns off under reduced motion.
+        // `chip`: plain, the value (e.g. a dot and a word) on no fill; grey on hover.
+        chip:
+          'w-auto justify-start gap-ds-02 rounded-pill border border-transparent bg-transparent text-surface-fg hover:bg-surface-panel-hover active:scale-[0.97] transition-[background-color,transform] duration-fast-02 ease-productive-standard motion-reduce:transition-none motion-reduce:active:scale-100',
+        // `chip-soft`: filled with the soft step of the palette set by
+        // `data-palette` on the trigger or any ancestor (default accent).
+        'chip-soft':
+          'w-auto justify-start gap-ds-02 rounded-pill border border-transparent bg-palette-soft text-palette-text hover:bg-palette-soft-hover active:bg-palette-soft-active active:scale-[0.97] transition-[background-color,transform] duration-fast-02 ease-productive-standard motion-reduce:transition-none motion-reduce:active:scale-100',
       },
       state: {
         default: '',
@@ -68,6 +78,17 @@ export const selectTriggerVariants = cva(
         lg: 'h-ds-lg text-body-md px-ds-04',
       },
     },
+    compoundVariants: [
+      // Chips are tighter than fields: 8px inline padding instead of 12px, a
+      // closer focus ring, medium weight. The value is one line, so it is laid
+      // out as a centred flex row: an icon or dot first in an option would
+      // otherwise sit on the text baseline and lift the word by ~2px.
+      {
+        variant: ['chip', 'chip-soft'],
+        className:
+          'px-ds-03 font-medium focus-visible:ring-offset-1 [&>span]:flex [&>span]:items-center',
+      },
+    ],
     defaultVariants: { variant: 'default', state: 'default', size: 'md' },
   },
 )
@@ -107,7 +128,11 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <Icon icon={IconChevronDown} size="sm" className="opacity-50" />
+      <Icon
+        icon={IconChevronDown}
+        size={variant === 'chip' || variant === 'chip-soft' ? 'xs' : 'sm'}
+        className={variant === 'chip-soft' ? 'opacity-70' : 'opacity-50'}
+      />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
   )

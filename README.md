@@ -36,11 +36,10 @@ pnpm add -D @devalok/eslint-plugin-shilp-sutra
 ### 1. Install with required peers
 
 ```bash
-pnpm add @devalok/shilp-sutra framer-motion
+pnpm add @devalok/shilp-sutra framer-motion @tabler/icons-react
+pnpm add -D tailwindcss@^4
 # Only if you render a <Toaster />:
 pnpm add sonner
-# Only if you use rich text / icons already peer-declared in your app:
-pnpm add tailwindcss@^4
 ```
 
 ### 2. Wire Tailwind 4 in your CSS entry
@@ -294,9 +293,18 @@ import { PageHeader } from '@devalok/shilp-sutra/composed/page-header'
 
 All other components require client-side React and include `"use client"`.
 
-## Optional Peer Dependencies
+## Peer Dependencies
 
-Only install the packages you actually use:
+**Required**, whichever components you use:
+
+| Package | Version | Why |
+|---------|---------|-----|
+| `react`, `react-dom` | `^18 \|\| ^19` | |
+| `framer-motion` | `^12.0.0` | Motion contexts must be a single copy shared with your app |
+| `@tabler/icons-react` | `^3.0.0` | Imported by most components for their internal icons, including `Button` |
+| `tailwindcss` | `^4.0.0` | Your CSS entry imports it alongside `@devalok/shilp-sutra/css` |
+
+**Optional**, install only the packages for the features you use:
 
 | Feature | Packages to install |
 |---------|---------------------|
@@ -304,12 +312,9 @@ Only install the packages you actually use:
 | **Rich Text Editor** (`./composed/rich-text-editor`) | `@tiptap/core` `@tiptap/extension-highlight` `@tiptap/extension-image` `@tiptap/extension-list` `@tiptap/extension-mention` `@tiptap/extension-text-align` `@tiptap/extensions` `@tiptap/markdown` `@tiptap/pm` `@tiptap/react` `@tiptap/starter-kit` `@tiptap/suggestion` |
 | **Rich Chat Input** (`./composed/rich-chat-input`) | the Rich Text Editor list, plus `date-fns` |
 | **DataTable** (`./ui/data-table`) | `@tanstack/react-table` `@tanstack/react-virtual` |
-| **Icons** (various components) | `@tabler/icons-react` |
 | **Date components** (`./composed/date-picker`) | `date-fns` |
 | **OTP Input** (`./ui/input-otp`) | `input-otp` |
 | **Markdown rendering** | `react-markdown` |
-
-`react` and `react-dom` (`^18 || ^19`) are the only required peer dependencies.
 
 ## Package Exports
 

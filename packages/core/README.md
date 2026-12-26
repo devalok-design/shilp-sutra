@@ -79,6 +79,7 @@ Up to 0.55.x we shipped a `postinstall` that printed a welcome banner and wrote 
 | `react-dom` | `^18 \|\| ^19` | |
 | `tailwindcss` | `^4.0.0` | We ship TW4 `@theme` CSS; TW3 is not supported |
 | `framer-motion` | `^12.0.0` | Shared-state motion contexts must be single-copy |
+| `@tabler/icons-react` | `^3.0.0` | Imported by most components for their internal icons, including `Button` |
 
 ### Optional
 
@@ -91,7 +92,6 @@ Install only what you use:
 | Rich Text Editor (`./composed/rich-text-editor`) | `@tiptap/core`, `@tiptap/extension-highlight`, `@tiptap/extension-image`, `@tiptap/extension-list`, `@tiptap/extension-mention`, `@tiptap/extension-text-align`, `@tiptap/extensions`, `@tiptap/markdown`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/suggestion` |
 | Rich Chat Input (`./composed/rich-chat-input`) | the Rich Text Editor list, plus `date-fns` |
 | DataTable (`./ui/data-table`) | `@tanstack/react-table`, `@tanstack/react-virtual` |
-| Icons | `@tabler/icons-react` |
 | Date components (`./composed/date-picker`) | `date-fns` |
 | OTP Input (`./ui/input-otp`) | `input-otp` |
 | Markdown rendering | `react-markdown`, `remark-gfm` |

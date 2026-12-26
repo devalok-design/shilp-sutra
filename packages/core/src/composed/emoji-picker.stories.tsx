@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+import axe from 'axe-core'
 import { EmojiPicker, EmojiPickerPopover, type EmojiData } from './emoji-picker'
 import { Button } from '../ui/button'
 
@@ -20,6 +22,42 @@ export const Default: Story = {
       // eslint-disable-next-line no-console
       console.log('Selected emoji:', emoji.native)
     },
+  },
+}
+
+/**
+ * Regression test (runs in real Chromium): grid row/column numbers are 1-based
+ * as ARIA requires, the scrolling emoji area is a keyboard Tab stop, and arrow
+ * keys keep the highlighted emoji fully inside the scroller.
+ */
+export const KeyboardAndScreenReader: Story = {
+  tags: ['!autodocs'],
+  args: { onSelect: () => {} },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await waitFor(() => expect(canvas.getAllByRole('gridcell').length).toBeGreaterThan(20), {
+      timeout: 15_000,
+    })
+    const results = await axe.run(canvasElement, {
+      runOnly: ['aria-valid-attr-value', 'scrollable-region-focusable'],
+    })
+    await expect(results.violations.map((v) => v.id)).toEqual([])
+
+    const viewport = canvas.getByRole('group', { name: 'Emoji' })
+    await userEvent.click(canvas.getByPlaceholderText('Search emoji…'))
+    await userEvent.tab()
+    await expect(viewport).toHaveFocus()
+    const box = viewport.getBoundingClientRect()
+    // 40 rows down crosses category headers; then all the way back up.
+    const keys = [...Array(40).fill('{ArrowDown}'), ...Array(40).fill('{ArrowUp}')]
+    for (const key of keys) {
+      await userEvent.keyboard(key)
+      const active = viewport.querySelector('[data-active]')
+      await expect(active).not.toBeNull()
+      const r = active!.getBoundingClientRect()
+      await expect(r.top).toBeGreaterThanOrEqual(box.top - 1)
+      await expect(r.bottom).toBeLessThanOrEqual(box.bottom + 1)
+    }
   },
 }
 

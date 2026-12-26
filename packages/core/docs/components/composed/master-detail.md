@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A list beside a detail panel on desktop. On small screens it shows one at a time, with a back button.
+
 ## Compound Components
 MasterDetail (root), MasterDetail.List, MasterDetail.Detail, MasterDetail.ListItem
 

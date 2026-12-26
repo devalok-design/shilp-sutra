@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A button that holds only an icon. TypeScript requires an accessible label.
+
 ## Props
     icon: ReactElement (REQUIRED — use <Icon icon={...} />)
     aria-label: string (REQUIRED — WCAG AA mandatory)

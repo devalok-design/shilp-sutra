@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A text field for search, with a search icon, a clear button and a loading state.
+
 ## Props
     size: "xs" | "sm" | "md" | "lg"
     loading: boolean (shows spinner instead of clear button)

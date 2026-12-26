@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Styled HTML table parts for simple, static data. Use DataTable when you need sorting, paging or selection.
+
 ## Props
     density: "compact" | "standard" (default) | "comfortable" — sets --table-py (4 / 8 / 12px vertical cell padding → rows ≈ 29 / 37 / 45px); header height tracks it
     striped: boolean (opt-in zebra — even body rows get the faintest surface step; hairline separators remain the default row cue)

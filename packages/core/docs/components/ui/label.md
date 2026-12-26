@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+The text label for a form control, with a required marker.
+
 ## Props
     required: boolean (shows red asterisk)
     htmlFor: string

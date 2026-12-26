@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Stacked sections that expand and collapse, one at a time or several at once.
+
 ## Props
     type: "single" | "multiple" (REQUIRED)
     defaultValue: string (single) | string[] (multiple)

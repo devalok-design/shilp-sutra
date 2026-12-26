@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A floating panel anchored to its trigger, for extra controls or detail that do not need a full dialog.
+
 ## Compound Components
     Popover (root)
       PopoverTrigger

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A short hint that appears when a control is hovered or focused.
+
 ## Compound Components
     TooltipProvider (REQUIRED at layout root or wrapping tooltip usage, controls delay)
       Tooltip (root)

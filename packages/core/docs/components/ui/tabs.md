@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Switches between panels of related content in the same place, with line and contained styles and a vertical layout.
+
 ## Props
 ### Tabs (root)
     defaultValue: string

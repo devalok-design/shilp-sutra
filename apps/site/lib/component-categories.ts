@@ -78,7 +78,6 @@ const SLUG_CATEGORY: Record<string, FunctionCategoryKey> = {
   'badge': 'feedback',
   'badge-group': 'feedback',
   'badge-indicator': 'feedback',
-  'chip': 'feedback',
   'status-badge': 'feedback',
   'priority-indicator': 'feedback',
   'deadline-indicator': 'feedback',

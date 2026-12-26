@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus SSO, email and passkeys.
+
 ## Exports
 - `OAuthButton` — primary brand-aware sign-in button
 - `OAuthGroup` — stacked layout wrapper with consistent spacing

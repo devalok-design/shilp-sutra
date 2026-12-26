@@ -428,6 +428,26 @@ describe('RichChatInput', () => {
     }, { timeout: 5000 })
   })
 
+  // ── 15. Per-instance composer name (axe landmark-unique) ────────
+
+  it('names each composer region from aria-label / aria-labelledby', async () => {
+    const { container } = render(
+      <div>
+        <span id="thread-title">Design review</span>
+        <RichChatInput onSubmit={vi.fn()} aria-label="Reply to Asha" />
+        <RichChatInput onSubmit={vi.fn()} aria-labelledby="thread-title" />
+        <RichChatInput onSubmit={vi.fn()} />
+      </div>,
+    )
+    await waitFor(() => expect(container.querySelectorAll('[contenteditable]')).toHaveLength(3))
+    expect(screen.getByRole('region', { name: 'Reply to Asha' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Design review' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Message composer' })).toBeInTheDocument()
+    expect(await axe(container, {
+      rules: { label: { enabled: false } },
+    })).toHaveNoViolations()
+  })
+
   // ── Sub-component unit tests ───────────────────────────────────
 
   describe('ReplyBanner (via RichChatInput)', () => {

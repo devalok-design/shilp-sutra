@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Catches render errors in a React tree and shows a recovery screen, with its own messages for 404, 403 and 500 responses.
+
 ## Props
 
 ### ErrorDisplay (the rendered UI — forwardRef<HTMLDivElement>, spreads div attrs)

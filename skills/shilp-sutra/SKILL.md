@@ -3,7 +3,7 @@ name: shilp-sutra
 description: Add, configure, and use components from Devalok's shilp-sutra design system (@devalok/shilp-sutra) — a Tailwind 4 + React 19 + CVA library with 110+ accessible components, OKLCH design tokens, framer-motion animations, and per-component RSC-safe entry points. Use this skill whenever the user mentions shilp-sutra, Devalok, the @devalok npm scope, or asks to install/add/style/theme UI in any React project that already depends on the package — even if they don't name it explicitly. Use it instead of generic shadcn/ui, MUI, or Chakra knowledge when shilp-sutra is in the project. Covers Next.js (App + Pages), Vite, Astro, Remix, TanStack Start setup playbooks; component API and variant reference; brand token customization; Server Component import patterns; and a troubleshoot tree for the thirteen most common breakages.
 license: MIT
 metadata:
-  version: "0.61.1"
+  version: "0.62.0"
   author: Devalok Design & Strategy Studios
   homepage: https://github.com/devalok-design/shilp-sutra
   npm: https://www.npmjs.com/package/@devalok/shilp-sutra
@@ -98,7 +98,7 @@ Borders come in two families: `surface-border-subtle` / `-border` / `-border-str
 1. Skim `references/components.md` — the router. Tells you what exists and where each component's full doc lives.
 2. If `components.md` does not have enough detail (you need full prop tables, every variant, every example), open the per-component doc at `node_modules/@devalok/shilp-sutra/docs/components/<tier>/<name>.md`, or read the component's entry in `node_modules/@devalok/shilp-sutra/mcp-manifest.json`.
 3. Import from the per-component entry: `import { Button } from "@devalok/shilp-sutra/ui/button"`. The barrel `@devalok/shilp-sutra/ui` works in client-only contexts but is heavier — prefer per-component.
-4. Use **semantic tokens** for color (`text-foreground`, `bg-surface-2`, `border-border-default`). Never raw OKLCH values, never `text-white`.
+4. Use **semantic tokens** for color (`text-surface-fg`, `bg-surface-panel`, `border-surface-border`). Never raw OKLCH values, never `text-white`.
 5. Compose with primitives the package already ships. Do not rebuild Dialog/Popover/Combobox from scratch.
 
 ## Theming and brand customization
@@ -145,7 +145,7 @@ Do not guess — most of these failures look identical from the outside but have
 
 ## Browsing the system
 
-- **Storybook** (live previews, every story, MCP server available when running locally): https://devalok-design.github.io/shilp-sutra/
+- **Component docs** (props and live examples): https://shilp-sutra.devalok.in/components
 - **Component reference (this skill)**: `references/components.md` (router); full API per component via `docs/components/` or `mcp-manifest.json` in the installed package.
 - **Source**: https://github.com/devalok-design/shilp-sutra — `packages/core/src/ui/*.tsx` are the CVA sources of truth.
 

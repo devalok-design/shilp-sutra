@@ -11,6 +11,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { generateRamp } from '@/lib/ramp-generator'
 import { getShowcase, getShowcaseSlugs } from '@/lib/showcase-registry'
+import { pageMetadata } from '@/lib/page-metadata'
 
 export async function generateStaticParams() {
   return getShowcaseSlugs().map((slug) => ({ slug }))
@@ -20,11 +21,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const entry = getShowcase(slug)
   if (!entry) return { title: 'Not found' }
-  return {
-    alternates: { canonical: `/showcase/${slug}` },
+  return pageMetadata({
+    path: `/showcase/${slug}`,
     title: `${entry.product} · ${entry.industry}`,
     description: `${entry.tagline} ${entry.premise}`,
-  }
+  })
 }
 
 function rampInlineStyle(hue: number, chroma: number): CSSProperties {

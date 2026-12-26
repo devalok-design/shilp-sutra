@@ -146,18 +146,14 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleIncrement = (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault() // Prevent form submission
-      const newValue = value + step
-      if (newValue <= max) {
-        onValueChange?.(newValue)
-      }
+      // Clamp instead of ignoring an overshooting step: the button is enabled
+      // whenever value < max, so it must always move the value.
+      if (value < max) onValueChange?.(Math.min(value + step, max))
     }
 
     const handleDecrement = (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault() // Prevent form submission
-      const newValue = value - step
-      if (newValue >= min) {
-        onValueChange?.(newValue)
-      }
+      if (value > min) onValueChange?.(Math.max(value - step, min))
     }
 
     const resolvedButtonSize = buttonSizeMap[size]

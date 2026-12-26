@@ -4,13 +4,14 @@ import { LotusShowcase } from '@/components/lotus-showcase'
 import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/lotus' },
+export const metadata: Metadata = pageMetadata({
+  path: '/lotus',
   title: 'Lotus',
   description:
     'LotusBloom. A five-stage WebGL composition that mimics the daily bloom cycle of Nelumbo nucifera. Sibling to AuroraBloom; same mesh primitives, different choreography.',
-}
+})
 
 export default function LotusPage() {
   return (

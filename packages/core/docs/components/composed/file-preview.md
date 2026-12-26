@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Previews images, PDFs, video, audio and embeds from a URL. The PDF and image viewers load only when they are needed.
+
 ## Props
     url: string (file URL — required)
     type: "image" | "pdf" | "video" | "audio" | "embed" (auto-detected from URL/mimeType)

@@ -1,0 +1,50 @@
+import Link from 'next/link'
+
+const SITE_URL = 'https://shilp-sutra.devalok.in'
+
+export type Crumb = { label: string; href: string }
+
+/**
+ * Visible breadcrumb trail plus the matching BreadcrumbList JSON-LD, from one
+ * list so the two cannot disagree. The last crumb is the current page.
+ */
+export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.label,
+      item: `${SITE_URL}${item.href}`,
+    })),
+  }
+
+  return (
+    <nav aria-label="Breadcrumb" className="mb-ds-06">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <ol className="flex flex-wrap items-center gap-ds-02 text-ds-sm text-surface-fg-muted">
+        {items.map((item, i) => {
+          const isLast = i === items.length - 1
+          return (
+            <li key={item.href} className="inline-flex items-center gap-ds-02">
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {isLast ? (
+                <span aria-current="page" className="text-surface-fg">
+                  {item.label}
+                </span>
+              ) : (
+                <Link href={item.href} className="hover:text-surface-fg transition-colors duration-fast-01">
+                  {item.label}
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}

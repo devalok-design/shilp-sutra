@@ -4,11 +4,13 @@
 - Server-safe: No
 - Category: ui
 
+A button that holds only an icon. TypeScript requires an accessible label.
+
 ## Props
     icon: ReactElement (REQUIRED — use <Icon icon={...} />)
     aria-label: string (REQUIRED — WCAG AA mandatory)
     shape: "square" | "circle"
-    size: "sm" | "md" | "lg"
+    size: "xs" | "sm" | "md" | "lg"
     variant: same as Button (solid, soft, outline, ghost, link)
     color: same as Button (accent, error, success, warning, neutral)
     loading: boolean

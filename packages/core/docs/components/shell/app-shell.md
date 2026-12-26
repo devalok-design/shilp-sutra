@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+The outer frame of an app: a bar that spans above both the sidebar and the content, with flat and inset layouts.
+
 ## Overview
 
 The frame that lets a bar span above **both** the sidebar and the content.

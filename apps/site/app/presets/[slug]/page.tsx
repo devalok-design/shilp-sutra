@@ -6,6 +6,7 @@ import { PresetDetailShell } from '@/components/preset-detail-shell'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getPreset, getPresetSlugs, getPresetSource } from '@/lib/presets-registry'
+import { pageMetadata } from '@/lib/page-metadata'
 
 export async function generateStaticParams() {
   return getPresetSlugs().map((slug) => ({ slug }))
@@ -15,7 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const preset = getPreset(slug)
   if (!preset) return { title: 'Not found' }
-  return { alternates: { canonical: `/presets/${slug}` }, title: `${preset.title} · Preset Library`, description: preset.description }
+  return pageMetadata({
+    path: `/presets/${slug}`,
+    title: `${preset.title} · Preset Library`,
+    description: preset.description,
+  })
 }
 
 export default async function PresetDetailPage({ params }: { params: Promise<{ slug: string }> }) {

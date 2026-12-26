@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A small label for status, category or count. It can also be clicked, selected or dismissed.
+
 ## Props
     variant: "subtle" | "solid" | "outline" | "soft"
     color: "default" | "accent" | "error" | "success" | "warning" | "info" | "neutral" | "teal" | "amber" | "slate" | "indigo" | "cyan" | "orange" | "emerald" | "custom"

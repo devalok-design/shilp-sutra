@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Top-level site navigation with links and panels that open to show more. For app sidebars, use Sidebar.
+
 ## Compound Components
     NavigationMenu (root)
       NavigationMenuList

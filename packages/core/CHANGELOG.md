@@ -1,5 +1,285 @@
 # @devalok/shilp-sutra
 
+## 0.62.0
+
+### Minor Changes
+
+- [#407](https://github.com/devalok-design/shilp-sutra/pull/407) [`cb79205`](https://github.com/devalok-design/shilp-sutra/commit/cb7920553557d40f5802c1b16e6bd39444996179) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - DataTable: `stickyHeader` now sticks. Before, the header scrolled away inside every scroll box (measured in the StickyHeader story: after scrolling the rows 200px the header sat 200px above the box's top edge; now 0px), because Table's own `overflow-auto` wrapper was the header's scrollport and never scrolled vertically. That wrapper is now the single scroll box: pass `maxHeight` with `stickyHeader` to get it. `stickyHeader` without `maxHeight` keeps today's layout (no new height cap). With `virtualRows`, the wrapper replaces the old outer scroll div at the same height (600px default), and the horizontal scrollbar now sits at the visible bottom of the box instead of below the last row.
+
+  Table: new optional `containerProps` and `containerRef` for the scroll wrapper `<div>` (className and style merge in), so a plain Table can be its own vertical scroller with a sticky header.
+
+- [#432](https://github.com/devalok-design/shilp-sutra/pull/432) [`c326448`](https://github.com/devalok-design/shilp-sutra/commit/c32644828b90d839ee3e0700a384708c5431c3b9) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - DatePicker: date-only values, quick picks with real dates, an inline "Due 24 Jul 2026" trigger, time zone and Monday start
+
+  For a person using the app: a due date can now be picked from quick picks that
+  show the day they mean ("Next Monday Mon 28 Dec"), the date reads day first
+  ("Due 24 Jul 2026 · 155 days overdue"), and the week can start on Monday.
+
+  New optional DatePicker props (defaults unchanged, so existing pickers look
+  and behave the same):
+
+  - `valueType="string"`: value in and out is a `'YYYY-MM-DD'` day, with
+    `onChange(value: string | null)` and string `minDate`/`maxDate`. The day never
+    shifts with the device's time zone: a browser in Los Angeles and one in
+    India both get `'2026-07-24'` back for 24 Jul (tested with the device zone set
+    to America/Los_Angeles and America/New_York).
+  - `timeZone`: what "today" is for the presets, `showRelative` and the calendar's
+    today marker. At 01:30 IST on 27 Dec, `timeZone="Asia/Kolkata"` makes Today
+    27 Dec; the device default would say 26 Dec on a UTC server.
+  - `presets="forward"` (Today, Tomorrow, Next Monday, In 1 week, In 2 weeks,
+    Next month = same date next month) or your own `{ label, get(today) }[]`.
+    Each row shows its real date; a preset outside min/max is disabled. The list
+    is one Tab stop, with ArrowUp/ArrowDown inside it.
+  - `clearable`: a "Clear date" action that calls `onChange(null)`.
+  - `trigger="inline"`, `prefix` and `showRelative`: a line of text such as
+    "Due 24 Jul 2026 · 155 days overdue" (red when overdue, amber within 3 days).
+  - `displayFormat`: a pattern with fixed English month names, so September
+    prints "Sep" (Intl's en-IN and en-GB now print "Sept"), or a function of the
+    `'YYYY-MM-DD'` day.
+  - `weekStartsOn` (0 = Sunday, the default; 1 = Monday), also on CalendarGrid,
+    which gains a `today` prop.
+
+  New exports: date-only helpers from `@devalok/shilp-sutra/ui/lib/date-utils`
+  (`todayIn`, `addDays`, `addMonths`, `nextWeekday`, `weekdayOf`, `diffDays`,
+  `relativeLabel`, `formatDateOnly`, `formatDMY`, `isDateOnly`, `parseDateOnly`,
+  `toDateOnly`, type `DateOnly`; no date-fns needed), and `FORWARD_DATE_PRESETS`,
+  `DatePreset`, `DatePickerStringProps` from `composed/date-picker`.
+
+  One small behaviour change: reopening a DatePicker now shows the month of the
+  chosen date, where it used to show the last month browsed, so focus lands on
+  the chosen day.
+
+- [#393](https://github.com/devalok-design/shilp-sutra/pull/393) [`04631d0`](https://github.com/devalok-design/shilp-sutra/commit/04631d05a3b169ef3f3f2209136076b8a6b87ac9) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - IconButton: add `size="xs"`
+
+  `IconButton` stopped at `sm`, though `Button` has had `size="icon-xs"` (28px)
+  all along, and the `Table` JSDoc already showed `<IconButton size="xs">` for row
+  actions, which did not type-check. `size="xs"` now maps to `icon-xs` and, like
+  `sm` and `md`, keeps the 44px touch target through an invisible `::before`.
+
+- [#386](https://github.com/devalok-design/shilp-sutra/pull/386) [`a82781b`](https://github.com/devalok-design/shilp-sutra/commit/a82781b4c5aba8631f0b2a48e851539b3d5f557a) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - Popover: `responsive={false}` keeps the anchored popover below 768px
+
+  `PopoverContent` turns into a bottom sheet titled "Options" on viewports under
+  768px, and there was no way to stop it. It now takes `responsive`, the same
+  prop `DialogContent` and `SheetContent` have: leave it out (or pass `true`) for
+  the current behaviour, pass `false` to render the anchored popover at every
+  width. `PopoverContentProps` gains the optional prop; nothing else changes.
+
+  ```tsx
+  <PopoverContent responsive={false}>…</PopoverContent>
+  ```
+
+### Patch Changes
+
+- [#387](https://github.com/devalok-design/shilp-sutra/pull/387) [`a20603a`](https://github.com/devalok-design/shilp-sutra/commit/a20603a1cda388def5950ba9399e5f64b2cbcaae) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - `AlertDialogAction` and `AlertDialogCancel` no longer override a Button wrapped with `asChild`
+
+  Both slots applied a full button recipe through `cn()`. With `asChild`, those
+  classes reached the wrapped `<Button>` as `className` and won the
+  tailwind-merge, so `<AlertDialogCancel asChild><Button variant="soft" color="neutral">`
+  rendered as an outline button and `<AlertDialogAction asChild><Button color="error">`
+  rendered accent blue. The docs recommend exactly that pattern.
+
+  With `asChild` the slots now pass on only the `className` you give them, so the
+  Button's `variant`, `color` and `size` apply as written. Without `asChild`
+  nothing changes.
+
+- [#436](https://github.com/devalok-design/shilp-sutra/pull/436) [`bee8d65`](https://github.com/devalok-design/shilp-sutra/commit/bee8d65d792404cbb19b6160d23112e7b845a1dd) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Badge.Group` was undefined at runtime in the built package (0.60.0), so any screen rendering `<Badge.Group>` crashed with React error [#130](https://github.com/devalok-design/shilp-sutra/issues/130) although types passed. It now renders. Importing `BadgeGroup` from `ui/badge-group` or the root is unchanged.
+
+- [#430](https://github.com/devalok-design/shilp-sutra/pull/430) [`d1ffada`](https://github.com/devalok-design/shilp-sutra/commit/d1ffada4e767f181c706e8df4cc8644a1acd57bd) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - DatePicker, DateRangePicker, DateTimePicker: the calendar works with the keyboard and reads as weeks
+
+  Opening a picker now puts focus on the selected day (or today) instead of the
+  "Previous month" button, and the calendar is one Tab stop instead of one per
+  day (March 2026 went from 32 Tab stops in the grid, the grid itself plus 31
+  days, to 1). Arrow keys move by day and week and carry on into the next or
+  previous month without losing focus; before, crossing a month edge changed the
+  month and dropped focus. New keys: PageUp/PageDown move a month,
+  Shift+PageUp/PageDown a year. Home/End now go to the start/end of the week
+  (they went to the start/end of the month), the usual calendar convention.
+  Disabled days are skipped instead of stopping the arrow. Days get the house
+  focus ring (they had none).
+
+  For screen readers: every week is a `role="row"` with the weekday headers in a
+  row of their own, so the grid is read as a table of weeks (axe
+  `aria-required-children` / `aria-required-parent`, both critical, are gone).
+  Weekday headers say "Sunday", not "Su"; today is `aria-current="date"`; the
+  invisible days of the neighbouring months are hidden; the month title is
+  announced as "March 2026, switch to month/year view" instead of only
+  "Switch to month/year view"; and each picker's popover is named ("Choose a
+  date", "Choose a date range", "Choose a date and time"), fixing axe
+  `aria-dialog-name` on the open picker.
+
+  No API change and no change to how the calendar looks. The week still starts
+  on Sunday.
+
+- [#394](https://github.com/devalok-design/shilp-sutra/pull/394) [`cc3fa29`](https://github.com/devalok-design/shilp-sutra/commit/cc3fa2961c8e779b0ec76c5b24adc22603958ccf) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - `Card interactive` no longer lifts on hover
+
+  An interactive Card rose 3px on hover (`whileHover={{ y: -3 }}`), which the
+  Devalok product-UI rules ban outright ("no movement on hover") and which
+  `check_slop` itself flags as `hover-lift`. The transform lived inside the
+  package, so consumers could not remove it.
+
+  The card now stays put on hover. What remains is what those rules ask for: the
+  tonal hover (`surface-panel-hover`), the press scale on tap, and the pointer
+  cursor. **Visual change:** every `<Card interactive>` stops moving on hover.
+
+- [#412](https://github.com/devalok-design/shilp-sutra/pull/412) [`3a316de`](https://github.com/devalok-design/shilp-sutra/commit/3a316de7bad7f25861bcb0a81faf1ece90dc6418) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(chat): typing in Hindi, Japanese or any IME script no longer sends half a word, and the message box shows where the cursor is.
+
+  - **IME Enter:** on a keyboard that composes words (Hindi, Marathi, Japanese, Chinese), Enter picks the suggested word. MessageInput treated that Enter as Send, so "नमस्" went out before the word was finished. MessageInput and the `Message.EditableBody` edit box now ignore keys while a composition is active (`isComposing`, or `keyCode 229` on Safari); Escape during composition closes the suggestion list instead of cancelling the edit.
+  - **Focus:** the textarea strips its outline and the bordered wrapper had no focus style, so a keyboard user could not see the field was focused (measured: outline none, wrapper box-shadow none). The wrapper now shows the house ring (accent-9, 2px, offset 2, as Input) while the textarea has focus; focusing the Send button does not ring the whole box.
+
+- [#437](https://github.com/devalok-design/shilp-sutra/pull/437) [`84bf73c`](https://github.com/devalok-design/shilp-sutra/commit/84bf73c95ffec286f9528f9b83bcdffe8817ded4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Collapsible no longer throws `node.getAnimations is not a function` where the Web Animations API is missing (jsdom test environments, Safari before 13.1). It treats such a node as settled.
+
+- [#388](https://github.com/devalok-design/shilp-sutra/pull/388) [`a03c0f6`](https://github.com/devalok-design/shilp-sutra/commit/a03c0f69dc2f8fe2183ce7903440becc929e2cb5) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - Combobox: Enter selects the single remaining match
+
+  Typing until one option was left and pressing Enter did nothing; the user had to
+  press ArrowDown first. Now, when nothing is highlighted and the search has
+  narrowed the list to exactly one selectable option, Enter selects it (in
+  `multiple` mode it toggles it, like any other selection). A highlighted option
+  still wins, and Enter still does nothing while several options match or the
+  only match is disabled.
+
+- [#402](https://github.com/devalok-design/shilp-sutra/pull/402) [`9c45906`](https://github.com/devalok-design/shilp-sutra/commit/9c4590695f0262dd133b1fd4818bad950a70009e) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: every component doc now opens with a sentence that says what the component is for. The same sentence is the component's `description` in `mcp-manifest.json`. The component index in `llms.txt` now lists names and paths only, plus deprecation notes, to stay within its size limit. Removed the doc for `Chip`, which was deleted in an earlier release (use `Badge`), and corrected the import path for `StatFlash`, which is exported from `@devalok/shilp-sutra/ui`.
+
+- [#382](https://github.com/devalok-design/shilp-sutra/pull/382) [`224eea5`](https://github.com/devalok-design/shilp-sutra/commit/224eea59695d3fcb493467dbc689c5bc8050c826) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - Recipes: the font families match `semantic.css`
+
+  `customize-brand.md` said the display font was Ranade and the mono font was
+  JetBrains Mono. The tokens say otherwise: `--font-display` is Manrope (falling
+  back to Inter), Ranade is `--font-accent`, and `--font-mono` is a system stack
+  (`"SF Mono", "Fira Code", monospace`) with no bundled file. The recipe now
+  lists all five font variables (`--font-sans`, `--font-body`, `--font-display`,
+  `--font-accent`, `--font-mono`) with their real values.
+  `install-next-app-router.md` had the same Ranade-for-headings claim in its
+  Geist note and its "verify it worked" checklist. No code changes.
+
+- [#410](https://github.com/devalok-design/shilp-sutra/pull/410) [`55defef`](https://github.com/devalok-design/shilp-sutra/commit/55defefbaf9792928f395788e53b8a57fe74b22e) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - DataTable keyboard access. Rows with `onRowClick` could only be clicked with a mouse: they were not in the tab order and ignored the keyboard. They are now Tab stops with the same row-level focus ring as `TableRowLink` (2px accent-9 outline inset), and Enter or Space on the focused row calls `onRowClick` once (held-key repeats ignored; keys pressed in an inner checkbox, button, link or input are left to that control). The global search input, in the toolbar and standalone, showed no focus at all (`outline-hidden` with no replacement); it now shows Input's 2px accent-9 `focus-visible` ring with a 2px offset, and looks the same as before at rest.
+
+- [#433](https://github.com/devalok-design/shilp-sutra/pull/433) [`635a577`](https://github.com/devalok-design/shilp-sutra/commit/635a577cba1b0c12b043f1460bd3e7cfab314450) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(data-table): keyboard focus stays on the expand button and the row checkbox after you toggle them
+
+  Before: focusing a row's expand button (or its selection checkbox) and pressing Enter/Space toggled the row, then focus fell to `<body>`, so a keyboard user lost their place and had to Tab from the top of the page. Measured in Chromium: `document.activeElement` after Enter on the expand button was `BODY`; now it is the same `BUTTON` (aria-expanded="true").
+
+  Cause: the built-in `_select` and `_expand` column definitions were rebuilt on every render. `flexRender` mounts a function `cell` as a React component, so a new function each render was a new component type, and React replaced the control's DOM node on every re-render. Both column definitions are now memoized. The same remount also made the `VirtualizedExpandable` Storybook interaction test click a detached button and fail in Chromatic.
+
+- [#400](https://github.com/devalok-design/shilp-sutra/pull/400) [`fd73a8c`](https://github.com/devalok-design/shilp-sutra/commit/fd73a8cc6df89c9ee14213f0d1ed76a5479a76b4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: replace links to the retired public Storybook with the component pages on shilp-sutra.devalok.in, and stop pointing install guides at the hosted MCP, which is offline. The Next.js App Router guide now names component docs that exist. No code changes.
+
+- [#439](https://github.com/devalok-design/shilp-sutra/pull/439) [`5aa5282`](https://github.com/devalok-design/shilp-sutra/commit/5aa5282410cf7a5f6d414d86222bcbe6abc02be7) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(file-upload): accept a file that arrives without a type when its extension matches
+
+  Before: `accept="image/*"` refused an iPhone `.heic` photo with "is not an accepted file type" wherever the system gives the file an empty `type`, as Windows and some Android pickers do. When `type` is empty, the extension now decides. A file that has a type is checked exactly as before, and an unknown extension is still refused.
+
+- [#435](https://github.com/devalok-design/shilp-sutra/pull/435) [`623accc`](https://github.com/devalok-design/shilp-sutra/commit/623accc7de95350addf7bf1cd070ff9e7301429d) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Keyboard focus rings are no longer cut off or hidden in nine components
+
+  A sweep of every story at 1280 px and 390 px measured each focus ring against
+  the containers that clip it and the neighbours that paint over it.
+
+  - **TreeView:** nested rows draw their ring inside the row (`ring-inset`). The
+    collapse wrapper's `overflow-hidden` cut 2 px off the top, left and right.
+  - **Collapsible:** `CollapsibleContent` clips only while its height animates.
+    Once settled open it no longer cuts the 4 px ring of a field flush against its
+    edge (seen in FormSection). Content mounted already open settles on its first
+    frame.
+  - **FilePreview** (audio): the volume slider's wrapper stops clipping while it
+    holds focus, so the handle's ring (3 px cut before) shows in full.
+  - **ScheduleView:** event blocks draw their ring inside the block, like the slot
+    buttons already did. An event in the first hour lost the ring's top 2 px.
+  - **AvatarGroup:** the focused avatar now comes in front. An inline `z-index`
+    beat the existing `focus-visible:z-30`, so the neighbour painted over the ring;
+    the stack order now goes through a CSS variable. The same dead class meant
+    `hover:z-30` never applied either; hovered avatars now come in front too.
+  - **ButtonGroup** (attached): a focused button gets a 2 px halo in the ring-offset
+    colour outside its ring, so the ring stays visible where it lands on a
+    same-colour neighbour (accent ring on accent fill was 1:1, now 5.4:1 against
+    the halo).
+  - **AlertDialogFooter, DialogFooter, SheetFooter:** the stacked phone layout gets
+    an 8 px gap (`gap-ds-03` replaces `sm:space-x-ds-03`, same 8 px in the row
+    layout). The buttons touched, so the focused one's ring ran into or under its
+    neighbour. This is the one change visible without focus: stacked footer
+    buttons below 640 px are 8 px apart.
+
+  Measured on these components' stories: focus stops with a clipped ring 140 to 12
+  (the 12 are TreeView rows hidden inside collapsed groups, a separate issue);
+  stops whose ring a neighbour hides or swallows 275 to 0.
+
+- [#384](https://github.com/devalok-design/shilp-sutra/pull/384) [`d92082e`](https://github.com/devalok-design/shilp-sutra/commit/d92082e33a24cd63fe9cebd6462d2c3c1c39819a) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - Fonts: licence files now ship next to the font files
+
+  `fonts/` shipped Inter, Manrope and Ranade with no licence text. It now carries
+  `OFL-Inter.txt` and `OFL-Manrope.txt` (SIL Open Font License 1.1, with the
+  copyright lines embedded in the shipped files) and `LICENSES.md`, which maps
+  each file to its licence and records Ranade's Indian Type Foundry notice and
+  terms URL. No font files or CSS changed.
+
+- [#392](https://github.com/devalok-design/shilp-sutra/pull/392) [`da0e820`](https://github.com/devalok-design/shilp-sutra/commit/da0e8207d6e6664adcc3b2364d89f939b72fbf8b) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - `IconProvider stroke` now reaches the icons components draw for themselves
+
+  An app-wide `<IconProvider stroke="light">` lightened the `<Icon>`s a consumer
+  rendered directly, but the glyphs inside Button, IconButton, SidebarTrigger and
+  the RadioGroup indicator stayed at the regular stroke. Button (and TopBar,
+  BottomNavbar) wrap their content in their own `IconProvider` to set the icon
+  size, and a provider replaced the whole context, so the stroke was reset.
+
+  - `IconProvider` now inherits whatever it leaves unset from the provider above
+    it. A provider that sets only `size` keeps the outer `stroke`, and the other
+    way round. Values it does set still win.
+  - The RadioGroup indicator follows an ancestor provider's stroke. Without one it
+    keeps the current weight.
+  - `SidebarTrigger` renders its `children` in place of the default glyph; before,
+    children were dropped.
+
+- [#385](https://github.com/devalok-design/shilp-sutra/pull/385) [`9a2a3fe`](https://github.com/devalok-design/shilp-sutra/commit/9a2a3fe705de756fbb042fb6717baf27e6e2c5b7) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - llms.txt and the bundled skill name the semantic surface tokens
+
+  The `llms.txt` hard rule told agents to put cards on `bg-surface-2` and pages
+  on `bg-surface-1`. Those numeric names are deprecated, and the pre-publish
+  audit rejects them in component source. The rule now says `bg-surface-panel`
+  for cards, `bg-surface-base` for the page and `bg-surface-overlay` for
+  overlays. The skill's "Adding a component" step had the same `bg-surface-2`,
+  plus `text-foreground` and `border-border-default`, which are not tokens. It
+  now uses `text-surface-fg`, `bg-surface-panel` and `border-surface-border`.
+  No code changes.
+
+- [#399](https://github.com/devalok-design/shilp-sutra/pull/399) [`13dc837`](https://github.com/devalok-design/shilp-sutra/commit/13dc837c2fab5cb576066737948375f0423429a5) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - **NotificationCenter: row dividers render again.** Each row sits alone inside its own animation wrapper, so the row's `last:border-b-0` matched every row and no divider was ever drawn. The last-row check now lives on the wrapper, so every row but the last in each group keeps its `border-b`. In `recede`, adjacent unread rows (light) and adjacent read rows (dark) are separated again instead of merging into one block.
+
+- [#391](https://github.com/devalok-design/shilp-sutra/pull/391) [`c49bbca`](https://github.com/devalok-design/shilp-sutra/commit/c49bbca6c6c2851ab33bf9cc1a40db702b0df816) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - NumberInput: the stepper buttons clamp to `min`/`max` instead of doing nothing
+
+  With `value={8} max={10} step={5}`, the increment button was enabled (8 < 10)
+  but a click did nothing, because 13 is past `max` and the step was dropped. The
+  same happened at the bottom with decrement. A step that would pass a bound now
+  lands on it (8 → 10), the same as native `stepUp()` and as the clamping
+  already applied to typed input.
+
+- [#381](https://github.com/devalok-design/shilp-sutra/pull/381) [`a0a026b`](https://github.com/devalok-design/shilp-sutra/commit/a0a026b8d335102440bde3253415ab65094cefa3) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - README: `@tabler/icons-react` is listed as a required peer
+
+  The package README listed `@tabler/icons-react` under optional peers, but
+  `package.json` declares it required (it is not in `peerDependenciesMeta`) and
+  most components import it for their own icons, `Button` included. It now sits
+  in the Required table next to `react`, `react-dom`, `tailwindcss` and
+  `framer-motion`. No code changes.
+
+- [#390](https://github.com/devalok-design/shilp-sutra/pull/390) [`d472efa`](https://github.com/devalok-design/shilp-sutra/commit/d472efa45efa3a02f5c4243f5917b13a417cf67d) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - SearchInput: clearing keeps focus in the field
+
+  The clear button unmounts as soon as `value` is empty, and it took focus with
+  it, so a keyboard user who pressed it landed on `<body>` and had to tab back
+  from the top of the page. After `onClear` runs, focus now moves to the input.
+
+- [#438](https://github.com/devalok-design/shilp-sutra/pull/438) [`dce858a`](https://github.com/devalok-design/shilp-sutra/commit/dce858a75f5430a1118f2ed85c613cdf8678e3a7) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(segmented-control): segments wrap instead of running past a narrow container
+
+  Before: the control was `inline-flex w-fit` with no upper width, so four options in a 296px phone card ran past its right edge, and a surrounding CSS grid grew to match and pushed the page off screen. Seen on the BharatTools print sheet page at 360px wide. Now it is capped at its parent and extra segments move to a second row. Controls that already fit look the same, and `fullWidth` is unchanged.
+
+- [#380](https://github.com/devalok-design/shilp-sutra/pull/380) [`4326261`](https://github.com/devalok-design/shilp-sutra/commit/432626194ca9ff7e8847178e6f718524b2706fd2) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - `SidebarTrigger` now tells assistive technology what it controls and whether it is open
+
+  The trigger toggled the sidebar but exposed neither its state nor its target.
+  It now sets `aria-expanded` (the mobile sheet's state on mobile, the panel's on
+  desktop), `aria-controls` pointing at the sidebar panel, and
+  `aria-keyshortcuts="Control+B Meta+B"` for the built-in shortcut. Pass
+  `aria-label` to change the "Toggle Sidebar" name and `aria-keyshortcuts` to
+  change the hint. `useSidebar()` also returns the panel's `sidebarId`.
+
+- [#411](https://github.com/devalok-design/shilp-sutra/pull/411) [`e97a04a`](https://github.com/devalok-design/shilp-sutra/commit/e97a04a2880c925199ce6f99194608163fda1d11) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(slider): a disabled Slider now looks disabled, and inside a FormField the error, description and required state are announced on the thumb a screen reader focuses.
+
+  - **Disabled:** the `disabled:` variants targeted spans that never match, so a disabled Slider rendered at full strength (measured root opacity 1, thumb `pointer-events: auto`). The Root now dims with `data-[disabled]:opacity-action-disabled` (measured 0.45) and the thumb drops pointer events, so it no longer shows the hover lift.
+  - **FormField wiring:** `aria-invalid`, `aria-describedby` and `aria-required` sat on the Radix Root span, which is not focusable. They now go on each `role="slider"` thumb (every thumb of a range), so focusing the thumb reads "invalid, Pick a budget above 60". An explicit `aria-describedby` / `aria-required` / `aria-invalid` passed to Slider moves to the thumbs too.
+
+- [#389](https://github.com/devalok-design/shilp-sutra/pull/389) [`49f5a49`](https://github.com/devalok-design/shilp-sutra/commit/49f5a49291b295e1aaf66c659ec138f50c80fd57) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - TreeView: arrow keys work when you pass a callback ref
+
+  `TreeView` read its DOM node through the forwarded `ref`. A callback ref has no
+  `.current`, so with one attached every navigation key (arrows, Home, End) did
+  nothing. TreeView now keeps its own ref and forwards the node to yours, whether
+  it is a callback or an object ref.
+
 ## 0.61.1
 
 ### Patch Changes

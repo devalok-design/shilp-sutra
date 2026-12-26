@@ -275,7 +275,7 @@ const SheetFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     <div
       ref={ref}
       className={cn(
-        'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-ds-03',
+        'flex flex-col-reverse gap-ds-03 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

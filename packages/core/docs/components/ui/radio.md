@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A set of options where only one can be chosen, laid out vertically or horizontally.
+
 ## Props
 ### RadioGroup
     value: string (controlled)

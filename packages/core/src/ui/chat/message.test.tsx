@@ -205,6 +205,29 @@ describe('Message', () => {
     expect(onSave).toHaveBeenCalledWith('Updated')
   })
 
+  it('EditableBody: Enter that commits an IME candidate does not save', () => {
+    const onSave = vi.fn()
+    render(
+      <Message>
+        <Message.Content>
+          <Message.EditableBody content="Original" onSave={onSave} canEdit />
+        </Message.Content>
+      </Message>,
+    )
+
+    fireEvent.click(screen.getByText('Original'))
+    const textarea = screen.getByRole('textbox') as HTMLTextAreaElement
+    fireEvent.change(textarea, { target: { value: 'नमस्' } })
+    // Chrome/Firefox flag the event; Safari sends keyCode 229 instead.
+    fireEvent.keyDown(textarea, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(textarea, { key: 'Enter', keyCode: 229 })
+    // Escape while composing dismisses the candidate list, not the edit.
+    fireEvent.keyDown(textarea, { key: 'Escape', isComposing: true })
+
+    expect(onSave).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+  })
+
   it('EditableBody: Escape cancels', () => {
     const onSave = vi.fn()
     const onCancel = vi.fn()

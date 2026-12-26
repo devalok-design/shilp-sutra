@@ -10,6 +10,11 @@
  * This is a HARD GATE in pre-publish-audit.mjs — if any entry point
  * crashes on import, the package cannot be published.
  *
+ * It also checks every compound export (`Badge.Group` and the like): a static
+ * member that is `undefined` after import means the bundler emitted the
+ * `Object.assign` before the part it attaches. Types and source tests cannot
+ * see that, and rendering the member throws React error #130.
+ *
  * Limitation: This test catches module-scope browser API crashes (e.g.
  * `new DOMMatrix()` at top level). It does NOT catch render-body access
  * like `window.innerWidth` used directly in JSX — those only crash during
@@ -66,14 +71,33 @@ for (const [key, value] of Object.entries(pkg.exports || {})) {
 
 console.log(`\nSSR smoke test: importing ${entries.length} entry points in Node.js...\n`)
 
+// Names of static members that are `undefined` on any exported compound.
+function undefinedMembers(mod) {
+  const missing = []
+  for (const [name, exported] of Object.entries(mod)) {
+    if (exported === null || !['function', 'object'].includes(typeof exported)) continue
+    for (const [member, value] of Object.entries(exported)) {
+      // PascalCase only: components. Data objects may hold `undefined` on purpose.
+      if (value === undefined && /^[A-Z]/.test(member)) missing.push(`${name}.${member}`)
+    }
+  }
+  return missing
+}
+
 for (const { key, file } of entries) {
   const absPath = resolve(ROOT, file)
   const fileUrl = pathToFileURL(absPath).href
 
   try {
-    await import(fileUrl)
-    console.log(`  ${PASS} ${key}`)
-    passed++
+    const missing = undefinedMembers(await import(fileUrl))
+    if (missing.length > 0) {
+      console.log(`  ${FAIL} ${key}`)
+      console.log(`    \u2192 Undefined compound member: ${missing.join(', ')}`)
+      failures++
+    } else {
+      console.log(`  ${PASS} ${key}`)
+      passed++
+    }
   } catch (err) {
     // External deps (e.g. tailwindcss) may not resolve in dev workspace —
     // but ONLY treat as pass if the missing module is a declared peer dep.
@@ -115,7 +139,7 @@ for (const { key, file } of entries) {
 console.log(`\n${passed} passed, ${failures} failed\n`)
 
 if (failures > 0) {
-  console.log('\x1b[31mSSR smoke test FAILED\x1b[0m \u2014 fix module-scope browser API usage before publishing.')
+  console.log('\x1b[31mSSR smoke test FAILED\x1b[0m \u2014 fix the entries above before publishing.')
   process.exit(1)
 }
 

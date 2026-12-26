@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Headings, body copy, labels and captions from one type scale, each rendered as a fitting HTML element.
+
 ## Props
     variant: "heading-2xl" | "heading-xl" | "heading-lg" | "heading-md" | "heading-sm" | "heading-xs" | "body-lg" | "body-md" | "body-sm" | "body-xs" | "label-lg" | "label-md" | "label-sm" | "label-xs" | "label-plain-lg" | "label-plain-md" | "label-plain-sm" | "caption" | "overline" | "code"
     as: ElementType (override the auto-selected HTML element)

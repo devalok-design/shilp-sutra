@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A card of extra detail that appears when the pointer rests on a trigger. Keyboard users cannot open it, so keep essentials elsewhere.
+
 ## Compound Components
     HoverCard (root)
       HoverCardTrigger

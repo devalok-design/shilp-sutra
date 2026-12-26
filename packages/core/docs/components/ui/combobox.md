@@ -46,6 +46,7 @@
 
 ## Gotchas
 - Enforces selection from list (unlike Autocomplete which allows free text)
+- Keyboard: ArrowUp/Down/Home/End move the highlight and Enter selects it. When nothing is highlighted and the search leaves exactly one selectable option, Enter selects that option
 - In multi mode, selected items appear as pills with "+N more" overflow (capped at 2 visible pills regardless of `maxVisible`)
 - `className` vs `triggerClassName`: `className` lands on the wrapper div (useful for width/positioning); `triggerClassName` lands on the actual Popover trigger button (useful for styling the control itself)
 - Dropdown content is portalled to document.body — parent styles like `overflow: hidden` don't clip it, and container-scoped test queries won't find it

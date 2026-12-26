@@ -98,7 +98,7 @@ Borders come in two families: `surface-border-subtle` / `-border` / `-border-str
 1. Skim `references/components.md` — the router. Tells you what exists and where each component's full doc lives.
 2. If `components.md` does not have enough detail (you need full prop tables, every variant, every example), open the per-component doc at `node_modules/@devalok/shilp-sutra/docs/components/<tier>/<name>.md`, or read the component's entry in `node_modules/@devalok/shilp-sutra/mcp-manifest.json`.
 3. Import from the per-component entry: `import { Button } from "@devalok/shilp-sutra/ui/button"`. The barrel `@devalok/shilp-sutra/ui` works in client-only contexts but is heavier — prefer per-component.
-4. Use **semantic tokens** for color (`text-foreground`, `bg-surface-2`, `border-border-default`). Never raw OKLCH values, never `text-white`.
+4. Use **semantic tokens** for color (`text-surface-fg`, `bg-surface-panel`, `border-surface-border`). Never raw OKLCH values, never `text-white`.
 5. Compose with primitives the package already ships. Do not rebuild Dialog/Popover/Combobox from scratch.
 
 ## Theming and brand customization

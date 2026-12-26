@@ -12,6 +12,9 @@
     tooltip: ReactNode | string (shown when sidebar is collapsed)
     asChild: boolean (render as Slot — common with next/link)
 
+### SidebarInset
+    as: "main" | "div" | "section" (default "main"; use "div" when your app renders its own <main> inside, so the page has one main landmark)
+
 ## Compound Components
     SidebarProvider (context provider — must wrap everything)
       Sidebar (root panel)

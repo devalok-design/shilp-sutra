@@ -190,6 +190,41 @@ export const Dismissible: Story = {
   },
 }
 
+// ── 5b. Toggle + dismiss (filter chips) ───────────────────
+
+/**
+ * `onClick` + `selected` + `onDismiss`: a filter chip you can switch on/off
+ * and remove. Renders two sibling buttons (two Tab stops); the label button
+ * carries `aria-pressed`.
+ */
+export const ToggleAndDismiss: Story = {
+  render: function ToggleAndDismissStory() {
+    const [filters, setFilters] = React.useState([
+      { id: 'design', label: 'Design', on: true },
+      { id: 'review', label: 'In review', on: false },
+      { id: 'mine', label: 'Assigned to me', on: true },
+    ])
+    return (
+      <div className="flex flex-wrap items-center gap-ds-03">
+        {filters.map((f) => (
+          <Badge
+            key={f.id}
+            variant="subtle"
+            color="accent"
+            selected={f.on}
+            onClick={() =>
+              setFilters((prev) => prev.map((x) => (x.id === f.id ? { ...x, on: !x.on } : x)))
+            }
+            onDismiss={() => setFilters((prev) => prev.filter((x) => x.id !== f.id))}
+          >
+            {f.label}
+          </Badge>
+        ))}
+      </div>
+    )
+  },
+}
+
 // ── 6. WithIcons ───────────────────────────────────────────
 
 export const WithIcons: Story = {

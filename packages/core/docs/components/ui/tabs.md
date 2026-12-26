@@ -11,11 +11,12 @@ Switches between panels of related content in the same place, with line and cont
     defaultValue: string
     value: string
     onValueChange: (value: string) => void
+    orientation: "horizontal" | "vertical"
 
 ### TabsList
     variant: "line" | "contained"
     size: "sm" | "md" | "lg"
-    orientation: "horizontal" | "vertical"
+    color: "accent" | "neutral"
 
 ### TabsTrigger
     value: string (REQUIRED)
@@ -31,7 +32,8 @@ Switches between panels of related content in the same place, with line and cont
       TabsContent (value)
 
 ## Defaults
-    TabsList variant="line", size="md", orientation="horizontal"
+    Tabs orientation="horizontal"
+    TabsList variant="line", size="md", color="accent"
 
 ## Example
 ```jsx
@@ -45,14 +47,27 @@ Switches between panels of related content in the same place, with line and cont
 </Tabs>
 ```
 
+## Accessibility
+- Uses the `tablist`, `tab` and `tabpanel` roles, and each panel is named by its tab.
+- Left and Right arrows move between tabs and open them. Home and End go to the first and last tab. Movement wraps around at the ends.
+- With `orientation="vertical"` on `Tabs`, Up and Down arrows are used instead.
+- Tab moves from the selected tab into its panel.
+- Give `TabsList` an `aria-label` when a page has more than one set of tabs.
+
+## Do and don't
+- **Do** keep tab labels to one or two words.
+- **Do** put the most used panel first, since it is the one people see.
+- **Don't** use tabs for steps that must happen in order. Use Stepper.
+- **Don't** hide something people need to compare in separate tabs. Show it on one page.
+
 ## Composability
-- TabsList propagates `variant`, `size`, and `orientation` to every TabsTrigger child via `TabsListContext`. TabsTrigger reads all three from context; explicit props on a trigger override the inherited value.
-- `orientation="vertical"` on TabsList changes the TabsList layout (flex-col + left border) AND the `roving-tabindex` keyboard behavior (ArrowUp/Down navigate, not ArrowLeft/Right).
-- Tabs (root) is just the Radix Tabs.Root — state props (value, defaultValue, onValueChange) live there; styling props live on TabsList.
+- TabsList passes `variant`, `size` and `color` to every TabsTrigger inside it. A `variant` set on a trigger overrides the inherited one.
+- `orientation="vertical"` goes on `Tabs`. It lays the list out as a column with a left border and switches the arrow keys to Up and Down.
+- State props (`value`, `defaultValue`, `onValueChange`) and `orientation` live on Tabs. Styling props live on TabsList.
 - Tabs content is rendered inline (not portalled) — container-scoped queries work fine in tests.
 
 ## Gotchas
-- variant/size/orientation go on TabsList, NOT on Tabs root or individual TabsTrigger
+- `variant`, `size` and `color` go on TabsList. `orientation` goes on Tabs, and does nothing on TabsList
 - Normally omit `variant` on TabsTrigger — it inherits from TabsList via context. You CAN set it per-trigger to override.
 
 ## Changes

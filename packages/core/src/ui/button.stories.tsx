@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
+import { within, expect } from 'storybook/test'
 import { Button } from './button'
 import { ProcessingOverlay } from './button-processing'
 import { Icon } from './icon'
@@ -339,6 +340,12 @@ export const LoadingCenter: Story = {
     loading: true,
     loadingPosition: 'center',
     children: 'Processing',
+  },
+  // The label is visually hidden behind the spinner but must stay in the
+  // accessible name (visibility:hidden would drop it, leaving only "Loading...").
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('button', { name: /processing/i })).toBeInTheDocument()
   },
 }
 

@@ -44,8 +44,21 @@ A modal that asks for a decision and stays open until the person picks an action
 </AlertDialog>
 ```
 
+## Accessibility
+- Has the `alertdialog` role. `AlertDialogTitle` gives it its name and `AlertDialogDescription` its description.
+- Opening it moves focus to `AlertDialogCancel`, so pressing Enter by mistake does no harm. Tab stays within the dialog.
+- Escape closes it, the same as choosing Cancel, and focus goes back to the trigger. A click outside does nothing.
+- Always include a title and a description. Screen readers read both when it opens.
+
+## Do and don't
+- **Do** use it before something that can't be undone, such as deleting an account.
+- **Do** name the action on the button: "Delete account", not "Yes".
+- **Do** say what will be lost in the description.
+- **Don't** use it for news or for a form. Use Dialog.
+- **Don't** ask for confirmation of something people can undo. Do it, and offer Undo in a toast.
+
 ## Composability
-- Built on Radix AlertDialog — like Dialog but **non-dismissible** by clicking outside or pressing Escape. The user must choose Cancel or Action.
+- Built on Radix AlertDialog. Like Dialog, but a click outside does not close it. Escape does, the same as Cancel.
 - Same portal + trigger + asChild pattern as Dialog.
 - `AlertDialogAction` and `AlertDialogCancel` are semantically distinct from generic buttons: they auto-close the dialog on click. Use them even if you wrap them around a styled Button via `asChild` so the close behavior stays wired.
 - **Focus management:** Initial focus lands on `AlertDialogCancel` (the safe default) — destructive confirmation is always one tab away.
@@ -53,7 +66,7 @@ A modal that asks for a decision and stays open until the person picks an action
 
 ## Gotchas
 - AlertDialogAction does NOT have color="error" styling — add it yourself via className or wrap a Button with `asChild`. With `asChild`, Action and Cancel drop their own button classes, so the wrapped Button's `variant`, `color` and `size` apply as written
-- Do NOT add a close-on-outside-click handler — the non-dismissible behavior is the whole point
+- Do NOT add a close-on-outside-click handler. Staying open is the point
 - AlertDialogCancel receives initial focus; don't flip the convention
 
 ## Changes

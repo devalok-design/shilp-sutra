@@ -29,11 +29,23 @@ A number field with minus and plus buttons, and minimum, maximum and step limits
 <NumberInput value={qty} onValueChange={setQty} min={1} max={99} />
 ```
 
+## Accessibility
+- The field has the `spinbutton` role. Up and Down arrows change the value by `step`.
+- The buttons are announced as "Decrease value" and "Increase value", and each can be reached with Tab. A button is disabled once its limit is reached.
+- Inside FormField, a `<Label>` is connected for you. Elsewhere, match `<Label htmlFor>` to its `id`, or pass `aria-label`. With none of these it is announced as "Numeric value".
+- `state="error"` sets `aria-invalid`.
+
+## Do and don't
+- **Do** use it for small counts that people adjust, such as seats or quantity.
+- **Do** set `min` and `max` when there is a real limit.
+- **Don't** use it for phone numbers, postcodes or card numbers. Use Input with `inputMode="numeric"`.
+- **Don't** use it for a rough value on a wide range. Use Slider.
+
 ## Composability
 - **FormField auto-consumption:** Inside `<FormField>`, inherits `aria-describedby`, `aria-invalid`, `aria-required`. `state` from FormField context drives the border color unless overridden.
 - **IconProvider cascade:** The `+` and `−` stepper icons auto-size via IconProvider per the input size (xs/sm/md/lg → xs/sm/sm/md icons).
 - **Controlled only** (design choice): no `defaultValue` — pair `value` + `onValueChange` every time. The min/max bounds disable the stepper buttons automatically when reached. A step that would pass a bound lands on the bound (value 8, step 5, max 10 → 10).
-- **Label pairing:** Manual via `<Label htmlFor="x" />` + `<NumberInput id="x" />`.
+- **Label pairing:** Inside FormField, `<Label>` and NumberInput share an `id` without any setup. Outside it, pair `<Label htmlFor="x" />` + `<NumberInput id="x" />`.
 
 ## Gotchas
 - Controlled only — buttons won't work without onValueChange

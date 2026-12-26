@@ -36,11 +36,15 @@ const RadioGroup = React.forwardRef<
   const state = resolveFieldState(stateProp, fieldCtx.state)
   const ariaDescribedBy = props['aria-describedby'] ?? fieldCtx.helperTextId
   const ariaRequired = props['aria-required'] ?? fieldCtx.required
+  // The group is a <div>, so `<Label htmlFor>` cannot name it: point at the
+  // field label instead, unless the caller named the group.
+  const ariaLabelledBy = props['aria-label'] ? undefined : fieldCtx.labelId
 
   return (
     <RadioStateContext.Provider value={state}>
       <RadioGroupPrimitive.Root
         className={cn('grid gap-ds-03', className)}
+        aria-labelledby={ariaLabelledBy}
         aria-invalid={state === 'error' || undefined}
         aria-describedby={ariaDescribedBy}
         aria-required={ariaRequired || undefined}

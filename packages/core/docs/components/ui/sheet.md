@@ -37,6 +37,19 @@ A panel that slides in from an edge of the screen for a side task. On mobile it 
 ## Defaults
     side="right"
 
+## Accessibility
+- Has the `dialog` role. `SheetTitle` gives it its name and `SheetDescription` its description.
+- Opening it moves focus to the first control inside. Tab stays within the sheet.
+- Escape closes it, and focus goes back to the trigger.
+- The close button in the corner is announced as "Close".
+- The slide follows the reduced motion setting only when the app is wrapped in `MotionProvider`.
+
+## Do and don't
+- **Do** use it for details or settings that people check against the page behind it.
+- **Do** keep the main action visible at the end of the sheet.
+- **Don't** use it for a short yes or no question. Use AlertDialog.
+- **Don't** put a long form with many steps in a sheet. Give it a page.
+
 ## Composability
 - Same primitives as Dialog — open/onOpenChange/defaultOpen, trigger asChild, portal rendering, focus trap.
 - `side` controls both the enter-from edge and the layout: top/bottom sides full-width, left/right sides ~75% of viewport (capped at sm breakpoint).

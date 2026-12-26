@@ -28,12 +28,24 @@ A text field for search, with a search icon, a clear button and a loading state.
 />
 ```
 
+## Accessibility
+- Renders a text input, so it needs a name. Pass `aria-label`, or put it in a FormField with a `<Label>`. A placeholder alone is a weak name.
+- The clear button is announced as "Clear search" and can be reached with Tab. Focus goes back to the input after clearing.
+- Escape does not clear the field.
+- `loading` sets `aria-busy` on the input.
+
+## Do and don't
+- **Do** say what is being searched: "Search projects".
+- **Do** pass `onClear`, so people can start again in one step.
+- **Don't** use it to pick one item from a known list. Use Combobox.
+- **Don't** leave an empty result blank. Show EmptyState with something to try.
+
 ## Composability
 - Purpose-built variant of Input for search — renders the leading search icon and a contextual clear/loading trailing slot. For anything more custom, use Input with explicit `startSection` / `endSection`.
 - **`onClear` makes the X button appear** only when `value` is non-empty. Pair them so users can reset.
 - After `onClear` runs, focus moves to the input, so keyboard users are not dropped to `<body>` when the X button unmounts.
 - **`loading={true}` swaps the clear button for a spinner** with `aria-busy="true"` on the input — useful for debounced/async search.
-- Doesn't auto-consume FormField (no `state` prop) — wrap a regular Input inside FormField for validated search fields.
+- Inside a `<FormField>` it picks up `state`, the helper text and the `<Label>`, because it renders Input.
 - Keyboard: Escape is NOT wired to clear (the input is not `type="search"`). Reset via the X button, or handle Escape yourself and call your `value` setter.
 
 ## Gotchas

@@ -33,6 +33,18 @@ A set of toggle buttons where one or several can be on, such as text alignment o
 </ToggleGroup>
 ```
 
+## Accessibility
+- With `type="single"`, each item has the `radio` role. With `type="multiple"`, each is a button with `aria-pressed`.
+- Pass `aria-label` to the group, such as "Text alignment". An item with only an icon needs its own.
+- Tab moves into the group. Left and Right arrows move between items without choosing them, and Home and End go to the first and last. Enter and Space choose.
+- With `type="single"`, choosing the selected item again clears it.
+
+## Do and don't
+- **Do** use it for a small set of related choices in a toolbar.
+- **Do** ignore an empty value in `onValueChange` if one option must stay selected.
+- **Don't** use it to change views. Use SegmentedControl, which always keeps one selected.
+- **Don't** use it in a form people submit. Use RadioGroup or Checkbox.
+
 ## Composability
 - ToggleGroup passes `variant` and `size` to every ToggleGroupItem via `ToggleGroupContext`. Items read both from context; explicit props on a child override.
 - `type="single"` enforces one-selected-at-a-time (value: string); `type="multiple"` allows many (value: string[]). Radix Toggle Group underpins this — it's the same role + keyboard model as Radix.

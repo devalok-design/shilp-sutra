@@ -27,6 +27,18 @@ Shows or hides one section of content from a trigger. Use Accordion for a set of
 </Collapsible>
 ```
 
+## Accessibility
+- `CollapsibleTrigger` is a button, announced as expanded or collapsed.
+- Enter and Space open and close it.
+- Closed content is taken out of the Tab order and is not read by screen readers.
+- Text inside a closed section can't be found with the browser's search on the page.
+
+## Do and don't
+- **Do** say what is inside: "Advanced options", not "More".
+- **Do** keep the same trigger text when it is open. The state is announced for you.
+- **Don't** hide required fields or errors in a closed section.
+- **Don't** stack several of them. Use Accordion.
+
 ## Composability
 - Radix Collapsible primitive — smaller than Accordion (no grouping/value matching, just open/close).
 - **When to use:** A single show/hide section where the state is local (e.g. "Advanced options" inside a form, expandable row detail, show-more). For multi-section with mutual exclusion, use Accordion.

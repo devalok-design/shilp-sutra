@@ -32,9 +32,22 @@ A desktop-style row of menus, like File, Edit and View. For a single menu, use D
 </Menubar>
 ```
 
+## Accessibility
+- Uses the `menubar`, `menu` and `menuitem` roles.
+- Tab moves to the bar, and Tab again leaves it. Left and Right arrows move between the menu names, and Home and End go to the first and last.
+- Enter, Space or Down arrow opens a menu and moves to its first item. Up and Down arrows move through the items. Escape closes the menu and returns focus to its name.
+- With a menu open, Left and Right arrows close it and move to the next name. Press Down arrow to open that one.
+- `MenubarShortcut` only shows the keys. Your app has to listen for them.
+
+## Do and don't
+- **Do** use it in tools with many commands, such as an editor.
+- **Do** keep the usual names and order: File, Edit, View, Help.
+- **Don't** use it for links between pages. Use NavigationMenu.
+- **Don't** use it for a single menu. Use DropdownMenu.
+
 ## Composability
 - Radix Menubar — shares the item-variant vocabulary with DropdownMenu and ContextMenu (checkbox items, radio groups, sub-menus, labels, separators, shortcuts).
-- **Key difference from DropdownMenu:** Menubar is the horizontal top-bar-menu pattern (File / Edit / View / Help). Multiple MenubarMenu children sit side-by-side at the root; opening one closes the others, and arrow keys move between them.
+- **Key difference from DropdownMenu:** Menubar is the row of menus at the top of an app (File / Edit / View / Help). MenubarMenu children sit side by side at the root, and opening one closes the others.
 - **Typical use:** Desktop app-like UIs where the menu is always visible at the top (code editors, design tools). For a single collapsed trigger, use DropdownMenu instead.
 - **Controlled open:** Pass `value` + `onValueChange` to Menubar root to control which MenubarMenu is open (value = menu's `value` prop or falsy for none).
 - **Portal + z-index:** z-popover (1400).

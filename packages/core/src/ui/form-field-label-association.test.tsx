@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import type * as React from 'react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -212,6 +213,41 @@ describe('FormField + Label association (each control adopts the field inputId)'
       </FormField>,
     )
     expect(screen.getByRole('radio', { name: 'Free' })).toBeInTheDocument()
+  })
+})
+
+describe('RadioGroup is named by the FormField label', () => {
+  const group = (props: React.ComponentProps<typeof RadioGroup> = {}) => (
+    <FormField>
+      <Label>Plan</Label>
+      <RadioGroup {...props}>
+        <label htmlFor="plan-free">
+          <RadioGroupItem id="plan-free" value="free" />
+          Free
+        </label>
+      </RadioGroup>
+    </FormField>
+  )
+
+  it('takes the field label as its accessible name, with no axe violations', async () => {
+    const { container } = render(group())
+    expect(screen.getByRole('radiogroup', { name: 'Plan' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('keeps an explicit aria-label', () => {
+    render(group({ 'aria-label': 'Billing plan' }))
+    expect(screen.getByRole('radiogroup', { name: 'Billing plan' })).toBeInTheDocument()
+  })
+
+  it('keeps an explicit aria-labelledby', () => {
+    render(
+      <>
+        <span id="own-name">Billing plan</span>
+        {group({ 'aria-labelledby': 'own-name' })}
+      </>,
+    )
+    expect(screen.getByRole('radiogroup', { name: 'Billing plan' })).toBeInTheDocument()
   })
 })
 

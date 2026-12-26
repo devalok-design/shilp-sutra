@@ -24,6 +24,43 @@ describe('InlineEdit', () => {
     expect(textbox).toHaveClass('text-surface-fg-subtle')
   })
 
+  it('shows the placeholder text when value is empty', () => {
+    render(<InlineEdit value="" onSave={vi.fn()} placeholder="Add a title..." />)
+    expect(screen.getByRole('textbox')).toHaveTextContent('Add a title...')
+  })
+
+  it('empty value: placeholder clears on focus, typed text saves, placeholder returns after Escape', async () => {
+    const user = userEvent.setup()
+    const onSave = vi.fn()
+    const { rerender } = render(<InlineEdit value="" onSave={onSave} placeholder="Add a title..." />)
+    const textbox = screen.getByRole('textbox')
+
+    // Focus and leave without typing: no save, placeholder comes back
+    await user.click(textbox)
+    expect(textbox.textContent).toBe('')
+    await user.tab()
+    expect(onSave).not.toHaveBeenCalled()
+    expect(textbox).toHaveTextContent('Add a title...')
+
+    // Escape reverts to the placeholder
+    await user.click(textbox)
+    await user.keyboard('Draft')
+    await user.keyboard('{Escape}')
+    expect(onSave).not.toHaveBeenCalled()
+    expect(textbox).toHaveTextContent('Add a title...')
+
+    // Typing saves only the typed text, never the placeholder
+    await user.click(textbox)
+    // let the select-all-on-focus frame run before typing
+    await new Promise((r) => requestAnimationFrame(r))
+    await user.keyboard('New title')
+    await user.tab()
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledWith('New title')
+    rerender(<InlineEdit value="New title" onSave={onSave} placeholder="Add a title..." />)
+    expect(textbox).toHaveTextContent('New title')
+  })
+
   it('renders as contentEditable textbox', () => {
     render(<InlineEdit value="Editable" onSave={vi.fn()} />)
     expect(screen.getByRole('textbox')).toBeInTheDocument()

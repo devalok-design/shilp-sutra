@@ -24,17 +24,27 @@ A toggle for a setting that takes effect right away, with sizes, colors and erro
 <Switch size="lg" color="success" thumbIcon={<IconCheck size={14} />} />
 ```
 
+## Accessibility
+- Has the `switch` role and is announced as on or off. Space and Enter both toggle it.
+- It has no label of its own. Inside FormField, a `<Label>` is connected for you. Elsewhere, match `<Label htmlFor>` to its `id`.
+- `state="error"` sets `aria-invalid`. Inside FormField it also picks up the helper text and `required`.
+- The thumb moves without animation when someone has asked for reduced motion.
+
+## Do and don't
+- **Do** use it for a setting that applies at once, such as notifications.
+- **Do** name the setting and leave the label the same in both states: "Email notifications".
+- **Don't** use it in a form that needs a Save button. Use Checkbox.
+- **Don't** put "On" or "Off" in the label. Screen readers already announce the state.
+
 ## Composability
 - Radix Switch primitive — `checked` / `onCheckedChange` / `defaultChecked` standard control model.
-- **FormField:** Switch does NOT auto-consume FormField state (same as Checkbox/Radio — form-library convention for toggles). Pass `error` explicitly when needed.
+- **FormField integration:** Inside a `<FormField>`, Switch picks up `state`, `aria-describedby` (the FormHelperText), `aria-required` and the `id` its `<Label>` points at. Props you pass yourself win.
 - **thumbIcon slot:** Any ReactNode renders inside the thumb circle — commonly used for check/X glyphs that animate with the thumb position.
-- **Label pairing:** Manual — pair with `<Label htmlFor="x" />` + `<Switch id="x" />`, or wrap both in a `<label>` for click-to-toggle.
-- Pair with FormHelperText (outside FormField wiring) for custom validation messages.
+- **Label pairing:** Outside FormField, pair it with `<Label htmlFor="x" />` + `<Switch id="x" />`, or wrap both in a `<label>` for click-to-toggle.
 
 ## Gotchas
-- Use error prop for validation states (matches Checkbox API)
-- `error` overrides `color` — when error is true, checked state always uses error-9
-- Switch does NOT auto-consume FormField — pass `error` explicitly inside a FormField
+- Use `state="error"` for validation (matches Checkbox)
+- `state` overrides `color` on the checked track
 
 ## Changes
 ### v0.49.0

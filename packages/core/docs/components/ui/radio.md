@@ -42,10 +42,23 @@ A set of options where only one can be chosen, laid out vertically or horizontal
 </RadioGroup>
 ```
 
+## Accessibility
+- RadioGroup has the `radiogroup` role and each item has the `radio` role.
+- Tab moves into the group and then out of it. Arrow keys move between items and select as they go.
+- Name the group with `aria-label` or `aria-labelledby`. A FormField label is not connected to it.
+- Give each item a `<Label htmlFor>` that matches its `id`.
+- `state="error"` sets `aria-invalid` on the group. Inside FormField the group also picks up the helper text and `required`.
+
+## Do and don't
+- **Do** use it for two to about six options that people should compare side by side.
+- **Do** put the safest or most common option first.
+- **Don't** use it for a long list. Use Select or Combobox.
+- **Don't** use a single radio item. It can't be unselected. Use Checkbox.
+
 ## Composability
 - Radix RadioGroup — keyboard navigation (arrow keys to move between items, space to select) is pre-wired.
 - **RadioGroup propagates** `disabled` to every RadioGroupItem; items can opt back in with `disabled={false}` for granular control (rare).
-- **Labels:** RadioGroupItem has no intrinsic label — pair each with `<Label htmlFor="x" />` + `<RadioGroupItem id="x" value="..." />`. Screen readers announce the group label (from FormField or aria-labelledby on RadioGroup) plus each item's label.
+- **Labels:** RadioGroupItem has no intrinsic label — pair each with `<Label htmlFor="x" />` + `<RadioGroupItem id="x" value="..." />`. Screen readers announce the group name (from `aria-label` or `aria-labelledby` on RadioGroup) plus each item's label.
 - **Form libraries:** RadioGroup works with react-hook-form via Controller (onValueChange maps to field.onChange). The `name` prop puts a hidden form input per item for native form serialization.
 - **FormField integration:** RadioGroup now consumes FormField state (or set `state` explicitly). It sets `aria-invalid` on the group and tints each item's border to match — unified with the other form controls via the shared `FieldState` type. An explicit `state` prop wins over FormField context.
 

@@ -35,6 +35,17 @@ export default function RootLayout({ children }) {
 }
 ```
 
+## Accessibility
+- Renders a region named "Notifications" with its shortcut, so screen reader users can jump to it.
+- Alt+T moves focus to it. Change the keys with `hotkey` if your app already uses them.
+- `duration` applies to every toast. Raise it if your messages are long.
+
+## Do and don't
+- **Do** mount it once, at the root of the app.
+- **Do** pick a position that doesn't cover the main button on a phone.
+- **Don't** mount a second one inside a page or a dialog.
+- **Don't** raise `visibleToasts` to fit more messages. Send fewer.
+
 ## Composability
 - **Mount once, use everywhere.** Render `<Toaster />` in the root layout file once. Every `toast.*` call anywhere in the tree routes to this single container.
 - **Global config lives here.** Set `position`, `duration`, `visibleToasts` on Toaster to control default behavior for all toasts. Individual `toast.*` calls can override `duration` per toast.

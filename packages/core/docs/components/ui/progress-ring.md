@@ -37,6 +37,18 @@ A circular progress indicator with an optional value label, or several rings in 
 />
 ```
 
+## Accessibility
+- ProgressRing has the `progressbar` role with its current, lowest and highest values.
+- Pass `label` to say what is measured, such as "Storage used". Without it the name is only the percentage.
+- MultiProgressRing is announced as "Progress rings" with no values. Show each value as text next to it.
+- The ring fills without animation when someone has asked for reduced motion.
+
+## Do and don't
+- **Do** use it for one number people check at a glance.
+- **Do** show the number, with `showValue` or as text beside it.
+- **Don't** use it for a file upload or other running task. Use Progress.
+- **Don't** compare many rings side by side. Use a bar chart.
+
 ## Composability
 - **SVG-based circular progress** — pure SVG, no chart library dependency.
 - **MultiProgressRing** — concentric rings for multi-metric visualization (Apple Activity style: Move + Exercise + Stand). Don't stack more than 4-5 rings at a size; the innermost rings become too thin. Size auto-allocates ring stroke; pass `size="lg"` for more room.

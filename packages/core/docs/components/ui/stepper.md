@@ -39,6 +39,19 @@ Shows progress through a sequence of steps, marking each as completed, active or
 </Stepper>
 ```
 
+## Accessibility
+- The steps are a list. Each is announced with its number, label and state, such as "Step 2: Profile, current". The current one has `aria-current="step"`.
+- With `onStepClick`, completed steps become buttons announced as "Go to step 1: Account".
+- Choosing a completed step removes its button, so keyboard focus is lost. Move focus to the heading of the step you show.
+- The list has no name. Pass `aria-label`, such as "Checkout steps".
+
+## Do and don't
+- **Do** use it for three to six steps in a fixed order.
+- **Do** keep what people typed when they go back.
+- **Do** use `orientation="vertical"` on a phone when there are more than three steps. A horizontal row does not wrap.
+- **Don't** use it for sections people can open in any order. Use Tabs.
+- **Don't** use it to show how much of a task is done. Use Progress.
+
 ## Composability
 - `Stepper` passes `activeStep` + `orientation` + each step's index down to every `Step` child via `StepperContext`. Each Step derives its own status (completed / active / pending) from its position vs `activeStep`.
 - Step index is assigned by position in children — order matters. Don't conditionally render Steps via `&&` or `.filter()`; it shifts the indices and breaks the active highlight.

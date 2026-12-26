@@ -36,9 +36,23 @@ export function MarkdownCodeBlock({ code, language }: { code: string; language?:
       >
         {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
       </button>
-      <pre className="overflow-x-auto px-ds-04 py-ds-04 text-ds-sm font-mono leading-relaxed text-surface-fg whitespace-pre">
-        <code>{code}</code>
-      </pre>
+      {language ? (
+        <pre className="overflow-x-auto px-ds-04 py-ds-04 text-ds-sm font-mono leading-relaxed text-surface-fg whitespace-pre">
+          <code>{code}</code>
+        </pre>
+      ) : (
+        // Reference lists, one entry per line. Long lines wrap, indented past their name.
+        <pre className="px-ds-04 py-ds-04 pr-ds-08 text-ds-sm font-mono leading-relaxed text-surface-fg whitespace-pre-wrap break-words">
+          <code>
+            {code.split('\n').map((line, i) => (
+              <span key={i} className="block min-h-[1lh] pl-ds-05 -indent-ds-05">
+                {line}
+                {'\n'}
+              </span>
+            ))}
+          </code>
+        </pre>
+      )}
     </div>
   )
 }

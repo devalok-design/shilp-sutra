@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect,it } from 'vitest'
 
 import { describeConformance } from '../test-utils/conformance'
+import { FormField, FormHelperText } from './form'
+import { Label } from './label'
 import { Slider } from './slider'
 
 describeConformance(
@@ -35,6 +37,14 @@ describe('Slider', () => {
     render(<Slider aria-label="Volume" defaultValue={[50]} disabled />)
     // Radix Slider uses data-disabled attribute rather than native disabled
     expect(screen.getByRole('slider')).toHaveAttribute('data-disabled')
+  })
+
+  it('disabled: the root carries the dimming class keyed on data-disabled (Root is a span, so `disabled:` never matches)', () => {
+    const { container } = render(<Slider aria-label="Volume" defaultValue={[50]} disabled />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root).toHaveAttribute('data-disabled')
+    expect(root.className).toContain('data-[disabled]:opacity-action-disabled')
+    expect(screen.getByRole('slider').className).toContain('data-[disabled]:pointer-events-none')
   })
 
   it('supports step prop', () => {
@@ -170,5 +180,51 @@ describe('Slider value bubble', () => {
   it('the bubble is hidden from assistive tech (the thumb carries the value)', () => {
     render(<Slider aria-label="Volume" defaultValue={[42]} showValue />)
     expect(screen.getByText('42')).toHaveAttribute('aria-hidden', 'true')
+  })
+})
+
+describe('Slider inside FormField', () => {
+  it('puts aria-invalid, aria-describedby and aria-required on the focusable thumb, not the root span', () => {
+    const { container } = render(
+      <FormField state="error" required>
+        <Label>Budget</Label>
+        <Slider defaultValue={[50]} />
+        <FormHelperText>Pick a budget above 60</FormHelperText>
+      </FormField>,
+    )
+    const thumb = screen.getByRole('slider', { name: 'Budget' })
+    expect(thumb).toHaveAttribute('aria-invalid', 'true')
+    expect(thumb).toHaveAttribute('aria-required', 'true')
+    expect(thumb).toHaveAccessibleDescription('Pick a budget above 60')
+    // The root span is not focusable, so the attributes there were never announced.
+    const root = container.querySelector('[data-palette]') as HTMLElement
+    expect(root).not.toHaveAttribute('aria-invalid')
+    expect(root).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('applies field aria to every thumb of a range', () => {
+    render(
+      <FormField state="error">
+        <Label>Price</Label>
+        <Slider defaultValue={[20, 80]} />
+        <FormHelperText>Out of range</FormHelperText>
+      </FormField>,
+    )
+    const thumbs = screen.getAllByRole('slider')
+    expect(thumbs).toHaveLength(2)
+    for (const t of thumbs) {
+      expect(t).toHaveAttribute('aria-invalid', 'true')
+      expect(t).toHaveAccessibleDescription('Out of range')
+    }
+  })
+
+  it('an explicit aria-describedby goes to the thumb too', () => {
+    render(
+      <>
+        <p id="hint">Drag to set volume</p>
+        <Slider aria-label="Volume" aria-describedby="hint" defaultValue={[50]} />
+      </>,
+    )
+    expect(screen.getByRole('slider')).toHaveAccessibleDescription('Drag to set volume')
   })
 })

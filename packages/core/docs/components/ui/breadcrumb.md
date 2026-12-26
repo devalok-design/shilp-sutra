@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Shows where the current page sits in the site's hierarchy and links back to each level above it.
+
 ## Compound Components
     Breadcrumb (root nav)
       BreadcrumbList (ol)

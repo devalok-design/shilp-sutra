@@ -363,3 +363,62 @@ export const DateTimePickerControlled: DatePickerStory = {
     return <ControlledDateTime />
   },
 }
+
+// --- Date-only due date (Karm task wing) ---
+
+/**
+ * The Karm task-wing due date next to the default field picker. The inline
+ * picker stores a `'YYYY-MM-DD'` day, works out "today" in India time, starts
+ * the week on Monday and shows quick picks with their real dates.
+ * Not snapshotted: its text depends on today's date.
+ */
+export const DueDateInline: DatePickerStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => {
+    const DueDateDemo = () => {
+      const [date, setDate] = useState<Date | null>(new Date(2026, 6, 24))
+      const [due, setDue] = useState<string | null>('2026-07-24')
+      return (
+        <div className="flex flex-wrap items-start gap-ds-08">
+          <div className="flex flex-col gap-ds-03">
+            <p className="text-label-md text-surface-fg-muted">Form field (default)</p>
+            <DatePicker value={date} onChange={setDate} />
+          </div>
+          <div className="flex flex-col gap-ds-03">
+            <p className="text-label-md text-surface-fg-muted">Task wing (inline, quick picks, Monday start)</p>
+            <div className="flex w-[285px] flex-col gap-ds-03 rounded-surface border border-surface-border bg-surface-panel p-ds-04">
+              <p className="text-body-md font-semibold text-surface-fg">Send the March invoices</p>
+              <div>
+                <DatePicker
+                  valueType="string"
+                  value={due}
+                  onChange={setDue}
+                  trigger="inline"
+                  prefix="Due"
+                  placeholder="Set due date"
+                  showRelative
+                  presets="forward"
+                  clearable
+                  timeZone="Asia/Kolkata"
+                  weekStartsOn={1}
+                />
+              </div>
+            </div>
+            <p className="text-body-sm text-surface-fg-subtle">Stored value: {due ? `'${due}'` : 'null'}</p>
+          </div>
+        </div>
+      )
+    }
+    return <DueDateDemo />
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const trigger = canvas.getByRole('button', { name: /^Change date, Due 24 Jul 2026/ })
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    const body = within(document.body)
+    await waitFor(() => expect(body.getByRole('toolbar', { name: 'Quick dates' })).toBeVisible())
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-date', '2026-07-24'))
+    expect(body.getAllByRole('columnheader')[0]).toHaveAccessibleName('Monday')
+  },
+}

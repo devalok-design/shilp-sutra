@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A button that stays pressed until you press it again, such as bold in a text editor.
+
 ## Props
     variant: "default" | "outline"
     size: "sm" | "md" | "lg"

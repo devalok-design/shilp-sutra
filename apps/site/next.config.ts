@@ -46,6 +46,19 @@ const config: NextConfig = {
   experimental: {
     optimizePackageImports: ['@tabler/icons-react'],
   },
+  async redirects() {
+    return [
+      // Chip was removed from the package; Badge took over its use case.
+      { source: '/components/chip', destination: '/components/badge', permanent: true },
+      // Internal parts had pages of their own; they cannot be imported.
+      { source: '/components/button-processing', destination: '/components/button', permanent: true },
+      {
+        source: '/components/data-table-:part(body|bulk-actions|card|context|header|pagination)',
+        destination: '/components/data-table',
+        permanent: true,
+      },
+    ]
+  },
   // The Preset Library registry lives as static files in public/r/ (generated
   // by scripts/build-registry.mjs at prebuild). Open CORS so the shadcn CLI,
   // the shilp-sutra MCP, and browser-based registry viewers can fetch it.

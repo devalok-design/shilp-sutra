@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+The app's header bar, with left, center and right zones, icon buttons and a user menu.
+
 ## Overview
 
 Composition-based application top bar. Uses dot-notation subcomponents for flexible layout.

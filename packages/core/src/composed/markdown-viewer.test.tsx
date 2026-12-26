@@ -12,6 +12,13 @@ describeConformance(
 
 describe('MarkdownViewer', () => {
   // ── Basic rendering ───────────────────────────────────────────────────
+  it('does not leak the syntax-tree node onto inline code as an HTML attribute', () => {
+    const { container } = render(<MarkdownViewer content={'Run `pnpm build` first.'} />)
+    const code = container.querySelector('code')
+    expect(code).toHaveTextContent('pnpm build')
+    expect(code).not.toHaveAttribute('node')
+  })
+
   it('renders markdown text as HTML paragraph', () => {
     render(<MarkdownViewer content="Hello world" />)
     expect(screen.getByText('Hello world')).toBeInTheDocument()

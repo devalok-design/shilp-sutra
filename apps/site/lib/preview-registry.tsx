@@ -6,8 +6,11 @@ import type { ComponentType } from "react"
 
 import { AccordionHero, AccordionVariants } from "@/content/components/accordion.preview"
 import { ActivityFeedHero, ActivityFeedVariants } from "@/content/components/activity-feed.preview"
+import { AICommandProviderHero } from "@/content/components/ai-command-provider.preview"
 import { AlertDialogHero, AlertDialogVariants } from "@/content/components/alert-dialog.preview"
 import { AlertHero, AlertVariants } from "@/content/components/alert.preview"
+import { AppCommandPaletteHero } from "@/content/components/app-command-palette.preview"
+import { AppShellHero, AppShellVariants } from "@/content/components/app-shell.preview"
 import { AspectRatioHero, AspectRatioVariants } from "@/content/components/aspect-ratio.preview"
 import { AutocompleteHero, AutocompleteVariants } from "@/content/components/autocomplete.preview"
 import { AvatarGroupHero, AvatarGroupVariants } from "@/content/components/avatar-group.preview"
@@ -16,6 +19,8 @@ import { BadgeGroupHero, BadgeGroupVariants } from "@/content/components/badge-g
 import { BadgeHero, BadgeVariants } from "@/content/components/badge.preview"
 import { BadgeIndicatorHero, BadgeIndicatorVariants } from "@/content/components/badge-indicator.preview"
 import { BannerHero, BannerVariants } from "@/content/components/banner.preview"
+import { BlockRendererHero, BlockRendererVariants } from "@/content/components/block-renderer.preview"
+import { BottomNavbarHero, BottomNavbarVariants } from "@/content/components/bottom-navbar.preview"
 import { BreadcrumbHero, BreadcrumbVariants } from "@/content/components/breadcrumb.preview"
 import { BulkActionBarHero } from "@/content/components/bulk-action-bar.preview"
 import { ButtonGroupHero, ButtonGroupVariants } from "@/content/components/button-group.preview"
@@ -29,14 +34,18 @@ import { CollapsibleHero, CollapsibleVariants } from "@/content/components/colla
 import { ColorInputHero, ColorInputVariants } from "@/content/components/color-input.preview"
 import { ColorSwatchHero, ColorSwatchVariants } from "@/content/components/color-swatch.preview"
 import { ComboboxHero, ComboboxVariants } from "@/content/components/combobox.preview"
+import { CommandBarHero, CommandBarVariants } from "@/content/components/command-bar.preview"
 import { CommandPaletteHero } from "@/content/components/command-palette.preview"
+import { CommandRegistryHero } from "@/content/components/command-registry.preview"
 import { ConfirmDialogHero, ConfirmDialogVariants } from "@/content/components/confirm-dialog.preview"
 import { ContainerHero } from "@/content/components/container.preview"
 import { ContentCardHero, ContentCardVariants } from "@/content/components/content-card.preview"
 import { ContextMenuHero, ContextMenuVariants } from "@/content/components/context-menu.preview"
+import { ConversationHero } from "@/content/components/conversation.preview"
 import { DataTableHero, DataTableVariants } from "@/content/components/data-table.preview"
 import { DatePickerHero, DatePickerVariants } from "@/content/components/date-picker.preview"
 import { DeadlineIndicatorHero, DeadlineIndicatorVariants } from "@/content/components/deadline-indicator.preview"
+import { DevadootIconHero } from "@/content/components/devadoot-icon.preview"
 import { DevalokGrainHero, DevalokGrainVariants } from "@/content/components/devalok-grain.preview"
 import { DialogHero, DialogVariants } from "@/content/components/dialog.preview"
 import { DiffHero, DiffVariants } from "@/content/components/diff.preview"
@@ -61,6 +70,7 @@ import { InputOtpHero, InputOtpVariants } from "@/content/components/input-otp.p
 import { InputHero, InputVariants } from "@/content/components/input.preview"
 import { LabelHero, LabelVariants } from "@/content/components/label.preview"
 import { LinkHero, LinkVariants } from "@/content/components/link.preview"
+import { LinkContextHero } from "@/content/components/link-context.preview"
 import { LoadingSkeletonHero, LoadingSkeletonVariants } from "@/content/components/loading-skeleton.preview"
 import { MarkdownViewerHero, MarkdownViewerVariants } from "@/content/components/markdown-viewer.preview"
 import { MasterDetailHero } from "@/content/components/master-detail.preview"
@@ -89,6 +99,7 @@ import { SegmentedControlHero, SegmentedControlVariants } from "@/content/compon
 import { SelectHero, SelectVariants } from "@/content/components/select.preview"
 import { SeparatorHero, SeparatorVariants } from "@/content/components/separator.preview"
 import { SheetHero, SheetVariants } from "@/content/components/sheet.preview"
+import { SidebarHero } from "@/content/components/sidebar.preview"
 import { SimpleTooltipHero, SimpleTooltipVariants } from "@/content/components/simple-tooltip.preview"
 import { SkeletonHero, SkeletonVariants } from "@/content/components/skeleton.preview"
 import { SliderHero, SliderVariants } from "@/content/components/slider.preview"
@@ -121,8 +132,11 @@ export type ComponentPreview = { Hero: ComponentType; Variants?: ComponentType }
 const PREVIEW_MAP: Record<string, ComponentPreview> = {
   accordion: { Hero: AccordionHero, Variants: AccordionVariants },
   "activity-feed": { Hero: ActivityFeedHero, Variants: ActivityFeedVariants },
+  "ai-command-provider": { Hero: AICommandProviderHero },
   "alert-dialog": { Hero: AlertDialogHero, Variants: AlertDialogVariants },
   alert: { Hero: AlertHero, Variants: AlertVariants },
+  "app-command-palette": { Hero: AppCommandPaletteHero },
+  "app-shell": { Hero: AppShellHero, Variants: AppShellVariants },
   "aspect-ratio": { Hero: AspectRatioHero, Variants: AspectRatioVariants },
   autocomplete: { Hero: AutocompleteHero, Variants: AutocompleteVariants },
   "avatar-group": { Hero: AvatarGroupHero, Variants: AvatarGroupVariants },
@@ -131,6 +145,8 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   badge: { Hero: BadgeHero, Variants: BadgeVariants },
   "badge-indicator": { Hero: BadgeIndicatorHero, Variants: BadgeIndicatorVariants },
   banner: { Hero: BannerHero, Variants: BannerVariants },
+  "block-renderer": { Hero: BlockRendererHero, Variants: BlockRendererVariants },
+  "bottom-navbar": { Hero: BottomNavbarHero, Variants: BottomNavbarVariants },
   breadcrumb: { Hero: BreadcrumbHero, Variants: BreadcrumbVariants },
   "bulk-action-bar": { Hero: BulkActionBarHero },
   "button-group": { Hero: ButtonGroupHero, Variants: ButtonGroupVariants },
@@ -144,14 +160,18 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "color-input": { Hero: ColorInputHero, Variants: ColorInputVariants },
   "color-swatch": { Hero: ColorSwatchHero, Variants: ColorSwatchVariants },
   combobox: { Hero: ComboboxHero, Variants: ComboboxVariants },
+  "command-bar": { Hero: CommandBarHero, Variants: CommandBarVariants },
   "command-palette": { Hero: CommandPaletteHero },
+  "command-registry": { Hero: CommandRegistryHero },
   "confirm-dialog": { Hero: ConfirmDialogHero, Variants: ConfirmDialogVariants },
   container: { Hero: ContainerHero },
   "content-card": { Hero: ContentCardHero, Variants: ContentCardVariants },
   "context-menu": { Hero: ContextMenuHero, Variants: ContextMenuVariants },
+  conversation: { Hero: ConversationHero },
   "data-table": { Hero: DataTableHero, Variants: DataTableVariants },
   "date-picker": { Hero: DatePickerHero, Variants: DatePickerVariants },
   "deadline-indicator": { Hero: DeadlineIndicatorHero, Variants: DeadlineIndicatorVariants },
+  "devadoot-icon": { Hero: DevadootIconHero },
   "devalok-grain": { Hero: DevalokGrainHero, Variants: DevalokGrainVariants },
   dialog: { Hero: DialogHero, Variants: DialogVariants },
   diff: { Hero: DiffHero, Variants: DiffVariants },
@@ -176,6 +196,7 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   input: { Hero: InputHero, Variants: InputVariants },
   label: { Hero: LabelHero, Variants: LabelVariants },
   link: { Hero: LinkHero, Variants: LinkVariants },
+  "link-context": { Hero: LinkContextHero },
   "loading-skeleton": { Hero: LoadingSkeletonHero, Variants: LoadingSkeletonVariants },
   "markdown-viewer": { Hero: MarkdownViewerHero, Variants: MarkdownViewerVariants },
   "master-detail": { Hero: MasterDetailHero },
@@ -204,6 +225,7 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   select: { Hero: SelectHero, Variants: SelectVariants },
   separator: { Hero: SeparatorHero, Variants: SeparatorVariants },
   sheet: { Hero: SheetHero, Variants: SheetVariants },
+  sidebar: { Hero: SidebarHero },
   "simple-tooltip": { Hero: SimpleTooltipHero, Variants: SimpleTooltipVariants },
   skeleton: { Hero: SkeletonHero, Variants: SkeletonVariants },
   slider: { Hero: SliderHero, Variants: SliderVariants },

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect } from 'storybook/test'
+import { within, userEvent, expect, waitFor } from 'storybook/test'
 import { Stepper, Step } from './stepper'
 
 const meta: Meta<typeof Stepper> = {
@@ -204,6 +204,28 @@ function ClickableDemo() {
 
 export const Clickable: Story = {
   render: () => <ClickableDemo />,
+}
+
+/**
+ * Keyboard regression test: choosing a completed step with Enter makes it the
+ * current step. Focus must stay on that step instead of falling to <body>.
+ */
+export const ClickableKeepsFocus: Story = {
+  render: () => <ClickableDemo />,
+  tags: ['!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const stepOne = canvas.getByRole('button', { name: 'Go to step 1: Account' })
+    await userEvent.tab()
+    await expect(stepOne).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByText(/Current: step 1 of 4/)).toBeVisible()
+    await waitFor(() =>
+      expect(canvas.getByRole('listitem', { name: 'Step 1: Account, current' })).toHaveFocus(),
+    )
+    await expect(document.activeElement).not.toBe(document.body)
+  },
 }
 
 export const AllVariants: Story = {

@@ -42,6 +42,19 @@ A row of connected options where exactly one is active. Use it to switch views o
 />
 ```
 
+## Accessibility
+- Uses the `radiogroup` role, and each segment has the `radio` role.
+- Tab moves to the selected segment. Left and Right arrows select the next one and wrap around. Home and End select the first and last. Up and Down arrows do nothing.
+- Pass `aria-label` to say what is being switched, such as "View". Without it the group is announced as "Segmented control".
+- An icon-only segment needs `ariaLabel`.
+- The highlight moves without animation when someone has asked for reduced motion.
+
+## Do and don't
+- **Do** use it for two to five short options that change how the same content is shown.
+- **Do** keep the labels a similar length.
+- **Don't** use it to move between separate panels. Use Tabs.
+- **Don't** use it for a yes or no setting. Use Switch.
+
 ## Composability
 - **Data-driven, not compound** — unlike Tabs/ToggleGroup, SegmentedControl takes an `options` array rather than children. This makes it easier to render from a list but harder to customize per-option styling; use Tabs if you need compound children.
 - **When to use vs Tabs:** SegmentedControl is for mutually-exclusive VIEW-MODE toggles (List/Grid/Kanban) — short labels, no associated content panel. Tabs is for content switching where each tab has a corresponding TabsContent. SegmentedControl renders `role="radiogroup"` with `role="radio"` segments (a panel-less single-select); Tabs renders `role="tablist"`.

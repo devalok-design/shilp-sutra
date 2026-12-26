@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Area, bar, line, pie, radar and gauge charts plus sparklines, drawn with D3 and colored from the design tokens.
+
 ## Props
     Charts is a collection of chart components. Each accepts data-specific props.
 

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A loading indicator that can finish with a success check or an error cross.
+
 ## Props
     size: "sm" | "md" | "lg"
     state: "spinning" | "success" | "error"

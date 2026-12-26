@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A number field with minus and plus buttons, and minimum, maximum and step limits.
+
 ## Props
     value: number (default: 0)
     onValueChange: (value: number) => void

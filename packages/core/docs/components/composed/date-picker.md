@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Date, date range, time and date-time pickers that open in a popover, plus the calendar grid they are built from.
+
 ## Props
 
 ### DatePicker

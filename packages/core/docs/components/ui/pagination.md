@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Previous, next and numbered page links for long lists, with an ellipsis when there are too many pages to show.
+
 ## Compound Components
     PaginationRoot (nav)
       PaginationContent (ul)

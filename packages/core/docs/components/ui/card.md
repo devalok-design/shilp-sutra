@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A container for related content, with header, media, content and footer slots and an interactive mode for clickable cards.
+
 ## Props
     variant: "default" | "elevated" | "outline" | "flat"
     color: "default" | "accent" | "error" | "success" | "warning" | "info" | "neutral" (border accent color)

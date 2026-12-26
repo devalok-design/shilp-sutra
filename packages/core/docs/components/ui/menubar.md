@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A desktop-style row of menus, like File, Edit and View. For a single menu, use DropdownMenu.
+
 ## Compound Components
     Menubar (root)
       MenubarMenu

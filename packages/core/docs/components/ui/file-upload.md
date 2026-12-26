@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A drop zone or compact button for choosing files, with type and size checks, progress and error states.
+
 ## Props
     onFiles: (files: File[]) => void (REQUIRED)
     accept: string (MIME or extension, e.g. "image/*", ".pdf,.doc")

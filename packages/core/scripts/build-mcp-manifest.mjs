@@ -610,7 +610,11 @@ function buildLlmsRouter(manifest) {
     for (const name of names) {
       const c = manifest.components[name]
       if (/internal sub-component/i.test(c.description)) continue
-      const desc = c.description ? `: ${c.description.replace(/^>\s*/, '').split('. ')[0].replace(/\.$/, '')}` : ''
+// The router is capped at ~3K tokens, and names plus paths already fill it.
+      // Summaries live in each doc and in mcp-manifest.json; only a deprecation
+      // is worth the space here, because it changes which component to pick.
+      const deprecated = c.description.match(/\*\*(DEPRECATED[^*]*)\*\*/)
+      const desc = deprecated ? `: ${deprecated[1].trim()}` : ''
       lines.push(`- [${name}](${c.docPath})${desc}`)
     }
     lines.push('')

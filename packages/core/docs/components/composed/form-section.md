@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Groups related form fields under a title and description, and can collapse the group.
+
 ## Props
     title: string
     description: string (subtitle text below the title)

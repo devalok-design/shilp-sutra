@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A one-time code field split into single-character slots, with a callback when the code is complete.
+
 ## Props
 ### InputOTP
     maxLength: number (REQUIRED) — total number of slots

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Wraps a Tabler icon with consistent sizes and strokes, screen reader labels, and optional animation and loading states.
+
 ## Props
     icon: ForwardRefExoticComponent (REQUIRED — Tabler icon or any ForwardRef SVG icon component)
     size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" — reads from IconContext if not set

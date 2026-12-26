@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+An app sidebar that collapses, with menu groups, active states and tooltips for its collapsed form.
+
 ## Props
 ### SidebarMenuButton
     variant: "default" | "outline"

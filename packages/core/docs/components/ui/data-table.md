@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A table for real datasets, built on TanStack Table: sorting, filters, pagination, selection, inline editing and virtual rows.
+
 ## Props
     columns: ColumnDef<TData, TValue>[] (TanStack column definitions)
     data: TData[]

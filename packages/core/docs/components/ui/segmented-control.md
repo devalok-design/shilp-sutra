@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A row of connected options where exactly one is active. Use it to switch views or modes.
+
 ## Props
     size: "sm" | "md" | "lg"
     variant: "soft" | "solid"

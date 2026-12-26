@@ -35,7 +35,7 @@ Breaking changes are machine-readable in `BREAKING.json` (see `BREAKING.schema.j
 
 ## Component index
 
-Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<tier>/<name>`.
+Format: `[name](doc path)`. Each doc opens with a summary of what the component is for. Import paths follow `@devalok/shilp-sutra/<tier>/<name>`.
 
 ### ui
 - [accordion](docs/components/ui/accordion.md)
@@ -54,7 +54,7 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 - [button-processing](docs/components/ui/button-processing.md)
 - [card](docs/components/ui/card.md)
 - [charts](docs/components/ui/charts.md)
-- [chat](docs/components/ui/chat.md): Seven primitives for building chat interfaces: MessageList, Message (compound), SystemMessage, MessageInput, DateSeparator, UnreadSeparator, TypingIndicator
+- [chat](docs/components/ui/chat.md)
 - [checkbox](docs/components/ui/checkbox.md)
 - [code](docs/components/ui/code.md)
 - [collapsible](docs/components/ui/collapsible.md)
@@ -67,7 +67,7 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 - [data-table-toolbar](docs/components/ui/data-table-toolbar.md)
 - [devalok-grain](docs/components/ui/devalok-grain.md)
 - [dialog](docs/components/ui/dialog.md)
-- [dot](docs/components/ui/dot.md): A small semantic status/indicator dot — the low-level primitive behind status pills, presence indicators, legend swatches, and `StatusDot`
+- [dot](docs/components/ui/dot.md)
 - [dropdown-menu](docs/components/ui/dropdown-menu.md)
 - [file-upload](docs/components/ui/file-upload.md)
 - [form](docs/components/ui/form.md)
@@ -86,7 +86,7 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 - [oauth-button](docs/components/ui/oauth-button.md)
 - [pagination](docs/components/ui/pagination.md)
 - [popover](docs/components/ui/popover.md)
-- [progress](docs/components/ui/progress.md): A linear progress bar
+- [progress](docs/components/ui/progress.md)
 - [progress-ring](docs/components/ui/progress-ring.md)
 - [radio](docs/components/ui/radio.md)
 - [search-input](docs/components/ui/search-input.md)
@@ -98,12 +98,12 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 - [skeleton](docs/components/ui/skeleton.md)
 - [slider](docs/components/ui/slider.md)
 - [spinner](docs/components/ui/spinner.md)
-- [split-button](docs/components/ui/split-button.md): A compound button that combines a primary action with a dropdown trigger, rendered as a single visual unit `[Action | ▼]`
+- [split-button](docs/components/ui/split-button.md)
 - [stack](docs/components/ui/stack.md)
 - [stat-card](docs/components/ui/stat-card.md)
 - [stat-flash](docs/components/ui/stat-flash.md)
 - [stepper](docs/components/ui/stepper.md)
-- [surface](docs/components/ui/surface.md): The low-level elevated container primitive
+- [surface](docs/components/ui/surface.md)
 - [switch](docs/components/ui/switch.md)
 - [table](docs/components/ui/table.md)
 - [table-row-link](docs/components/ui/table-row-link.md)
@@ -122,53 +122,53 @@ Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<
 ### composed
 - [activity-feed](docs/components/composed/activity-feed.md)
 - [avatar-group](docs/components/composed/avatar-group.md)
-- [bulk-action-bar](docs/components/composed/bulk-action-bar.md): Floating selection toolbar for bulk actions — re-exported from `ui/bulk-action-bar`
+- [bulk-action-bar](docs/components/composed/bulk-action-bar.md)
 - [command-palette](docs/components/composed/command-palette.md)
 - [confirm-dialog](docs/components/composed/confirm-dialog.md)
-- [consent](docs/components/composed/consent.md): Cookie consent: headless engine, GTM/gtag/PostHog loaders, banner + preferences dialog
-- [content-card](docs/components/composed/content-card.md): **DEPRECATED (v0.44.0)** — will be removed in the next major
+- [consent](docs/components/composed/consent.md)
+- [content-card](docs/components/composed/content-card.md): DEPRECATED (v0.44.0)
 - [date-picker](docs/components/composed/date-picker.md)
 - [deadline-indicator](docs/components/composed/deadline-indicator.md)
 - [diff](docs/components/composed/diff.md)
 - [emoji-picker](docs/components/composed/emoji-picker.md)
-- [empty-state](docs/components/composed/empty-state.md): Note: EmptyState was server-safe prior to v0.18.0 but is NO LONGER server-safe due to Framer Motion dependency
+- [empty-state](docs/components/composed/empty-state.md)
 - [error-boundary](docs/components/composed/error-boundary.md)
 - [file-preview](docs/components/composed/file-preview.md)
 - [filter-bar](docs/components/composed/filter-bar.md)
 - [form-section](docs/components/composed/form-section.md)
 - [global-loading](docs/components/composed/global-loading.md)
 - [inline-edit](docs/components/composed/inline-edit.md)
-- [loading-skeleton](docs/components/composed/loading-skeleton.md): Exports: CardSkeleton, TableSkeleton, BoardSkeleton, ListSkeleton
+- [loading-skeleton](docs/components/composed/loading-skeleton.md)
 - [markdown-viewer](docs/components/composed/markdown-viewer.md)
 - [master-detail](docs/components/composed/master-detail.md)
 - [member-picker](docs/components/composed/member-picker.md)
 - [multi-select-popover](docs/components/composed/multi-select-popover.md)
 - [page-header](docs/components/composed/page-header.md)
-- [page-skeletons](docs/components/composed/page-skeletons.md): Exports: DashboardSkeleton, ProjectListSkeleton, TaskDetailSkeleton
+- [page-skeletons](docs/components/composed/page-skeletons.md)
 - [priority-indicator](docs/components/composed/priority-indicator.md)
 - [responsive-modal](docs/components/composed/responsive-modal.md)
-- [rich-chat-input](docs/components/composed/rich-chat-input.md): Compact rich text chat input for unified human+AI workspaces
-- [rich-text-editor](docs/components/composed/rich-text-editor.md): Exports: RichTextEditor, RichTextViewer
+- [rich-chat-input](docs/components/composed/rich-chat-input.md)
+- [rich-text-editor](docs/components/composed/rich-text-editor.md)
 - [schedule-view](docs/components/composed/schedule-view.md)
 - [simple-tooltip](docs/components/composed/simple-tooltip.md)
-- [status-badge](docs/components/composed/status-badge.md): Note: StatusBadge was server-safe prior to v0.18.0 but is NO LONGER server-safe due to Framer Motion dependency
+- [status-badge](docs/components/composed/status-badge.md)
 
 ### shell
 - [app-command-palette](docs/components/shell/app-command-palette.md)
 - [app-shell](docs/components/shell/app-shell.md)
 - [bottom-navbar](docs/components/shell/bottom-navbar.md)
-- [command-registry](docs/components/shell/command-registry.md): Exports: CommandRegistryProvider, useCommandRegistry
-- [link-context](docs/components/shell/link-context.md): Exports: LinkProvider, useLink
+- [command-registry](docs/components/shell/command-registry.md)
+- [link-context](docs/components/shell/link-context.md)
 - [notification-center](docs/components/shell/notification-center.md)
 - [notification-preferences](docs/components/shell/notification-preferences.md)
 - [top-bar](docs/components/shell/top-bar.md)
 
 ### ai
-- [ai-command-provider](docs/components/ai/ai-command-provider.md): Context provider for the AI command system
-- [block-renderer](docs/components/ai/block-renderer.md): Renders an ordered list of typed AI "blocks" — the structured chunks an assistant/ server emits instead of plain text
-- [command-bar](docs/components/ai/command-bar.md): A unified AI command input with three layout variants
-- [conversation](docs/components/ai/conversation.md): A scrollable AI conversation thread: user + assistant turns, streaming processing steps, an agent header, and structured content blocks (rendered via BlockRenderer) with confirm/cancel/undo action support
-- [devadoot-icon](docs/components/ai/devadoot-icon.md): The animated Devalok chakra glyph — the visual identity for the AI command system
+- [ai-command-provider](docs/components/ai/ai-command-provider.md)
+- [block-renderer](docs/components/ai/block-renderer.md)
+- [command-bar](docs/components/ai/command-bar.md)
+- [conversation](docs/components/ai/conversation.md)
+- [devadoot-icon](docs/components/ai/devadoot-icon.md)
 
 ## Tokens
 

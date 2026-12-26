@@ -98,7 +98,7 @@ for (const file of files) {
   const presets = []
   if (category === 'migration') presets.push('`migration`', '`recommended` (error)', '`strict` (error)')
   else if (recommended === 'error') presets.push('`recommended` (error)', '`strict` (error)')
-  else if (recommended === 'warn') presets.push('`recommended` (warn)', '`strict` (error)')
+  else if (recommended === 'warn') presets.push('`recommended` (warn)', /\bwarnOnly:\s*true\b/.test(src) ? '`strict` (warn)' : '`strict` (error)')
   else presets.push('`strict`')
 
   const lines = [

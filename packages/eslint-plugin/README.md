@@ -64,6 +64,9 @@ Most breaking changes from 0.23 → today fix themselves. Per-site judgment call
 | `no-iconbutton-children` | `<IconButton>{...}</IconButton>` → `<IconButton icon={...} />`. | ✅ (single child) | 0.1.0 |
 | `no-bare-shadow` | Bare `shadow` class — renders no shadow in TW4. Pick `shadow-raised` / `shadow-floating` / `shadow-overlay`. | ❌ (consumer chooses intent) | 0.37.0 |
 | `toast-object-syntax` | `toast.success({title})` or `toast({title})` — both are old shapes. Use positional `toast.success("message", { description })`. | ❌ (context-dependent rewrite) | 0.30.0 |
+| `no-raw-spacing` | `p-4` → `p-ds-05`, `gap-2` → `gap-ds-03`, `mt-6` → `mt-ds-06` (padding, margin, gap, space; only steps that have a `ds-*` token). Warn-only in every preset. | suggestion (per report) | 0.61.1 |
+| `no-raw-type-size` | `text-ds-xs` / `text-ds-2xs` outside a Badge/Chip element or badge/chip file. Warn-only in every preset. | ❌ | 0.61.1 |
+| `no-heading-weight` | `font-medium/semibold/bold` on `h1`–`h6`, or next to a `text-heading-*` composite (which already sets weight). Warn-only in every preset. | ❌ | 0.61.1 |
 
 ## Bail on dynamic class names
 
@@ -74,7 +77,9 @@ className={cn('bg-surface-1', maybe && 'bg-surface-2')}  // not linted
 className={`bg-surface-${n}`}                              // not linted
 ```
 
-False positives on dynamic class names are worse than false negatives. If you want stricter coverage, run a separate tailwind-merge audit OR migrate the cn() expressions to literals.
+False positives on dynamic class names are worse than false negatives.
+
+The three warn-only layout rules (`no-raw-spacing`, `no-raw-type-size`, `no-heading-weight`) read further: they also look at the static strings inside `cn()`, `clsx()`, `classnames()`, `twMerge()`, `cva()` and `tw()` calls (literals, fixed template text, both sides of `? :` and `&&`, array items, object keys and values). Interpolated values are still never guessed. If you want stricter coverage, run a separate tailwind-merge audit OR migrate the cn() expressions to literals.
 
 ## Peer dependencies
 

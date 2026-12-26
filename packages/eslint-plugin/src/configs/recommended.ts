@@ -31,6 +31,11 @@ const config = {
     'shilp-sutra/require-mutation-annotation': 'warn',
     'shilp-sutra/require-progress-label': 'warn',
     'shilp-sutra/toast-object-syntax': 'warn',
+    // Layout advisories (Karm UI audit, G2). Warn-only in every preset:
+    // they flag drift from the token scale, and some hits are deliberate.
+    'shilp-sutra/no-raw-spacing': 'warn',
+    'shilp-sutra/no-raw-type-size': 'warn',
+    'shilp-sutra/no-heading-weight': 'warn',
   },
 }
 

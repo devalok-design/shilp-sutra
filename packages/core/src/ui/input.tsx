@@ -20,7 +20,10 @@ const inputWrapperVariants = cva(
     'transition-[color,background-color,border-color,box-shadow] duration-fast-02 ease-productive-standard',
     'focus-within:outline-hidden focus-within:ring-2 focus-within:ring-accent-9 focus-within:ring-offset-2 focus-within:border-accent-7',
     'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-action-disabled',
-    'has-[:read-only]:bg-surface-sunken has-[:read-only]:cursor-default',
+    // Scoped to the <input>: a bare `:read-only` also matches every
+    // non-editable element, so the section <span>s made every Input with an
+    // icon or label section paint as read-only at rest.
+    'has-[input:read-only]:bg-surface-sunken has-[input:read-only]:cursor-default',
   ],
   {
     variants: {

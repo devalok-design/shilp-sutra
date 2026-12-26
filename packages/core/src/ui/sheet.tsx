@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
+import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { motionProps,springs, tweens } from './lib/motion'
 import { useControllableOpen } from './lib/use-controllable-open'
@@ -206,7 +207,11 @@ const SheetContent = React.forwardRef<
     [ref],
   )
 
+  // Same as Dialog: make the OS reduced-motion setting the default, so the
+  // panel appears in place instead of sliding in from off-screen. The overlay
+  // fade is opacity only and keeps animating.
   return (
+    <MotionPreference>
     <AnimatePresence>
       {open && (
         <SheetPortal forceMount>
@@ -252,6 +257,7 @@ const SheetContent = React.forwardRef<
         </SheetPortal>
       )}
     </AnimatePresence>
+    </MotionPreference>
   )
 })
 SheetContent.displayName = SheetPrimitive.Content.displayName

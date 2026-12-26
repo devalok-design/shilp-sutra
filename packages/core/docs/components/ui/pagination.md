@@ -38,6 +38,19 @@ Previous, next and numbered page links for long lists, with an ellipsis when the
 </PaginationRoot>
 ```
 
+## Accessibility
+- Renders a `<nav>` named "pagination". The current page has `aria-current="page"`.
+- The arrows are announced as "Go to previous page" and "Go to next page".
+- Each page is a button in the Tab order, and Enter opens it.
+- Page numbers are announced as a number alone. The ellipsis is hidden from screen readers.
+- After a page change, move focus to the top of the new results. The component does not do it.
+
+## Do and don't
+- **Do** use it when people need to come back to a certain page.
+- **Do** show how many results there are.
+- **Don't** show it when there is only one page.
+- **Don't** use it for a feed people skim. Use a "Load more" button.
+
 ## Composability
 - **Two APIs in one component:**
   - Low-level compound (PaginationRoot + Content + Item + Link + Previous/Next/Ellipsis) — full control over rendering

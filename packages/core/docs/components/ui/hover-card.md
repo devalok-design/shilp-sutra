@@ -19,12 +19,24 @@ A card of extra detail that appears when the pointer rests on a trigger. Keyboar
 </HoverCard>
 ```
 
+## Accessibility
+- Opens on hover, and when the trigger gets keyboard focus. Escape closes it.
+- The trigger has to be focusable, so use a link or a button. A plain `<span>` works only with a mouse.
+- Links and buttons inside the card can't be reached with Tab.
+- Screen readers are not told that the card has opened, and it does not open on touch. Everything in it must also be available on the page the trigger leads to.
+
+## Do and don't
+- **Do** use it for a preview of what a link leads to, such as a person's profile.
+- **Do** keep it to a few lines.
+- **Don't** put anything in it that people need to finish a task. Use Popover.
+- **Don't** use it to explain an icon. Use Tooltip.
+
 ## Composability
 - Radix HoverCard — accepts `open`, `onOpenChange`, `defaultOpen`, `openDelay` (ms before show), `closeDelay` (ms before hide).
-- **Distinction from Tooltip:** HoverCardContent can contain interactive elements (links, buttons, form fields). Tooltip is for inert text labels. If you need a rich hover preview — user card, link preview, product card — use HoverCard.
+- **Distinction from Tooltip:** HoverCard is for a richer preview, such as a user card or a link preview. Tooltip is for a short text label. Avoid links, buttons and fields in the card, since Tab can't reach them.
 - **Distinction from Popover:** Popover opens on click/focus; HoverCard opens on hover/focus. Use HoverCard when the intent is a passive preview, Popover when the user must explicitly invoke the panel.
-- **Trigger:** `<HoverCardTrigger asChild>` wraps any element. Works on `<span>`, `<a>`, `<button>` — the trigger doesn't need to be interactive itself (unlike Popover where click matters).
-- **Accessibility:** Hover-only interactions are invisible on touch. Pair with a focus-visible state or use Popover instead for critical content.
+- **Trigger:** `<HoverCardTrigger asChild>` wraps any element. Use a link or a button, so the card opens on keyboard focus too.
+- **Touch:** it does not open on touch. Use Popover for anything people need.
 - **Portal + z-index:** z-popover (1400), same as DropdownMenu/Popover.
 
 ## Gotchas

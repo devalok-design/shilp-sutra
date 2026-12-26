@@ -33,13 +33,25 @@ Top-level site navigation with links and panels that open to show more. For app 
 </NavigationMenu>
 ```
 
+## Accessibility
+- Renders a `<nav>` with a list inside. Pass `aria-label` when a page has more than one.
+- Tab moves through the items. Left and Right arrows move between them too.
+- Enter or Space opens a panel, and the trigger is announced as expanded or collapsed. Tab then moves into the panel's links.
+- Escape closes the panel and returns focus to its trigger.
+
+## Do and don't
+- **Do** use it for the main sections of a site.
+- **Do** use a plain NavigationMenuLink for a section with only one page.
+- **Don't** use it for actions such as Save or Delete. Use DropdownMenu.
+- **Don't** use it on a phone. Use Sheet or BottomNavbar.
+
 ## Composability
-- **Radix NavigationMenu** underneath — keyboard model (Tab between items, Arrow for panel navigation, Esc to close) is pre-wired.
+- **Radix NavigationMenu** underneath. Its keyboard handling is built in (see Accessibility).
 - **NavigationMenuLink vs NavigationMenuTrigger:** Use Link for simple nav items (no dropdown); use Trigger + Content for items with a panel of sub-links.
 - **NavigationMenuViewport** is the animated container that holds the active Content panel — it auto-positions below the triggers. NavigationMenuIndicator is the small arrow/caret pointing from trigger to viewport.
 - **Purpose:** Top-level site navigation (Products, Solutions, Resources) with rich dropdowns containing links grouped by category. Don't use for context menus (use DropdownMenu) or action toolbars (use ButtonGroup).
 - **Router integration:** Use `<NavigationMenuLink asChild><NextLink href="/...">...</NextLink></NavigationMenuLink>` for framework-specific Link components.
-- **Portal + z-popover (1400)** — content panels portal to body and stack above Dialog/Sheet.
+- **No portal:** content panels render inside the `<nav>`, below the triggers. A parent with `overflow: hidden` will clip them.
 
 ## Gotchas
 - Uses Framer Motion for enter/exit animations (v0.18.0)

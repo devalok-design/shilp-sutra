@@ -28,6 +28,18 @@ Shows where the current page sits in the site's hierarchy and links back to each
 </Breadcrumb>
 ```
 
+## Accessibility
+- Renders a `<nav>` named "breadcrumb" with an ordered list inside.
+- `BreadcrumbPage` has `aria-current="page"`, so screen readers announce it as the current page.
+- Separators are hidden from screen readers.
+- `BreadcrumbEllipsis` is hidden too, including its "More" text. If it opens a menu, give the button around it an `aria-label`, such as "Show hidden pages".
+
+## Do and don't
+- **Do** use the page titles people see on the pages themselves.
+- **Do** end with the current page.
+- **Don't** use it for a site with one or two levels.
+- **Don't** use it to show steps in a process. Use Stepper.
+
 ## Composability
 - **Compound structure only** — no context cascade, each part is standalone. The semantic shape (`<nav>` → `<ol>` → `<li>`) is what matters for a11y, not any internal state.
 - **BreadcrumbLink vs BreadcrumbPage:** Use BreadcrumbLink for everything except the current page; BreadcrumbPage for the current page (not clickable, renders without href, announced as "current page" via aria-current).

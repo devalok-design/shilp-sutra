@@ -149,6 +149,15 @@ describe('TextBlock', () => {
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })
+
+  // No @tailwindcss/typography: the block must carry its own list styling.
+  it('styles markdown lists without the typography plugin', () => {
+    render(<TextBlock data={{ content: '- one\n- two\n\n1. three' }} />)
+    const wrapper = screen.getByTestId('markdown').parentElement! // react-markdown is mocked here
+    expect(wrapper.className).toContain('[&_ul]:list-disc')
+    expect(wrapper.className).toContain('[&_ol]:list-decimal')
+    expect(wrapper.closest('.prose')).toBeNull()
+  })
 })
 
 // ────────────────────────────────────────────────────────────────────────────

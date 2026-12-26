@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { type IconSize, type IconStroke,useIconContext } from './icon-context'
+import { ICON_STROKE_WIDTH } from './lib/icon-stroke'
 import { springs, tweens } from './lib/motion'
 import { cn } from './lib/utils'
 import { Spinner } from './spinner'
@@ -11,13 +12,6 @@ import { Spinner } from './spinner'
 /** Icon size tier → pixel dimensions */
 const SIZE_PX: Record<IconSize, number> = {
   xs: 14, sm: 16, md: 18, lg: 20, xl: 24, '2xl': 32,
-}
-
-/** Stroke weight → strokeWidth per size tier (lighter strokes on smaller icons) */
-const STROKE_MAP: Record<IconStroke, Record<IconSize, number>> = {
-  light:   { xs: 1.25, sm: 1.5, md: 1.5, lg: 1.75, xl: 2,    '2xl': 2 },
-  regular: { xs: 1.5,  sm: 2,   md: 2,   lg: 2,    xl: 2,    '2xl': 2.25 },
-  bold:    { xs: 2,    sm: 2.5, md: 2.5, lg: 2.5,  xl: 2.5,  '2xl': 2.5 },
 }
 
 /** Props accepted by Tabler icon components (and most SVG icon libraries) */
@@ -97,7 +91,7 @@ export const Icon = React.forwardRef<SVGSVGElement, IconProps>(
     const resolvedSize = size ?? ctx.size ?? 'md'
     const resolvedStroke = stroke ?? ctx.stroke ?? 'regular'
     const px = SIZE_PX[resolvedSize]
-    const sw = STROKE_MAP[resolvedStroke][resolvedSize]
+    const sw = ICON_STROKE_WIDTH[resolvedStroke][resolvedSize]
     const prefersReduced = useReducedMotion()
 
     // ── State machine (priority: state > animate) ──────────────────────

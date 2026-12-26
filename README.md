@@ -407,7 +407,7 @@ pnpm format             # Prettier
 - [class-variance-authority](https://cva.style) -- Variant management
 - [Inter](https://rsms.me/inter/) -- Typography (SIL Open Font License)
 - [Manrope](https://github.com/sharanda/manrope) -- Display typography (SIL Open Font License)
-- [Ranade by Indian Type Foundry](https://www.fontshare.com/fonts/ranade) -- Accent typography (Indian Type Foundry licence, [fontshare.com/terms](https://fontshare.com/terms))
+- [Ranade by Indian Type Foundry](https://www.fontshare.com/fonts/ranade) -- Accent typography (Indian Type Foundry licence, [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl))
 - [Storybook](https://storybook.js.org) -- Component documentation
 - Sapta Varna -- Cultural color system heritage
 

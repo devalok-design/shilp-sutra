@@ -1,5 +1,12 @@
 # site
 
+## 0.0.34
+
+### Patch Changes
+
+- Updated dependencies [[`9779eeb`](https://github.com/devalok-design/shilp-sutra/commit/9779eeb41c822b0cf27c7e21ba51bfc52bd4bafe), [`468c4bf`](https://github.com/devalok-design/shilp-sutra/commit/468c4bfe9214926a6651e26983bd01bf5b3da0d3), [`75c2d9a`](https://github.com/devalok-design/shilp-sutra/commit/75c2d9aa7d4bd074deafbee8c69d6161ca71ff9f), [`c7bb56e`](https://github.com/devalok-design/shilp-sutra/commit/c7bb56ebe0ab6301ece68deb66a97de5d2d0936e), [`c7bb56e`](https://github.com/devalok-design/shilp-sutra/commit/c7bb56ebe0ab6301ece68deb66a97de5d2d0936e), [`646919a`](https://github.com/devalok-design/shilp-sutra/commit/646919a4cf451b27b30f670eb0406d78e17b3b83), [`de27aa6`](https://github.com/devalok-design/shilp-sutra/commit/de27aa6a92c859fcd75ba88c9f20aa53b5e92eb2), [`f058ad6`](https://github.com/devalok-design/shilp-sutra/commit/f058ad609ba30831b5a16b85afb4b0fb635e9769), [`66ca178`](https://github.com/devalok-design/shilp-sutra/commit/66ca1789dd9f168af2c27465ee0511511b45e8e7), [`71a17b0`](https://github.com/devalok-design/shilp-sutra/commit/71a17b0875088589b60be2a77ed2e360d7e94827), [`9bb2641`](https://github.com/devalok-design/shilp-sutra/commit/9bb2641392d678a0d6cb5550604855ac3a4c160f), [`77407c3`](https://github.com/devalok-design/shilp-sutra/commit/77407c3a267869c82523f6d0082f2f06be475545), [`2b35793`](https://github.com/devalok-design/shilp-sutra/commit/2b35793924b158010e1a737329df831ced3f0383), [`c57a0d3`](https://github.com/devalok-design/shilp-sutra/commit/c57a0d313bdb4a6291ac224d044cb45407a8bb13), [`c0f5832`](https://github.com/devalok-design/shilp-sutra/commit/c0f5832db50a71e55dbae62f0f0d9ead4fcabd74), [`082c2ac`](https://github.com/devalok-design/shilp-sutra/commit/082c2ac62e2325bf5cf07c9b499ac287856f2df1), [`376bf1b`](https://github.com/devalok-design/shilp-sutra/commit/376bf1b32c70c21d929ef4308f89bd7443ea9482), [`5b56861`](https://github.com/devalok-design/shilp-sutra/commit/5b568611643d1d643189ce19d1c5ab40902e3aed), [`60b7085`](https://github.com/devalok-design/shilp-sutra/commit/60b70854746b0f4600543f971185d8436fc072ac), [`9a708c1`](https://github.com/devalok-design/shilp-sutra/commit/9a708c16328f2e327c34c4b109acf636c1b5181b), [`4ea39b4`](https://github.com/devalok-design/shilp-sutra/commit/4ea39b4071d4cbf94f1f990a9b6e19b1a3cc0eb5), [`5fcbcf9`](https://github.com/devalok-design/shilp-sutra/commit/5fcbcf9a81df49cf758b589d12f4189ac05b15f9)]:
+  - @devalok/shilp-sutra@0.63.0
+
 ## 0.0.33
 
 ### Patch Changes

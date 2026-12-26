@@ -167,6 +167,13 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Alpha' }).className).toContain('flex-1')
   })
 
+  it('hugging mode is capped at its parent and wraps; fullWidth does not wrap', () => {
+    const { rerender } = render(<SegmentedControl options={options} value="a" />)
+    expect(screen.getByRole('radiogroup')).toHaveClass('max-w-full', 'flex-wrap')
+    rerender(<SegmentedControl options={options} value="a" fullWidth />)
+    expect(screen.getByRole('radiogroup')).not.toHaveClass('flex-wrap')
+  })
+
   it('renders option icon when provided', () => {
     const IconMock = ({ className }: { className?: string }) => (
       <svg data-testid="test-icon" className={className}><rect /></svg>

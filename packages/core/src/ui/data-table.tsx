@@ -728,7 +728,9 @@ export function DataTable<TData, TValue>({
               className={cn(
                 'flex-1 bg-transparent text-body-md',
                 'text-surface-fg placeholder:text-surface-fg-subtle',
-                'outline-hidden',
+                'outline-hidden rounded-control',
+                // Input's focus treatment; invisible at rest (no border, no fill).
+                'focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
               )}
             />
           </div>

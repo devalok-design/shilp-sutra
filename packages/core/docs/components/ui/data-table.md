@@ -29,7 +29,7 @@
     emptyState: ReactNode — custom empty state (takes precedence over noResultsText)
     noResultsText: string (default "No results.")
     stickyHeader: boolean — sticky table header
-    onRowClick: (row: TData) => void — row click handler (excludes interactive element clicks)
+    onRowClick: (row: TData) => void — row click handler (excludes interactive element clicks). Rows become Tab stops and fire it on Enter/Space
     rowClassName: (row: TData) => string | undefined — conditional per-row class (the <tr> in table mode, the Card in card mode)
     bulkActions: BulkAction<TData>[] — floating action bar on selection — { label, onClick, icon?: IconInput, color?: 'accent'|'error', disabled? }
     bulkActionsPosition: 'bottom' | 'top' | 'inline' — where the bulk-actions bar renders (default 'bottom')
@@ -84,7 +84,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - `selectableFilter: (row) => boolean` disables selection on specific rows (e.g. archived items).
 
 **Row click model:**
-- `onRowClick` fires on row-level click BUT excludes clicks on checkboxes, buttons, links, and inputs automatically. No manual `stopPropagation` needed for standard interactive elements.
+- `onRowClick` fires on row-level click BUT excludes clicks on checkboxes, buttons, links, and inputs automatically. No manual `stopPropagation` needed for standard interactive elements. With `onRowClick` set, each row is also a Tab stop (`tabIndex=0`, row-level focus ring) and Enter or Space on the focused row calls it once; keys pressed inside those inner controls are left to them. For real navigation prefer `TableRowLink` (cmd/ctrl+click, middle-click, context menu work).
 
 **Virtualization:** `virtualRows={true}` enables row virtualization via `@tanstack/react-virtual`. Turn it on for 1000+ row datasets; the scroll container must have a bounded height. Rows stay in normal table flow (each windowed row is its own `<tbody>` measured by the virtualizer, with spacer row groups reserving the un-rendered remainder), so column widths keep tracking `<thead>` and `virtualRowHeight` is only the pre-measurement estimate.
 
@@ -109,6 +109,8 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 
 ## Changes
 ### Unreleased
+- **Fixed** Rows with `onRowClick` were mouse-only. They are now Tab stops with a row-level focus ring, and Enter/Space activates them once (ignoring keys from inner checkboxes, buttons, links, inputs).
+- **Fixed** The global search input (toolbar and standalone) had no visible focus. It now shows Input's `focus-visible` ring; its rest look is unchanged.
 - **Added** `bulkActions[].icon?: IconInput` — icon rendered before the label in a bulk-action button.
 - **Added** `bulkActionsPosition?: 'bottom' | 'top' | 'inline'` — where the bulk-actions bar renders (default `'bottom'`, matching prior behavior).
 

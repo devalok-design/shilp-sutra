@@ -260,4 +260,42 @@ describe('TopBar', () => {
     )
     expect(screen.getByTestId('section')).toHaveClass('gap-ds-02')
   })
+
+  describe('Status', () => {
+    const bar = (show: boolean, short?: string) => (
+      <TopBar>
+        <TopBar.Left>
+          <TopBar.Status show={show} icon={<svg data-testid="cloud" />} title="Offline." short={short}>
+            You can read, but not save yet
+          </TopBar.Status>
+        </TopBar.Left>
+      </TopBar>
+    )
+
+    it('keeps the same status region mounted, so the words are read out when they appear', () => {
+      const { rerender } = render(bar(false))
+      const region = screen.getByRole('status')
+      expect(region).toBeEmptyDOMElement()
+      expect(region).toHaveClass('sr-only')
+      rerender(bar(true))
+      expect(screen.getByRole('status')).toBe(region)
+      expect(region).toHaveTextContent('Offline. You can read, but not save yet')
+      expect(region).not.toHaveClass('sr-only')
+      rerender(bar(false))
+      expect(region).toBeEmptyDOMElement()
+    })
+
+    it('swaps to the shorter words on a phone only when there are any', () => {
+      const { rerender } = render(bar(true))
+      expect(screen.getByText('You can read, but not save yet')).not.toHaveClass('max-md:hidden')
+      rerender(bar(true, 'Can’t save now'))
+      expect(screen.getByText('You can read, but not save yet')).toHaveClass('max-md:hidden')
+      expect(screen.getByText('Can’t save now')).toHaveClass('md:hidden')
+    })
+
+    it('hides the icon from screen readers', () => {
+      render(bar(true))
+      expect(screen.getByTestId('cloud').closest('[aria-hidden="true"]')).not.toBeNull()
+    })
+  })
 })

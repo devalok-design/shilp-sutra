@@ -59,6 +59,7 @@ export {
 export {
   TopBar,
   type TopBarProps,
+  type TopBarStatusProps,
   type TopBarUser,
   type UserMenuItem,
 } from './top-bar'

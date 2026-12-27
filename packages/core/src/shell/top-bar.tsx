@@ -4,7 +4,8 @@
  * TopBar v2 — Composition-based application top bar.
  *
  * Subcomponents: TopBar.Left, TopBar.Center, TopBar.Right,
- * TopBar.Section, TopBar.IconButton, TopBar.Title, TopBar.UserMenu.
+ * TopBar.Section, TopBar.IconButton, TopBar.Title, TopBar.Status,
+ * TopBar.UserMenu.
  */
 import { IconLogout, IconMoon, IconSun,IconUser } from '@tabler/icons-react'
 import * as React from 'react'
@@ -106,7 +107,7 @@ const TopBarLeft = React.forwardRef<HTMLDivElement, TopBarLeftProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex items-center gap-ds-04', className)}
+      className={cn('flex items-center gap-ds-04 has-data-topbar-status:min-w-0', className)}
       {...props}
     >
       {children}
@@ -246,6 +247,63 @@ const TopBarTitle = React.forwardRef<HTMLHeadingElement, TopBarTitleProps>(
   ),
 )
 TopBarTitle.displayName = 'TopBar.Title'
+
+// -----------------------------------------------------------------------
+// TopBar.Status
+// -----------------------------------------------------------------------
+
+/**
+ * A few words about the whole app that stay in the bar until it is over, such as being
+ * offline. Put it last in `TopBar.Left`, and keep it mounted: turn it on and off with
+ * `show`, so that a screen reader reads the words out when they appear.
+ */
+export interface TopBarStatusProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** Whether it is happening now. @default true */
+  show?: boolean
+  /** Icon before the words. Accepts any `IconInput`. */
+  icon?: IconInput
+  /** The state, in a word or two, with its full stop: "Offline." */
+  title: string
+  /** What it means for the person: "You can read, but not save yet". */
+  children?: React.ReactNode
+  /** Shorter words for screens under 768px. Without it, phones show `children`. */
+  short?: React.ReactNode
+}
+
+const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
+  ({ show = true, icon, title, children, short, className, ...props }, ref) => (
+    <div
+      ref={ref}
+      role="status"
+      data-topbar-status=""
+      {...props}
+      className={
+        show
+          ? cn('flex min-w-0 items-center gap-ds-03 text-body-md text-surface-fg', className)
+          : 'sr-only'
+      }
+    >
+      {show && (
+        <>
+          {icon && (
+            <span className="flex shrink-0" aria-hidden="true">
+              <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
+            </span>
+          )}
+          <span className="min-w-0 wrap-anywhere">
+            <strong className="font-semibold">{title}</strong>
+            {short != null && <span className="md:hidden"> {short}</span>}
+            {children != null && (
+              <span className={cn(short != null && 'max-md:hidden')}> {children}</span>
+            )}
+          </span>
+        </>
+      )}
+    </div>
+  ),
+)
+TopBarStatus.displayName = 'TopBar.Status'
 
 // -----------------------------------------------------------------------
 // TopBar.UserMenu
@@ -413,6 +471,7 @@ const TopBar = Object.assign(TopBarRoot, {
   Section: TopBarSection,
   IconButton: TopBarIconButton,
   Title: TopBarTitle,
+  Status: TopBarStatus,
   UserMenu: TopBarUserMenu,
 })
 

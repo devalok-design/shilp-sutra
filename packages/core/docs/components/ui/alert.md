@@ -35,7 +35,8 @@ Many messages read better as part of the page. Take the first that fits:
 2. **A field or a total causes it**: put an Alert right under that field or total. For one field that is not valid, use FormHelperText.
 3. **One row has the problem**: put it on that row, with the button that fixes it. The heading only counts, such as "1 of 3 stops payroll".
 4. **Something did not load**: put EmptyState where it would have been, with "Try again".
-5. **It is always true about the page**: write it as a sentence under the heading, without an icon or a colour.
+5. **It is about the whole app and will pass**, such as being offline: use `TopBar.Status`, and say it again beside Save when someone tries to save.
+6. **It is always true about the page**: write it as a sentence under the heading, without an icon or a colour.
 
 ## Accessibility
 - Has the `alert` role, so an alert that appears while someone is on the page is read out at once, interrupting other speech. One that is there when the page loads is usually not announced.

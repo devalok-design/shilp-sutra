@@ -1,5 +1,5 @@
 import { IconArrowRight,IconCheck, IconPlus } from '@tabler/icons-react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -242,5 +242,17 @@ describe('Button', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(button).toHaveAttribute('aria-busy', 'true')
     expect(button).not.toBeDisabled()
+  })
+
+  it('rounds its measured width up, so a label that is cut when it has no room keeps its end', async () => {
+    const real = window.getComputedStyle.bind(window)
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo)
+      return el.tagName === 'BUTTON' ? new Proxy(style, { get: (t, k) => (k === 'width' ? '100.45px' : Reflect.get(t, k)) }) : style
+    })
+    render(<Button><span className="truncate">Post to team</span></Button>)
+    const wrapper = screen.getByText('Post to team').closest('button')!.parentElement!
+    await waitFor(() => expect(wrapper.style.width).toBe('101px'))
+    spy.mockRestore()
   })
 })

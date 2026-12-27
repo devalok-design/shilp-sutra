@@ -233,6 +233,22 @@ export const JustSent: Story = {
   },
 }
 
+/** The words of the send button have all the room they need, to the last part of a pixel. */
+export const TestSendLabelIsWhole: Story = {
+  play: async ({ canvas }) => {
+    for (const [reader, words] of [['Asha', 'Send to Asha'], ['Team only', 'Post to team']] as const) {
+      await userEvent.click(canvas.getByRole('radio', { name: reader }))
+      const label = await canvas.findByText(words)
+      const text = document.createRange()
+      text.selectNodeContents(label)
+      // `scrollWidth` is rounded, so it says "fits" while the ellipsis shows.
+      await waitFor(() =>
+        expect(text.getBoundingClientRect().width).toBeLessThanOrEqual(label.getBoundingClientRect().width + 0.1),
+      )
+    }
+  },
+}
+
 export const TestReaderIsAlwaysNamed: Story = {
   name: 'Test: the reader is named in the prompt, the hint and the button',
   args: { onSend: fn() },

@@ -321,7 +321,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
       rafRef.current = requestAnimationFrame(() => {
         wrapper.style.width = 'auto'
-        const w = btn.offsetWidth
+        // Rounded up: `offsetWidth` rounds 100.4 to 100, and a `truncate` label loses
+        // its end for the missing part of a pixel. Not affected by a scale animation.
+        const w = Math.ceil(parseFloat(getComputedStyle(btn).width))
         if (w > 0) {
           wrapper.getBoundingClientRect()
           wrapper.style.width = `${w}px`

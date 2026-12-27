@@ -56,12 +56,13 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
   const isEmpty = !value
 
   // Sync DOM text when value changes externally (and not focused).
-  // An empty value shows the placeholder, matching the rendered children.
+  // The placeholder never goes into the text: commit() reads the text back on
+  // every blur, so it would be saved as the value. CSS paints it instead.
   React.useEffect(() => {
     if (!focused && editRef.current) {
-      editRef.current.textContent = value || placeholder
+      editRef.current.textContent = value
     }
-  }, [value, focused, placeholder])
+  }, [value, focused])
 
   function handleFocus() {
     if (readOnly || isSaving) return
@@ -172,12 +173,13 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
           focused && 'rounded-control-inner -mx-ds-01 px-ds-01 bg-surface-panel-hover ring-1 ring-accent-7',
           // Empty: show placeholder styling
           isEmpty && !focused && 'text-surface-fg-subtle italic',
+          isEmpty && !focused && !readOnly && 'empty:before:content-[attr(data-placeholder)]',
           // Read-only
           readOnly && 'cursor-default',
         )}
         data-placeholder={placeholder}
       >
-        {value || (focused ? '' : placeholder)}
+        {value}
       </span>
       {!readOnly && !focused && !isSaving && (
         <Icon icon={IconPencil} size="xs" className="text-surface-fg-subtle opacity-0 group-hover:opacity-100 transition-opacity duration-fast-01 shrink-0" />

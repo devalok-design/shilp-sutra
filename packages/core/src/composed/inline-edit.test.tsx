@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -24,32 +24,37 @@ describe('InlineEdit', () => {
     expect(textbox).toHaveClass('text-surface-fg-subtle')
   })
 
-  it('shows the placeholder text when value is empty', () => {
+  // CSS paints the hint from data-placeholder (checked in Chromium by the
+  // WithPlaceholder story), so the editable text itself must stay empty.
+  const HINT_CLASS = 'empty:before:content-[attr(data-placeholder)]'
+
+  it('empty value: hint is painted by CSS and never part of the text', () => {
     render(<InlineEdit value="" onSave={vi.fn()} placeholder="Add a title..." />)
-    expect(screen.getByRole('textbox')).toHaveTextContent('Add a title...')
+    const textbox = screen.getByRole('textbox')
+    expect(textbox).toHaveAttribute('data-placeholder', 'Add a title...')
+    expect(textbox).toHaveClass(HINT_CLASS)
+    expect(textbox.textContent).toBe('')
   })
 
-  it('empty value: placeholder clears on focus, typed text saves, placeholder returns after Escape', async () => {
+  it('empty value: hint goes on focus, returns after blur and Escape, typed text saves', async () => {
     const user = userEvent.setup()
     const onSave = vi.fn()
-    const { rerender } = render(<InlineEdit value="" onSave={onSave} placeholder="Add a title..." />)
+    render(<InlineEdit value="" onSave={onSave} placeholder="Add a title..." />)
     const textbox = screen.getByRole('textbox')
 
-    // Focus and leave without typing: no save, placeholder comes back
     await user.click(textbox)
-    expect(textbox.textContent).toBe('')
+    expect(textbox).not.toHaveClass(HINT_CLASS)
     await user.tab()
     expect(onSave).not.toHaveBeenCalled()
-    expect(textbox).toHaveTextContent('Add a title...')
+    expect(textbox).toHaveClass(HINT_CLASS)
 
-    // Escape reverts to the placeholder
     await user.click(textbox)
     await user.keyboard('Draft')
     await user.keyboard('{Escape}')
     expect(onSave).not.toHaveBeenCalled()
-    expect(textbox).toHaveTextContent('Add a title...')
+    expect(textbox).toHaveClass(HINT_CLASS)
+    expect(textbox.textContent).toBe('')
 
-    // Typing saves only the typed text, never the placeholder
     await user.click(textbox)
     // let the select-all-on-focus frame run before typing
     await new Promise((r) => requestAnimationFrame(r))
@@ -57,8 +62,51 @@ describe('InlineEdit', () => {
     await user.tab()
     expect(onSave).toHaveBeenCalledTimes(1)
     expect(onSave).toHaveBeenCalledWith('New title')
-    rerender(<InlineEdit value="New title" onSave={onSave} placeholder="Add a title..." />)
-    expect(textbox).toHaveTextContent('New title')
+  })
+
+  it('empty value: Enter without typing, then leaving, saves nothing', async () => {
+    const user = userEvent.setup()
+    const onSave = vi.fn()
+    render(<InlineEdit value="" onSave={onSave} placeholder="Add a title..." />)
+    await user.click(screen.getByRole('textbox'))
+    await user.keyboard('{Enter}')
+    await user.tab()
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('empty value: leaving while an async save is pending does not save again', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const onSave = vi.fn(() => new Promise<void>((resolve) => { finish = resolve }))
+    render(<InlineEdit value="" onSave={onSave} placeholder="Add a title..." />)
+    await user.click(screen.getByRole('textbox'))
+    await new Promise((r) => requestAnimationFrame(r))
+    await user.keyboard('New title{Enter}')
+    await user.tab()
+    await act(async () => finish())
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledWith('New title')
+  })
+
+  it('empty value: the hint returns after a rejected save', async () => {
+    const user = userEvent.setup()
+    const onSave = vi.fn(() => Promise.reject(new Error('offline')))
+    render(<InlineEdit value="" onSave={onSave} placeholder="Add a title..." />)
+    const textbox = screen.getByRole('textbox')
+    await user.click(textbox)
+    await new Promise((r) => requestAnimationFrame(r))
+    await user.keyboard('New title')
+    await user.tab()
+    await waitFor(() => expect(textbox).toHaveAttribute('contenteditable', 'true'))
+    expect(textbox.textContent).toBe('')
+    expect(textbox).toHaveClass(HINT_CLASS)
+  })
+
+  it('read-only empty field shows no "click to edit" hint', () => {
+    const { container } = render(<InlineEdit value="" readOnly onSave={vi.fn()} />)
+    const text = container.querySelector('[data-placeholder]')!
+    expect(text.textContent).toBe('')
+    expect(text).not.toHaveClass(HINT_CLASS)
   })
 
   it('renders as contentEditable textbox', () => {

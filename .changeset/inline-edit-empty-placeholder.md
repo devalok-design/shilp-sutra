@@ -2,4 +2,4 @@
 '@devalok/shilp-sutra': patch
 ---
 
-fix(inline-edit): an empty `InlineEdit` now shows its placeholder. Before, the text-sync effect wrote `textContent = value` (an empty string) after mount and after every blur, wiping the rendered placeholder, so an empty field was invisible: measured in Storybook `WithPlaceholder`, the textbox's text was `""`; it is now `"Add a title..."`. Focusing still clears the hint, typing saves only the typed text, Escape and an untouched blur bring the hint back.
+fix(inline-edit): an empty, editable `InlineEdit` now shows its placeholder. Before, the text-sync effect wrote `textContent = value` (an empty string) after mount and after every blur, wiping the rendered placeholder, so an empty field was invisible. The placeholder is now painted with CSS from `data-placeholder`, so it is never part of the editable text and cannot be saved as the value. It hides while the field is focused, returns after Escape, an untouched blur or a failed save, and does not show on a `readOnly` field.

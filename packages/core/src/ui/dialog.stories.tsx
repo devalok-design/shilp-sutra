@@ -189,3 +189,41 @@ export const TestFooterFocusRing: Story = {
     await waitFor(() => expect(overlaps(ringBox(focused), other.getBoundingClientRect())).toBe(false), { timeout: 2000 })
   },
 }
+
+/** A long button label on a phone wraps inside the dialog instead of running off the screen. */
+export const LongButtonOnPhone: Story = {
+  name: 'Test: a long button wraps on a phone',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Share the report</DialogTitle>
+          <DialogDescription>Everyone on the client side can open it.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" color="neutral">Cancel</Button>
+          <Button>Share with the client and tell the whole project team</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument
+    const dialog = await within(doc.body).findByRole('dialog')
+    const share = within(dialog).getByRole('button', { name: /Share with/ })
+    const text = doc.createRange()
+    text.selectNodeContents(share)
+    await waitFor(() => {
+      const box = share.getBoundingClientRect()
+      expect(box.right).toBeLessThanOrEqual(doc.documentElement.clientWidth)
+      expect(text.getBoundingClientRect().height).toBeLessThanOrEqual(box.height)
+    })
+    await expect(within(dialog).getByRole('button', { name: 'Cancel' }).getBoundingClientRect().height).toBeCloseTo(40, 0)
+  },
+}

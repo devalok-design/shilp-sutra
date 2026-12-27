@@ -178,6 +178,27 @@ describe('InlineEdit', () => {
     expect(textbox).toHaveTextContent('Original')
   })
 
+  it.each([
+    ['empty', ''],
+    ['filled', 'Old title'],
+  ])('%s value: typing in the same frame as focus keeps every character', async (_, value) => {
+    // Hold back animation frames: a fast typist, or a busy page, types before one runs.
+    const frames: FrameRequestCallback[] = []
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb))
+    try {
+      const user = userEvent.setup()
+      const onSave = vi.fn()
+      render(<InlineEdit value={value} onSave={onSave} aria-label="Title" />)
+      await user.tab()
+      await user.keyboard('C')
+      act(() => frames.splice(0).forEach((cb) => cb(0)))
+      await user.keyboard('all back{Enter}')
+      expect(onSave).toHaveBeenCalledWith('Call back')
+    } finally {
+      raf.mockRestore()
+    }
+  })
+
   it('does not save when value is unchanged', async () => {
     const user = userEvent.setup()
     const onSave = vi.fn()

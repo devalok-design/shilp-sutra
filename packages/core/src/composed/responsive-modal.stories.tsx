@@ -200,17 +200,17 @@ const shownPart = (sheet: HTMLElement) => (window.innerHeight - sheet.getBoundin
 const restsAt = (sheet: HTMLElement, part: number) =>
   waitFor(() => expect(shownPart(sheet)).toBeCloseTo(part, 2), { timeout: 3000 })
 /** Presses on the handle of the sheet and lets go `by` pixels further down. 0 is a tap. */
-async function dragHandle(sheet: HTMLElement, by: number) {
+async function dragHandle(sheet: HTMLElement, by: number, { steps = 12, hold = by ? 200 : 60 } = {}) {
   const handle = sheet.firstElementChild!
   const from = handle.getBoundingClientRect().top + 8
   const send = (type: string, clientY: number) =>
     handle.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: 195, clientY }))
   send('pointerdown', from)
-  for (let i = 1; by && i <= 12; i++) {
-    send('pointermove', from + (by * i) / 12)
-    await wait(20)
+  for (let i = 1; by && i <= steps; i++) {
+    send('pointermove', from + (by * i) / steps)
+    await wait(16)
   }
-  await wait(by ? 200 : 60)
+  if (hold) await wait(hold)
   send('pointerup', from + by)
 }
 
@@ -265,6 +265,39 @@ export const SnapPointsOnPhone: Story = {
     await restsAt(sheet, 0.4)
     await dragHandle(sheet, 200)
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+  },
+}
+
+/** A quick flick goes by how far the finger went, the same each time. */
+export const QuickFlick: Story = {
+  name: 'Test: a quick flick reaches the same stop each time',
+  globals: { viewport: 'phone' },
+  parameters: SnapPointsOnPhone.parameters,
+  render: () => (
+    <ResponsiveModal>
+      <ResponsiveModalTrigger asChild>
+        <Button>Open picker</Button>
+      </ResponsiveModalTrigger>
+      <ResponsiveModalContent snapPoints={[0.4, 0.6, 0.9]} defaultSnapPoint={0}>
+        <ResponsiveModalHeader>
+          <ResponsiveModalTitle>Choose a slot</ResponsiveModalTitle>
+        </ResponsiveModalHeader>
+        <ResponsiveModalBody>One slot is left.</ResponsiveModalBody>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
+  ),
+  play: async ({ canvasElement }) => {
+    const user = userEvent.setup()
+    for (let round = 0; round < 4; round++) {
+      await user.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
+      const sheet = await screen.findByRole('dialog', { name: 'Choose a slot' })
+      await restsAt(sheet, 0.4)
+      await dragHandle(sheet, -230, { steps: 3, hold: 0 })
+      await wait(600)
+      await restsAt(sheet, 0.6)
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+    }
   },
 }
 

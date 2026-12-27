@@ -197,6 +197,8 @@ const ResponsiveModalContent = React.forwardRef<
   const [activeSnap, setActiveSnap] = React.useState(initialSnap)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const dragged = React.useRef(false)
+  // Top of the panel when the finger came down. It can be caught on its way to a stop.
+  const caughtAt = React.useRef(0)
   // The panel keeps its last handlers while it slides out, so they read this and not `open`.
   const isOpen = React.useRef(open)
 
@@ -236,18 +238,18 @@ const ResponsiveModalContent = React.forwardRef<
   }
 
   const handleDragEnd = (_e: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
-    const sheet = panelRef.current?.getBoundingClientRect()
-    if (!sheet?.height || !isOpen.current) return
+    const height = panelRef.current?.getBoundingClientRect().height
+    if (!height || !isOpen.current) return
     if (!hasSnaps) {
       // Content-height sheet: single rest; drag down past threshold dismisses.
       settle(0)
       if (info.offset.y > DRAG_DISMISS_THRESHOLD_PX || info.velocity.y > DRAG_DISMISS_VELOCITY) onClose()
       return
     }
-    // Snapped sheet: what shows of it now. Not counted from its stop, as it can be caught on the way there.
-    const draggedVisible = ((window.innerHeight - sheet.top) / sheet.height) * maxSnap
+    // Snapped sheet: what shows of it where it was let go. The panel itself may already have moved on.
+    const draggedVisible = ((window.innerHeight - caughtAt.current - info.offset.y) / height) * maxSnap
     const belowLowest = sortedSnaps[0]! - draggedVisible
-    if (currentSnap === 0 && (belowLowest > 0.15 || info.velocity.y > DRAG_DISMISS_VELOCITY)) {
+    if (currentSnap === 0 && (belowLowest > 0.15 || (belowLowest > 0 && info.velocity.y > DRAG_DISMISS_VELOCITY))) {
       // First back to its stop, for an app that does not let it close.
       settle(0)
       onClose()
@@ -349,6 +351,7 @@ const ResponsiveModalContent = React.forwardRef<
                       ? (e) => {
                           if (!isOpen.current) return
                           dragged.current = false
+                          caughtAt.current = panelRef.current?.getBoundingClientRect().top ?? 0
                           dragControls.start(e)
                         }
                       : undefined

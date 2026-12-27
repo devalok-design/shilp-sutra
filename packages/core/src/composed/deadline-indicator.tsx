@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsHydrated } from '@primitives/_internal/react-use-is-hydrated'
 import { IconClock } from '@tabler/icons-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
@@ -76,6 +77,15 @@ const DeadlineIndicator = React.forwardRef<HTMLSpanElement, DeadlineIndicatorPro
     () => (deadline instanceof Date ? deadline : new Date(deadline)),
     [deadline],
   )
+  // The server (or a page built days ago) read a different clock and maybe a
+  // different time zone, so its text and colour cannot match the browser's. The
+  // hydrating render therefore keeps the server's plain <span> as it is
+  // (suppressHydrationWarning), and the `key` below swaps in a fresh one with the
+  // current time right after. React does not patch a suppressed mismatch itself.
+  // An app without server rendering is hydrated from its first render.
+  const hydrated = useIsHydrated()
+  const key = hydrated ? 'live' : 'server'
+
   const minutesRemaining = (deadlineDate.getTime() - Date.now()) / 60000
 
   let colorClass: string
@@ -98,7 +108,7 @@ const DeadlineIndicator = React.forwardRef<HTMLSpanElement, DeadlineIndicatorPro
   // Non-transform opacity loop — MotionConfig won't stop it, so drop the pulse
   // under reduced motion. Colour still signals urgency.
   const prefersReduced = useReducedMotion()
-  const shouldPulse = (isOverdue || isCritical) && !prefersReduced
+  const shouldPulse = hydrated && (isOverdue || isCritical) && !prefersReduced
 
   const showTooltip = format === 'relative'
   const tooltipContent = deadlineDate.toLocaleString()
@@ -122,7 +132,9 @@ const DeadlineIndicator = React.forwardRef<HTMLSpanElement, DeadlineIndicatorPro
 
   const inner = (
     <span
+      key={key}
       ref={ref}
+      suppressHydrationWarning
       className={cn('inline-flex items-center gap-ds-01 font-sans text-body-sm', colorClass, className)}
       {...props}
     >

@@ -30,6 +30,19 @@ Note: StatusBadge was server-safe prior to v0.18.0 but is NO LONGER server-safe 
 <StatusBadge status="active" onClick={() => openStatusPicker()} />
 ```
 
+## Accessibility
+- The status is written as text, so it doesn't depend on colour. The dot is hidden from screen readers.
+- With `onClick` it is a button named by its text. Tab reaches it, and Enter or Space presses it.
+- Name it with `label`. An `aria-label`, and the `aria-expanded` that a Popover trigger adds, go to the wrapper around the button.
+- Changing `status` or `color` replaces the badge. The change isn't announced, and a clickable badge loses focus, so move focus back to it.
+- With reduced motion on, the badge fades and doesn't scale.
+
+## Do and don't
+- **Do** pass a `label` when you use `color`. Without one the text is the name of the colour, such as "Warning".
+- **Do** use `size="md"` for a clickable badge. It is 24px high, and `sm` is 20px.
+- **Don't** use it for a count or a category. Use Badge.
+- **Don't** use it for how urgent a task is. Use PriorityIndicator.
+
 ## Composability
 - **Semantic pill for workflow status.** Built on ui/Badge but with opinionated status → color mapping (active=success, pending=warning, rejected=error, etc.).
 - **status vs color discriminated union:** Pass either `status` (auto-mapped color) or `color` (explicit). Don't pass both — `color` wins if you do.

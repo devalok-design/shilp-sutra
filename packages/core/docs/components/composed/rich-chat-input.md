@@ -53,10 +53,10 @@ SlashCommand: { id: string; label: string; description?: string; icon?: Componen
 SlashCommandGroup: { label: string; commands: SlashCommand[] }
 
 ## Variants
-- `compact` (default) — 2-3 lines, inline toolbar
+- `compact` (default) — 2-3 lines, toolbar opens from the "Show formatting" button
 - `expanded` — 5+ lines, always-visible toolbar, suited for AI prompts
-- `minimal` — single line, toolbar appears on focus
-- `inline` — 40px min-height, no toolbar; for tight inline composers
+- `minimal` — single line, toolbar opens from the "Show formatting" button
+- `inline` — 40px min-height, toolbar opens above the text from the "Show formatting" button; for tight inline composers
 
 ## Example
 ```jsx
@@ -81,12 +81,25 @@ SlashCommandGroup: { label: string; commands: SlashCommand[] }
 />
 ```
 
+## Accessibility
+- The composer is a region named "Message composer". Pass `aria-label` or `aria-labelledby` when a page has more than one. The text box inside is named by `placeholder`.
+- Enter sends and Shift+Enter starts a new line. With `enterBehavior="newline"`, Ctrl+Enter or Cmd+Enter sends.
+- Typing `@` opens the mention list. Up and Down arrows move, Enter picks and Escape closes. The highlighted name is not announced.
+- Typing `:` and a few letters lists emoji, but with `enterBehavior="send"` Enter sends the message instead of picking one. The Emoji button opens a picker and leaves focus in the text box, so the picker is hard to reach by keyboard.
+- Except in `expanded`, the formatting buttons stay in the Tab order while they are hidden. Pass `toolbar={false}` if you don't need them.
+
+## Do and don't
+- **Do** write a placeholder that says what to type, since it is also the name: "Reply to Asha".
+- **Do** set `isStreaming` with `onCancel` while a reply is coming in, so people can stop it.
+- **Don't** use it for long documents or notes. Use RichTextEditor.
+- **Don't** rely on the character counter alone. It is not announced, so state the limit in text near the composer.
+
 ## Composability
 - **Chat-specific TipTap editor** — purpose-built for AI + human messaging. Built on RichTextEditor primitives but pre-configured for the chat UX (auto-resize, Enter-to-send, inline toolbar).
 - **Variant drives the UX envelope:**
   - `compact` — 2-3 line inline (chat bubble composer)
   - `expanded` — 5+ lines with always-visible toolbar (AI prompt input)
-  - `minimal` — single line, toolbar on focus (reply composer, quick comment)
+  - `minimal` — single line, toolbar behind a button (reply composer, quick comment)
 - **Toolbar is opt-in per feature:** Icons only appear when their corresponding handler/prop is set. `onFileUpload` → attach button appears. `slashCommands` → slash button appears. `mentions` or `onMentionSearch` → @ button appears.
 - **Composes with Message from ui/chat:** RichChatInput is the composer; Message is the read-only render of the message after send. Use them together for a complete chat UX (RichChatInput at the bottom, MessageList above).
 - **TipTap is bundled** — no need to install `@tiptap/*` directly.

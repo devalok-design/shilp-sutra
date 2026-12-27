@@ -48,6 +48,19 @@ the canonical doc and this one only mirrors the surface.
 />
 ```
 
+## Accessibility
+- Has the `toolbar` role and is named "Bulk actions". Pass `aria-label` to change the name.
+- The bar is one Tab stop. Left and Right arrows move between its buttons and wrap around. Home and End go to the first and last.
+- Escape clears the selection while focus is in the bar. If a confirmation is open, Escape closes that instead.
+- A confirmation is announced and focus moves to "Confirm". After Cancel or Escape, focus drops to the page body.
+- The bar is not announced when it appears. `bottom` and `top` place it at the end of the page, so it comes late in the Tab order. Use `placement="inline"` to keep it next to the list.
+
+## Do and don't
+- **Do** set `requiresConfirmation` on anything that can't be undone, and name the result in `confirmMessage`.
+- **Do** put an action that stays enabled first. If the first control is disabled, Tab can't reach the bar.
+- **Don't** add actions that don't apply to the selection. Put those in PageHeader.
+- **Don't** fill it with rarely used actions. Keep a few here and put the rest in a DropdownMenu elsewhere on the page.
+
 ## Composability
 - **Standalone floating toolbar** — use with DataTable, TreeView, or any selection-capable UI.
 - **DataTable auto-integration:** DataTable's `bulkActions` prop renders this internally; `bulkActionsPosition` maps to `placement`.

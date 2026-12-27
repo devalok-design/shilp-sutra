@@ -1,6 +1,9 @@
-import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect, waitFor } from 'storybook/test'
+import { IconBell, IconSettings } from '@tabler/icons-react'
+import * as React from 'react'
+import { expect, userEvent, waitFor,within } from 'storybook/test'
+
+import { Icon } from './icon'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
 
 const meta: Meta<typeof Tabs> = {
@@ -227,6 +230,31 @@ export const Colors: Story = {
       </div>
     </div>
   ),
+}
+
+export const WithIcons: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-ds-06">
+      {(['line', 'contained'] as const).flatMap((variant) =>
+        (['sm', 'md', 'lg'] as const).map((size) => (
+          <Tabs key={variant + size} defaultValue="notifications">
+            <TabsList variant={variant} size={size} aria-label={`${variant} ${size}`}>
+              <TabsTrigger value="notifications" startIcon={<Icon icon={IconBell} />}>Notifications</TabsTrigger>
+              <TabsTrigger value="preferences" startIcon={<Icon icon={IconSettings} />}>Preferences</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )),
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const tab of within(canvasElement).getAllByRole('tab')) {
+      const icon = tab.querySelector('svg')!.getBoundingClientRect()
+      const label = tab.querySelector('.truncate')!.getBoundingClientRect()
+      await expect(icon.right).toBeLessThan(label.left)
+      await expect(Math.abs(icon.top + icon.height / 2 - (label.top + label.height / 2))).toBeLessThan(1.5)
+    }
+  },
 }
 
 export const Vertical: Story = {

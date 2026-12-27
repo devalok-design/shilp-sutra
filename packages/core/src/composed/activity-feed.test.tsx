@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { afterEach,beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { describeConformance } from '../test-utils/conformance'
@@ -239,5 +240,46 @@ describe('groupItemsByTime', () => {
     const todayItem = makeItem({ id: 'today', timestamp: new Date() })
     const groups = groupItemsByTime([todayItem], { today: 'Hoy' })
     expect(groups[0].label).toBe('Hoy')
+  })
+
+  it('takes the days of the given time zone', () => {
+    vi.useFakeTimers()
+    try {
+      // Monday 06:00 in India, still Sunday evening in New York.
+      vi.setSystemTime(new Date('2026-04-13T00:30:00Z'))
+      const items = [
+        makeItem({ id: 'a', timestamp: '2026-04-12T19:00:00Z' }),
+        makeItem({ id: 'b', timestamp: '2026-04-11T19:00:00Z' }),
+        makeItem({ id: 'c', timestamp: '2026-04-08T12:00:00Z' }),
+        makeItem({ id: 'd', timestamp: 'not a date' }),
+      ]
+      const labels = (timeZone: string) =>
+        groupItemsByTime(items, undefined, { timeZone }).map((g) => [g.label, g.items.map((i) => i.id).join('')])
+      expect(labels('Asia/Kolkata')).toEqual([['Today', 'a'], ['Yesterday', 'b'], ['Older', 'cd']])
+      expect(labels('America/New_York')).toEqual([['Today', 'a'], ['Yesterday', 'b'], ['This Week', 'c'], ['Older', 'd']])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('timeZone', () => {
+  const tz = process.env.TZ
+  afterEach(() => {
+    process.env.TZ = tz
+    if (tz === undefined) delete process.env.TZ
+  })
+
+  it('prints the same on a UTC server and for a reader in India', () => {
+    // 20:00 UTC on 5 March 2024 is already the 6th in India.
+    const items = [makeItem({ timestamp: '2024-03-05T20:00:00Z' })]
+    const html = (deviceZone: string, timeZone?: string) => {
+      process.env.TZ = deviceZone
+      return renderToString(<ActivityFeed items={items} timeZone={timeZone} groupBy="time" />)
+    }
+    expect(html('UTC')).toContain('5 Mar')
+    expect(html('Asia/Kolkata')).toContain('6 Mar')
+    expect(html('UTC', 'Asia/Kolkata')).toContain('6 Mar')
+    expect(html('UTC', 'Asia/Kolkata')).toBe(html('Asia/Kolkata', 'Asia/Kolkata'))
   })
 })

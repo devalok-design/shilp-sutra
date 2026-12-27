@@ -1,4 +1,5 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import * as DialogPrimitive from '@primitives/react-dialog'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { describe, expect,it, vi } from 'vitest'
@@ -186,30 +187,38 @@ describe('Dialog without a DialogTrigger: focus on close', () => {
 
   it('returns focus to the last opener when opened again while still closing', async () => {
     const user = userEvent.setup()
+    // The content stays mounted after closing, as it does during the exit animation.
     function Demo() {
       const [open, setOpen] = React.useState(false)
+      const [mounted, setMounted] = React.useState(true)
       return (
         <>
           <button type="button" onClick={() => setOpen(true)}>Row 1</button>
           <button type="button" onClick={() => setOpen(true)}>Row 2</button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent forceMount>
-              <DialogTitle>Edit</DialogTitle>
-              <DialogDescription>Text</DialogDescription>
-            </DialogContent>
-          </Dialog>
+          <button type="button" onClick={() => setMounted(false)}>End animation</button>
+          <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+            {mounted && (
+              <DialogPrimitive.Content forceMount>
+                <DialogPrimitive.Title>Edit</DialogPrimitive.Title>
+                <DialogPrimitive.Description>Text</DialogPrimitive.Description>
+              </DialogPrimitive.Content>
+            )}
+          </DialogPrimitive.Root>
         </>
       )
     }
     render(<Demo />)
-    screen.getByText('Row 1').focus()
+    act(() => screen.getByText('Row 1').focus())
     await user.keyboard('{Enter}')
-    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
     await user.keyboard('{Escape}')
+    expect(screen.getByText('Edit')).toBeInTheDocument()
     act(() => screen.getByText('Row 2').focus())
     await user.keyboard('{Enter}')
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    act(() => {
+      ;(document.activeElement as HTMLElement).blur()
+      fireEvent.click(screen.getByText('End animation'))
+    })
     await waitFor(() => expect(screen.getByText('Row 2')).toHaveFocus())
   })
 

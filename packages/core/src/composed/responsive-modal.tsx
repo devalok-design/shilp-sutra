@@ -164,7 +164,10 @@ export interface ResponsiveModalContentProps
    * sheet height. Ignored on desktop.
    */
   snapPoints?: number[]
-  /** Mobile-only. Index into `snapPoints` the sheet opens at. @default last (tallest) */
+  /**
+   * Mobile-only. Index into `snapPoints` the sheet opens at. A sheet that cannot be dragged
+   * (`dismissable={false}`, or reduced motion) opens at the tallest. @default last (tallest)
+   */
   defaultSnapPoint?: number
 }
 
@@ -312,9 +315,10 @@ const ResponsiveModalContent = React.forwardRef<
               style={{ y, ...(hasSnaps && { height: `${maxSnap * 100}dvh` }) }}
               initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}
               // Every value in both, so that a phone turned with the modal open leaves none behind.
+              // A sheet that cannot be dragged stands at its tallest stop, or its end would be out of reach.
               animate={
                 isMobile
-                  ? { opacity: 1, scale: 1, x: 0, y: hasSnaps ? restY(activeSnap) : 0 }
+                  ? { opacity: 1, scale: 1, x: 0, y: hasSnaps && canDrag ? restY(activeSnap) : 0 }
                   : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }
               }
               exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}

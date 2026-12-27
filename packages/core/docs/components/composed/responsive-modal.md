@@ -16,7 +16,7 @@ One modal that is a centered dialog on desktop and a bottom sheet you can drag c
 
 ### ResponsiveModalContent
     snapPoints: number[] (mobile only; ascending viewport-height fractions like [0.4, 0.9] the sheet rests at. Omit for a content-height sheet. Ignored on desktop)
-    defaultSnapPoint: number (mobile only; index into snapPoints the sheet opens at. Defaults to the last/tallest)
+    defaultSnapPoint: number (mobile only; index into snapPoints the sheet opens at. Defaults to the last/tallest. A sheet that cannot be dragged, with dismissable={false} or reduced motion, always opens at the tallest)
 
 ## Defaults
     dismissable=true

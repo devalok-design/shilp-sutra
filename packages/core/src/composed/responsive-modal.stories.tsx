@@ -240,3 +240,29 @@ export const SnapPointsOnPhone: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
   },
 }
+
+/** Without a drag the end of the list could not be reached from a low stop. */
+export const SnapPointsWithoutDrag: Story = {
+  name: 'Test: a sheet that cannot be dragged opens at its tallest stop',
+  globals: { viewport: 'phone' },
+  parameters: SnapPointsOnPhone.parameters,
+  render: () => (
+    <ResponsiveModal dismissable={false}>
+      <ResponsiveModalTrigger asChild>
+        <Button>Open picker</Button>
+      </ResponsiveModalTrigger>
+      <ResponsiveModalContent snapPoints={[0.4, 0.9]} defaultSnapPoint={0}>
+        <ResponsiveModalHeader>
+          <ResponsiveModalTitle>Choose a slot</ResponsiveModalTitle>
+        </ResponsiveModalHeader>
+        <ResponsiveModalBody>One slot is left.</ResponsiveModalBody>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Choose a slot' })
+    await wait(1000)
+    await expect((window.innerHeight - sheet.getBoundingClientRect().top) / window.innerHeight).toBeCloseTo(0.9, 2)
+  },
+}

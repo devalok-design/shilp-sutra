@@ -102,7 +102,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
               !start && (compact ? 'h-ds-md w-ds-md' : 'h-ds-lg w-ds-lg'),
             )}
           >
-            <IconProvider size={iconToken}>{resolvedIcon}</IconProvider>
+            <IconProvider size={iconToken} stroke={start ? 'light' : undefined}>{resolvedIcon}</IconProvider>
           </div>
         )}
 

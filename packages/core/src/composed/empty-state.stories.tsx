@@ -226,6 +226,7 @@ export const LargeIcon: Story = {
 
 /** The list did not load. The message stands where the list would be, and does not say "nothing found". */
 export const InPlaceOfAList: Story = {
+  parameters: { layout: 'padded' },
   render: () => (
     <div>
       <h2 className="mb-ds-04 text-heading-sm">Letters</h2>

@@ -59,7 +59,7 @@ A small label for status, category or count. It can also be clicked, selected or
   - `onClick` alone → renders as `<button>` (standard interactive badge)
   - `onDismiss` alone → renders as `<span>` with an inner X button
   - Both → renders as a `<span>` holding two sibling buttons: the label button (gets `onClick`) and the X button (gets `onDismiss`). Two Tab stops, never one button inside another. `ref` points at the outer `<span>`
-- **asChild:** Throws "React.Children.only expected to receive a single React element child" today. For a badge that is a link, put the Badge inside the Link (`<Link href="/tags/react"><Badge>React</Badge></Link>`).
+- **asChild:** Turns the badge into your own element, such as a link: `<Badge asChild><Link href="/tags/react">React</Link></Badge>`. Leave out `onDismiss` there, because it puts a button inside the link.
 - **Custom colors via CSS variables:** Set `color="custom"` + inline style `style={{ '--badge-color': '#...' }}`. For solid variant, also set `--badge-fg-color` for the foreground.
 - **Icon slots auto-size via IconProvider** — same cascade as Button. Don't set explicit size on nested `<Icon>`.
 - **Chip (deprecated)** was merged into Badge — use Badge with `onClick` and `selected` for the old Chip use case.

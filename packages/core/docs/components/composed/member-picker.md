@@ -25,7 +25,7 @@ A searchable popover for picking one or more people from a list, opened from any
 ```
 
 ## Accessibility
-- Opening it moves focus to the search field, which is named "Search". Escape closes it and focus goes back to the trigger. On a phone it is a bottom sheet, and focus is lost when it closes.
+- Opening it moves focus to the search field, which is named "Search". Escape closes it and focus goes back to the trigger. On a phone it is a bottom sheet, and focus goes back the same way.
 - Up and Down arrows move the highlight and wrap around at the ends. Enter picks the highlighted person. Tab also reaches each person, and Space or Enter picks them.
 - The list stays open after each pick, in single mode too.
 - Selected people are marked with `aria-selected` and a check icon, not by color alone.

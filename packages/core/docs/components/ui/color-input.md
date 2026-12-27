@@ -65,7 +65,7 @@ A color field with a picker, a hex value and labeled preset swatches.
 ```
 
 ## Accessibility
-- Tab moves through the colour area, the hue bar, the format buttons, the text field and the presets. Arrow keys change the colour in the first two. Escape closes the panel and returns focus to the button. On a phone it is a bottom sheet, and focus is lost when it closes.
+- Tab moves through the colour area, the hue bar, the format buttons, the text field and the presets. Arrow keys change the colour in the first two. Escape closes the panel and returns focus to the button. On a phone it is a bottom sheet, and focus goes back the same way.
 - On its own, the button is announced with the current colour: "Color picker: #C53637".
 - Inside FormField, the `<Label>` names the button in place of the colour, so the current value is not announced. Show it as text nearby if it matters.
 - Presets are announced by name and value. Pass `{ hex, label }`, because a bare hex code means little when heard.

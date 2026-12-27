@@ -36,7 +36,7 @@ A desktop-style row of menus, like File, Edit and View. For a single menu, use D
 - Uses the `menubar`, `menu` and `menuitem` roles.
 - Tab moves to the bar, and Tab again leaves it. Left and Right arrows move between the menu names, and Home and End go to the first and last.
 - Enter, Space or Down arrow opens a menu and moves to its first item. Up and Down arrows move through the items. Escape closes the menu and returns focus to its name.
-- With a menu open, Left and Right arrows close it and move to the next name. Press Down arrow to open that one.
+- With a menu open, Left and Right arrows open the menu before or after it, and wrap at the ends. Press Down arrow to reach its first item.
 - `MenubarShortcut` only shows the keys. Your app has to listen for them.
 
 ## Do and don't

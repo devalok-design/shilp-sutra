@@ -40,7 +40,7 @@ A circular progress indicator with an optional value label, or several rings in 
 ## Accessibility
 - ProgressRing has the `progressbar` role with its current, lowest and highest values.
 - Pass `label` to say what is measured, such as "Storage used". Without it the name is only the percentage.
-- MultiProgressRing is announced as "Progress rings" with no values. Show each value as text next to it.
+- In MultiProgressRing, each ring is a progress bar named by its `label`. Without one, its name is only the percentage, so give every ring a label.
 - The ring fills without animation when someone has asked for reduced motion.
 
 ## Do and don't

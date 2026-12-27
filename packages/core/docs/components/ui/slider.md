@@ -8,6 +8,7 @@ Picks a number, or a range with two thumbs, by dragging along a track. Supports 
 
 ## Props
     size: "sm" | "md" | "lg" (track height and thumb dimensions)
+    thumbLabels: string[] (one name per thumb, read by screen readers. Default for two thumbs: "Minimum", "Maximum")
     color: "accent" | "success" | "warning" | "error" (thumb border + focus ring color)
     (plus standard Radix Slider props: value, onValueChange, defaultValue, min, max, step, aria-label)
 
@@ -23,7 +24,7 @@ Picks a number, or a range with two thumbs, by dragging along a track. Supports 
 ## Accessibility
 - The thumb has the `slider` role. Arrow keys move it one `step`, Page Up and Page Down move it ten, and Home and End go to the ends.
 - Inside FormField, one thumb is named by the `<Label>`. Elsewhere, pass `aria-label`.
-- With two thumbs, neither thumb has a name yet, so a screen reader reads only the values. Offer two NumberInput fields as well when the range matters.
+- With two thumbs, they are named "Minimum" and "Maximum". Inside FormField the label comes first, as in "Price Minimum". Pass `thumbLabels` to use your own names.
 - The thumb has a 44px touch area.
 
 ## Do and don't

@@ -42,7 +42,7 @@ A panel that slides in from an edge of the screen for a side task. On mobile it 
 - Opening it moves focus to the first control inside. Tab stays within the sheet.
 - Escape closes it, and focus goes back to the trigger.
 - The close button in the corner is announced as "Close".
-- The slide follows the reduced motion setting only when the app is wrapped in `MotionProvider`.
+- When someone has asked for reduced motion, the sheet appears in place without sliding.
 
 ## Do and don't
 - **Do** use it for details or settings that people check against the page behind it.

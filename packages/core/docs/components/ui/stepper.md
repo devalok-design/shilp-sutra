@@ -42,7 +42,7 @@ Shows progress through a sequence of steps, marking each as completed, active or
 ## Accessibility
 - The steps are a list. Each is announced with its number, label and state, such as "Step 2: Profile, current". The current one has `aria-current="step"`.
 - With `onStepClick`, completed steps become buttons announced as "Go to step 1: Account".
-- Choosing a completed step removes its button, so keyboard focus is lost. Move focus to the heading of the step you show.
+- Choosing a completed step keeps focus on that step. If you show new content below, move focus to its heading.
 - The list has no name. Pass `aria-label`, such as "Checkout steps".
 
 ## Do and don't

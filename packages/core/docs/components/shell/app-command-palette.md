@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+The command palette wired for a whole app, with registered pages, admin-only commands and live search results.
+
 ## Props
     user?: AppCommandPaletteUser | null — { name, role? } (optional)
     isAdmin?: boolean (shows admin command groups regardless of user.role; takes precedence over role-based detection)

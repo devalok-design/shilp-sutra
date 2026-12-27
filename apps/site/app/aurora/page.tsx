@@ -4,13 +4,14 @@ import { AuroraPlayground } from '@/components/aurora-playground'
 import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/aurora' },
+export const metadata: Metadata = pageMetadata({
+  path: '/aurora',
   title: 'Aurora',
   description:
     'Interactive playground for AuroraBloom, the theme-reactive WebGL aurora curtain from @devalok/shilp-sutra-brand/aurora.',
-}
+})
 
 export default function AuroraPage() {
   return (

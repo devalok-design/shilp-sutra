@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A nested list for files, folders or other hierarchies, with expanding branches, selection and checkboxes.
+
 ## Props
 ### TreeView
     items: TreeNode[] (data-driven mode) — { id, label, icon?, disabled?, children? }

@@ -336,3 +336,32 @@ export const AllVariants: Story = {
     </div>
   ),
 }
+
+/** Wider than its parent, as on a small phone: segments wrap and stay visible. */
+export const NarrowContainer: Story = {
+  name: 'Test: wraps inside a narrow container',
+  render: () => (
+    <div data-testid="narrow" style={{ width: 296 }}>
+      <ControlledDemo
+        size="md"
+        options={[
+          { id: 'passport', text: 'Passport' },
+          { id: 'aadhaar', text: 'Aadhaar' },
+          { id: '2x2', text: '2×2 in' },
+          { id: 'custom', text: 'Custom' },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const edge = canvas.getByTestId('narrow').getBoundingClientRect().right
+    await expect(canvas.getByRole('radiogroup').getBoundingClientRect().right).toBeLessThanOrEqual(edge)
+    for (const segment of canvas.getAllByRole('radio')) {
+      await expect(segment.getBoundingClientRect().right).toBeLessThanOrEqual(edge)
+    }
+    const last = canvas.getByRole('radio', { name: 'Custom' })
+    await userEvent.click(last)
+    await expect(last).toHaveAttribute('aria-checked', 'true')
+  },
+}

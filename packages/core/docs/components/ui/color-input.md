@@ -3,6 +3,9 @@
 - Import: @devalok/shilp-sutra/ui/color-input
 - Server-safe: No
 - Category: ui
+
+A color field with a picker, a hex value and labeled preset swatches.
+
 - Dependency: react-colorful (bundled, 2.8KB gzipped)
 
 ## Props

@@ -3,6 +3,8 @@ import { IconBold, IconItalic, IconUnderline, IconAlignLeft, IconAlignCenter, Ic
 import { Button } from './button'
 import { Icon } from './icon'
 import { ButtonGroup } from './button-group'
+import { expect, within } from 'storybook/test'
+import { focusWithRing, ringEdgeContrast, ringTestStory } from '#.storybook/focus-ring'
 
 const meta: Meta<typeof ButtonGroup> = {
   title: 'Components/Buttons/ButtonGroup',
@@ -165,4 +167,22 @@ export const FullWidth: Story = {
       </ButtonGroup>
     </div>
   ),
+}
+
+/**
+ * In an attached solid group the ring lands on the next button's fill. The
+ * ring must contrast (3:1) with what lies just outside it there, or it melts
+ * into that button.
+ */
+export const TestFocusRingOnNeighbour: Story = {
+  ...ringTestStory,
+  name: 'Test: focus ring against the next button',
+  render: SharedVariant.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const save = canvas.getByRole('button', { name: 'Save' })
+    const next = canvas.getByRole('button', { name: 'Update' })
+    await focusWithRing(save)
+    await expect(ringEdgeContrast(save, getComputedStyle(next).backgroundColor)).toBeGreaterThanOrEqual(3)
+  },
 }

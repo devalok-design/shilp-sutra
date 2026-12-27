@@ -190,9 +190,12 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
                 aria-label={user.name}
                 animate={{ x: xFor(index) }}
                 transition={spreadTransition}
-                style={{ zIndex: displayed.length - index }}
+                // Stack order goes through a variable, not an inline z-index: an
+                // inline z-index beat the `focus-visible:z-30` lift in `spotlight`,
+                // so the next avatar painted over the focused avatar's ring.
+                style={{ '--ag-z': displayed.length - index } as React.CSSProperties}
                 className={cn(
-                  'relative shrink-0 rounded-pill focus-ring',
+                  'relative z-(--ag-z) shrink-0 rounded-pill focus-ring',
                   index > 0 && overlapClass,
                   spotlight,
                   extraRing,
@@ -223,9 +226,9 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
                   aria-label={`${overflow} more ${overflow === 1 ? 'member' : 'members'}`}
                   animate={{ x: xFor(displayed.length) }}
                   transition={spreadTransition}
-                  style={{ zIndex: 0 }}
+                  style={{ '--ag-z': 0 } as React.CSSProperties}
                   className={cn(
-                    'relative shrink-0 rounded-pill focus-ring',
+                    'relative z-(--ag-z) shrink-0 rounded-pill focus-ring',
                     overlapClass,
                     spotlight,
                     !onOverflowClick && 'cursor-default',

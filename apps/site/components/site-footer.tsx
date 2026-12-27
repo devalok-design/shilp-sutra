@@ -28,6 +28,7 @@ const linkGroups = [
   {
     heading: 'For AI',
     links: [
+      { label: 'Figma Make kit', href: '/figma-make' },
       {
         label: 'AGENTS.md',
         href: 'https://github.com/devalok-design/shilp-sutra/blob/main/AGENTS.md',

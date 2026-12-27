@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+import { expect } from 'storybook/test'
+
 import {
-  PaginationRoot,
   PaginationContent,
   PaginationEllipsis,
   PaginationItem,
   PaginationLink,
+  PaginationNav,
   PaginationNext,
   PaginationPrevious,
+  PaginationRoot,
 } from './pagination'
 
 const meta: Meta<typeof PaginationRoot> = {
@@ -69,4 +73,27 @@ export const WithActive: Story = {
       </PaginationContent>
     </PaginationRoot>
   ),
+}
+
+/**
+ * `PaginationNav` with two siblings on a 390 px phone. The row wraps onto a
+ * second line instead of pushing the page sideways.
+ */
+export const NavOnPhone: Story = {
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '844px' } } },
+    },
+  },
+  render: function Render() {
+    const [page, setPage] = useState(10)
+    return (
+      <PaginationNav totalPages={20} currentPage={page} onPageChange={setPage} siblingCount={2} />
+    )
+  },
+  play: async () => {
+    const root = document.documentElement
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+  },
 }

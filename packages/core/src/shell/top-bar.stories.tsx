@@ -1,21 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
-import { TopBar } from './top-bar'
-import type { TopBarUser } from './top-bar'
-import { SidebarProvider, SidebarTrigger } from '../ui/sidebar'
-import { NotificationCenter } from './notification-center'
 import {
-  IconSearch,
   IconBell,
-  IconSparkles,
-  IconNews,
+  IconDownload,
+  IconFilter,
   IconKeyboard,
   IconLanguage,
+  IconNews,
+  IconSearch,
   IconSettings,
-  IconFilter,
-  IconDownload,
   IconShare,
+  IconSparkles,
 } from '@tabler/icons-react'
+import { expect, fn, userEvent, within } from 'storybook/test'
+
+import { SidebarProvider, SidebarTrigger } from '../ui/sidebar'
+import { NotificationCenter } from './notification-center'
+import type { TopBarUser } from './top-bar'
+import { TopBar } from './top-bar'
 
 // ── Mock Data ────────────────────────────────────────────────
 
@@ -173,7 +174,7 @@ export const WithCenterZone: Story = {
           className="flex h-ds-sm w-[320px] items-center gap-ds-03 rounded-surface border border-surface-border bg-surface-panel-hover px-ds-04 text-ds-md text-surface-fg-subtle transition-colors hover:bg-surface-panel-active"
           onClick={fn()}
         >
-          <IconSearch className="h-ico-sm w-ico-sm" />
+          <IconSearch className="h-ico-sm w-ico-sm shrink-0" />
           <span>Search...</span>
           <kbd className="ml-auto text-ds-sm text-surface-fg-subtle">Ctrl+K</kbd>
         </button>
@@ -187,6 +188,35 @@ export const WithCenterZone: Story = {
       </TopBar.Right>
     </TopBar>
   ),
+}
+
+/**
+ * The three-zone bar on a 390 px phone. The bar stays inside the screen, and
+ * the avatar's focus ring is round and fully on screen.
+ */
+export const WithCenterZoneOnPhone: Story = {
+  ...WithCenterZone,
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '844px' } } },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const root = document.documentElement
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+    const avatar = within(canvasElement).getAllByRole('button').at(-1) as HTMLElement
+    // Reach the avatar by keyboard so the focus-visible ring paints.
+    avatar.focus()
+    await userEvent.tab({ shift: true })
+    await userEvent.tab()
+    await expect(avatar).toHaveFocus()
+    const rect = avatar.getBoundingClientRect()
+    const ring = 4 // ring-2 + ring-offset-2
+    await expect(rect.left - ring).toBeGreaterThanOrEqual(0)
+    await expect(rect.right + ring).toBeLessThanOrEqual(root.clientWidth)
+    await expect(parseFloat(getComputedStyle(avatar).borderTopLeftRadius)).toBeGreaterThanOrEqual(rect.height / 2)
+  },
 }
 
 /** No user — logged out state. */

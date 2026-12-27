@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: composed
 
+The top of a page: title, subtitle, breadcrumbs and actions. It works in React Server Components.
+
 ## Props
     title: string (falls back to last breadcrumb label if omitted)
     subtitle: string

@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
-import { FilterBar } from './filter-bar'
+import { FilterBar, FilterSelect } from './filter-bar'
 
 describeConformance('FilterBar', (props) => <FilterBar {...props} />)
 
@@ -65,5 +66,26 @@ describe('FilterBar', () => {
   it('merges custom className', () => {
     render(<FilterBar className="extra-class" />)
     expect(screen.getByRole('toolbar')).toHaveClass('extra-class')
+  })
+})
+
+describe('FilterSelect', () => {
+  const options = [
+    { value: 'active', label: 'Active' },
+    { value: 'paused', label: 'Paused' },
+  ]
+
+  it('names its trigger with the filter label, whatever value is shown', async () => {
+    const { container } = render(
+      <FilterBar>
+        <FilterSelect label="Status" value="all" onValueChange={vi.fn()} options={options} />
+        <FilterSelect label="Priority" value="active" onValueChange={vi.fn()} options={options} />
+      </FilterBar>,
+    )
+    // role="combobox" takes no name from its text ("All" / "Active"), so
+    // without a label a screen reader hears only "combobox, All".
+    expect(screen.getByRole('combobox', { name: 'Status' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Priority' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

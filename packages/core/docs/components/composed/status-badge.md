@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A badge that shows a status, such as active, pending or rejected, with a matching color.
+
 Note: StatusBadge was server-safe prior to v0.18.0 but is NO LONGER server-safe due to Framer Motion dependency.
 
 ## Props

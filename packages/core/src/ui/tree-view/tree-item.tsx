@@ -137,7 +137,9 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
             // pointing at a selected row visibly deselected it. Table solves the
             // same problem with `data-[state=selected]:hover:…`.
             !isSelected && 'hover:bg-surface-panel-hover',
-            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9',
+            // Inset: nested rows live inside the collapse wrapper's `overflow-hidden`,
+            // which cut an outside ring on three sides.
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-9',
             isSelected &&
               'bg-accent-4 text-accent-11 hover:bg-accent-5',
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',

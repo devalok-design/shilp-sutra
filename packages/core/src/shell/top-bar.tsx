@@ -82,7 +82,7 @@ const TopBarRoot = React.forwardRef<HTMLElement, TopBarRootProps>(
         className={cn(
           'z-sticky w-full border-b border-surface-border-strong bg-surface-base px-ds-05 py-ds-04 md:px-ds-06',
           hasCenter
-            ? 'grid grid-cols-[1fr_auto_1fr] items-center'
+            ? 'grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center'
             : 'flex items-center',
           className,
         )}
@@ -127,7 +127,7 @@ const TopBarCenter = React.forwardRef<HTMLDivElement, TopBarCenterProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex items-center justify-center px-ds-04', className)}
+      className={cn('flex min-w-0 items-center justify-center px-ds-04 [&>*]:max-w-full', className)}
       {...props}
     >
       {children}
@@ -271,7 +271,7 @@ const TopBarUserMenu = React.forwardRef<HTMLButtonElement, TopBarUserMenuProps>(
               <button
                 ref={ref}
                 type="button"
-                className={cn('flex items-center gap-ds-03 outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2', className)}
+                className={cn('flex items-center gap-ds-03 rounded-pill outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2', className)}
               >
                 <Avatar className="h-ds-sm-plus w-ds-sm-plus cursor-pointer">
                   {user.image ? (

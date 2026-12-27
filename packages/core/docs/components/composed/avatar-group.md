@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A row of overlapping avatars that collapses anyone past the limit into a "+N" badge, with a name tooltip on each face.
+
 ## Props
     users: AvatarUser[] (REQUIRED) — { name: string, image?: string | null, ring?: AvatarRing }
     max: number (default: 4, overflow shows "+N" badge)

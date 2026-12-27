@@ -1,5 +1,6 @@
 import { fireEvent,render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import {
   Sidebar,
@@ -261,5 +262,71 @@ describe('mobile Sheet variant', () => {
       </SidebarProvider>,
     )
     expect(document.querySelector('[data-mobile="true"]')).not.toBeInTheDocument()
+  })
+})
+
+describe('SidebarTrigger state for assistive technology', () => {
+  it('reflects the desktop sidebar in aria-expanded and points aria-controls at it', () => {
+    mockUseIsMobile.mockReturnValue(false)
+    render(
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar collapsible="icon">
+          <div>Nav</div>
+        </Sidebar>
+        <SidebarTrigger />
+      </SidebarProvider>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Toggle Sidebar' })
+    const panel = screen.getByRole('complementary', { name: 'Sidebar' })
+    expect(panel.id).not.toBe('')
+    expect(trigger).toHaveAttribute('aria-controls', panel.id)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Control+B Meta+B')
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('reflects the mobile sheet in aria-expanded', () => {
+    mockUseIsMobile.mockReturnValue(true)
+    render(
+      <SidebarProvider defaultOpen={true}>
+        <SidebarTrigger />
+        <Sidebar collapsible="offcanvas">
+          <div>Mobile nav</div>
+        </Sidebar>
+      </SidebarProvider>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Toggle Sidebar' })
+    // The provider is open (desktop state) but the mobile sheet starts closed.
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByText('Mobile nav').closest('aside')!
+    expect(trigger).toHaveAttribute('aria-controls', panel.id)
+    mockUseIsMobile.mockReturnValue(false)
+  })
+
+  it('lets the consumer set the label and the shortcut hint', () => {
+    render(
+      <SidebarProvider>
+        <SidebarTrigger aria-label="Menü umschalten" aria-keyshortcuts="Meta+Backslash" />
+      </SidebarProvider>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Menü umschalten' })
+    expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Meta+Backslash')
+  })
+
+  it('has no axe violations with the sidebar expanded and collapsed', async () => {
+    const { container } = render(
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar collapsible="icon">
+          <div>Nav</div>
+        </Sidebar>
+        <SidebarTrigger />
+      </SidebarProvider>,
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

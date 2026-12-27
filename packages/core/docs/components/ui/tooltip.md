@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A short hint that appears when a control is hovered or focused.
+
 ## Compound Components
     TooltipProvider (REQUIRED at layout root or wrapping tooltip usage, controls delay)
       Tooltip (root)
@@ -19,6 +21,18 @@
   </Tooltip>
 </TooltipProvider>
 ```
+
+## Accessibility
+- Opens on hover and on keyboard focus. Escape closes it.
+- The text is connected with `aria-describedby`, so it is read after the trigger's name. It does not name the trigger, so an icon-only button still needs an `aria-label`.
+- The trigger must be able to take focus, or keyboard users never see the tooltip.
+- Touch screens have no hover, so many people will not see it.
+
+## Do and don't
+- **Do** keep it to a few words that add to the visible label.
+- **Do** use it to show a keyboard shortcut or the full text of something cut short.
+- **Don't** put anything people need to finish the task in a tooltip. Show it on the page.
+- **Don't** put links or buttons inside. Use Popover.
 
 ## Composability
 - Built on Radix Tooltip — accepts `delayDuration`, `skipDelayDuration` (on TooltipProvider), and `open`/`onOpenChange`/`defaultOpen` (on Tooltip root).

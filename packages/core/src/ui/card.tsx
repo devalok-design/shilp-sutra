@@ -90,8 +90,8 @@ const cardVariants = cva(
  * and `CardBleed` all read the same pair. Retune a card with a single override:
  * `className="[--card-spacing:var(--spacing-ds-07)]"`.
  *
- * **Interactive:** Pass `interactive` to enable hover shadow lift and pointer cursor —
- * useful for clickable cards in grids.
+ * **Interactive:** Pass `interactive` for a tonal hover, press feedback and pointer cursor —
+ * useful for clickable cards in grids. The card does not move on hover.
  *
  * @example
  * // Standard content card with header and body:
@@ -158,7 +158,6 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         <MotionPreference>
           <motion.div
             ref={ref}
-            whileHover={{ y: -3 }}
             whileTap={{ scale: 0.98 }}
             transition={springs.snappy}
             data-palette={color ?? undefined}

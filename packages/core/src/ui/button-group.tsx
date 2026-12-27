@@ -150,6 +150,12 @@ const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(
             !attached && 'gap-ds-02',
             // Focus isolation — lift focused/hovered button above siblings
             '[&>*:focus-within]:z-10 [&>*:hover]:z-10',
+            // Attached buttons touch, so the focus ring lands on the next
+            // button's fill; on a solid group that is the same accent as the
+            // ring and the ring vanished on that side. A halo in the ring-offset
+            // colour, painted under the ring, keeps the ring readable there.
+            // Button renders inside a wrapper span, hence the second selector.
+            attached && '[&>*:focus-visible]:shadow-[0_0_0_6px_var(--tw-ring-offset-color)] [&>*>:focus-visible]:shadow-[0_0_0_6px_var(--tw-ring-offset-color)]',
             className,
           )}
           {...props}

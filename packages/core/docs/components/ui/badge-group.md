@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Lays out a row of badges and folds the ones past the limit into a "+N" badge.
+
 ## Props
     max: number — Show at most N badges, rest collapsed into "+N" overflow
     gap: "tight" | "default" | "loose" (default: "default")

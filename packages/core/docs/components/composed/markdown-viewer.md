@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Renders Markdown with the design system's typography, including tables, task lists and syntax-highlighted code blocks.
+
 ## Props
     content: string (markdown source)
     compact: boolean (tighter spacing for inline use)

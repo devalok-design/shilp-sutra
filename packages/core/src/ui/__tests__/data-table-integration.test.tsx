@@ -561,6 +561,46 @@ describe('DataTable — server-side pagination', () => {
 })
 
 // ============================================================
+// Built-in toggle columns keep their DOM node across re-renders
+// ============================================================
+
+describe('DataTable — expand/select toggles keep focus', () => {
+  // The _expand / _select cell renderers used to be recreated on every render.
+  // flexRender mounts a function cell as a component, so a new function = a new
+  // component type = React unmounts the old <button>/<Checkbox> and mounts a new
+  // one. Keyboard focus fell to <body> after every toggle.
+  it('the expand button keeps focus after Enter toggles it', async () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        expandable
+        renderExpanded={(row) => <div>{row.email}</div>}
+      />,
+    )
+    const user = userEvent.setup()
+    const button = screen.getAllByLabelText('Expand row')[0]
+    button.focus()
+    await user.keyboard('{Enter}')
+
+    expect(button).toBeInTheDocument()
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(button).toHaveFocus()
+  })
+
+  it('the row checkbox keeps focus after Space toggles it', async () => {
+    render(<DataTable columns={columns} data={data} selectable />)
+    const user = userEvent.setup()
+    const checkbox = screen.getAllByLabelText('Select row')[0]
+    checkbox.focus()
+    await user.keyboard(' ')
+
+    expect(checkbox).toBeInTheDocument()
+    expect(checkbox).toHaveFocus()
+  })
+})
+
+// ============================================================
 // Feature 6: Single-expand mode
 // ============================================================
 
@@ -646,14 +686,36 @@ describe('DataTable — singleExpand', () => {
 // ============================================================
 
 describe('DataTable — stickyHeader', () => {
-  it('adds sticky classes to TableHeader when stickyHeader is true', () => {
-    render(<DataTable columns={columns} data={data} stickyHeader />)
-    const thead = document.querySelector('thead')
-    expect(thead).toHaveClass('sticky')
-    expect(thead).toHaveClass('top-0')
-    expect(thead).toHaveClass('z-10')
+  // Real sticking needs layout, so the StickyHeader / StickyHeaderVirtualized
+  // stories scroll in Chromium and measure the header. Here: the structure that
+  // makes it possible. A sticky header sticks to its NEAREST scroll container,
+  // which is Table's own `overflow-auto` wrapper, so that wrapper must be the
+  // element with the height cap (an outer box never sees the header).
+  it('caps Table\'s own scroll wrapper, the header\'s nearest scrollport, when maxHeight is given', () => {
+    render(<DataTable columns={columns} data={data} stickyHeader maxHeight={300} />)
+    const thead = document.querySelector('thead')!
+    expect(thead).toHaveClass('sticky', 'top-0', 'z-10')
     // raised, not base — the sticky bar must match the card surface the table lives on
     expect(thead).toHaveClass('bg-surface-panel')
+    const wrapper = thead.closest('table')!.parentElement!
+    expect(wrapper).toHaveClass('overflow-auto')
+    expect(wrapper.style.maxHeight).toBe('300px')
+    // nothing above it carries a second height cap
+    expect(wrapper.parentElement!.style.maxHeight).toBe('')
+  })
+
+  it('leaves the table uncapped when stickyHeader is set without maxHeight', () => {
+    render(<DataTable columns={columns} data={data} stickyHeader />)
+    const wrapper = document.querySelector('table')!.parentElement!
+    expect(wrapper.style.maxHeight).toBe('')
+  })
+
+  it('keeps the 600px default scroll box for virtualRows, on the same wrapper', () => {
+    render(<DataTable columns={columns} data={data} virtualRows stickyHeader />)
+    const wrapper = document.querySelector('table')!.parentElement!
+    expect(wrapper).toHaveClass('overflow-auto')
+    expect(wrapper.style.maxHeight).toBe('600px')
+    expect(wrapper.parentElement!.style.maxHeight).toBe('')
   })
 
   it('does not add sticky classes when stickyHeader is false', () => {
@@ -677,6 +739,71 @@ describe('DataTable — onRowClick', () => {
     // rows[0] = header, rows[1] = Alice
     await user.click(within(rows[1]).getByText('Alice Smith'))
     expect(onRowClick).toHaveBeenCalledWith(data[0])
+  })
+
+  describe('keyboard', () => {
+    it('makes clickable rows Tab-reachable, and leaves plain rows out of the tab order', async () => {
+      const { unmount } = render(<DataTable columns={columns} data={data} />)
+      expect(screen.getAllByRole('row')[1]).not.toHaveAttribute('tabindex')
+      unmount()
+      render(<DataTable columns={columns} data={data} onRowClick={() => {}} />)
+      const user = userEvent.setup()
+      // Tab past the sortable header buttons until a row takes focus.
+      for (let i = 0; i < 10 && document.activeElement?.tagName !== 'TR'; i++) {
+        await user.tab()
+      }
+      expect(document.activeElement).toBe(screen.getAllByRole('row')[1])
+    })
+
+    it('calls onRowClick once on Enter', async () => {
+      const onRowClick = vi.fn()
+      render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+      const user = userEvent.setup()
+      screen.getAllByRole('row')[2].focus()
+      await user.keyboard('{Enter}')
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+      expect(onRowClick).toHaveBeenCalledWith(data[1])
+    })
+
+    it('calls onRowClick once on Space', async () => {
+      const onRowClick = vi.fn()
+      render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+      const user = userEvent.setup()
+      screen.getAllByRole('row')[1].focus()
+      await user.keyboard(' ')
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+      expect(onRowClick).toHaveBeenCalledWith(data[0])
+    })
+
+    it('ignores held-key repeats', async () => {
+      const onRowClick = vi.fn()
+      render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+      const user = userEvent.setup()
+      screen.getAllByRole('row')[1].focus()
+      await user.keyboard('{Enter>3/}')
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not fire onRowClick for Enter or Space pressed in the row checkbox', async () => {
+      const onRowClick = vi.fn()
+      render(
+        <DataTable columns={columns} data={data} selectable onRowClick={onRowClick} />,
+      )
+      const user = userEvent.setup()
+      screen.getAllByLabelText('Select row')[0].focus()
+      await user.keyboard('{Enter}')
+      await user.keyboard(' ')
+      expect(onRowClick).not.toHaveBeenCalled()
+    })
+
+    it('has no a11y violations with clickable, selectable rows', async () => {
+      const { container } = render(
+        <DataTable columns={columns} data={data} selectable onRowClick={() => {}} />,
+      )
+      screen.getAllByRole('row')[1].focus()
+      const results = await axe(container)
+      expect(results).toHaveNoViolations()
+    })
   })
 
   it('adds cursor-pointer class when onRowClick is provided', () => {
@@ -1260,7 +1387,9 @@ function mockVirtualLayout({ viewport = 500, rowGroup = 48 } = {}) {
       configurable: true,
       get(this: HTMLElement) {
         if (this.tagName === 'TBODY') return rowGroup
-        if (this.style?.overflowY === 'auto') return viewport
+        // The scroll viewport is Table's own wrapper, the one element given an
+        // inline max-height (its overflow comes from the `overflow-auto` class).
+        if (this.style?.maxHeight) return viewport
         return 0
       },
     })

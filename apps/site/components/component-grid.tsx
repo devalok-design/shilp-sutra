@@ -12,6 +12,7 @@ const LAYER_LABELS: Record<Layer, string> = {
   ui: 'Building blocks',
   composed: 'Patterns',
   shell: 'App layout',
+  ai: 'AI',
 }
 
 
@@ -32,7 +33,8 @@ export function ComponentGrid({
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.slug.includes(q) ||
-        item.importPath.toLowerCase().includes(q),
+        item.importPath.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q),
     )
   }, [items, query])
 
@@ -88,12 +90,13 @@ export function ComponentGrid({
                   <li key={`${item.layer}/${item.slug}`}>
                     <Link href={`/components/${item.slug}`} className={CARD_INTERACTIVE + ' flex flex-col gap-ds-03 h-full'}>
                       <div className="flex items-start justify-between gap-ds-03">
-                        <h3 className={CARD_TITLE}>{item.name}</h3>
+                        <h4 className={CARD_TITLE}>{item.name}</h4>
                         <IconArrowUpRight
                           size={16}
                           className="text-surface-fg-subtle group-hover:text-surface-fg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-fast-02 ease-productive-standard shrink-0 mt-1"
                         />
                       </div>
+                      <p className="text-ds-sm text-surface-fg-muted line-clamp-2">{item.summary}</p>
                       <code className="text-ds-xs font-mono text-surface-fg-subtle truncate">{item.importPath}</code>
                       <div className="flex flex-wrap items-center gap-ds-02 mt-auto pt-ds-02">
                         <span className="inline-flex items-center px-ds-02 py-[1px] rounded-control-inner bg-surface-overlay text-ds-xs text-surface-fg-subtle font-mono">

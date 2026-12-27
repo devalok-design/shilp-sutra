@@ -150,7 +150,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
               // The checkbox is the tick already.
               ctx.checkboxes && '[--selected-end:var(--selected-end-boxed,none)]',
               // These push themselves to the end; the mark then follows them.
-              (secondaryLabel || actions) && 'after:ms-0',
+              (secondaryLabel || actions) && '[--selected-end-gap:4px]',
             ],
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',
             className,
@@ -204,11 +204,11 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
           )}
 
           {/* Label */}
-          <span id={labelId} className={cn('min-w-0 truncate text-body-sm', isSelected && 'font-semibold')}>{label}</span>
+          <span id={labelId} className={'min-w-0 truncate text-body-sm'}>{label}</span>
 
           {/* Secondary label */}
           {secondaryLabel && (
-            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted">
+            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted [-webkit-text-stroke-width:0]">
               {secondaryLabel}
             </span>
           )}

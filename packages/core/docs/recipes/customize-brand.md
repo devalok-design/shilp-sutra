@@ -243,7 +243,7 @@ Available shadows: `--shadow-raised`, `--shadow-overlay`, `--shadow-floating`, `
 
 ## Choose how the current item is marked
 
-Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier. One setting adds more:
+Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier, and they take no more room than before, so nothing moves. One setting adds more:
 
 | Value | What people see | Use it when | Weak side |
 |---|---|---|---|
@@ -265,8 +265,10 @@ Or for one part of a page, on any element. The nearest one counts. `Sidebar`, `M
 ```
 
 - Filled icons are yours to pass. TreeView has `selectedIcon` and BottomNavbar has `activeIcon`. In a `SidebarMenuButton`, choose the icon yourself: `<Icon icon={isActive ? IconHomeFilled : IconHome} />`.
-- A row with a ticked checkbox gets no second tick.
-- A sidebar collapsed to icons shows the grey block for `icon` too, because there are no words to make heavier.
+- With `icon`, the open row in a `MasterDetail` list also ends in a small arrow. The other marks replace it.
+- A table row that starts with a checkbox gets no second tick.
+- In a table, the mark is on the name: the first column of your data. Don't hide that column on small screens.
+- A sidebar collapsed to icons shows the grey block for `icon` and `tick` too, because there are no words to make heavier and no room for a tick.
 - With Windows high contrast on, every mark also has an outline.
 - The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
 

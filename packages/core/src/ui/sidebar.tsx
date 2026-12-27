@@ -610,7 +610,7 @@ const SidebarMenuItem = forwardRef<HTMLLIElement, ComponentProps<'li'>>(
 SidebarMenuItem.displayName = 'SidebarMenuItem'
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button relative in-data-[sidebar=group]:text-surface-fg-muted hover:bg-surface-panel-hover active:bg-surface-panel-active data-[active=true]:selected-mark data-[state=open]:hover:bg-surface-panel-hover flex w-full items-center gap-ds-03 overflow-hidden rounded-control px-ds-04 py-ds-03 text-left focus-visible:outline-hidden ring-accent-9 transition-[width,height,padding] hover:text-surface-fg focus-visible:ring-2 active:text-surface-fg disabled:pointer-events-none disabled:opacity-action-disabled group-has-[[data-sidebar=menu-action]]/menu-item:pr-ds-07 group-has-[[data-sidebar=menu-badge]]/menu-item:pr-ds-07 aria-disabled:pointer-events-none aria-disabled:opacity-action-disabled data-[state=open]:hover:text-surface-fg group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-ds-03! [&>span:last-child]:truncate [&>svg]:h-ico-sm [&>svg]:w-ico-sm [&>svg]:shrink-0',
+  'peer/menu-button relative in-data-[sidebar=group]:[--sidebar-item-color:var(--color-surface-fg-muted)] text-[color:var(--sidebar-item-color,inherit)] hover:bg-surface-panel-hover active:bg-surface-panel-active data-[active=true]:selected-mark data-[state=open]:hover:bg-surface-panel-hover flex w-full items-center gap-ds-03 overflow-hidden rounded-control px-ds-04 py-ds-03 text-left focus-visible:outline-hidden ring-accent-9 transition-[width,height,padding] hover:text-surface-fg focus-visible:ring-2 active:text-surface-fg disabled:pointer-events-none disabled:opacity-action-disabled group-has-[[data-sidebar=menu-action]]/menu-item:pr-ds-07 group-has-[[data-sidebar=menu-badge]]/menu-item:pr-ds-07 aria-disabled:pointer-events-none aria-disabled:opacity-action-disabled data-[state=open]:hover:text-surface-fg group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-ds-03! [&>span:last-child]:truncate [&>svg]:h-ico-sm [&>svg]:w-ico-sm [&>svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -633,10 +633,10 @@ const sidebarMenuButtonVariants = cva(
 )
 
 // Collapsed to icons there are no words to make heavier. So the item gets a grey
-// block unless the app asked for another mark, and a dot or tick goes in the corner.
+// block unless the app asked for a dot, which goes in the corner.
 const collapsedMark = [
   'group-data-[collapsible=icon]:[--selected-fill-default:color-mix(in_oklab,var(--color-surface-fg)_9%,transparent)]',
-  'group-data-[collapsible=icon]:after:absolute group-data-[collapsible=icon]:after:end-0 group-data-[collapsible=icon]:after:top-0.5',
+  'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-top:2px]',
 ]
 
 const SidebarMenuButton = forwardRef<

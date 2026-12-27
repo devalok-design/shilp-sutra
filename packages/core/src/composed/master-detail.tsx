@@ -72,6 +72,7 @@ interface MasterDetailContextValue {
   selected: string | null
   onSelect?: (value: string) => void
   label: string
+  selectedMark?: SelectedMark
   isMobile: boolean
   onBack?: () => void
   emptyState?: React.ReactNode
@@ -97,7 +98,7 @@ function itemIsActive(child: React.ReactNode, selected: string | null): boolean 
 }
 
 function MasterDetailList({ children, className, 'aria-label': ariaLabel, ...props }: MasterDetailListProps) {
-  const { selected, label, isMobile, onNavigate, activeIndex, setActiveIndex, registerItemRef } =
+  const { selected, label, selectedMark, isMobile, onNavigate, activeIndex, setActiveIndex, registerItemRef } =
     React.useContext(MasterDetailContext)
   const itemRefsLocal = React.useRef<(HTMLButtonElement | null)[]>([])
   const childCount = React.Children.count(children)
@@ -138,6 +139,8 @@ function MasterDetailList({ children, className, 'aria-label': ariaLabel, ...pro
     <div
       role="listbox"
       aria-label={ariaLabel ?? label}
+      // On the list, not the root: a table in the detail pane has its own mark.
+      data-selected-mark={selectedMark}
       tabIndex={-1}
       className={cn('overflow-y-auto focus-visible:outline-hidden', !isMobile && 'border-e border-surface-border', className)}
       onKeyDown={handleKeyDown}
@@ -214,11 +217,12 @@ const MasterDetailListItem = React.forwardRef<HTMLButtonElement, MasterDetailLis
         onKeyDown={handleKeyDown}
         onClick={handleClick}
         className={cn(
-          'flex w-full items-center px-ds-04 py-ds-03 text-left text-body-md font-sans text-surface-fg',
+          'relative flex w-full items-center px-ds-04 py-ds-03 text-left text-body-md font-sans text-surface-fg',
           'transition-colors duration-fast-01 ease-productive-standard',
           'hover:bg-surface-panel-hover',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-7 focus-visible:ring-inset',
-          isActive && "data-[active=true]:selected-mark gap-ds-03 [--selected-arrow:''] rtl:[--selected-arrow-turn:-135deg]",
+          // The mark sits in the end padding, so opening a row does not re-wrap its name.
+          "data-[active=true]:selected-mark [--selected-end-position:absolute] [--selected-arrow:''] rtl:[--selected-arrow-turn:-135deg]",
           className,
         )}
         {...props}
@@ -268,10 +272,9 @@ function MasterDetailRoot({
 
   return (
     <MasterDetailContext.Provider
-      value={{ selected: resolvedSelected, onSelect: handleSelect, label, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
+      value={{ selected: resolvedSelected, onSelect: handleSelect, label, selectedMark, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
     >
       <div
-        data-selected-mark={selectedMark}
         className={cn('flex h-full', !isMobile && 'grid', className)}
         style={{ ...style, ...(isMobile ? {} : { gridTemplateColumns: `${masterWidth} 1fr` }) }}
         {...props}

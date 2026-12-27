@@ -81,9 +81,6 @@ export function PricingBlock() {
   return (
     <div className="flex flex-col gap-ds-12 py-ds-09">
       <header className="text-center max-w-2xl mx-auto flex flex-col gap-ds-03 px-page-x">
-        <Text variant="label-md" className="text-surface-fg-subtle">
-          Pricing
-        </Text>
         <Text variant="heading-2xl" as="h2" className="text-surface-fg">
           Start free. Pay only when the studio scales with you.
         </Text>

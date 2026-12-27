@@ -146,7 +146,7 @@ export const OnTheRow: Story = {
 /** A label gets its own line. A sentence runs on into the text. */
 export const Titles: Story = {
   render: () => (
-    <div className="flex w-72 flex-col gap-ds-06">
+    <div className="flex w-64 flex-col gap-ds-06">
       <Alert color="warning" title="Caution">
         Changes to the system settings take effect at once.
       </Alert>

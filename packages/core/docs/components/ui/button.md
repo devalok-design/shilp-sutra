@@ -72,6 +72,9 @@ Starts an action. Comes in several variants, sizes and colors, with icon slots a
 - Grain children (DevalokGrain) are auto-separated and rendered as direct button children for absolute positioning
 
 ## Changes
+### Unreleased
+- **Fixed** Your own `aria-disabled` and `aria-busy` reach the button. They were dropped.
+
 ### v0.33.0
 - **Added** `disabled` inherited from ButtonGroup context
 - **Added** Position-aware border-radius when inside an attached ButtonGroup (compound component pattern)

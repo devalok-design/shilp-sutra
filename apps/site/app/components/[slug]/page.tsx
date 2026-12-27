@@ -100,6 +100,7 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
               groups={sidebarGroups}
               currentCategory={item.functionCategory}
               navLabel="Component categories"
+              listLabel="All components"
             />
           </aside>
           <div className="min-w-0">

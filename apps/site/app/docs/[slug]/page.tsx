@@ -61,6 +61,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
               groups={sidebarGroups}
               currentCategory={doc.category}
               navLabel="Docs navigation"
+              listLabel="All guides"
             />
           </aside>
           <article className="min-w-0">

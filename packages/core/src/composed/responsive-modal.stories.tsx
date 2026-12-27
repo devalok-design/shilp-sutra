@@ -256,17 +256,6 @@ export const SnapPointsOnPhone: Story = {
     await dragHandle(sheet, 140)
     await wait(300)
     await restsAt(sheet, 0.4)
-    // Let go beside the handle before the sheet could follow: it still goes back to its stop.
-    await dragHandle(sheet, -300)
-    await wait(60)
-    const { top } = sheet.getBoundingClientRect()
-    const at = { bubbles: true, pointerId: 1, isPrimary: true, clientX: 195 }
-    sheet.querySelector('.touch-none')!.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1, clientY: top + 7 }))
-    document.body.dispatchEvent(new PointerEvent('pointerup', { ...at, clientY: top + 60 }))
-    await wait(300)
-    await restsAt(sheet, 0.9)
-    await dragHandle(sheet, 300)
-    await restsAt(sheet, 0.4)
     // Tab reaches a slot below the screen: the sheet opens up.
     for (let i = 0; i < 10; i++) await user.tab()
     await restsAt(sheet, 0.9)

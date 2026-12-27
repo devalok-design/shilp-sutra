@@ -22,6 +22,7 @@ import {
 import { Icon } from '../ui/icon'
 import { IconProvider } from '../ui/icon-context'
 import type { IconInput } from '../ui/lib/icon-input'
+import { isComposing } from '../ui/lib/is-composing'
 import { springs,tweens } from '../ui/lib/motion'
 import { normalizeIcon } from '../ui/lib/normalize-icon'
 import { cn } from '../ui/lib/utils'
@@ -235,6 +236,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
 
   // Keyboard navigation inside the palette
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isComposing(e)) return
     switch (e.key) {
       case 'ArrowDown': {
         e.preventDefault()

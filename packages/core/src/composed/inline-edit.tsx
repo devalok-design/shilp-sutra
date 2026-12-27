@@ -4,6 +4,7 @@ import { IconPencil } from '@tabler/icons-react'
 import * as React from 'react'
 
 import { Icon } from '../ui/icon'
+import { isComposing } from '../ui/lib/is-composing'
 import { cn } from '../ui/lib/utils'
 import { Spinner } from '../ui/spinner'
 
@@ -126,6 +127,7 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
 
   function handleKeyDown(e: React.KeyboardEvent) {
     selectAllIfPending()
+    if (isComposing(e)) return
     if (e.key === 'Escape') {
       e.preventDefault()
       cancel()

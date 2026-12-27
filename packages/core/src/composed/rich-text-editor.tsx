@@ -40,6 +40,7 @@ import * as React from 'react'
 import { Button } from '../ui/button'
 import { useFormField } from '../ui/form'
 import { Icon } from '../ui/icon'
+import { isComposing } from '../ui/lib/is-composing'
 import { MENTION_TOKEN_CLASS } from '../ui/lib/mention'
 import { cn } from '../ui/lib/utils'
 import type { EmojiData, EmojiSet } from './emoji-picker'
@@ -136,7 +137,7 @@ function LinkButton({ editor }: { editor: Editor }) {
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !isComposing(e)) {
       setShowInput(false)
       setUrl('')
       editor.commands.focus()

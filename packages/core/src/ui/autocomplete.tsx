@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { useMotion } from '../motion/motion-provider'
 import { useFormField } from './form'
 import { Input, type InputProps } from './input'
+import { isComposing } from './lib/is-composing'
 import { tweens } from './lib/motion'
 import { cn } from './lib/utils'
 import { Spinner } from './spinner'
@@ -176,7 +177,7 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
 
     const handleKeyDown = React.useCallback(
       (e: React.KeyboardEvent) => {
-        if (disabled) return
+        if (disabled || isComposing(e)) return
         if (!isOpen) {
           if (e.key === 'ArrowDown' || e.key === 'Enter') setIsOpen(true)
           return

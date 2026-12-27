@@ -30,7 +30,7 @@ CommandItem shape: { id, label, description?, icon?, shortcut?, onSelect: () => 
 ## Accessibility
 - Opens as a dialog named "Command Palette" with focus in the search field. The field has the `combobox` role and takes its name from `placeholder`.
 - Up and Down arrows move through the results and wrap around at the ends. Enter runs the highlighted item, and Escape closes the palette.
-- Tab also moves onto the results, but Enter still runs the highlighted item, which can differ from the focused one. Tell people to use the arrow keys.
+- Focus stays in the search field, and Tab does not move onto the results. A button you put in `emptyState` can be reached with Tab and keeps its own Enter.
 - Focus does not go back to the button that opened it. Move it there yourself after the palette closes.
 - The empty message is not announced when a search finds nothing.
 

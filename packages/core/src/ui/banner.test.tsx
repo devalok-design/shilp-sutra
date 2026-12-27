@@ -55,4 +55,11 @@ describe('Banner', () => {
     expect(screen.getByRole('button', { name: 'View details' })).toBeInTheDocument()
   })
 
+  it.each(['info', 'success', 'warning', 'error', 'neutral'] as const)('has the same plain ground for %s, and a filled icon', (color) => {
+    render(<Banner color={color}>News</Banner>)
+    const banner = screen.getByRole('alert')
+    expect(banner).toHaveClass('bg-surface-panel', 'border-surface-border-strong', 'text-surface-fg')
+    expect(banner.className).not.toMatch(/palette/)
+    expect(banner.querySelector('svg')).toHaveAttribute('fill', 'currentColor')
+  })
 })

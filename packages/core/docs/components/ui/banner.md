@@ -4,7 +4,7 @@
 - Server-safe: No
 - Category: ui
 
-A full-width message for news that affects the whole page or app, with action and dismiss slots.
+A full-width message for news that affects the whole page or app, with action and dismiss slots. A plain strip: only the filled icon has a colour.
 
 ## Props
     color: "info" | "success" | "warning" | "error" | "neutral"
@@ -46,6 +46,9 @@ A full-width message for news that affects the whole page or app, with action an
 - `onDismiss` fires after the exit animation completes, not immediately on dismiss button click
 
 ## Changes
+### Unreleased
+- **Changed** Every colour has the same plain ground, line and text. Only the icon, now filled, has the colour.
+
 ### v0.38.0
 - **Removed** (BREAKING) deprecated singular `action` prop. Use `actions={[...]}` (plural).
 

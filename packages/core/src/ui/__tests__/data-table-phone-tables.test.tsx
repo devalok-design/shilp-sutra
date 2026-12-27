@@ -70,6 +70,7 @@ describe.each(['slide', 'choose', 'open'] as const)('DataTable mobileView="%s"',
     render(<InvoiceTable mobileView={mobileView} sortable />)
     await user.click(screen.getByRole('button', { name: 'Sort' }))
     await user.click(within(screen.getByRole('dialog')).getByRole('radio', { name: 'Client' }))
+    await user.keyboard('{Escape}')
     await waitFor(() => expect(firstCells()[0]).toBe('Asha Textiles'))
   })
 

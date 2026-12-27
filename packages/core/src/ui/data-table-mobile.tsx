@@ -105,7 +105,7 @@ export function ColumnSwitcher<TData>({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" color="neutral" endIcon={<IconChevronDown />}>
-            <span className="sr-only">Showing </span>
+            <span className="sr-only">Showing</span>{' '}
             {label(turns[index])}
           </Button>
         </DropdownMenuTrigger>

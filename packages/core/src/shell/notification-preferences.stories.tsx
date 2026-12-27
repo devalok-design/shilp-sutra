@@ -221,3 +221,23 @@ export const Narrow: Story = {
     }
   },
 }
+
+/** A project name without spaces breaks inside its row. */
+export const LongProjectNameOnPhone: Story = {
+  name: 'Test: a long project name stays inside its row',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  args: {
+    preferences: [{ ...mockPreferences[2], projectId: 'long' }],
+    projects: [{ id: 'long', title: 'Devalok_Brand_Guidelines_Final_v3_approved_by_client_2026' }],
+  },
+  play: async ({ canvasElement }) => {
+    const name = Array.from(canvasElement.querySelectorAll('p')).find((p) => p.textContent?.startsWith('Devalok_Brand'))!
+    await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth)
+    await expect(name.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+}

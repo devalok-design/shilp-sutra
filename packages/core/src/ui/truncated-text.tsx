@@ -90,7 +90,11 @@ export const TruncatedText = React.forwardRef<HTMLElement, TruncatedTextProps>(
                 hi = midKeep - 1
               }
             }
-            setDisplay(truncateMiddle(full, best))
+            // The search left its last try in the node. Write the result: when it equals
+            // the current state, React does not render again and the try would stay.
+            const shortened = truncateMiddle(full, best)
+            node.textContent = shortened
+            setDisplay(shortened)
             setOverflowing(true)
           } else if (mode === 'clamp') {
             setOverflowing(node.scrollHeight > node.clientHeight + 1)

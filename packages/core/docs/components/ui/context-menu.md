@@ -31,6 +31,18 @@ A menu that opens on right-click, or on long-press for touch screens.
 </ContextMenu>
 ```
 
+## Accessibility
+- The menu has the `menu` role and its items the `menuitem` role.
+- Up and Down arrows move through the items. Home and End go to the first and last. Escape closes the menu.
+- The trigger area can't be focused, so people who use a keyboard can't open the menu from it. Offer the same actions somewhere they can reach, such as a DropdownMenu.
+- On touch screens a long press opens it.
+
+## Do and don't
+- **Do** use it as a shortcut to actions that are also on the page.
+- **Do** keep it to the actions for the item that was clicked.
+- **Don't** hide an action here and nowhere else. Nothing on screen shows the menu is there.
+- **Don't** put it on text people may want to copy. It replaces the browser's own menu.
+
 ## Composability
 - Radix ContextMenu — same item-variant surface as DropdownMenu (checkbox, radio group, sub-menus, label, separator) with the same keyboard model. Swap `Dropdown` → `Context` in imports and everything behaves the same.
 - **Trigger is not a button** — ContextMenuTrigger is a wrapper element (defaults to `<div>`) that listens for `contextmenu` events on itself and children. Use `asChild` to pass styling to your own element.

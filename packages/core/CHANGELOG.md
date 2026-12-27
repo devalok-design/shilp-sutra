@@ -1,5 +1,92 @@
 # @devalok/shilp-sutra
 
+## 0.63.0
+
+### Minor Changes
+
+- [#444](https://github.com/devalok-design/shilp-sutra/pull/444) [`9a708c1`](https://github.com/devalok-design/shilp-sutra/commit/9a708c16328f2e327c34c4b109acf636c1b5181b) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Slider: the two handles of a range slider have names again, and a new optional `thumbLabels` prop names each handle.
+
+  Before, `<Slider defaultValue={[20, 80]} />` gave both handles no accessible name, so a screen reader said only "slider, 20" and "slider, 80". The slider passed `aria-label={undefined}` to each handle, which overwrote the built-in "Minimum" / "Maximum" label. Now the handles read "Minimum" and "Maximum" by default, `thumbLabels={['Lowest price', 'Highest price']}` sets your own names, and inside a labelled `FormField` a range handle is named by the field label plus its default ("Price Minimum").
+
+### Patch Changes
+
+- [#429](https://github.com/devalok-design/shilp-sutra/pull/429) [`9779eeb`](https://github.com/devalok-design/shilp-sutra/commit/9779eeb41c822b0cf27c7e21ba51bfc52bd4bafe) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(badge): a Badge with both `onClick` and `onDismiss` is now two sibling buttons, not one button inside another; a selectable Badge says whether it is on or off.
+
+  - **Clickable + dismissible:** the outer element used to be a `div role="button"` that contained the remove `<button>`. Screen readers read the whole chip as "Design Remove Design, button", and axe failed it (`nested-interactive`). The outer element is now a plain `<span>` holding a label `<button>` (gets `onClick`) and the remove `<button>` (gets `onDismiss`). Still two Tab stops; Enter/Space on the label fires `onClick`, on the X fires `onDismiss`. If you held a `ref` to this badge and called `.focus()`, or queried `[role="button"]` on its outer element, target the inner label button instead.
+  - **Selectable:** `selected` together with `onClick` now sets `aria-pressed` (true/false), so it is announced as "Design, toggle button, pressed". Badges without `selected` get no `aria-pressed`.
+  - No visual change.
+
+- [#408](https://github.com/devalok-design/shilp-sutra/pull/408) [`468c4bf`](https://github.com/devalok-design/shilp-sutra/commit/468c4bfe9214926a6651e26983bd01bf5b3da0d3) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: `BulkActionBar` and `ContentCard` now open with a sentence that says what they are for, like every other component doc.
+
+- [#405](https://github.com/devalok-design/shilp-sutra/pull/405) [`75c2d9a`](https://github.com/devalok-design/shilp-sutra/commit/75c2d9aa7d4bd074deafbee8c69d6161ca71ff9f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(button): a Button with `loading` and `loadingPosition="center"` now keeps its label in the accessible name. Before, the label was hidden with `visibility: hidden`, which also removes it from the accessible name, so screen readers announced only the spinner's "Loading..." and `getByRole('button', { name: /save/i })` found nothing (measured in Chromium). The label is now hidden with `opacity: 0`: same pixels and same layout, and the name is the label plus "Loading...".
+
+- [#417](https://github.com/devalok-design/shilp-sutra/pull/417) [`c7bb56e`](https://github.com/devalok-design/shilp-sutra/commit/c7bb56ebe0ab6301ece68deb66a97de5d2d0936e) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the charts doc now lists the real props of every chart. Its old example left out the required `xKey` and `yKey`, and it described a data shape the charts do not use.
+
+- [#417](https://github.com/devalok-design/shilp-sutra/pull/417) [`c7bb56e`](https://github.com/devalok-design/shilp-sutra/commit/c7bb56ebe0ab6301ece68deb66a97de5d2d0936e) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the chat doc now says that every direct child of `MessageList` needs its own `key`.
+
+- [#441](https://github.com/devalok-design/shilp-sutra/pull/441) [`646919a`](https://github.com/devalok-design/shilp-sutra/commit/646919a4cf451b27b30f670eb0406d78e17b3b83) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: ten core components now have accessibility notes and do/don't advice. The Checkbox, Switch and Input docs no longer say that FormField leaves them unconnected, and the Tabs doc puts `orientation` on `Tabs`, where it works.
+
+- [#443](https://github.com/devalok-design/shilp-sutra/pull/443) [`de27aa6`](https://github.com/devalok-design/shilp-sutra/commit/de27aa6a92c859fcd75ba88c9f20aa53b5e92eb2) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: ten more core components have accessibility notes and do/don't advice. The AlertDialog doc now says that Escape closes it, and the Combobox, Textarea, NumberInput, SearchInput and Slider docs describe how FormField connects them.
+
+- [#445](https://github.com/devalok-design/shilp-sutra/pull/445) [`f058ad6`](https://github.com/devalok-design/shilp-sutra/commit/f058ad609ba30831b5a16b85afb4b0fb635e9769) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: ten navigation, menu and toggle components have accessibility notes and do/don't advice. The HoverCard doc no longer recommends links and buttons inside the card, which Tab can't reach, and the NavigationMenu doc no longer says its panels render in a portal.
+
+- [#422](https://github.com/devalok-design/shilp-sutra/pull/422) [`66ca178`](https://github.com/devalok-design/shilp-sutra/commit/66ca1789dd9f168af2c27465ee0511511b45e8e7) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - FilterBar: each FilterSelect dropdown is announced with its filter name
+
+  A screen reader reached a `FilterSelect` trigger and heard only "combobox, All"
+  (or the chosen value), never "Status" or "Priority": the trigger is
+  `role="combobox"`, which takes no name from its visible text, and nothing else
+  named it. axe `button-name` failed on the FilterBar Default, With Multi Select
+  and Compact XS stories (2 triggers each). The trigger now carries the filter's
+  `label` as its accessible name, so it reads "Status, combobox, All". No visual
+  change. `FilterMultiSelect` was already named by its visible label.
+
+- [#414](https://github.com/devalok-design/shilp-sutra/pull/414) [`71a17b0`](https://github.com/devalok-design/shilp-sutra/commit/71a17b0875088589b60be2a77ed2e360d7e94827) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(file-preview): an image preview no longer eats letters typed into a nearby text field.
+
+  ImagePreview listened for `f`, `+`, `-`, `=` and `0` on the whole document whenever the pointer rested over the image, and cancelled them. Typing "fix the font size" into a comment box with the mouse over the preview produced "ix the ont size" and flipped the image in and out of fullscreen. Shortcuts now skip keys typed into an input, textarea, select or editable element, and hover counts only while nothing else on the page has focus. With focus inside the preview (its toolbar), or hovering an idle page, `+ - 0 f` work as before.
+
+- [#406](https://github.com/devalok-design/shilp-sutra/pull/406) [`9bb2641`](https://github.com/devalok-design/shilp-sutra/commit/9bb2641392d678a0d6cb5550604855ac3a4c160f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(markdown-viewer): stop inline code rendering a `node="[object Object]"` attribute
+
+  The `code` renderer spread every react-markdown prop onto the DOM `<code>`, including `node` (the syntax-tree object). Every inline code span in a `MarkdownViewer` therefore carried `node="[object Object]"` in the HTML (and React warned about it in development). The renderer now drops `node` before spreading. Nothing changes visually.
+
+- [#447](https://github.com/devalok-design/shilp-sutra/pull/447) [`77407c3`](https://github.com/devalok-design/shilp-sutra/commit/77407c3a267869c82523f6d0082f2f06be475545) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Menubar: with a menu open, ArrowRight and ArrowLeft now open the next or previous menu (wrapping at the ends), as the WAI-ARIA menubar pattern requires. Before, pressing ArrowRight from the open "File" menu closed it, moved focus to the "Edit" trigger and left no menu open (0 open menus 1.2 s later, measured in Chromium). The menu closing with its exit animation was still mounted, treated the new menu taking focus as a focus-outside, and closed the whole menubar. Only the open menu can close the menubar now.
+
+- [#451](https://github.com/devalok-design/shilp-sutra/pull/451) [`2b35793`](https://github.com/devalok-design/shilp-sutra/commit/2b35793924b158010e1a737329df831ced3f0383) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `MultiProgressRing`: screen readers now hear each ring and its value. Before, the SVG was a `group` named "Progress rings" with nothing inside it in the accessibility tree, so a screen reader announced the name and no values. Each ring is now a `progressbar` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the ring's `label` as its name (an unlabelled ring is called "N% progress", like a single `ProgressRing`). Nothing changes on screen: the story renders pixel-identical.
+
+- [#413](https://github.com/devalok-design/shilp-sutra/pull/413) [`c57a0d3`](https://github.com/devalok-design/shilp-sutra/commit/c57a0d313bdb4a6291ac224d044cb45407a8bb13) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: `OAuthButton` documents `variant`, `lastUsedLabel` and `lastUsedSlot`. It no longer describes provider background colours, which the component stopped drawing, and marks `appearance` as deprecated.
+
+- [#452](https://github.com/devalok-design/shilp-sutra/pull/452) [`c0f5832`](https://github.com/devalok-design/shilp-sutra/commit/c0f5832db50a71e55dbae62f0f0d9ead4fcabd74) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Content no longer runs past the screen or its container on a 390 px phone, and the NotificationCenter popover stays inside the window. Desktop layouts at 1280 px are pixel-identical.
+
+  - **Pagination**: `PaginationContent` wraps onto a second line (centred) instead of overflowing. `PaginationNav` with `siblingCount={2}` needed 436 px and pushed the page sideways; it now fits.
+  - **DateRangePicker** with `presets`: in the phone bottom sheet (below `sm`) the presets become a wrapping chip row above the calendar, and multiple months stack. Before, the sheet held 696 px of content in 390 px and cut off Saturday. DOM and Tab order are unchanged.
+  - **NotificationCenter**: the popover caps its height at `--radix-popover-content-available-height` (8 px collision padding) and the list scrolls inside. Before, with the bell mid-page in a 1280x800 window, the panel ran 117-133 px off the window.
+  - **TopBar**: with a `TopBar.Center` zone, the centre column now gives up width first (`1fr minmax(0,auto) 1fr`, children capped at `max-w-full`). Before, a 320 px search made the page 516 px wide on a 390 px phone and pushed the avatar off screen. The avatar trigger is `rounded-pill`, so its focus ring is round.
+
+- [#442](https://github.com/devalok-design/shilp-sutra/pull/442) [`082c2ac`](https://github.com/devalok-design/shilp-sutra/commit/082c2ac62e2325bf5cf07c9b499ac287856f2df1) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - A screen reader now announces the question above a set of radio buttons. `RadioGroup` inside a `FormField` had no accessible name; it now takes the field's `<Label>` through `aria-labelledby`. An `aria-label` or `aria-labelledby` you pass still wins. No API change.
+
+- [#424](https://github.com/devalok-design/shilp-sutra/pull/424) [`376bf1b`](https://github.com/devalok-design/shilp-sutra/commit/376bf1b32c70c21d929ef4308f89bd7443ea9482) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - RichChatInput: each composer can carry its own screen-reader name
+
+  The composer box is a `role="region"` landmark hard-labelled "Message
+  composer". With several on one page (a thread reply plus a new-message box, or
+  the Storybook All Variants story) screen-reader users got a landmark list of
+  identical "Message composer" entries and could not tell them apart (axe
+  `landmark-unique`). `aria-label` / `aria-labelledby` passed to RichChatInput
+  landed on the role-less outer wrapper, where they named nothing.
+
+  They now name the composer region; `aria-labelledby` wins when both are given.
+  With neither, the name stays "Message composer", so existing pages are
+  unchanged. Types are unchanged (both were already accepted via
+  `HTMLAttributes`); the props are now documented.
+
+- [#404](https://github.com/devalok-design/shilp-sutra/pull/404) [`5b56861`](https://github.com/devalok-design/shilp-sutra/commit/5b568611643d1d643189ce19d1c5ab40902e3aed) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(sheet): `SheetContent` now passes `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `onOpenAutoFocus` and `onCloseAutoFocus` to Radix. Before, they were spread onto the inner animated `div` and silently ignored: `onEscapeKeyDown={(e) => e.preventDefault()}` did not stop Escape from closing the sheet, and `onOpenAutoFocus` was never called. A sheet holding unsaved edits can now block closing, and focus can be redirected on open and close, as with `DialogContent`. DOM props (`data-*`, `aria-*`, `id`, `style`) still land on the content element.
+
+- [#446](https://github.com/devalok-design/shilp-sutra/pull/446) [`60b7085`](https://github.com/devalok-design/shilp-sutra/commit/60b70854746b0f4600543f971185d8436fc072ac) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Sheet: the panel no longer slides in from off-screen when the operating system asks for reduced motion.
+
+  Before, `SheetContent` slid the full panel width (`x: 100%` to `0`) even with `prefers-reduced-motion: reduce`, because it was not wrapped in `MotionPreference` the way `DialogContent` is. Now it follows the OS setting by default: under reduced motion the panel appears in place and only the backdrop fades. A mounted `MotionProvider` still decides, including `reducedMotion={false}`.
+
+- [#449](https://github.com/devalok-design/shilp-sutra/pull/449) [`4ea39b4`](https://github.com/devalok-design/shilp-sutra/commit/4ea39b4071d4cbf94f1f990a9b6e19b1a3cc0eb5) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Stepper`: choosing a completed step with the keyboard no longer loses focus. Before, pressing Enter on a completed step made it the current step, its `<button>` was replaced by plain content, and focus fell to `<body>` (measured in the Clickable story: `document.activeElement` was `body` after Enter). Focus now moves to that step's list item, which a screen reader announces as "Step 1: Account, current". The list item gets `tabIndex={-1}` (not in the Tab order) and the same focus ring the step button already had, shown for keyboard focus only. Mouse clicks show no ring, and nothing changes at rest.
+
+- [#450](https://github.com/devalok-design/shilp-sutra/pull/450) [`5fcbcf9`](https://github.com/devalok-design/shilp-sutra/commit/5fcbcf9a81df49cf758b589d12f4189ac05b15f9) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Toaster`: toasts close on time again after a keyboard user leaves them with Tab. Before, pressing Alt+T (the toast hotkey) and then Tab out left the toast on screen indefinitely (still there 13 s later with the default 5 s duration), because sonner pauses timers while its list is expanded and collapses it only on mouseleave or Escape. The wrapper now collapses the list when focus leaves it and the pointer is not over it, so the toast closed at about 5 s in the same test. Hovering still pauses, and Escape still resumes. Nothing changes on screen.
+
 ## 0.62.0
 
 ### Minor Changes

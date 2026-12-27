@@ -185,11 +185,15 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
     const resolvedColor = color ?? 'default'
     const resolvedSize = size ?? 'md'
 
-    // When both onClick + onDismiss, use div with role="button" to avoid nested <button>
+    // When both onClick + onDismiss, the pill is a plain <span> holding two
+    // sibling buttons (label + dismiss). It used to be a div[role=button] that
+    // contained the dismiss <button>: nested interactive controls, which
+    // screen readers flatten and axe flags as `nested-interactive`.
+    const split = !asChild && !!onClick && !!onDismiss
     const Comp = asChild
       ? Slot
-      : onClick && onDismiss
-        ? 'div'
+      : split
+        ? 'span'
         : onClick
           ? 'button'
           : 'span'
@@ -221,48 +225,14 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
           }
         : undefined
 
-    // Keyboard handler for div[role="button"] (onClick + onDismiss case)
-    const handleKeyDown =
-      onClick && onDismiss
-        ? (e: React.KeyboardEvent<HTMLElement>) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              if (!disabled) onClick(e as unknown as React.MouseEvent<HTMLElement>)
-            }
-            props.onKeyDown?.(e)
-          }
-        : props.onKeyDown
+    // A selectable badge (onClick + selected) is a toggle: say whether it is on.
+    const pressed = onClick && selected !== undefined ? !!selected : undefined
 
     const hasLeading = !!(dot || startIcon || (onClick && selected && !startIcon && !dot))
     const hasTrailing = !!(onDismiss || endIcon)
 
-    return (
-      <MotionPreference>
-        <Comp
-          ref={ref as React.Ref<never>}
-          // `custom` keeps driving colour through inline styles from
-          // `--badge-color`; every other value is a palette name.
-          data-palette={resolvedColor === 'custom' ? undefined : resolvedColor}
-          className={cn(
-            badgeVariants({ variant: resolvedVariant, size: resolvedSize }),
-            getColorClasses(resolvedVariant, resolvedColor),
-            hasLeading && paddingLeftWithIcon[resolvedSize],
-            hasTrailing && paddingRightWithTrailing[resolvedSize],
-            onClick &&
-              'cursor-pointer hover:brightness-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-1 transition-[color,background-color,border-color,transform,filter] duration-moderate-01 ease-productive-exit hover:duration-fast-02 hover:ease-productive-entrance active:scale-[0.95] active:brightness-[0.92] active:duration-[0ms]',
-            selected && 'ring-1 ring-current/20 transition-shadow duration-fast-02',
-            disabled && 'opacity-action-disabled pointer-events-none saturate-[0.3]',
-            circle && 'justify-center px-0 aspect-square',
-            className,
-          )}
-          style={{ ...style, ...customStyles, ...(maxWidth ? { maxWidth } : undefined) }}
-          onClick={disabled ? undefined : (onClick as React.MouseEventHandler<HTMLElement>)}
-          onKeyDown={handleKeyDown}
-          {...(Comp === 'button' && { type: 'button' as const })}
-          {...(Comp === 'button' && disabled ? { disabled: true } : {})}
-          {...(Comp === 'div' && onClick ? { role: 'button' as const, tabIndex: 0 } : {})}
-          {...props}
-        >
+    const content = (
+      <>
           {/* Dot indicator — animated entrance, uses the shared <Dot> (current colour + pulse) */}
           <AnimatePresence>
             {dot && (
@@ -315,6 +285,48 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
           {/* End icon */}
           {endIcon && (
             <span className={cn('shrink-0', iconSizeMap[resolvedSize])}>{normalizeIcon(endIcon)}</span>
+          )}
+      </>
+    )
+
+    return (
+      <MotionPreference>
+        <Comp
+          ref={ref as React.Ref<never>}
+          // `custom` keeps driving colour through inline styles from
+          // `--badge-color`; every other value is a palette name.
+          data-palette={resolvedColor === 'custom' ? undefined : resolvedColor}
+          className={cn(
+            badgeVariants({ variant: resolvedVariant, size: resolvedSize }),
+            getColorClasses(resolvedVariant, resolvedColor),
+            hasLeading && paddingLeftWithIcon[resolvedSize],
+            hasTrailing && paddingRightWithTrailing[resolvedSize],
+            onClick &&
+              'cursor-pointer hover:brightness-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-1 transition-[color,background-color,border-color,transform,filter] duration-moderate-01 ease-productive-exit hover:duration-fast-02 hover:ease-productive-entrance active:scale-[0.95] active:brightness-[0.92] active:duration-[0ms]',
+            split && 'has-[>button:first-of-type:focus-visible]:ring-2 has-[>button:first-of-type:focus-visible]:ring-accent-9 has-[>button:first-of-type:focus-visible]:ring-offset-1',
+            selected && 'ring-1 ring-current/20 transition-shadow duration-fast-02',
+            disabled && 'opacity-action-disabled pointer-events-none saturate-[0.3]',
+            circle && 'justify-center px-0 aspect-square',
+            className,
+          )}
+          style={{ ...style, ...customStyles, ...(maxWidth ? { maxWidth } : undefined) }}
+          onClick={disabled || split ? undefined : (onClick as React.MouseEventHandler<HTMLElement>)}
+          {...(Comp === 'button' && { type: 'button' as const, 'aria-pressed': pressed })}
+          {...(Comp === 'button' && disabled ? { disabled: true } : {})}
+          {...props}
+        >
+          {split ? (
+            <button
+              type="button"
+              aria-pressed={pressed}
+              disabled={disabled}
+              onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
+              className="inline-flex items-center gap-[inherit] bg-transparent p-0 text-inherit outline-hidden"
+            >
+              {content}
+            </button>
+          ) : (
+            content
           )}
 
           {/* Dismiss button */}

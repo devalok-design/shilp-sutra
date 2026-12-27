@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect, waitFor } from 'storybook/test'
-import { useState } from 'react'
 import { format } from 'date-fns'
-import { DatePicker, DateRangePicker, CalendarGrid, TimePicker, DateTimePicker } from './date-picker'
+import { useState } from 'react'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+
+import { CalendarGrid, DatePicker, DateRangePicker, DateTimePicker, TimePicker } from './date-picker'
 
 // --- DatePicker ---
 
@@ -283,6 +284,41 @@ export const RangeWithPresetsAndMultipleMonths: DatePickerStory = {
       numberOfMonths={2}
     />
   ),
+}
+
+/**
+ * Presets and two months in the phone bottom sheet (390 px). Presets sit above
+ * the calendar as a wrapping row, and the months stack, so nothing runs past
+ * the sheet's right edge.
+ */
+export const RangeWithPresetsOnPhone: DatePickerStory = {
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '844px' } } },
+    },
+  },
+  render: () => (
+    <DateRangePicker
+      presets={['today', 'yesterday', 'last7days', 'last30days', 'thisMonth', 'lastMonth', 'thisYear']}
+      numberOfMonths={2}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button'))
+    const sheet = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[role="dialog"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    // Let the slide-up spring settle before measuring.
+    await new Promise((r) => setTimeout(r, 800))
+    await expect(sheet.scrollWidth).toBeLessThanOrEqual(sheet.clientWidth)
+    const sheetRect = sheet.getBoundingClientRect()
+    for (const grid of sheet.querySelectorAll<HTMLElement>('[role="grid"]')) {
+      await expect(grid.getBoundingClientRect().right).toBeLessThanOrEqual(sheetRect.right)
+    }
+  },
 }
 
 export const RangeMultipleMonths: DatePickerStory = {

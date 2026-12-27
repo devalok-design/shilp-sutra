@@ -578,10 +578,12 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
 
       <PopoverContent
         className={cn(
-          'w-[380px] rounded-overlay-lg bg-surface-overlay p-0 shadow-floating',
+          // Cap to the room Radix measures beside the trigger; the list scrolls inside.
+          'flex max-h-[var(--radix-popover-content-available-height)] w-[380px] flex-col rounded-overlay-lg bg-surface-overlay p-0 shadow-floating',
           popoverClassName,
         )}
         sideOffset={8}
+        collisionPadding={8}
         align="end"
       >
         {panelContent}

@@ -37,6 +37,18 @@ A searchable select for one or several options. The value always comes from the 
 />
 ```
 
+## Accessibility
+- The trigger has the `combobox` role. Enter, Space or Down arrow opens the list and moves focus to the search box.
+- Up and Down arrows move through the options and stop at the ends. Home and End go to the first and last option. Enter picks one, and Escape closes the list and returns focus to the trigger.
+- Inside FormField it is named by the `<Label>`. Elsewhere, pass `accessibleLabel`. If you pass neither, the placeholder becomes the name.
+- With `multiple`, the list is announced as allowing more than one choice.
+
+## Do and don't
+- **Do** use it when the list is long enough that people would rather type than scroll.
+- **Do** write an empty message that says what to try next.
+- **Don't** use it for a handful of options. Use Select or RadioGroup.
+- **Don't** use it when people may type a value that isn't in the list. Use Autocomplete.
+
 ## Composability
 - **Combobox vs Autocomplete vs Select:** Combobox = typeahead search + forced selection (the user picks from filtered options). Autocomplete = typeahead + free text allowed. Select = no typeahead, click-to-open with fixed options. Pick by user behavior, not visual style.
 - **Single vs multi mode** is a discriminated union — `multiple: true` changes the shape of value (`string[]`) and onValueChange. TypeScript enforces the pairing.
@@ -44,7 +56,7 @@ A searchable select for one or several options. The value always comes from the 
 - **className vs triggerClassName:** className lands on the wrapper (positioning); triggerClassName lands on the trigger button (styling the control). Know which you need.
 - **Portal + z-popover (1400):** content stacks above Dialog/Sheet; works inside scrolling containers without clipping.
 - **renderOption:** For complex option rendering (avatar + label + description), pass `renderOption: (option, selected) => <YourCustom />`. The selected state is a boolean flag.
-- **FormField:** Does NOT auto-consume FormField state. Wrap in FormField for label + helper text, but style error manually.
+- **FormField:** Inside a `<FormField>`, Combobox picks up `state`, `aria-describedby`, `aria-required` and the `<Label>` as its name. Props you pass yourself win.
 
 ## Gotchas
 - Enforces selection from list (unlike Autocomplete which allows free text)

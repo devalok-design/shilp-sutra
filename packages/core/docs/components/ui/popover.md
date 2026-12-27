@@ -20,6 +20,18 @@ A floating panel anchored to its trigger, for extra controls or detail that do n
 </Popover>
 ```
 
+## Accessibility
+- The panel has the `dialog` role but no name. Pass `aria-label` or `aria-labelledby` to `PopoverContent`.
+- Opening it moves focus into the panel. Escape closes it and focus goes back to the trigger.
+- The trigger is announced as expanded or collapsed.
+- On phones it opens as a bottom sheet titled "Options".
+
+## Do and don't
+- **Do** use it for a small set of controls that belong to the trigger, such as a filter.
+- **Do** keep the content short enough to read without scrolling.
+- **Don't** use it for a list of actions. Use DropdownMenu, which has the right keys.
+- **Don't** use it for a plain text hint. Use Tooltip.
+
 ## Composability
 - Built on Radix Popover — accepts `open`, `onOpenChange`, `defaultOpen`, `modal`.
 - **Trigger:** `<PopoverTrigger asChild>` wraps any focusable element.

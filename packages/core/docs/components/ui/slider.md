@@ -20,12 +20,24 @@ Picks a number, or a range with two thumbs, by dragging along a track. Supports 
 <Slider defaultValue={[25, 75]} max={100} step={1} /> {/* range slider */}
 ```
 
+## Accessibility
+- The thumb has the `slider` role. Arrow keys move it one `step`, Page Up and Page Down move it ten, and Home and End go to the ends.
+- Inside FormField, one thumb is named by the `<Label>`. Elsewhere, pass `aria-label`.
+- With two thumbs, neither thumb has a name yet, so a screen reader reads only the values. Offer two NumberInput fields as well when the range matters.
+- The thumb has a 44px touch area.
+
+## Do and don't
+- **Do** use it when a rough value is fine and people want to see the effect, such as volume.
+- **Do** show the current value next to it.
+- **Don't** use it for an exact number. Use NumberInput.
+- **Don't** use it for a few named options. Use SegmentedControl.
+
 ## Composability
 - Radix Slider primitive — keyboard navigation (arrow keys, Home/End, PageUp/PageDown) pre-wired.
 - **Value is always an array** — single-thumb: `[50]`; range: `[25, 75]`. Don't pass a plain number.
 - **Multi-thumb range:** Pass `[start, end]` — renders two thumbs that can cross each other by default. Use `minStepsBetweenThumbs` to enforce a gap.
 - **FormField:** Slider consumes FormField for a11y wiring (`aria-invalid` / `aria-describedby` / `aria-required`) but renders no visual validation treatment — values are valid by construction, so there's no error UX to hand-wire.
-- **No label pairing via Label** — use `aria-label` or `aria-labelledby` directly on the Slider. The thumb is the focusable/labeled element.
+- **Label pairing:** `<Label htmlFor>` can't target a slider thumb. Inside FormField, a single thumb is named by the `<Label>` through `aria-labelledby`. Elsewhere, pass `aria-label` on Slider.
 - Not portal-rendered — inline; overflow rules of parents apply.
 
 ## Gotchas

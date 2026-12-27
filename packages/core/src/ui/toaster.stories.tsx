@@ -1,5 +1,6 @@
 import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { within, userEvent, expect, waitFor } from 'storybook/test'
 import { Toaster, type ToasterProps } from './toaster'
 import { toast } from './toast'
 import { Button } from './button'
@@ -78,6 +79,39 @@ function AllPositionsDemo() {
       <Toaster position={position} />
     </>
   )
+}
+
+/**
+ * Keyboard regression test: Alt+T moves focus into the toasts and pauses
+ * their timers. Leaving with Tab must let them auto-close again (before the
+ * fix they stayed forever; Escape already worked).
+ */
+export const TabOutResumesTimer: Story = {
+  tags: ['!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <>
+      <Button onClick={() => toast.info('Short toast', { duration: 1000 })}>Show Toast</Button>
+      <Toaster />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Show Toast' }))
+    await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).not.toBeNull())
+    await userEvent.keyboard('{Alt>}[KeyT]{/Alt}')
+    const list = document.querySelector('[data-sonner-toaster]') as HTMLElement
+    await expect(list.contains(document.activeElement)).toBe(true)
+    // Tab until focus leaves the toast list.
+    for (let i = 0; i < 5 && list.contains(document.activeElement); i++) {
+      await userEvent.tab()
+    }
+    await expect(list.contains(document.activeElement)).toBe(false)
+    await waitFor(
+      () => expect(document.querySelector('[data-sonner-toast]')).toBeNull(),
+      { timeout: 4000 },
+    )
+  },
 }
 
 export const AllPositions: Story = {

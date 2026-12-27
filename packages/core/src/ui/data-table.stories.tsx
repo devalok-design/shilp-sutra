@@ -301,7 +301,7 @@ export const PickedRows: Story = {
         const names = cells.filter((cell) => cell.hasAttribute('data-row-name'))
         await expect(row.dataset.state === 'selected').toBe(picked)
         await expect(names.length).toBe(1)
-        await expect(getComputedStyle(names[0]!).fontWeight === '600', `${mark} row ${index} name`).toBe(picked)
+        await expect(getComputedStyle(names[0]!).webkitTextStrokeWidth !== '0px', `${mark} row ${index} name`).toBe(picked)
         await expect(getComputedStyle(names[0]!, '::before').content !== 'none').toBe(picked && mark === 'dot')
         for (const cell of cells) await expect(filled(cell), `${mark} row ${index} fill`).toBe(picked && mark === 'block')
       }

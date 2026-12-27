@@ -5,6 +5,8 @@ import { axe } from 'vitest-axe'
 
 import type { AutocompleteOption } from './autocomplete'
 import { Autocomplete } from './autocomplete'
+import { FormField, FormHelperText } from './form'
+import { Label } from './label'
 
 const cities: AutocompleteOption[] = [
   { value: 'mumbai', label: 'Mumbai' },
@@ -207,5 +209,49 @@ describe('Autocomplete', () => {
     )
     const results = await axe(container)
     expect(results).toHaveNoViolations()
+  })
+
+  // These name and describe the field, so they belong on the input. They used to
+  // land on the wrapper div, where nothing reads them.
+  it('puts aria-label, aria-labelledby and aria-describedby on the input', () => {
+    const { container, rerender } = render(
+      <Autocomplete options={cities} placeholder="Search" aria-label="City" />,
+    )
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('City')
+    expect(container.firstElementChild).not.toHaveAttribute('aria-label')
+
+    rerender(
+      <>
+        <h2 id="city-title">Home city</h2>
+        <p id="city-hint">Where you live</p>
+        <Autocomplete
+          options={cities}
+          placeholder="Search"
+          aria-labelledby="city-title"
+          aria-describedby="city-hint"
+        />
+      </>,
+    )
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('Home city')
+    expect(screen.getByRole('combobox')).toHaveAccessibleDescription('Where you live')
+  })
+
+  it('still falls back to the placeholder for its name', () => {
+    render(<Autocomplete options={cities} placeholder="Search" />)
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('Search')
+  })
+
+  // Input takes its description from FormField. An undefined aria-describedby
+  // passed down to it would erase that.
+  it('keeps the description from FormField', () => {
+    render(
+      <FormField state="error">
+        <Label>City</Label>
+        <Autocomplete options={cities} placeholder="Search" />
+        <FormHelperText>Pick a city</FormHelperText>
+      </FormField>,
+    )
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('City')
+    expect(screen.getByRole('combobox')).toHaveAccessibleDescription('Pick a city')
   })
 })

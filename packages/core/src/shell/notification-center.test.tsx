@@ -323,3 +323,23 @@ describe('unreadStyle', () => {
   })
 })
 })
+
+it('takes its days and groups from timeZone', () => {
+  vi.useFakeTimers()
+  try {
+    // 06:00 on the 13th in India; still the 12th in New York.
+    vi.setSystemTime(new Date('2026-04-13T00:30:00Z'))
+    const notifications = [
+      makeNotification({ id: 'a', createdAt: '2026-04-12T17:00:00Z' }),
+      makeNotification({ id: 'b', createdAt: '2026-04-01T20:00:00Z' }),
+    ]
+    const { rerender } = render(<NotificationCenter notifications={notifications} timeZone="Asia/Kolkata" />)
+    expect(screen.getByText('Yesterday')).toBeInTheDocument()
+    expect(screen.getByText('2 Apr')).toBeInTheDocument()
+    rerender(<NotificationCenter notifications={notifications} timeZone="America/New_York" />)
+    expect(screen.getByText('Today')).toBeInTheDocument()
+    expect(screen.getByText('1 Apr')).toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})

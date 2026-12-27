@@ -24,6 +24,7 @@ A bell with an unread count that opens a scrolling list of notifications, with m
     popoverClassName?: string — override default popover dimensions
     onDismiss?: (id: string) => void — when provided, each notification shows a dismiss button
     unreadStyle?: 'recede' | 'none' | 'tint' | 'strong' (default: 'recede')
+    timeZone?: string — IANA name such as 'Asia/Kolkata' for the printed days and the Today, Yesterday and Earlier groups; without it, the device's own
 
 Notification: { id: string, title: string, body?: string | null, tier: 'INFO' | 'IMPORTANT' | 'CRITICAL', isRead: boolean, createdAt: string, entityType?: string | null, entityId?: string | null, projectId?: string | null, project?: { title: string } | null, actions?: NotificationAction[] }
 NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger', onClick: (id: string) => void }

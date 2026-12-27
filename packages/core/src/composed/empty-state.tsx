@@ -112,7 +112,8 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         <motion.div
           className={cn(
             'flex flex-col gap-ds-02',
-            'wrap-anywhere',
+            // Not `wrap-anywhere`: in a table column that sizes itself it breaks short words.
+            'w-full wrap-break-word',
             start ? 'max-w-prose' : 'max-w-[280px]',
           )}
           initial={false}

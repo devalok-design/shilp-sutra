@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -164,4 +165,35 @@ describe('AlertDialog', () => {
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })
+})
+
+it('AlertDialog with plain buttons instead of AlertDialogCancel takes, traps and returns focus', async () => {
+  const user = userEvent.setup()
+  function Demo() {
+    const [open, setOpen] = React.useState(false)
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>Opener</button>
+        <button type="button">Behind</button>
+        <AlertDialog open={open} onOpenChange={setOpen}>
+          <AlertDialogContent>
+            <AlertDialogTitle>Leave?</AlertDialogTitle>
+            <AlertDialogDescription>Changes are lost.</AlertDialogDescription>
+            <Button onClick={() => setOpen(false)}>Stay</Button>
+            <Button>Leave</Button>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    )
+  }
+  render(<Demo />)
+  screen.getByRole('button', { name: 'Opener' }).focus()
+  await user.keyboard('{Enter}')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus())
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Leave' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus()
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus())
 })

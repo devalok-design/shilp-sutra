@@ -47,6 +47,30 @@ describe('Sheet accessibility', () => {
     })
   })
 
+  it('returns focus to what opened it when there is no SheetTrigger', async () => {
+    const user = userEvent.setup()
+    function Demo() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Opener</button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent>
+              <SheetTitle>Title</SheetTitle>
+              <SheetDescription>Text</SheetDescription>
+            </SheetContent>
+          </Sheet>
+        </>
+      )
+    }
+    render(<Demo />)
+    screen.getByRole('button', { name: 'Opener' }).focus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('button', { name: /close/i })).toHaveFocus())
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus())
+  })
+
   it('forwards onEscapeKeyDown to Radix: preventDefault keeps the sheet open', async () => {
     const user = userEvent.setup()
     const onEscapeKeyDown = vi.fn((e: KeyboardEvent) => e.preventDefault())

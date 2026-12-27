@@ -75,8 +75,12 @@ var AlertDialogContent = React.forwardRef(
             ...contentProps,
             ref: composedRefs,
             onOpenAutoFocus: composeEventHandlers(contentProps.onOpenAutoFocus, (event) => {
-              event.preventDefault();
-              cancelRef.current?.focus({ preventScroll: true });
+              // shilp-sutra: prevent the default only once Cancel has the focus.
+              // With no AlertDialogCancel, or a disabled one, focus used to stay
+              // on the page behind and Tab was not trapped.
+              const cancel = cancelRef.current;
+              cancel?.focus({ preventScroll: true });
+              if (cancel && document.activeElement === cancel) event.preventDefault();
             }),
             onPointerDownOutside: (event) => event.preventDefault(),
             onInteractOutside: (event) => event.preventDefault(),

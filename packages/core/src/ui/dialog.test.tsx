@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect,it } from 'vitest'
+import * as React from 'react'
+import { describe, expect,it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle,DialogTrigger } from './dialog'
@@ -90,4 +91,88 @@ describe('Dialog', () => {
       expect(screen.queryByText('Dialog Heading')).not.toBeInTheDocument()
     })
   })
+})
+
+describe('Dialog without a DialogTrigger: focus on close', () => {
+  function Controlled({
+    children,
+    onClose,
+    ...content
+  }: React.ComponentProps<typeof DialogContent> & { onClose?: () => void }) {
+    const [open, setOpen] = React.useState(false)
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>Opener</button>
+        <button type="button">Other</button>
+        <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) onClose?.() }}>
+          <DialogContent {...content}>
+            <DialogTitle>Title</DialogTitle>
+            <DialogDescription>Text</DialogDescription>
+            {children}
+          </DialogContent>
+        </Dialog>
+      </>
+    )
+  }
+
+  async function openAndEscape() {
+    const user = userEvent.setup()
+    screen.getByRole('button', { name: 'Opener' }).focus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  }
+
+  it('returns focus to what opened it', async () => {
+    render(<Controlled />)
+    await openAndEscape()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus())
+  })
+
+  it('returns focus when a field inside has autoFocus', async () => {
+    render(<Controlled><input aria-label="Name" autoFocus /></Controlled>)
+    await openAndEscape()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus())
+  })
+
+  it("lets the caller's onCloseAutoFocus choose another element", async () => {
+    const onCloseAutoFocus = vi.fn((event: Event) => {
+      event.preventDefault()
+      screen.getByRole('button', { name: 'Other' }).focus()
+    })
+    render(<Controlled onCloseAutoFocus={onCloseAutoFocus} />)
+    await openAndEscape()
+    await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus()
+  })
+
+  it('leaves focus alone when the app moved it while the dialog was closing', async () => {
+    const onCloseAutoFocus = vi.fn()
+    render(
+      <Controlled
+        onCloseAutoFocus={onCloseAutoFocus}
+        onClose={() => setTimeout(() => screen.getByText('Other').focus(), 0)}
+      />,
+    )
+    await openAndEscape()
+    await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus()
+  })
+})
+
+it('Dialog with a DialogTrigger returns focus to the trigger', async () => {
+  const user = userEvent.setup()
+  render(
+    <Dialog>
+      <DialogTrigger>Open</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Title</DialogTitle>
+        <DialogDescription>Text</DialogDescription>
+      </DialogContent>
+    </Dialog>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Open' }))
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus())
 })

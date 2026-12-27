@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import {
   AlertDialog,
+  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -59,13 +60,12 @@ const ConfirmDialog = React.forwardRef<HTMLDivElement, ConfirmDialogProps>(
             <AlertDialogDescription>{description}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <Button
-              variant="soft"
-              disabled={loading}
-              onClick={() => onOpenChange(false)}
-            >
-              {cancelText}
-            </Button>
+            {/* AlertDialogCancel closes through onOpenChange and takes the first focus. */}
+            <AlertDialogCancel asChild>
+              <Button variant="soft" disabled={loading}>
+                {cancelText}
+              </Button>
+            </AlertDialogCancel>
             <Button
               variant="solid"
               color={color}

@@ -133,9 +133,23 @@ var DialogContent = React.forwardRef(
   }
 );
 DialogContent.displayName = CONTENT_NAME;
+// shilp-sutra: a dialog opened without a DialogTrigger (controlled `open`) has an
+// empty triggerRef, so closing it dropped focus on <body>. Remember what had focus
+// when the content first rendered and go back there. FocusScope remembers it too,
+// but only after mount, when a field with autoFocus inside has already taken focus.
+// If the app or the person moved focus while the dialog was closing, leave it there.
+function useOpener() {
+  const [opener] = React.useState(() => typeof document === "undefined" ? null : document.activeElement);
+  return opener;
+}
+function focusTriggerOrOpener(trigger, opener) {
+  if (trigger) trigger.focus();
+  else if (!document.activeElement || document.activeElement === document.body) opener?.focus({ preventScroll: true });
+}
 var DialogContentModal = React.forwardRef(
   (props, forwardedRef) => {
     const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+    const opener = useOpener();
     const contentRef = React.useRef(null);
     const composedRefs = useComposedRefs(forwardedRef, context.contentRef, contentRef);
     React.useEffect(() => {
@@ -151,7 +165,7 @@ var DialogContentModal = React.forwardRef(
         disableOutsidePointerEvents: true,
         onCloseAutoFocus: composeEventHandlers(props.onCloseAutoFocus, (event) => {
           event.preventDefault();
-          context.triggerRef.current?.focus();
+          focusTriggerOrOpener(context.triggerRef.current, opener);
         }),
         onPointerDownOutside: composeEventHandlers(props.onPointerDownOutside, (event) => {
           const originalEvent = event.detail.originalEvent;
@@ -170,6 +184,7 @@ var DialogContentModal = React.forwardRef(
 var DialogContentNonModal = React.forwardRef(
   (props, forwardedRef) => {
     const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+    const opener = useOpener();
     const hasInteractedOutsideRef = React.useRef(false);
     const hasPointerDownOutsideRef = React.useRef(false);
     return /* @__PURE__ */ jsx(
@@ -182,7 +197,7 @@ var DialogContentNonModal = React.forwardRef(
         onCloseAutoFocus: (event) => {
           props.onCloseAutoFocus?.(event);
           if (!event.defaultPrevented) {
-            if (!hasInteractedOutsideRef.current) context.triggerRef.current?.focus();
+            if (!hasInteractedOutsideRef.current) focusTriggerOrOpener(context.triggerRef.current, opener);
             event.preventDefault();
           }
           hasInteractedOutsideRef.current = false;

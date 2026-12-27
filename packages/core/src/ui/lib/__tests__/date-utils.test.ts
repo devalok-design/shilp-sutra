@@ -77,6 +77,15 @@ describe('formatRelativeTime', () => {
     expect(result).toMatch(/25/)
   })
 
+  // ── Time zone ─────────────────────────────────────────────────────────
+  it('prints the day of the given time zone', () => {
+    fakeNow('2026-04-30T12:00:00Z')
+    // 20:00 UTC on the 5th is already the 6th in India.
+    const late = '2026-04-05T20:00:00Z'
+    expect(formatRelativeTime(late, { timeZone: 'UTC' })).toBe('5 Apr')
+    expect(formatRelativeTime(late, { timeZone: 'Asia/Kolkata' })).toBe('6 Apr')
+  })
+
   // ── ISO string input ──────────────────────────────────────────────────
   it('handles ISO string input', () => {
     fakeNow('2026-04-12T12:05:00Z')

@@ -9,6 +9,7 @@ import {
   IconReceipt,
   IconUsers,
 } from '@tabler/icons-react'
+import type { CSSProperties } from 'react'
 import { expect, within } from 'storybook/test'
 
 import { Badge } from '../ui/badge'
@@ -278,16 +279,21 @@ export const NothingMoves: Story = {
   },
 }
 
-/** The mark is set far above, and a dark area inside still gets its own colours. */
-export const DarkArea: Story = {
-  name: 'Test: a dark area inside a light page',
+const OTHER_THEME = {
+  '--color-accent-9': 'var(--color-success-9)',
+  '--color-surface-panel-active': 'var(--color-success-3)',
+} as CSSProperties
+
+/** The mark is set far above, and an area with its own theme still gets its own colours. */
+export const ThemedArea: Story = {
+  name: 'Test: an area with another theme',
   render: () => (
-    <div className="flex">
+    <div className="flex gap-ds-06 p-ds-06">
       {(['block', 'dot'] as const).map((mark) => (
-        <div key={mark} data-selected-mark={mark} className="flex">
-          {['', 'dark'].map((theme) => (
-            <div key={theme} className={`${theme} bg-surface-base p-ds-06`}>
-              <TreeView aria-label={`${mark} ${theme}`} defaultSelected={['a']} className="w-40">
+        <div key={mark} data-selected-mark={mark} className="flex gap-ds-06">
+          {[undefined, OTHER_THEME].map((style, i) => (
+            <div key={i} style={style}>
+              <TreeView aria-label={`${mark} ${i}`} defaultSelected={['a']} className="w-40">
                 <TreeItem itemId="a" label="Invoices" icon={IconFolder} />
               </TreeView>
             </div>
@@ -297,13 +303,12 @@ export const DarkArea: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const [lightBlock, darkBlock, lightDot, darkDot] = canvasElement.querySelectorAll('[data-tree-item]')
-    await expect(isClear(lightBlock)).toBe(false)
-    await expect(fill(darkBlock)).not.toBe(fill(lightBlock))
-    const dot = (el: Element) => getComputedStyle(el, '::after').backgroundColor
-    const accent = (el: Element) => getComputedStyle(el).getPropertyValue('--color-accent-9')
-    await expect(dot(lightDot)).not.toMatch(CLEAR)
-    await expect(dot(darkDot) === dot(lightDot)).toBe(accent(darkDot) === accent(lightDot))
+    const [block, themedBlock, dot, themedDot] = canvasElement.querySelectorAll('[data-tree-item]')
+    await expect(isClear(block)).toBe(false)
+    await expect(fill(themedBlock)).not.toBe(fill(block))
+    const colour = (el: Element) => getComputedStyle(el, '::after').backgroundColor
+    await expect(colour(dot)).not.toMatch(CLEAR)
+    await expect(colour(themedDot)).not.toBe(colour(dot))
   },
 }
 

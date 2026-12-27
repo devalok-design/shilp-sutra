@@ -238,8 +238,8 @@
    unset and the fallbacks below apply.
 
    --selected-block and --selected-dot are switches, not colours: empty is on and
-   unset is off. The item itself looks up the colour, so a dark or themed area
-   inside the page gets its own.
+   unset is off. The item itself looks up the colour, so an area of the page with
+   its own theme colours gets those.
    ─────────────────────────────────────────────────────────────────── */
 
 @layer base {

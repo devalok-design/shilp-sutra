@@ -339,7 +339,7 @@ export { Text, type TextProps, type TextVariant,textVariants } from './text'
 export { Container, type ContainerProps } from './container'
 export { type SpacingToken,Stack, type StackProps } from './stack'
 
-export type { SelectedMark } from './lib/selected-mark'
+export type { SelectedColor, SelectedMark } from './lib/selected-mark'
 
 // Tree View
 export { TreeItem, type TreeItemProps, type TreeNode,TreeView, type TreeViewProps, useTree } from './tree-view'

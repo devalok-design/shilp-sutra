@@ -4,7 +4,7 @@ import { composeEventHandlers } from '@primitives/_internal/primitive'
 import { useLayoutEffect } from '@primitives/_internal/react-use-layout-effect'
 import * as React from 'react'
 
-import type { SelectedMark } from '../lib/selected-mark'
+import type { SelectedColor, SelectedMark } from '../lib/selected-mark'
 import { cn } from '../lib/utils'
 import { getKeyboardRow, getParentRow, getVisibleRows, syncTabStop } from './tab-stop'
 import { TreeItem } from './tree-item'
@@ -44,6 +44,8 @@ export interface TreeViewProps extends Omit<React.HTMLAttributes<HTMLUListElemen
   onExpand?: (ids: string[]) => void
   /** How a chosen item is marked. Unset, it follows the nearest `data-selected-mark`. */
   selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
   className?: string
   /** Declarative mode: render TreeItem children directly */
   children?: React.ReactNode
@@ -80,6 +82,7 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
       onSelect,
       onExpand,
       selectedMark,
+      selectedColor,
       className,
       children,
       onFocus,
@@ -205,6 +208,7 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
       <TreeContext.Provider value={ctxValue}>
         <ul
           data-selected-mark={selectedMark}
+          data-selected-color={selectedColor}
           ref={mergedRef}
           role="tree"
           aria-multiselectable={multiSelect || undefined}

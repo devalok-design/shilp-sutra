@@ -24,7 +24,7 @@ import { Button } from './button'
 import { Icon } from './icon'
 import { Input } from './input'
 import { springs } from './lib/motion'
-import type { SelectedMark } from './lib/selected-mark'
+import type { SelectedColor, SelectedMark } from './lib/selected-mark'
 import { cn } from './lib/utils'
 import { Separator } from './separator'
 import { Sheet, SheetContent } from './sheet'
@@ -239,6 +239,8 @@ const Sidebar = forwardRef<
     collapsible?: 'offcanvas' | 'icon' | 'none'
     /** How the current item is marked. Unset, it follows the nearest `data-selected-mark`. */
     selectedMark?: SelectedMark
+    /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+    selectedColor?: SelectedColor
   }
 >(
   (
@@ -247,6 +249,7 @@ const Sidebar = forwardRef<
       variant = 'sidebar',
       collapsible = 'offcanvas',
       selectedMark,
+      selectedColor,
       className,
       children,
       ...props
@@ -261,6 +264,7 @@ const Sidebar = forwardRef<
           id={sidebarId}
           aria-label="Sidebar"
           data-selected-mark={selectedMark}
+          data-selected-color={selectedColor}
           className={cn(
             'flex h-full w-(--sidebar-width) flex-col bg-surface-base text-surface-fg',
             className,
@@ -289,7 +293,7 @@ const Sidebar = forwardRef<
             responsive={false}
           >
             <SidebarSwipeWrapper side={side} onClose={() => setOpenMobile(false)}>
-              <aside id={sidebarId} aria-label="Sidebar" data-selected-mark={selectedMark} className="flex h-full w-full flex-col">{children}</aside>
+              <aside id={sidebarId} aria-label="Sidebar" data-selected-mark={selectedMark} data-selected-color={selectedColor} className="flex h-full w-full flex-col">{children}</aside>
             </SidebarSwipeWrapper>
           </SheetContent>
         </Sheet>
@@ -337,6 +341,7 @@ const Sidebar = forwardRef<
             aria-label="Sidebar"
             data-sidebar="sidebar"
             data-selected-mark={selectedMark}
+            data-selected-color={selectedColor}
             className="flex h-full w-full flex-col bg-surface-base group-data-[variant=floating]:rounded-surface group-data-[variant=floating]:shadow-raised"
           >
             {children}
@@ -610,7 +615,7 @@ const SidebarMenuItem = forwardRef<HTMLLIElement, ComponentProps<'li'>>(
 SidebarMenuItem.displayName = 'SidebarMenuItem'
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button relative in-data-[sidebar=group]:text-surface-fg-muted hover:bg-surface-panel-hover active:bg-surface-panel-active data-[active=true]:selected-mark data-[state=open]:hover:bg-surface-panel-hover flex w-full items-center gap-ds-03 overflow-hidden rounded-control px-ds-04 py-ds-03 text-left focus-visible:outline-hidden ring-accent-9 transition-[width,height,padding] hover:text-surface-fg focus-visible:ring-2 active:text-surface-fg disabled:pointer-events-none disabled:opacity-action-disabled group-has-[[data-sidebar=menu-action]]/menu-item:pr-ds-07 group-has-[[data-sidebar=menu-badge]]/menu-item:pr-ds-07 aria-disabled:pointer-events-none aria-disabled:opacity-action-disabled data-[state=open]:hover:text-surface-fg group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-ds-03! [&>span:last-child]:truncate [&>svg]:h-ico-sm [&>svg]:w-ico-sm [&>svg]:shrink-0',
+  'peer/menu-button relative in-data-[sidebar=group]:[--sidebar-item-color:var(--color-surface-fg-muted)] text-[color:var(--sidebar-item-color,inherit)] hover:bg-surface-panel-hover active:bg-surface-panel-active data-[active=true]:selected-mark data-[state=open]:hover:bg-surface-panel-hover flex w-full items-center gap-ds-03 overflow-hidden rounded-control px-ds-04 py-ds-03 text-left focus-visible:outline-hidden ring-accent-9 transition-[width,height,padding] hover:text-surface-fg focus-visible:ring-2 active:text-surface-fg disabled:pointer-events-none disabled:opacity-action-disabled group-has-[[data-sidebar=menu-action]]/menu-item:pr-ds-07 group-has-[[data-sidebar=menu-badge]]/menu-item:pr-ds-07 aria-disabled:pointer-events-none aria-disabled:opacity-action-disabled data-[state=open]:hover:text-surface-fg group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-ds-03! [&>span:last-child]:truncate [&>svg]:h-ico-sm [&>svg]:w-ico-sm [&>svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -635,8 +640,8 @@ const sidebarMenuButtonVariants = cva(
 // Collapsed to icons there are no words to make heavier. So the item gets a grey
 // block unless the app asked for another mark, and a dot or tick goes in the corner.
 const collapsedMark = [
-  'group-data-[collapsible=icon]:[--selected-fill-default:color-mix(in_oklab,var(--color-surface-fg)_9%,transparent)]',
-  'group-data-[collapsible=icon]:after:absolute group-data-[collapsible=icon]:after:end-0 group-data-[collapsible=icon]:after:top-0.5',
+  'group-data-[collapsible=icon]:[--selected-fill-default:var(--selected-block-color,var(--color-surface-panel-active))]',
+  'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-bottom:var(--spacing-ds-01)] group-data-[collapsible=icon]:[--selected-inset:var(--spacing-ds-01)]',
 ]
 
 const SidebarMenuButton = forwardRef<
@@ -843,7 +848,7 @@ const SidebarMenuSubButton = forwardRef<
 })
 SidebarMenuSubButton.displayName = 'SidebarMenuSubButton'
 
-export type SidebarProps = React.ComponentPropsWithoutRef<'div'> & { side?: 'left' | 'right'; variant?: 'sidebar' | 'floating' | 'inset'; collapsible?: 'offcanvas' | 'icon' | 'none'; selectedMark?: SelectedMark }
+export type SidebarProps = React.ComponentPropsWithoutRef<'div'> & { side?: 'left' | 'right'; variant?: 'sidebar' | 'floating' | 'inset'; collapsible?: 'offcanvas' | 'icon' | 'none'; selectedMark?: SelectedMark; selectedColor?: SelectedColor }
 
 export {
   Sidebar,

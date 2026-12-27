@@ -15,6 +15,7 @@ A nested list for files, folders or other hierarchies, with expanding branches, 
     checkboxes: boolean
     onSelect: (ids: string[]) => void
     selectedMark: "icon" | "block" | "dot" | "tick" (how the selected row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+    selectedColor: "neutral" | "accent" (the colour of its words and icon; default: the nearest `data-selected-color` above it, else "neutral")
     onExpand: (ids: string[]) => void
     children: ReactNode (declarative mode)
 
@@ -87,6 +88,7 @@ A nested list for files, folders or other hierarchies, with expanding branches, 
 ### Unreleased
 - **Changed** A selected row has heavier words and no fill.
 - **Added** `selectedMark` on TreeView and `selectedIcon` on an item.
+- **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
 
 ### v0.4.2
 - **Added** TreeItem now accepts `className` prop

@@ -53,7 +53,7 @@ import { DataTablePagination } from './data-table-pagination'
 import { DataTableToolbar, type Density, runTableExport } from './data-table-toolbar'
 import { Icon } from './icon'
 import { IconButton } from './icon-button'
-import type { SelectedMark } from './lib/selected-mark'
+import type { SelectedColor, SelectedMark } from './lib/selected-mark'
 import { cn } from './lib/utils'
 import { Table } from './table'
 
@@ -167,6 +167,8 @@ export interface DataTableProps<TData, TValue> {
   density?: Density
   /** How a selected row is marked. Unset, it follows the nearest `data-selected-mark`. */
   selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
   /** Initial column pinning configuration */
   columnPinning?: { left?: string[]; right?: string[] }
 
@@ -331,6 +333,7 @@ export function DataTable<TData, TValue>({
   toolbar = false,
   density: initialDensity = 'standard',
   selectedMark,
+  selectedColor,
   columnPinning: initialColumnPinning,
   editable = false,
   onCellEdit,
@@ -864,7 +867,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <DataTableProvider value={contextValue}>
-      <div data-selected-mark={selectedMark} className={cn(className)}>
+      <div data-selected-mark={selectedMark} data-selected-color={selectedColor} className={cn(className)}>
         {/* Toolbar */}
         {toolbar && !isPhoneForm && (
           <DataTableToolbar

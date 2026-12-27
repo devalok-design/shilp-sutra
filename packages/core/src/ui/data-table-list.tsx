@@ -74,7 +74,8 @@ function ListRow<TData>({
         'group/row relative border-b border-surface-border-subtle last:border-b-0',
         isTarget && 'hover:bg-surface-panel-hover',
         isSelected && [
-          'bg-[linear-gradient(var(--selected-row-fill,transparent),var(--selected-row-fill,transparent))]',
+          '[--selected-block-fill:var(--selected-block)_var(--selected-block-color,var(--color-surface-panel-active))]',
+          'bg-[linear-gradient(var(--selected-block-fill,transparent),var(--selected-block-fill,transparent))]',
           'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]',
         ],
         rowClassName?.(row.original),
@@ -115,11 +116,11 @@ function ListRow<TData>({
             className={cn(
               'flex flex-wrap items-baseline gap-x-ds-04 gap-y-ds-01',
               // The block and the high-contrast outline are on the whole row, above. A ticked box needs no second tick.
-              isSelected && 'selected-row [--selected-row-fill:transparent] forced-colors:outline-none',
+              isSelected && 'selected-row [--selected-block:initial] forced-colors:outline-none',
               isSelected && showCheckbox && '[--selected-end:var(--selected-end-boxed,none)]',
             )}
           >
-            <div data-row-name className="min-w-32 flex-1 text-body-md font-medium text-surface-fg">
+            <div data-row-name className={cn('min-w-32 flex-1 text-body-md font-medium', isSelected ? 'selected-color' : 'text-surface-fg')}>
               <div id={cellId} className="line-clamp-2 wrap-anywhere">
                 {title.map((cell) => (
                   <React.Fragment key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</React.Fragment>
@@ -196,7 +197,7 @@ function ListRow<TData>({
  * The column footers, as pairs of name and figure. The title column's footer
  * ("Total") names them: on its own line, or beside the figure if there is one.
  */
-export function DataTableListTotals<TData>() {
+export function DataTableListTotals<TData>({ children }: { /** Takes as much room as the buttons at the end of a row */ children?: React.ReactNode }) {
   const { table } = useDataTableContext<TData>()
   const slots = getMobileSlots(table.getVisibleLeafColumns())
   const headers = table.getFooterGroups()[0]?.headers.filter((header) => header.column.columnDef.footer != null) ?? []
@@ -207,14 +208,17 @@ export function DataTableListTotals<TData>() {
   return (
     <div className="border-t border-surface-border-subtle bg-surface-panel-hover px-ds-04 py-ds-04 text-body-md font-medium text-surface-fg">
       {figures.length > 1 && heading}
-      <dl className="flex flex-col gap-ds-02">
-        {figures.map((header) => (
-          <div key={header.id} className="flex flex-wrap justify-between gap-x-ds-04">
-            <dt>{figures.length === 1 && heading ? heading : getColumnLabel(header.column)}</dt>
-            <dd className="ms-auto text-end tabular-nums">{flexRender(header.column.columnDef.footer, header.getContext())}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="flex gap-ds-03">
+        <dl className="flex min-w-0 flex-1 flex-col gap-ds-02">
+          {figures.map((header) => (
+            <div key={header.id} className="flex flex-wrap justify-between gap-x-ds-04">
+              <dt>{figures.length === 1 && heading ? heading : getColumnLabel(header.column)}</dt>
+              <dd className="ms-auto text-end tabular-nums">{flexRender(header.column.columnDef.footer, header.getContext())}</dd>
+            </div>
+          ))}
+        </dl>
+        {children}
+      </div>
     </div>
   )
 }
@@ -254,7 +258,7 @@ export function DataTableList<TData>({
   /** Opens the edit panel for a row */
   onEdit?: (rowId: string) => void
 }) {
-  const { table } = useDataTableContext<TData>()
+  const { table, expandable, renderExpanded, onRowClick } = useDataTableContext<TData>()
   const rows = table.getRowModel().rows
   const slots = getMobileSlots(table.getVisibleLeafColumns())
 
@@ -317,7 +321,14 @@ export function DataTableList<TData>({
           {virtualItems ? virtualItems.map((item) => row(rows[item.index], item)) : rows.map((item) => row(item))}
         </ul>
       </div>
-      {totals && <DataTableListTotals<TData> />}
+      {totals && (
+        <DataTableListTotals<TData>>
+          {/* The figures end where the figures of the rows end. An action is taken to be one button. */}
+          {[...slots.values()].filter((slot) => slot === 'action').map((_, i) => <span key={i} className="w-ds-sm shrink-0" />)}
+          {onEdit && !selecting && <span className="w-ds-sm shrink-0" />}
+          {expandable && renderExpanded && <span className={cn('shrink-0', onRowClick || selecting ? 'w-ds-sm' : 'w-ico-sm')} />}
+        </DataTableListTotals>
+      )}
     </div>
   )
 }

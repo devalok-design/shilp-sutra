@@ -301,7 +301,7 @@ export const PickedRows: Story = {
         const names = cells.filter((cell) => cell.hasAttribute('data-row-name'))
         await expect(row.dataset.state === 'selected').toBe(picked)
         await expect(names.length).toBe(1)
-        await expect(getComputedStyle(names[0]!).fontWeight === '600', `${mark} row ${index} name`).toBe(picked)
+        await expect(getComputedStyle(names[0]!).webkitTextStrokeWidth !== '0px', `${mark} row ${index} name`).toBe(picked)
         await expect(getComputedStyle(names[0]!, '::before').content !== 'none').toBe(picked && mark === 'dot')
         for (const cell of cells) await expect(filled(cell), `${mark} row ${index} fill`).toBe(picked && mark === 'block')
       }
@@ -1256,6 +1256,44 @@ export const MobileListDetails: Story = {
   },
 }
 
+/** The total ends where the figures of the rows end, whatever stands after them. */
+export const MobileListTotals: Story = {
+  name: 'Test: the total of a list lines up with the rows',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => {
+    const details = { expandable: true, renderExpanded: () => <p>15 days to pay</p> }
+    const menu: ColumnDef<(typeof invoices)[number]> = {
+      id: 'menu',
+      header: '',
+      cell: () => <IconButton size="sm" variant="ghost" aria-label="More" icon={<IconArchive />} />,
+      meta: { mobile: 'action' },
+    }
+    return (
+      <div className="grid gap-ds-07">
+        {[
+          {},
+          { editable: true, onCellEdit: () => {} },
+          details,
+          { ...details, onRowClick: () => {} },
+          { ...details, editable: true, onCellEdit: () => {}, onRowClick: () => {}, columns: [...invoiceColumns, menu] },
+        ].map((props, i) => (
+          <DataTable key={i} columns={invoiceColumns} data={invoices.slice(0, 2)} mobileView="list" totals {...props} />
+        ))}
+      </div>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const totals = [...canvasElement.querySelectorAll('dd')]
+    await expect(totals).toHaveLength(5)
+    for (const total of totals) {
+      const rows = total.closest('dl')!.parentElement!.parentElement!.parentElement!.querySelectorAll('[id$="-value"]')
+      await expect(rows).toHaveLength(2)
+      for (const row of rows) await expect(row.getBoundingClientRect().right).toBeCloseTo(total.getBoundingClientRect().right, 0)
+    }
+  },
+}
+
 /** The chosen mark on picked rows of a list. The ticked box needs no second tick. */
 export const MobileListMarks: Story = {
   name: 'Test: picked rows of a list show the chosen mark',
@@ -1272,6 +1310,7 @@ export const MobileListMarks: Story = {
           mobileView="list"
           selectable
           selectedMark={mark}
+          selectedColor={mark === 'dot' ? 'accent' : undefined}
           selectedIds={new Set(['i2', 'i3'])}
         />
       ))}
@@ -1282,12 +1321,14 @@ export const MobileListMarks: Story = {
       const mark = list.getAttribute('data-selected-mark')
       const rows = [...list.querySelectorAll('li:has([data-row-name])')]
       await expect(rows).toHaveLength(4)
+      const [notPicked, picked] = rows.map((row) => getComputedStyle(row.querySelector('[data-row-name]')!).color)
+      await expect(picked === notPicked).toBe(mark !== 'dot')
       for (const [index, row] of rows.entries()) {
         const picked = index === 1 || index === 2
         const name = row.querySelector('[data-row-name]')!
         const fill = getComputedStyle(row).backgroundImage
         await expect(row.getAttribute('data-state') === 'selected').toBe(picked)
-        await expect(getComputedStyle(name).fontWeight).toBe(picked ? '600' : '500')
+        await expect(getComputedStyle(name).webkitTextStrokeWidth !== '0px').toBe(picked)
         await expect(getComputedStyle(name, '::before').content !== 'none', `${mark} row ${index} dot`).toBe(picked && mark === 'dot')
         await expect(/gradient/.test(fill) && !/, 0\)|\/ 0\)/.test(fill), `${mark} row ${index} fill`).toBe(picked && mark === 'block')
         await expect(getComputedStyle(row).boxShadow).toBe('none')

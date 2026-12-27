@@ -245,7 +245,7 @@ Available shadows: `--shadow-raised`, `--shadow-overlay`, `--shadow-floating`, `
 
 ## Choose how the current item is marked
 
-Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier. One setting adds more:
+Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier, and they take no more room than before, so nothing moves. One setting adds more:
 
 | Value | What people see | Use it when | Weak side |
 |---|---|---|---|
@@ -266,9 +266,34 @@ Or for one part of a page, on any element. The nearest one counts. `Sidebar`, `M
 <TreeView selectedMark="tick" items={files} />
 ```
 
+### Add the accent colour
+
+The words and the icon of the current item are in the normal text colour. To give them the accent colour of your theme, set `data-selected-color`. It works with each of the four marks:
+
+```html
+<html data-selected-color="accent">
+```
+
+The same components take it as a prop, and `neutral` takes the colour away again for one place:
+
+```jsx
+<Sidebar selectedColor="accent" />
+```
+
+- The colour is `--color-accent-11`, so change step 11 too when you change your accent. The palettes that come with the package have a contrast of at least 4.5:1 on the page, on a panel, under the pointer and on the grey block, in light and dark.
+- With an accent, links have this same colour. Keep `neutral` where the current item stands among links.
+- BottomNavbar, Combobox, MultiSelectPopover and MemberPicker have no prop, but follow the attribute.
+- In a table, only the name takes the colour. A cell with a colour of its own keeps it.
+- In Windows high contrast the setting does nothing.
+
+### Good to know
+
 - Filled icons are yours to pass. TreeView has `selectedIcon` and BottomNavbar has `activeIcon`. In a `SidebarMenuButton`, choose the icon yourself: `<Icon icon={isActive ? IconHomeFilled : IconHome} />`.
-- A row with a ticked checkbox gets no second tick.
+- With `icon`, the open row in a `MasterDetail` list also ends in a small arrow. The other marks replace it.
+- A table row that starts with a checkbox gets no second tick.
+- In a table, the mark is on the name: the first column of your data. Don't hide that column on small screens.
 - A sidebar collapsed to icons shows the grey block for `icon` too, because there are no words to make heavier.
+- Its colours and sizes are tokens, such as `--selected-dot-color`, `--selected-block-color` and `--selected-text-color`. Set them in your own CSS to change every mark at once.
 - With Windows high contrast on, every mark also has an outline.
 - The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
 

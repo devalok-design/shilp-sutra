@@ -76,7 +76,7 @@ const MemberPicker = React.forwardRef<HTMLDivElement, MemberPickerProps>(
                 {getInitials(item.label)}
               </AvatarFallback>
             </Avatar>
-            <span className={cn('flex-1 truncate text-body-md font-body text-surface-fg', isSelected && 'font-semibold')}>
+            <span className={cn('flex-1 truncate text-body-md font-body', isSelected ? 'selected-text selected-color' : 'text-surface-fg')}>
               {item.label}
             </span>
           </div>

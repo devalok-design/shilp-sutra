@@ -23,7 +23,7 @@ const MARKDOWN_STYLES = cn(
   '[&_a]:text-accent-11 [&_a]:underline',
   '[&_code]:rounded-control-inner [&_code]:bg-surface-sunken [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-body-sm',
   '[&_pre]:overflow-x-auto [&_pre]:rounded-control [&_pre]:bg-surface-sunken [&_pre]:p-ds-04 [&_pre_code]:p-0',
-  '[&_blockquote]:border-l-2 [&_blockquote]:border-surface-border-subtle [&_blockquote]:pl-ds-04 [&_blockquote]:text-surface-fg-muted [&_blockquote]:italic',
+  '[&_blockquote]:quote-mark [&_blockquote]:text-surface-fg-muted',
   '[&_table]:block [&_table]:overflow-x-auto [&_table]:border-collapse',
   '[&_th]:border [&_th]:border-surface-border-subtle [&_th]:bg-surface-sunken [&_th]:px-ds-03 [&_th]:py-ds-02 [&_th]:text-left [&_th]:text-body-sm [&_th]:font-semibold',
   '[&_td]:border [&_td]:border-surface-border-subtle [&_td]:px-ds-03 [&_td]:py-ds-02 [&_td]:text-body-sm',

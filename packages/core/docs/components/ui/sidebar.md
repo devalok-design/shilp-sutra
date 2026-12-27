@@ -9,6 +9,7 @@ An app sidebar that collapses, with menu groups, active states and tooltips for 
 ## Props
 ### Sidebar
     selectedMark: "icon" | "block" | "dot" | "tick" (how the current page is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+    selectedColor: "neutral" | "accent" (the colour of its words and icon; default: the nearest `data-selected-color` above it, else "neutral")
 
 ### SidebarMenuButton
     variant: "default" | "outline"
@@ -103,6 +104,7 @@ The whole Sidebar ecosystem is driven by `SidebarContext` — the Provider owns 
 ### Unreleased
 - **Changed** The current page has heavier words and, collapsed to icons, a grey block. It has no line at its edge and no fill. Other items in a `SidebarGroup` are a step quieter.
 - **Added** `selectedMark`, to mark the current page with a grey block, a dot or a tick.
+- **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
 - **Added** `aria-current` on the current item: "page" on a link, "true" on a plain button.
 
 ### v0.18.0

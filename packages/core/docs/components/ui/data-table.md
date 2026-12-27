@@ -22,6 +22,7 @@ A table for real datasets, built on TanStack Table: sorting, filters, pagination
     selectable: boolean — enable row selection with checkboxes
     selectedIds: Set<string> — controlled selection state
     selectedMark: "icon" | "block" | "dot" | "tick" (how the selected row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+    selectedColor: "neutral" | "accent" (the colour of its words and icon; default: the nearest `data-selected-color` above it, else "neutral")
     selectableFilter: (row: TData) => boolean — disable selection on certain rows
     getRowId: (row: TData) => string — custom row ID accessor
     onSelectionChange: (selectedRows: TData[], selectedIds: Set<string>) => void — does NOT fire on mount
@@ -178,6 +179,7 @@ If you are not sure, start with `list`.
 - **Fixed** The CSV of an `expandable` table no longer has an empty `_expand` column.
 - **Changed** A selected row has a heavier name instead of a filled background. The ticked box still shows the selection.
 - **Added** `selectedMark`, to add a grey block, a dot or a tick to selected rows.
+- **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
 - **Fixed** The line beside a pinned column stays visible while the table scrolls sideways.
 - **Fixed** A grouped header spans its columns. With `filterable` a group no longer gets a filter field of its own.
 - **Fixed** A column hidden with `meta.hideBelow` also hides its filter field.

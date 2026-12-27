@@ -10,3 +10,14 @@
  * above an item counts. Put the attribute on `<html>` to set a whole app.
  */
 export type SelectedMark = 'icon' | 'block' | 'dot' | 'tick'
+
+/**
+ * The colour of the current or picked item's words and icon.
+ *
+ * - `neutral`: the normal text colour
+ * - `accent`: the accent colour of the theme
+ *
+ * It works beside `SelectedMark`, through a `data-selected-color` attribute in
+ * the same way.
+ */
+export type SelectedColor = 'neutral' | 'accent'

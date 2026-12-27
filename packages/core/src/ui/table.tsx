@@ -1,7 +1,7 @@
 // @server-safe
 import * as React from "react"
 
-import type { SelectedMark } from "./lib/selected-mark"
+import type { SelectedColor, SelectedMark } from "./lib/selected-mark"
 import { cn } from "./lib/utils"
 
 /** Row density — sets --table-py, which header and body cells both read. */
@@ -37,6 +37,8 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
   striped?: boolean
   /** How a selected row is marked. Unset, it follows the nearest `data-selected-mark`. */
   selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
   /**
    * Props for the wrapper `<div>` that owns the table's scrolling
    * (`relative w-full overflow-auto`); `className` and `style` merge in. Give it a
@@ -49,7 +51,7 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, density = 'standard', striped, selectedMark, containerProps, containerRef, ...props }, ref) => (
+  ({ className, density = 'standard', striped, selectedMark, selectedColor, containerProps, containerRef, ...props }, ref) => (
     <div
       ref={containerRef}
       {...containerProps}
@@ -58,6 +60,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       <table
         ref={ref}
         data-selected-mark={selectedMark}
+        data-selected-color={selectedColor}
         className={cn(
           // overflow-x-clip contains TableRowLink's 100vw stretch pseudo-element
           // without creating a horizontal scrollbar (the wrapper owns scrolling).

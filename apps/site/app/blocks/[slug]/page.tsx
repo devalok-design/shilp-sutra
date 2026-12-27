@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getBlock, getBlockSlugs, getBlockSource } from '@/lib/blocks-registry'
+import { pageMetadata } from '@/lib/page-metadata'
 
 export async function generateStaticParams() {
   return getBlockSlugs().map((slug) => ({ slug }))
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const block = getBlock(slug)
   if (!block) return { title: 'Not found' }
-  return { alternates: { canonical: `/blocks/${slug}` }, title: block.title, description: block.description }
+  return pageMetadata({ path: `/blocks/${slug}`, title: block.title, description: block.description })
 }
 
 export default async function BlockDetailPage({ params }: { params: Promise<{ slug: string }> }) {

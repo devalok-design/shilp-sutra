@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A thin horizontal or vertical line between groups of content.
+
 ## Props
     orientation: "horizontal" | "vertical"
     decorative: boolean

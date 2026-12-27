@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from './alert-dialog'
+import { Button } from './button'
 
 function renderAlertDialog(props?: { onAction?: () => void; onCancel?: () => void }) {
   return render(
@@ -103,6 +104,57 @@ describe('AlertDialog', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Open' }))
     expect(screen.getByText('Title').closest('[class*="custom-alert-dialog"]')).toBeInTheDocument()
+  })
+
+  it('asChild Action and Cancel leave the wrapped Button its own styling', async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    render(
+      <AlertDialog>
+        <AlertDialogTrigger>Open</AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogTitle>Delete?</AlertDialogTitle>
+          <AlertDialogDescription>Gone for good.</AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button variant="soft" color="neutral">Keep</Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild onClick={onAction}>
+              <Button color="error">Delete</Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+
+    const cancel = screen.getByRole('button', { name: 'Keep' })
+    const action = screen.getByRole('button', { name: 'Delete' })
+    // The slots' own recipes would otherwise win the tailwind-merge.
+    expect(cancel.className).not.toContain('border-surface-border-interactive')
+    expect(cancel.className).not.toContain('bg-transparent')
+    expect(action.className).not.toContain('bg-accent-9')
+    expect(action).toHaveAttribute('data-palette', 'error')
+
+    // Still wired to close the dialog.
+    await user.click(action)
+    expect(onAction).toHaveBeenCalledOnce()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  })
+
+  it('asChild still merges a className passed to the slot', () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogTitle>T</AlertDialogTitle>
+          <AlertDialogDescription>D</AlertDialogDescription>
+          <AlertDialogAction asChild className="extra-class">
+            <Button>Go</Button>
+          </AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Go' }).className).toContain('extra-class')
   })
 
   it('has no axe violations when open', async () => {

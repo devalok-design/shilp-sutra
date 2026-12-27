@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A button that stays pressed until you press it again, such as bold in a text editor.
+
 ## Props
     variant: "default" | "outline"
     size: "sm" | "md" | "lg"
@@ -21,6 +23,18 @@
   <IconBold />
 </Toggle>
 ```
+
+## Accessibility
+- A button with `aria-pressed`, announced as pressed or not pressed.
+- Enter and Space switch it.
+- A toggle with only an icon needs `aria-label`.
+- Keep the label the same in both states. "Bold, pressed" is clear. "Turn off bold, pressed" is not.
+
+## Do and don't
+- **Do** use it for something that is on or off right now, such as bold text.
+- **Do** add a Tooltip when the icon isn't widely known.
+- **Don't** use it for a setting. Use Switch.
+- **Don't** use it to pick one of several options. Use ToggleGroup.
 
 ## Composability
 - Radix Toggle primitive — `pressed` / `onPressedChange` / `defaultPressed`. Not the same as Switch (boolean value doesn't map to on/off semantically — Toggle is "this action is currently active").

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A day or week calendar grid that places events in time slots, with click handlers for events and empty slots.
+
 ## Props
     view: "day" | "week" (REQUIRED)
     date: Date (REQUIRED — current day or any date in target week)

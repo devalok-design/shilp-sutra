@@ -6,13 +6,14 @@ import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getAllPresets } from '@/lib/presets-registry'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/presets' },
-  title: 'Preset Library · shilp-sutra',
+export const metadata: Metadata = pageMetadata({
+  path: '/presets',
+  title: 'Preset Library',
   description:
     'Pre-assembled, real-world screens built from shilp-sutra components — copy them, own them, or tell your AI agent to install one. shadcn-compatible registry.',
-}
+})
 
 export default function PresetsIndexPage() {
   const presets = getAllPresets()
@@ -38,8 +39,7 @@ export default function PresetsIndexPage() {
               Register the <code className="font-mono">@devalok</code> namespace in your{' '}
               <code className="font-mono">components.json</code> once, then tell your AI agent
               &ldquo;<span className="text-surface-fg">add the @devalok/sidebar-app preset</span>&rdquo; —
-              it pulls the source into your codebase and installs what it needs. Works with the shadcn CLI
-              and any shadcn-compatible MCP.
+              it pulls the source into your codebase and installs what it needs. Works with the shadcn CLI.
             </Text>
           </div>
 

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Stacked sections that expand and collapse, one at a time or several at once.
+
 ## Props
     type: "single" | "multiple" (REQUIRED)
     defaultValue: string (single) | string[] (multiple)
@@ -29,6 +31,17 @@
   </AccordionItem>
 </Accordion>
 ```
+
+## Accessibility
+- Each trigger is a button inside an `h3`, and is announced as expanded or collapsed. An open panel is a region named by its trigger.
+- Enter and Space open or close an item. Up and Down arrows move between triggers and wrap around. Home and End go to the first and last trigger.
+- The heading level is always 3, so place the accordion under an `h2`.
+
+## Do and don't
+- **Do** write triggers that say what is inside, so people can decide without opening them.
+- **Do** use `type="multiple"` when people may want to compare answers.
+- **Don't** hide something people need to read. Put it on the page.
+- **Don't** put buttons or links inside a trigger. The trigger is already a button.
 
 ## Composability
 - Built on Radix Accordion — accepts `value`/`defaultValue`/`onValueChange` matching the `type` discriminated union.

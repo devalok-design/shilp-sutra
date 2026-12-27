@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Lays out a set of icons with one shared size, stroke and gap, and can act as a labeled toolbar.
+
 ## Props
     size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" — propagated to children via IconContext
     stroke: "light" | "regular" | "bold" — propagated to children via IconContext

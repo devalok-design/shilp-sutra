@@ -70,8 +70,8 @@ export type BulkActionsPlacement = 'bottom' | 'top' | 'inline'
 const PLACEMENT_CLASSES: Record<BulkActionsPlacement, string> = {
   // `w-max`: with only `start-1/2` the browser offers half the screen, and the
   // bar breaks up long before it has to. The cap keeps a gutter on a phone.
-  bottom: 'fixed bottom-ds-06 start-1/2 z-sticky w-max max-w-[calc(100vw-2rem)] -translate-x-1/2',
-  top: 'fixed top-ds-06 start-1/2 z-sticky w-max max-w-[calc(100vw-2rem)] -translate-x-1/2',
+  bottom: 'fixed bottom-ds-06 start-1/2 z-sticky w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rtl:translate-x-1/2',
+  top: 'fixed top-ds-06 start-1/2 z-sticky w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rtl:translate-x-1/2',
   // No `fixed`, no transform — it takes part in the layout it is placed in.
   inline: 'relative',
 }
@@ -163,7 +163,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             transition={slideTransition}
             className={cn(
               PLACEMENT_CLASSES[placement],
-              'flex flex-wrap items-center gap-x-ds-04 gap-y-ds-02 rounded-surface bg-surface-overlay px-ds-05 py-ds-03 shadow-floating',
+              'flex items-start gap-ds-04 rounded-surface bg-surface-overlay px-ds-05 py-ds-03 shadow-floating',
               className,
             )}
             role="toolbar"
@@ -176,90 +176,91 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             onKeyDown={handleKeyDown}
             {...props}
           >
-            <Badge variant="solid" size="sm" className="shrink-0 whitespace-nowrap">{count} selected</Badge>
+            {/* Without room for one row, the actions move below the count. Close stays
+                outside this box, at the end of the first row. */}
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-ds-04 gap-y-ds-02">
+              <Badge variant="solid" size="sm" className="shrink-0 whitespace-nowrap">{count} selected</Badge>
 
-            {hasSelectAll && (
-              <Button
-                ref={(el) => { controlRefs.current[0] = el }}
-                variant="link"
-                size="xs"
-                tabIndex={focusedIndex === 0 ? 0 : -1}
-                onClick={onSelectAll}
-              >
-                Select all {totalCount}
-              </Button>
-            )}
+              {hasSelectAll && (
+                <Button
+                  ref={(el) => { controlRefs.current[0] = el }}
+                  variant="link"
+                  size="xs"
+                  tabIndex={focusedIndex === 0 ? 0 : -1}
+                  onClick={onSelectAll}
+                >
+                  Select all {totalCount}
+                </Button>
+              )}
 
-            {/* On a phone: count and close on the first row, the actions below. */}
-            <div className="flex min-w-0 flex-wrap items-center gap-ds-02 max-sm:order-last max-sm:basis-full">
-              {actions.map((action, i) => {
-                const controlIndex = selectAllOffset + i
-                const isConfirming = confirming === i
-                if (isConfirming) {
+              <div className="flex min-w-0 flex-wrap items-center gap-ds-02">
+                {actions.map((action, i) => {
+                  const controlIndex = selectAllOffset + i
+                  const isConfirming = confirming === i
+                  if (isConfirming) {
+                    return (
+                      <div
+                        key={action.label}
+                        role="group"
+                        aria-live="assertive"
+                        className="flex flex-wrap items-center gap-ds-02"
+                      >
+                        <span className="text-body-sm text-surface-fg-muted">
+                          {action.confirmMessage ?? 'Are you sure?'}
+                        </span>
+                        <Button
+                          ref={confirmRef}
+                          variant="solid"
+                          size="sm"
+                          color={action.color === 'error' ? 'error' : (action.color ?? 'accent')}
+                          onClick={() => { setConfirming(null); action.onClick() }}
+                        >
+                          Confirm
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => { setConfirming(null); focusAt(controlIndex) }}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    )
+                  }
                   return (
-                    <div
+                    <Button
                       key={action.label}
-                      role="group"
-                      aria-live="assertive"
-                      className="flex flex-wrap items-center gap-ds-02"
+                      ref={(el) => { controlRefs.current[controlIndex] = el }}
+                      // Destructive actions stay solid. Ghost is right for the
+                      // rest — the bar itself is already the affordance — but a
+                      // Delete that looks like every other button is the one
+                      // place where quietness costs something.
+                      variant={action.color === 'error' ? 'solid' : 'ghost'}
+                      size="sm"
+                      color={action.color ?? 'accent'}
+                      disabled={action.disabled}
+                      loading={action.loading}
+                      startIcon={action.icon ?? undefined}
+                      tabIndex={focusedIndex === controlIndex ? 0 : -1}
+                      onClick={action.requiresConfirmation ? () => setConfirming(i) : action.onClick}
                     >
-                      <span className="text-body-sm text-surface-fg-muted">
-                        {action.confirmMessage ?? 'Are you sure?'}
-                      </span>
-                      <Button
-                        ref={confirmRef}
-                        variant="solid"
-                        size="sm"
-                        color={action.color === 'error' ? 'error' : (action.color ?? 'accent')}
-                        onClick={() => { setConfirming(null); action.onClick() }}
-                      >
-                        Confirm
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => { setConfirming(null); focusAt(controlIndex) }}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
+                      {action.label}
+                    </Button>
                   )
-                }
-                return (
-                  <Button
-                    key={action.label}
-                    ref={(el) => { controlRefs.current[controlIndex] = el }}
-                    // Destructive actions stay solid. Ghost is right for the
-                    // rest — the bar itself is already the affordance — but a
-                    // Delete that looks like every other button is the one
-                    // place where quietness costs something.
-                    variant={action.color === 'error' ? 'solid' : 'ghost'}
-                    size="sm"
-                    color={action.color ?? 'accent'}
-                    disabled={action.disabled}
-                    loading={action.loading}
-                    startIcon={action.icon ?? undefined}
-                    tabIndex={focusedIndex === controlIndex ? 0 : -1}
-                    onClick={action.requiresConfirmation ? () => setConfirming(i) : action.onClick}
-                  >
-                    {action.label}
-                  </Button>
-                )
-              })}
+                })}
+              </div>
             </div>
 
-            <span className="inline-flex max-sm:ml-auto">
-              <Button
-                ref={(el) => { controlRefs.current[total - 1] = el }}
-                variant="ghost"
-                size="icon-sm"
-                tabIndex={focusedIndex === total - 1 ? 0 : -1}
-                onClick={onClearSelection}
-                aria-label="Clear selection"
-              >
-                <Icon icon={IconX} size="sm" />
-              </Button>
-            </span>
+            <Button
+              ref={(el) => { controlRefs.current[total - 1] = el }}
+              variant="ghost"
+              size="icon-sm"
+              tabIndex={focusedIndex === total - 1 ? 0 : -1}
+              onClick={onClearSelection}
+              aria-label="Clear selection"
+            >
+              <Icon icon={IconX} size="sm" />
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>

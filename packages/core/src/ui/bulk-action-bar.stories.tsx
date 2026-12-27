@@ -94,10 +94,53 @@ export const OnPhone: Story = {
       await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(box.right)
       await expect(button.getBoundingClientRect().left).toBeGreaterThanOrEqual(box.left)
     }
-    // Close sits beside the count, not alone on a last row.
+    // Close sits at the end of the first row, not alone on a last one.
     const close = within(bar).getByRole('button', { name: 'Clear selection' })
     await expect(close.getBoundingClientRect().top).toBeLessThan(within(bar).getByRole('button', { name: 'Archive' }).getBoundingClientRect().top)
     // "3 selected" stays on one line.
     await expect(within(bar).getByText('3 selected').getBoundingClientRect().height).toBeLessThanOrEqual(24)
+  },
+}
+
+/** What fits stays on one row, and in a narrow panel nothing leaves the panel. */
+export const FewActionsAndNarrowPanel: Story = {
+  name: 'Test: two actions keep one row, a narrow panel holds the bar',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '720px' } } },
+    },
+  },
+  render: () => (
+    <div data-testid="panel" style={{ width: 300 }}>
+      <BulkActionBar
+        show
+        placement="inline"
+        aria-label="Panel"
+        count={12}
+        onClearSelection={() => {}}
+        actions={['Assign', 'Move to stage', 'Archive', 'Delete'].map((label) => ({ label, onClick: () => {} }))}
+      />
+      <BulkActionBar
+        show
+        aria-label="Two actions"
+        count={12}
+        onClearSelection={() => {}}
+        actions={[{ label: 'Archive', onClick: () => {} }, { label: 'Delete', color: 'error', onClick: () => {} }]}
+      />
+    </div>
+  ),
+  play: async () => {
+    const body = within(document.body)
+    const two = await body.findByRole('toolbar', { name: 'Two actions' })
+    await waitFor(() => expect(two.offsetHeight).toBeLessThanOrEqual(50))
+
+    const bar = body.getByRole('toolbar', { name: 'Panel' })
+    const box = body.getByTestId('panel').getBoundingClientRect()
+    for (const button of within(bar).getAllByRole('button')) {
+      await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(box.right)
+    }
+    const close = within(bar).getByRole('button', { name: 'Clear selection' })
+    await expect(close.getBoundingClientRect().top).toBeLessThan(within(bar).getByText('12 selected').getBoundingClientRect().bottom)
   },
 }

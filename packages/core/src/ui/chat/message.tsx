@@ -115,11 +115,12 @@ const MessageRoot = React.forwardRef<HTMLDivElement, MessageProps>(
             >
               <div
                 className={cn(
-                  'max-w-[85%] rounded-bubble px-ds-04 py-ds-03',
+                  // The outline carries the shape where the fill cannot: a
+                  // white bubble on a white page, and both in high contrast.
+                  'max-w-[85%] rounded-bubble border px-ds-04 py-ds-03 text-surface-fg',
                   placement === 'end'
-                    ? 'bg-accent-3 text-surface-fg'
-                    // The outline carries the shape: on a white page the fill is white too.
-                    : 'border border-surface-border-strong bg-surface-panel text-surface-fg',
+                    ? 'border-transparent bg-accent-3'
+                    : 'border-surface-border-strong bg-surface-panel',
                 )}
               >
                 {children}

@@ -260,11 +260,6 @@ export const MessageStates: Story = {
         <Message.Content>
           <Message.Author
             name="Nisha P."
-            badge={
-              <span className="rounded-pill bg-warning-3 px-1.5 py-0.5 text-[10px] font-medium text-warning-11">
-                Internal
-              </span>
-            }
             timestamp={new Date('2026-03-25T11:35:00')}
           />
           <Message.Body>

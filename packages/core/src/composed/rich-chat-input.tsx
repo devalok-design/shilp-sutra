@@ -215,12 +215,9 @@ const CHAT_PROSE = [
 
 // ── Reader switch ───────────────────────────────────────────────
 // The chosen reader is the page's own text colour turned round, so it reads
-// without hue; high contrast drops fills, so it gets an outline there.
-const READER_SWITCH = [
-  '[--color-segment-thumb:var(--color-surface-fg)]',
-  '[&_[aria-checked=true]]:text-surface-base',
-  'forced-colors:[&_[aria-checked=true]]:outline-2 forced-colors:[&_[aria-checked=true]]:outline-solid',
-].join(' ')
+// without hue.
+const READER_SWITCH =
+  '[--color-segment-thumb:var(--color-surface-fg)] [&_[aria-checked=true]]:text-surface-base'
 
 // ── Split Send Dropdown (chevron next to send — schedule send, etc.) ──
 

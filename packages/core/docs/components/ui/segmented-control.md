@@ -74,6 +74,10 @@ A row of connected options where exactly one is active. Use it to switch views o
 - Use Tabs (not SegmentedControl) when you need associated content panels per option
 
 ## Changes
+### Unreleased
+- **Fixed** The selected option shows in high contrast.
+- **Fixed** With a `value` that matches no option, Tab reaches the first one.
+
 ### v0.52.0
 - **Changed** Visual rebuild — rounded-rect track (was full pill), translucent recessed track with no border/inset, single ring-less soft-shadow thumb. Dark-mode elevation inverts so the groove stays visible. New tokens: `--color-segment-track`, `--color-segment-thumb`, `--shadow-segment`.
 - **Added** `value` / `defaultValue` / `onValueChange` — canonical controlled+uncontrolled API (aligns with Tabs/ToggleGroup).

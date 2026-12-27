@@ -15,6 +15,12 @@ Compact rich text chat input for unified human+AI workspaces. Built on TipTap.
     aria-label: string — names the composer region (a landmark) for screen readers; give each composer on a page its own (default: "Message composer")
     aria-labelledby: string — id of a visible element that names the composer region; wins over aria-label
     content: string — initial HTML (not reactive; use for message editing)
+    readers: ChatReader[] — who a message can go to; shows a switch above the box, and the prompt, the line beside the switch and the send button name the chosen reader
+    readersLabel: string — accessible name of the switch (default: "Who reads this")
+    chooseReaderLabel: string — shown beside the switch and on the send button while no reader is chosen (default: "Choose who reads this")
+    onReaderChange: (reader: string) => void — the switch was used, or the composer went back to the team
+    draft: RichChatInputDraft — unsent message to start with (not reactive; give each conversation its own key); wins over content
+    onDraftChange: (draft: RichChatInputDraft | null) => void — runs while a message is written; null when the box is empty or the message is sent
     variant: 'compact' | 'expanded' | 'minimal' | 'inline' (default: 'compact')
     enterBehavior: 'send' | 'newline' (default: 'send')
     maxLength: number — enables character counter
@@ -42,7 +48,11 @@ Compact rich text chat input for unified human+AI workspaces. Built on TipTap.
     onSchedule: (message: RichChatInputMessage, scheduledAt: Date) => void — if set, a schedule button appears next to send
     sendOptions: Array<{ label: string; icon?: ComponentType<{ className?: string }>; onSelect: () => void }> — split-send dropdown options
 
-RichChatInputMessage: { html: string; plainText: string; attachments?: Array<{ url: string; name: string; size: number; type: string }>; voiceNote?: { blob: Blob; duration: number } }
+RichChatInputMessage: { html: string; plainText: string; attachments?: Array<{ url: string; name: string; size: number; type: string }>; voiceNote?: { blob: Blob; duration: number }; reader?: string }
+
+ChatReader: { value: string; label: string; hint: string; placeholder: string; sendLabel: string; outside?: boolean }
+
+RichChatInputDraft: { html: string; reader?: string; attachments?: Array<{ url: string; name: string; size: number; type: string }> }
 
 ChatToolbarItem: 'bold' | 'italic' | 'underline' | 'strike' | 'highlight' | 'code' | 'bulletList' | 'orderedList' | 'blockquote' | 'link' | 'mention' | 'emoji' | 'slash'
 
@@ -108,6 +118,29 @@ SlashCommandGroup: { label: string; commands: SlashCommand[] }
 - **For general rich text editing** (not chat — long-form docs, notes), use RichTextEditor instead.
 - **isStreaming + onCancel** — when the receiving side is streaming a response, show a stop button in place of send. Standard AI chat pattern.
 
+## Team notes and client messages in one box
+```jsx
+const readers = [
+  { value: 'client', label: 'Asha', hint: 'Asha will read this', placeholder: 'Write to Asha', sendLabel: 'Send to Asha', outside: true },
+  { value: 'team', label: 'Team only', hint: 'Asha won’t see it', placeholder: 'Write to the team', sendLabel: 'Post to team' },
+]
+
+<RichChatInput
+  key={chatId}
+  readers={readers}
+  draft={drafts[chatId]}
+  onDraftChange={(draft) => saveDraft(chatId, draft)}
+  onSubmit={(message) => send(chatId, message)} // message.reader is 'client' or 'team'
+/>
+```
+
+- **It starts with the team and goes back to the team** after every message, sent or scheduled. The team is the first reader without `outside`.
+- **It never picks an `outside` reader.** While the list is empty, when it holds only outside readers, or when the chosen reader is no longer in it, nothing can be sent until someone is chosen. Pass `readers={[]}` while the readers load, not `undefined`.
+- **A draft keeps its reader.** A draft without words or files does not, so an empty box opens on the team.
+- **Files, voice notes and scheduled messages follow `message.reader`.** `onFileUpload` runs when the file is picked, before the reader is final. Upload it as private, and open it for `message.reader` in `onSubmit`.
+- **Check the reader on the server too.** The switch tells people who reads a message; it does not guard anything.
+- Show the messages with [Message](../ui/chat.md): `highlight="internal"` for the team, `Message.Undo` for the seconds in which a message can be taken back.
+
 ## Gotchas
 - Tiptap is bundled — no need to install `@tiptap/*` packages separately
 - Enter sends by default; use `enterBehavior="newline"` for long-form composition (Cmd/Ctrl+Enter always sends)
@@ -118,6 +151,10 @@ SlashCommandGroup: { label: string; commands: SlashCommand[] }
 
 ## Changes
 ### Unreleased
+- **Added** `readers`, `readersLabel`, `chooseReaderLabel` and `onReaderChange`: one box for team notes and messages to a client. The message carries `reader`.
+- **Added** `draft` and `onDraftChange`.
+- **Fixed** A box that opens with `content` can send it at once. Before, the Send button stayed off until the first click or key.
+- **Fixed** The prompt follows a changed `placeholder`.
 - **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.
 
 ### v0.33.0

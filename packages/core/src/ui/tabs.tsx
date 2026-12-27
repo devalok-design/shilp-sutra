@@ -6,7 +6,10 @@ import { LayoutGroup,motion } from 'framer-motion'
 import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
+import { IconProvider, type IconSize } from './icon-context'
+import type { IconInput } from './lib/icon-input'
 import { springs, tweens } from './lib/motion'
+import { normalizeIcon } from './lib/normalize-icon'
 import { slotContent } from './lib/slot-content'
 import { cn, setsHeight } from './lib/utils'
 
@@ -278,7 +281,15 @@ TabsList.displayName = TabsPrimitive.List.displayName
 
 export interface TabsTriggerProps
   extends React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>,
-    VariantProps<typeof tabsTriggerVariants> {}
+    VariantProps<typeof tabsTriggerVariants> {
+  /**
+   * Icon before the label, sized to match `size` on TabsList. It is hidden from
+   * screen readers, so the label still names the tab.
+   */
+  startIcon?: IconInput
+}
+
+const TAB_ICON_SIZE: Record<TabsSize, IconSize> = { sm: 'xs', md: 'sm', lg: 'md' }
 
 /* ── Color classes for active state ────── */
 const lineActiveColorMap: Record<TabsColor, string> = {
@@ -294,7 +305,7 @@ const lineIndicatorColorMap: Record<TabsColor, string> = {
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(({ className, variant: variantProp, children, asChild, ...props }, ref) => {
+>(({ className, variant: variantProp, startIcon, children, asChild, ...props }, ref) => {
   const listContext = React.useContext(TabsListContext)
   const activeValue = React.useContext(TabsValueContext)
   const orientation = React.useContext(TabsOrientationContext)
@@ -334,6 +345,11 @@ const TabsTrigger = React.forwardRef<
             )}
             {/* Content sits above the indicator */}
             <span className="relative z-[1] inline-flex min-w-0 items-center gap-ds-02">
+              {startIcon && (
+                <span aria-hidden="true" className="pointer-events-none inline-flex shrink-0 items-center">
+                  <IconProvider size={TAB_ICON_SIZE[size]}>{normalizeIcon(startIcon)}</IconProvider>
+                </span>
+              )}
               <span className="truncate">{content}</span>
             </span>
             {/* Line variant: sliding indicator -- bottom underline (horizontal) or left bar (vertical) */}

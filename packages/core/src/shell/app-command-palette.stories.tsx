@@ -109,7 +109,7 @@ const meta: Meta<typeof AppCommandPalette> = {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'var(--color-background, #f5f5f5)',
+          background: 'var(--color-surface-sunken)',
           gap: 12,
         }}
       >

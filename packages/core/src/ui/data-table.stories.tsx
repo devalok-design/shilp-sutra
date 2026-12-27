@@ -1143,14 +1143,14 @@ type Invoice = { id: string; client: string; number: string; amount: number; due
 
 const invoices: Invoice[] = [
   { id: 'i1', client: 'Asha Textiles', number: 'INV-1042', amount: 184500, due: '2026-12-04', status: 'Paid' },
-  { id: 'i2', client: 'कस्तूरी हस्तशिल्प सहकारी समिति, जयपुर', number: 'INV-1043', amount: 1234567.5, due: '2026-12-18', status: 'Due' },
+  { id: 'i2', client: 'कस्तूरी हस्तशिल्प सहकारी समिति, जयपुर', number: 'INV-1043', amount: 1234567, due: '2026-12-18', status: 'Due' },
   { id: 'i3', client: 'North Ridge Hospitality and Resorts Private Limited', number: 'INV-1044', amount: 48200, due: '2026-11-30', status: 'Overdue' },
   { id: 'i4', client: 'Meru Foods', number: 'INV-1045', amount: 9900, due: '2027-01-09', status: 'Due' },
   { id: 'i5', client: 'Lotus Clinics', number: 'INV-1046', amount: 320000, due: '2027-01-15', status: 'Due' },
 ]
 
 const rupees = (value: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(value)
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value)
 const statusColor = { Paid: 'success', Due: 'neutral', Overdue: 'error' } as const
 const sumOfAmounts = ({ table }: { table: TableInstance<Invoice> }) =>
   rupees(table.getFilteredRowModel().rows.reduce((sum, row) => sum + row.original.amount, 0))

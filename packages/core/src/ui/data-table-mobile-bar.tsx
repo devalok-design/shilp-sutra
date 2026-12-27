@@ -28,10 +28,12 @@ export function getDirectionLabels(sample: unknown): { asc: string; desc: string
 
 const UNSORTED = '_unsorted'
 
+const rowCount = (count: number) => `${count} ${count === 1 ? 'row' : 'rows'}`
+
 function PanelSection({ title, id, children }: { title: string; id: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-ds-03">
-      <h3 id={id} className="text-body-md font-medium text-surface-fg">{title}</h3>
+      <h3 id={id} className="text-heading-xs text-surface-fg">{title}</h3>
       {children}
     </section>
   )
@@ -171,10 +173,12 @@ function SortFilterPanel<TData>({
               Clear
             </Button>
           )}
-          <Button className="flex-1" onClick={() => onOpenChange(false)}>
-            {/* A server page knows only its own rows, so no number there. */}
-            {onePage ? 'Show rows' : `Show ${count} ${count === 1 ? 'row' : 'rows'}`}
-          </Button>
+          <div className="flex-1">
+            <Button fullWidth onClick={() => onOpenChange(false)}>
+              {/* A server page knows only its own rows, so no number there. */}
+              {onePage ? 'Show rows' : `Show ${rowCount(count)}`}
+            </Button>
+          </div>
         </div>
       </div>
     </BottomSheet>
@@ -208,7 +212,6 @@ export function DataTableMobileBar<TData>({
 }) {
   const { table, sortable, filterable } = useDataTableContext<TData>()
   const [panelOpen, setPanelOpen] = React.useState(false)
-  const selectRef = React.useRef<HTMLButtonElement>(null)
   const onePage = !!table.options.manualPagination
   const filterCount = filterable ? table.getState().columnFilters.length : 0
   const parts = [sortable && 'sort', filterable && 'filter'].filter(Boolean).join(', ')
@@ -218,65 +221,80 @@ export function DataTableMobileBar<TData>({
 
   if (!globalFilter && !hasPanel && !canSelect) return null
 
+  // The wide table shows the order in its headings. Here a line says it.
+  const total = table.getCoreRowModel().rows.length
+  const shown = table.getFilteredRowModel().rows.length
+  const sorted = sortable ? table.getState().sorting[0] : undefined
+  const sortedColumn = sorted && table.getColumn(sorted.id)
+  const summary = [
+    !onePage && total > 0 && (shown === total ? rowCount(total) : `${shown} of ${rowCount(total)}`),
+    sortedColumn && `sorted by ${getColumnLabel(sortedColumn)}`,
+  ].filter(Boolean).join(', ')
+
   return (
-    <div className="flex flex-wrap items-center gap-ds-03 pb-ds-04">
-      {globalFilter && (
-        <div className="min-w-40 flex-1">
-          <SearchInput
-            value={globalFilterValue}
-            onChange={(e) => onGlobalFilterChange(e.target.value)}
-            onClear={() => onGlobalFilterChange('')}
-            placeholder="Search"
-            aria-label="Search all columns"
-          />
-          <SearchResultsStatus
-            query={globalFilterValue}
-            rowCount={table.getFilteredRowModel().rows.length}
-            onePage={onePage}
-          />
+    <div className="flex flex-col gap-ds-03 pb-ds-03">
+      {(globalFilter || hasPanel) && (
+        <div className="flex items-start gap-ds-03">
+          {globalFilter && (
+            <div className="min-w-0 flex-1">
+              <SearchInput
+                value={globalFilterValue}
+                onChange={(e) => onGlobalFilterChange(e.target.value)}
+                onClear={() => onGlobalFilterChange('')}
+                placeholder="Search"
+                aria-label="Search all columns"
+              />
+              <SearchResultsStatus query={globalFilterValue} rowCount={shown} onePage={onePage} />
+            </div>
+          )}
+          {hasPanel && (
+            <Button
+              variant="soft"
+              color="neutral"
+              startIcon={<IconAdjustmentsHorizontal />}
+              aria-haspopup="dialog"
+              aria-expanded={panelOpen}
+              onClick={() => setPanelOpen(true)}
+            >
+              {buttonLabel}
+              {filterCount > 0 && (
+                <>
+                  <span aria-hidden="true"> ({filterCount})</span>
+                  <span className="sr-only">, {filterCount} active</span>
+                </>
+              )}
+            </Button>
+          )}
         </div>
       )}
-      {hasPanel && (
-        <Button
-          variant="soft"
-          color="neutral"
-          startIcon={<IconAdjustmentsHorizontal />}
-          aria-haspopup="dialog"
-          aria-expanded={panelOpen}
-          onClick={() => setPanelOpen(true)}
-        >
-          {buttonLabel}
-          {filterCount > 0 && (
-            <>
-              <span aria-hidden="true"> ({filterCount})</span>
-              <span className="sr-only">, {filterCount} active</span>
-            </>
+      {(canSelect || summary) && (
+        <div className="flex min-h-ds-md items-center justify-between gap-ds-03 text-body-sm text-surface-fg-muted">
+          {selecting ? (
+            // As far in as the boxes of the rows, so they line up.
+            <label className="flex min-h-11 cursor-pointer items-center gap-ds-03 ps-ds-04">
+              <Checkbox
+                checked={table.getIsAllPageRowsSelected()}
+                indeterminate={table.getIsSomePageRowsSelected()}
+                onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+              />
+              {table.getPageCount() > 1 ? 'Select all on this page' : 'Select all'}
+            </label>
+          ) : (
+            <span className="min-w-0 ps-ds-04 wrap-anywhere">{summary}</span>
           )}
-        </Button>
-      )}
-      {canSelect && (
-        <Button
-          ref={selectRef}
-          variant="soft"
-          color="neutral"
-          className={globalFilter ? undefined : 'ms-auto'}
-          onClick={() => {
-            if (selecting) table.resetRowSelection(true)
-            onSelectingChange(!selecting)
-          }}
-        >
-          {selecting ? 'Done' : 'Select'}
-        </Button>
-      )}
-      {selecting && (
-        <label className="flex min-h-11 w-full cursor-pointer items-center gap-ds-03 px-ds-04 text-body-sm text-surface-fg-muted">
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={table.getIsSomePageRowsSelected()}
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          />
-          {table.getPageCount() > 1 ? 'Select all on this page' : 'Select all'}
-        </label>
+          {canSelect && (
+            <Button
+              variant="soft"
+              color="neutral"
+              onClick={() => {
+                if (selecting) table.resetRowSelection(true)
+                onSelectingChange(!selecting)
+              }}
+            >
+              {selecting ? 'Done' : 'Select'}
+            </Button>
+          )}
+        </div>
       )}
       {hasPanel && (
         <SortFilterPanel

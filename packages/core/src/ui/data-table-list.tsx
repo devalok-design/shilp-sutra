@@ -110,7 +110,7 @@ function EditPanel<TData>({
       ))}
       <div className="flex gap-ds-03">
         <Button type="button" variant="soft" color="neutral" onClick={onClose}>Cancel</Button>
-        <Button type="submit" className="flex-1">Save</Button>
+        <div className="flex-1"><Button type="submit" fullWidth>Save</Button></div>
       </div>
     </form>
   )

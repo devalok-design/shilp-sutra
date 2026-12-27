@@ -60,15 +60,9 @@ describe('MasterDetail', () => {
     expect(item).toHaveAttribute('aria-selected', 'true')
   })
 
-  // An ungated `hover:bg-surface-panel-hover` is (0,2,0) and a plain
-  // `bg-accent-4` is (0,1,0), so hover WON and pointing at the selected row
-  // turned it grey. TreeItem and TableRow already guard against this; this was
-  // the third instance of the same fault.
-  //
-  // Asserted on the class list rather than by simulating hover, because jsdom
-  // does not apply :hover — a behavioural test here would pass while the bug
-  // was live, which is how it survived a review in the first place.
-  it('an active item keeps its tint under hover', () => {
+  // A picked row has a thin edge and no fill. The edge is a background image,
+  // so the grey hover cannot hide it.
+  it('marks the active item with an edge, not a fill', () => {
     render(
       <MasterDetail selected="1">
         <MasterDetail.List>
@@ -81,14 +75,13 @@ describe('MasterDetail', () => {
     const active = screen.getByRole('option', { name: 'Active item' })
     const idle = screen.getByRole('option', { name: 'Idle item' })
 
-    // The grey hover must not be on the active row at all…
-    expect(active.className).not.toContain('hover:bg-surface-panel-hover')
-    // …and the active row still needs a hover state of its own, or it looks
-    // dead to the pointer.
-    expect(active.className).toContain('hover:bg-accent-5')
-    expect(active.className).toContain('bg-accent-4')
+    expect(active.className).toContain('bg-[linear-gradient(var(--color-accent-9)')
+    expect(active.className).toContain('font-medium')
+    expect(active.className).not.toMatch(/(^|[\s:])bg-accent-\d/)
+    expect(idle.className).not.toContain('bg-[linear-gradient')
 
-    // The idle row is unaffected.
+    // Both rows answer the pointer the same way.
+    expect(active.className).toContain('hover:bg-surface-panel-hover')
     expect(idle.className).toContain('hover:bg-surface-panel-hover')
   })
 

@@ -67,8 +67,8 @@ describe('Toast — rendering', () => {
     // The accent rail is off by default (the AI-tell we removed). The rail is the
     // only element with rounded-l-overlay-sm; the timer bar keeps its error color.
     expect(alert!.querySelector('.rounded-l-overlay-sm')).toBeNull()
-    // Status is carried by the faint error surface tint instead.
-    expect(alert).toHaveClass('bg-error-2')
+    // A red outline carries the status instead. The surface has no tint.
+    expect(alert).toHaveClass('border-error-7', 'bg-surface-overlay')
   })
 
   it('renders the accent rail only when showAccent is opted in', async () => {

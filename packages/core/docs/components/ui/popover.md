@@ -6,6 +6,30 @@
 
 A floating panel anchored to its trigger, for extra controls or detail that do not need a full dialog.
 
+## Props
+### Popover (root)
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+    modal: boolean (default: false)
+
+### PopoverTrigger / PopoverAnchor
+    asChild: boolean (default: false)
+
+### PopoverContent
+    responsive: boolean (default: true)
+    side: "top" | "right" | "bottom" | "left" (default: "bottom")
+    align: "start" | "center" | "end" (default: "center")
+    sideOffset: number (default: 4)
+    alignOffset: number (default: 0)
+    collisionPadding: number | { top, right, bottom, left } (default: 0)
+    onOpenAutoFocus: (event: Event) => void
+    onCloseAutoFocus: (event: Event) => void
+    onEscapeKeyDown: (event: KeyboardEvent) => void
+    onInteractOutside: (event: Event) => void
+
+Below 768px, with `responsive` on, only `className` and `children` reach the bottom sheet.
+
 ## Compound Components
     Popover (root)
       PopoverTrigger

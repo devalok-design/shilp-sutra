@@ -37,6 +37,7 @@ function ListRow<TData>({
   showCheckbox,
   selecting,
   onEdit,
+  rowRef,
   ...props
 }: {
   row: Row<TData>
@@ -45,12 +46,15 @@ function ListRow<TData>({
   /** Select was pressed, so a tap anywhere on the row picks it */
   selecting: boolean
   onEdit?: () => void
-} & React.LiHTMLAttributes<HTMLLIElement> & { ref?: React.Ref<HTMLLIElement>; 'data-index'?: number }) {
+  /** Not `ref`: React 18 does not pass that on to a function component */
+  rowRef?: React.Ref<HTMLLIElement>
+} & React.LiHTMLAttributes<HTMLLIElement> & { 'data-index'?: number }) {
   const { expandable, renderExpanded, onRowClick, rowClassName, rowNamePrefix } = useDataTableContext<TData>()
   const { checkboxId, cellId } = getRowNameIds(rowNamePrefix, row.index)
   const valueId = `${cellId}-value`
   const detailsId = `${cellId}-details`
-  const cellsIn = (slot: MobileSlot) => row.getVisibleCells().filter((cell) => slots.get(cell.column.id) === slot)
+  // Not `getVisibleCells()`: that puts pinned columns first. A hidden column has no slot.
+  const cellsIn = (slot: MobileSlot) => row.getAllCells().filter((cell) => slots.get(cell.column.id) === slot)
   const title = cellsIn('title')
   const values = cellsIn('value')
   const details = cellsIn('detail')
@@ -68,6 +72,7 @@ function ListRow<TData>({
 
   return (
     <li
+      ref={rowRef}
       data-state={isSelected ? 'selected' : undefined}
       {...props}
       className={cn(
@@ -149,7 +154,8 @@ function ListRow<TData>({
         </div>
 
         {actions.map((cell) => (
-          <div key={cell.id} className="shrink-0">
+          // As high as the Edit button and level with it, whatever is inside.
+          <div key={cell.id} className="-my-1 flex min-h-ds-sm shrink-0 items-center">
             {flexRender(cell.column.columnDef.cell, cell.getContext())}
           </div>
         ))}
@@ -178,6 +184,7 @@ function ListRow<TData>({
             aria-labelledby={`${cellId}-expand ${cellId}`}
             aria-expanded={isExpanded}
             onClick={() => row.toggleExpanded()}
+            className="-my-1"
           />
         )}
         {opensDetails && (
@@ -198,9 +205,13 @@ function ListRow<TData>({
  * ("Total") names them: on its own line, or beside the figure if there is one.
  */
 export function DataTableListTotals<TData>({ children }: { /** Takes as much room as the buttons at the end of a row */ children?: React.ReactNode }) {
-  const { table } = useDataTableContext<TData>()
+  const { table, mobileView } = useDataTableContext<TData>()
   const slots = getMobileSlots(table.getVisibleLeafColumns())
-  const headers = table.getFooterGroups()[0]?.headers.filter((header) => header.column.columnDef.footer != null) ?? []
+  const headers =
+    table.getFooterGroups()[0]?.headers.filter(
+      // A card shows every column.
+      (header) => header.column.columnDef.footer != null && (mobileView === 'card' || slots.get(header.column.id) !== 'hide'),
+    ) ?? []
   const title = headers.find((header) => slots.get(header.column.id) === 'title')
   const figures = headers.filter((header) => header !== title)
   if (figures.length === 0) return null
@@ -295,7 +306,7 @@ export function DataTableList<TData>({
       selecting={selecting}
       onEdit={onEdit && (() => onEdit(item.id))}
       {...(extra && {
-        ref: measureRow,
+        rowRef: measureRow,
         'data-index': extra.index,
         'aria-setsize': rows.length,
         'aria-posinset': extra.index + 1,

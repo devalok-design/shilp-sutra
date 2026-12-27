@@ -14,7 +14,7 @@ import {
   isDataColumn,
   useDataTableContext,
 } from './data-table-context'
-import { MobileCell, MobileRowDetails } from './data-table-mobile'
+import { getMobileCellClass, MobileCell, MobileRowDetails } from './data-table-mobile'
 import { isComposing } from './lib/is-composing'
 import { springs } from './lib/motion'
 import { cn } from './lib/utils'
@@ -96,11 +96,16 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
   } = useDataTableContext<TData>()
   // With `mobileView="open"` a tap opens the row in place, and the row holds a button for `onRowClick`.
   const opensInPlace = mobile?.mode === 'open'
-  const onRowClick = useMemo(
-    () => (opensInPlace ? () => row.toggleExpanded() : onRowClickProp),
-    [opensInPlace, row, onRowClickProp],
-  )
-  const isTabStop = !!onRowClick && !opensInPlace
+  const canOpen = !!mobile?.canOpen
+  // After Select a tap picks the row. The checkbox does the same for the keyboard.
+  const selecting = !!mobile?.selecting
+  const canSelect = selecting && row.getCanSelect()
+  const onRowClick = useMemo(() => {
+    if (selecting) return canSelect ? () => row.toggleSelected() : undefined
+    if (opensInPlace) return canOpen ? () => row.toggleExpanded() : undefined
+    return onRowClickProp
+  }, [selecting, canSelect, opensInPlace, canOpen, row, onRowClickProp])
+  const isTabStop = !!onRowClick && !opensInPlace && !selecting
 
   const handleRowClick = useCallback(
     (e: React.MouseEvent<HTMLTableRowElement>) => {
@@ -132,7 +137,10 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
 
   const visibleCells = row.getVisibleCells()
   // The row's name: it names the checkbox and the buttons (see getRowNameIds) and takes the selected mark.
-  const nameCellId = visibleCells.find((cell) => isDataColumn(cell.column.id))?.id
+  const nameCellId = (
+    visibleCells.find((cell) => mobile?.slots.get(cell.column.id) === 'title') ??
+    visibleCells.find((cell) => isDataColumn(cell.column.id))
+  )?.id
 
   return (
     <TableRow
@@ -175,6 +183,7 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
             data-row-name={cell.id === nameCellId || undefined}
             className={cn(
               pinned.className,
+              getMobileCellClass(mobile, cell.column.id),
               getColumnMetaClasses(
                 cell.column.columnDef.meta as Record<string, unknown>, !!mobile,
               ),
@@ -206,12 +215,25 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
             ) : (
               flexRender(cell.column.columnDef.cell, cell.getContext())
             )}
+            {/* A pinned cell covers the ring of the row, so it draws its own part. */}
+            {mobile && isTabStop && pinned['data-pinned'] && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'pointer-events-none absolute inset-0 hidden border-y-2 border-accent-9 group-focus-visible/row:block',
+                  cell === visibleCells[0] && 'border-s-2',
+                )}
+              />
+            )}
           </TableCell>
         )
       })}
     </TableRow>
   )
 }
+
+/** As wide as the screen, and in place while the table slides under it. */
+const SCREEN_WIDE = 'sticky start-0 w-[100cqi]'
 
 // ── ExpandedRow ─────────────────────────────────────────────────
 
@@ -223,7 +245,7 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
   // without relying on a consumer MotionProvider.
   const prefersReduced = useReducedMotion()
 
-  const opened = mobile?.mode === 'open' ? mobile : undefined
+  const opened = mobile?.mode === 'open' && mobile.canOpen ? mobile : undefined
   if (!opened && (!expandable || !renderExpanded)) return null
 
   const expanded = row.getIsExpanded()
@@ -236,12 +258,10 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
     renderExpanded?.(row.original)
   )
 
-  // On a phone the opened part keeps the width of the screen and stays in place
-  // while the table slides under it.
   const colSpan = mobile ? row.getVisibleCells().length : allColumns.length
   const cellClass = mobile ? 'first:pl-0 last:pr-0' : 'bg-surface-sunken'
   const phonePadding = 'px-ds-04 pt-ds-01 pb-ds-05'
-  const frameClass = mobile && 'sticky left-0 w-[100cqi]'
+  const frameClass = mobile && SCREEN_WIDE
 
   // In virtual mode the reveal is instant: the row group's height is watched by
   // the virtualizer's ResizeObserver, and an animating height would fire a
@@ -352,7 +372,7 @@ export function DataTableBody<TData>({
   /** `virtualizer.measureElement` — attached to each virtual row group */
   measureRow?: (node: Element | null) => void
 }) {
-  const { table, allColumns, virtualRows } = useDataTableContext<TData>()
+  const { table, allColumns, virtualRows, mobile } = useDataTableContext<TData>()
   const rows = table.getRowModel().rows
 
   // Loading state: show skeleton rows
@@ -369,9 +389,14 @@ export function DataTableBody<TData>({
             className={cn(
               'py-ds-07 text-center',
               !emptyState && 'text-surface-fg-subtle',
+              mobile && 'first:pl-0 last:pr-0',
             )}
           >
-            {emptyState || noResultsText || 'No results.'}
+            {mobile ? (
+              <div className={cn(SCREEN_WIDE, 'px-ds-04')}>{emptyState || noResultsText || 'No results.'}</div>
+            ) : (
+              emptyState || noResultsText || 'No results.'
+            )}
           </TableCell>
         </TableRow>
       </TableBody>

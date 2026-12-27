@@ -16,6 +16,7 @@ import {
   useDataTableContext,
   usePinnedOffsets,
 } from './data-table-context'
+import { getMobileCellClass } from './data-table-mobile'
 import { Icon } from './icon'
 import { springs } from './lib/motion'
 import { cn } from './lib/utils'
@@ -65,6 +66,7 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                   })}
                   className={cn(
                     pinned.className,
+                    getMobileCellClass(mobile, header.column.id),
                     getColumnMetaClasses(
                       header.column.columnDef.meta as Record<string, unknown>, !!mobile,
                     ),
@@ -87,7 +89,7 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                       className={cn(
                         'flex items-center gap-ds-01 font-medium',
                         'cursor-pointer select-none',
-                        mobile && header.column.columnDef.meta?.align === 'right' ? '-mr-ds-01 ml-auto' : '-ml-ds-01',
+                        !mobile ? '-ml-ds-01' : header.column.columnDef.meta?.align === 'right' ? '-me-ds-01 ms-auto' : '-ms-ds-01',
                         'rounded-control-inner px-ds-01 py-ds-01',
                         'hover:bg-surface-panel-hover transition-colors',
                         mobile && 'min-h-ds-sm',

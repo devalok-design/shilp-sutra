@@ -7,6 +7,7 @@ import * as React from 'react'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { getColumnLabel, isDataColumn, SearchResultsStatus, useDataTableContext } from './data-table-context'
+import { getMobileSlots } from './data-table-mobile'
 import { Input } from './input'
 import { Label } from './label'
 import { BottomSheet } from './lib/bottom-sheet'
@@ -24,6 +25,15 @@ export function getDirectionLabels(sample: unknown): { asc: string; desc: string
   }
   if (typeof sample === 'string') return { asc: 'A to Z', desc: 'Z to A' }
   return { asc: 'Ascending', desc: 'Descending' }
+}
+
+/** The column of the current order, and its two directions in words. */
+function getOrder<TData>(table: Table<TData>) {
+  const sorted = table.getState().sorting?.[0]
+  const column = sorted && table.getColumn(sorted.id)
+  if (!column) return undefined
+  const sample = table.getCoreRowModel().rows.map((row) => row.getValue(sorted.id)).find((value) => value != null)
+  return { ...sorted, column, directions: getDirectionLabels(sample) }
 }
 
 const UNSORTED = '_unsorted'
@@ -70,21 +80,16 @@ function SortFilterPanel<TData>({
           : !!column.accessorFn && column.columnDef.enableColumnFilter !== false,
       )
     : []
-  const hideableColumns = showColumns ? columns.filter((column) => column.getCanHide()) : []
+  const slots = getMobileSlots(columns)
+  const hideableColumns = showColumns ? columns.filter((column) => column.getCanHide() && slots.get(column.id) !== 'hide') : []
 
-  const sorted = table.getState().sorting?.[0]
-  const sample = sorted
-    ? table.getCoreRowModel().rows.map((row) => row.getValue(sorted.id)).find((value) => value != null)
-    : undefined
-  const directions = getDirectionLabels(sample)
+  const sorted = getOrder(table)
   const isChanged = !!sorted || table.getState().columnFilters.length > 0
   const count = table.getFilteredRowModel().rows.length
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title={title}>
-      <div className="flex flex-col gap-ds-06 pt-ds-03">
-        <h2 className="text-heading-sm text-surface-fg">{title}</h2>
-
+    <BottomSheet open={open} onOpenChange={onOpenChange} title={title} showTitle>
+      <div className="flex flex-col gap-ds-06 pt-ds-06">
         {sortableColumns.length > 0 && (
           <PanelSection title="Sort by" id={`${id}-sort`}>
             <RadioGroup
@@ -115,8 +120,8 @@ function SortFilterPanel<TData>({
                 value={sorted.desc ? 'desc' : 'asc'}
                 onValueChange={(value) => table.setSorting([{ id: sorted.id, desc: value === 'desc' }])}
                 options={[
-                  { id: 'asc', text: directions.asc },
-                  { id: 'desc', text: directions.desc },
+                  { id: 'asc', text: sorted.directions.asc },
+                  { id: 'desc', text: sorted.directions.desc },
                 ]}
               />
             )}
@@ -201,6 +206,7 @@ export function DataTableMobileBar<TData>({
   canSelect,
   selecting,
   onSelectingChange,
+  panelButtonRef,
 }: {
   globalFilter: boolean
   globalFilterValue: string
@@ -214,6 +220,7 @@ export function DataTableMobileBar<TData>({
   canSelect: boolean
   selecting: boolean
   onSelectingChange: (selecting: boolean) => void
+  panelButtonRef: React.Ref<HTMLButtonElement>
 }) {
   const { mobile, table, sortable, filterable } = useDataTableContext<TData>()
   const [panelOpen, setPanelOpen] = React.useState(false)
@@ -229,12 +236,15 @@ export function DataTableMobileBar<TData>({
   // The wide table shows the order in its headings. Here a line says it.
   const total = table.getCoreRowModel().rows.length
   const shown = table.getFilteredRowModel().rows.length
-  const sorted = sortable ? table.getState().sorting[0] : undefined
-  const sortedColumn = sorted && table.getColumn(sorted.id)
+  const order = sortable ? getOrder(table) : undefined
+  const direction = order?.directions[order.desc ? 'desc' : 'asc']
+  const hasPages = !!table.options.getPaginationRowModel || onePage
   const summary = [
     // The paging controls say it already.
-    !table.options.getPaginationRowModel && !onePage && total > 0 && (shown === total ? rowCount(total) : `${shown} of ${rowCount(total)}`),
-    sortedColumn && `sorted by ${getColumnLabel(sortedColumn)}`,
+    !hasPages && total > 0 && (shown === total ? rowCount(total) : `${shown} of ${rowCount(total)}`),
+    order && `sorted by ${getColumnLabel(order.column)}`,
+    // "oldest first", but "A to Z".
+    direction && (/ to /.test(direction) ? direction : direction.toLowerCase()),
   ].filter(Boolean).join(', ')
 
   return (
@@ -255,6 +265,7 @@ export function DataTableMobileBar<TData>({
           )}
           {hasPanel && (
             <Button
+              ref={panelButtonRef}
               variant="soft"
               color="neutral"
               startIcon={<IconAdjustmentsHorizontal />}
@@ -283,7 +294,7 @@ export function DataTableMobileBar<TData>({
                 indeterminate={table.getIsSomePageRowsSelected()}
                 onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
               />
-              {table.getPageCount() > 1 ? 'Select all on this page' : 'Select all'}
+              {hasPages && table.getPageCount() > 1 ? 'Select all on this page' : 'Select all'}
             </label>
           ) : (
             <span className="min-w-0 ps-ds-04 wrap-anywhere">{summary}</span>

@@ -198,6 +198,182 @@ describe('DataTable mobileView="list"', () => {
     expect(screen.queryByText('2027-01-09')).toBeNull()
   })
 
+  it('writes both changed fields to the same row when the handler sorts its rows', async () => {
+    const byClient = (rows: Invoice[]) => [...rows].sort((a, b) => a.client.localeCompare(b.client))
+    function Sorted() {
+      const [rows, setRows] = React.useState(() => byClient(invoices))
+      return (
+        <InvoiceTable
+          data={rows}
+          editable
+          onCellEdit={(index, columnId, value) =>
+            setRows((prev) => byClient(prev.map((row, i) => (i === index ? { ...row, [columnId]: value } : row))))
+          }
+        />
+      )
+    }
+    const user = userEvent.setup()
+    render(<Sorted />)
+    await user.click(screen.getByRole('button', { name: 'Edit Asha Textiles' }))
+    const panel = await screen.findByRole('dialog')
+    await user.clear(within(panel).getByRole('textbox', { name: 'Client' }))
+    await user.type(within(panel).getByRole('textbox', { name: 'Client' }), 'Zed')
+    await user.clear(within(panel).getByRole('textbox', { name: 'Number' }))
+    await user.type(within(panel).getByRole('textbox', { name: 'Number' }), 'NEW')
+    await user.click(within(panel).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const items = screen.getAllByRole('listitem').map((item) => item.textContent)
+    expect(items[2]).toContain('Zed')
+    expect(items[2]).toContain('NEW')
+    expect(items[0]).toContain('INV-2')
+  })
+
+  it('stops writing when the handler takes the row away', async () => {
+    const onCellEdit = vi.fn()
+    function Removing() {
+      const [rows, setRows] = React.useState(invoices)
+      return (
+        <InvoiceTable
+          data={rows}
+          editable
+          onCellEdit={(index, ...rest) => {
+            onCellEdit(index, ...rest)
+            setRows((prev) => prev.filter((_, i) => i !== index))
+          }}
+        />
+      )
+    }
+    const user = userEvent.setup()
+    render(<Removing />)
+    await user.click(screen.getByRole('button', { name: 'Edit Meru Foods' }))
+    const panel = await screen.findByRole('dialog')
+    await user.type(within(panel).getByRole('textbox', { name: 'Client' }), 'x')
+    await user.type(within(panel).getByRole('textbox', { name: 'Number' }), 'x')
+    await user.click(within(panel).getByRole('button', { name: 'Save' }))
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(0, 'client', 'Meru Foodsx')
+  })
+
+  it('does not open the edit panel again when the row leaves the data and comes back', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<InvoiceTable editable />)
+    await user.click(screen.getByRole('button', { name: 'Edit Meru Foods' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    rerender(<InvoiceTable editable data={invoices.slice(1)} />)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    rerender(<InvoiceTable editable />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('moves the focus to the Filter button when a saved edit takes the row out of the filter', async () => {
+    function Editable() {
+      const [rows, setRows] = React.useState(invoices)
+      return (
+        <InvoiceTable
+          data={rows}
+          editable
+          filterable
+          onCellEdit={(index, columnId, value) =>
+            setRows((prev) => prev.map((row, i) => (i === index ? { ...row, [columnId]: value } : row)))
+          }
+        />
+      )
+    }
+    const user = userEvent.setup()
+    render(<Editable />)
+    await user.click(screen.getByRole('button', { name: 'Filter' }))
+    await user.type(within(screen.getByRole('dialog')).getByRole('textbox', { name: 'Client' }), 'Meru')
+    await user.click(screen.getByRole('button', { name: 'Show 1 row' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const edit = async (from: string, to: string) => {
+      await user.click(screen.getByRole('button', { name: `Edit ${from}` }))
+      const field = within(screen.getByRole('dialog')).getByRole('textbox', { name: 'Client' })
+      await user.clear(field)
+      await user.type(field, to)
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    }
+    await edit('Meru Foods', 'Meru Kitchens')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Edit Meru Kitchens' })).toHaveFocus())
+    await edit('Meru Kitchens', 'Zed')
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Filter/ })).toHaveFocus())
+  })
+
+  it('says "on this page" only when there are pages', async () => {
+    const many = Array.from({ length: 11 }, (_, i) => ({ ...invoices[0], id: String(i) }))
+    const user = userEvent.setup()
+    const props = { data: many, selectable: true, bulkActions: [{ label: 'Archive', onClick: () => {} }] }
+    const { unmount } = render(<InvoiceTable {...props} />)
+    await user.click(screen.getByRole('button', { name: 'Select' }))
+    expect(screen.getByRole('checkbox', { name: 'Select all' })).toBeInTheDocument()
+    unmount()
+    render(<InvoiceTable {...props} paginated />)
+    await user.click(screen.getByRole('button', { name: 'Select' }))
+    expect(screen.getByRole('checkbox', { name: 'Select all on this page' })).toBeInTheDocument()
+  })
+
+  it('has no total for a column that it leaves out', () => {
+    const withHidden: ColumnDef<Invoice, unknown>[] = [
+      ...columns,
+      { id: 'tax', accessorFn: () => 1, header: 'Tax', footer: '777', meta: { hideBelow: 'sm' } },
+    ]
+    const { unmount } = render(<InvoiceTable columns={withHidden} totals />)
+    expect(screen.getByText('242600')).toBeInTheDocument()
+    expect(screen.queryByText('777')).toBeNull()
+    unmount()
+    // Cards show the column, so its total too.
+    render(<InvoiceTable columns={withHidden} totals mobileView="card" />)
+    expect(screen.getByText('777')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['only cells', undefined],
+    ['only hidden columns', { mobile: 'hide' as const }],
+  ])('names the row button with %s', (_, meta) => {
+    render(
+      <InvoiceTable
+        onRowClick={() => {}}
+        columns={[{ id: 'client', header: 'Client', cell: ({ row }) => row.original.client, meta }]}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Meru Foods' })).toBeInTheDocument()
+  })
+
+  it('says the direction of the order', async () => {
+    const user = userEvent.setup()
+    render(<InvoiceTable sortable />)
+    await user.click(screen.getByRole('button', { name: 'Sort' }))
+    await user.click(screen.getByRole('radio', { name: 'Due date' }))
+    expect(screen.getByText('3 rows, sorted by Due date, oldest first')).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Client' }))
+    expect(screen.getByText('3 rows, sorted by Client, A to Z')).toBeInTheDocument()
+  })
+
+  it('offers only the columns that a phone can show', async () => {
+    const user = userEvent.setup()
+    render(
+      <InvoiceTable toolbar columns={[...columns, { id: 'tax', accessorFn: () => 1, header: 'Tax', meta: { hideBelow: 'sm' } }]} />,
+    )
+    await user.click(screen.getByRole('button', { name: 'View' }))
+    expect(screen.getByRole('checkbox', { name: 'Due date' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Tax' })).toBeNull()
+  })
+
+  it('keeps the boxes when the last picked row is unticked, until Done', async () => {
+    const user = userEvent.setup()
+    render(<InvoiceTable selectable selectedIds={new Set(['a'])} bulkActions={[{ label: 'Archive', onClick: () => {} }]} />)
+    const box = screen.getByRole('checkbox', { name: 'Select row Meru Foods' })
+    await user.click(box)
+    expect(box).not.toBeChecked()
+    expect(box).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('does not use columnPinning for the order of the details', () => {
+    render(<InvoiceTable columnPinning={{ left: ['due'] }} />)
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/INV-3.*2027-01-09/)
+  })
+
   it('has no accessibility faults while picking', async () => {
     const user = userEvent.setup()
     const { container } = render(

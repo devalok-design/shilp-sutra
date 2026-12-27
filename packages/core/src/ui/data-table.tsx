@@ -23,8 +23,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useCallback, useEffect,
-  useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { Checkbox } from './checkbox'
 import { DataTableBody } from './data-table-body'
@@ -303,7 +302,7 @@ export interface DataTableProps<TData, TValue> {
   // --- Conditional row styling ---
   /**
    * Return a className string for a given row — applied to the `<tr>` in table
-   * layout and to the `Card` in `mobileView="card"` layout.
+   * layout, to the `<li>` with `mobileView="list"` and to the `Card` with `mobileView="card"`.
    *
    * The return value is passed through `cn()` verbatim, so an invented class
    * silently does nothing. Use real token steps (`bg-error-3`, `bg-warning-3`).
@@ -381,6 +380,7 @@ export function DataTable<TData, TValue>({
     isBelowSm && (mobileView === 'slide' || mobileView === 'choose' || mobileView === 'open') ? mobileView : undefined
   const isPhoneForm = showList || !!mobileMode
   const [editingRowId, setEditingRowId] = useState<string | null>(null)
+  const panelButtonRef = useRef<HTMLButtonElement>(null)
   const [turnIndex, setTurnIndex] = useState(0)
 
   const [sorting, setSorting] = useState<SortingState>([])
@@ -655,8 +655,9 @@ export function DataTable<TData, TValue>({
         ? (row: Row<TData>) => selectableFilter(row.original)
         : true,
     }),
+    // Always set: TanStack keeps an option that a later render leaves out.
+    getRowCanExpand: mobileMode === 'open' ? () => true : undefined,
     ...((expandable || mobileMode === 'open') && {
-      getRowCanExpand: () => true,
       onExpandedChange: singleExpand ? handleExpandedChange : setExpanded,
       getExpandedRowModel: getExpandedRowModel(),
     }),
@@ -677,8 +678,14 @@ export function DataTable<TData, TValue>({
 
   const hasSelectedRows = selectedRows.length > 0
   const isSelecting = picksForActions && (selecting || hasSelectedRows)
+  // Rows picked from outside start it too. Without this, unticking the last one
+  // would take away the box that has the focus.
+  useEffect(() => {
+    if (isPhoneForm && picksForActions && hasSelectedRows) setSelecting(true)
+  }, [isPhoneForm, picksForActions, hasSelectedRows])
 
   // On a phone the same table shows fewer columns, and only the title is pinned.
+  // In `choose` and `open` nothing slides under it: there it only comes first.
   // Laid over the state instead of set in it: the person's own choice of columns
   // comes back on a wider screen.
   const canEditRows =
@@ -688,17 +695,23 @@ export function DataTable<TData, TValue>({
   let mobile: MobileTable | undefined
   let turns: Column<TData, unknown>[][] = []
   let turn = 0
-  let pinning = columnPinningState
+  let pinnedCells = columnPinningState
   if (mobileMode) {
     const available = table.getAllLeafColumns().filter((column) => columnVisibility[column.id] !== false)
     const slots = getMobileSlots(available)
-    mobile = { mode: mobileMode, slots, onEdit: canEditRows ? setEditingRowId : undefined }
     if (mobileMode === 'choose') turns = getColumnTurns(available, slots)
     turn = Math.min(turnIndex, Math.max(0, turns.length - 1))
     const hasRowColumn =
       mobileMode === 'open'
-        ? canEditRows || expandable || !!onRowClick || [...slots.values()].some((slot) => slot === 'detail' || slot === 'action')
+        ? canEditRows || (expandable && !!renderExpanded) || !!onRowClick || [...slots.values()].some((slot) => slot === 'detail' || slot === 'action')
         : canEditRows
+    mobile = {
+      mode: mobileMode,
+      slots,
+      selecting: isSelecting,
+      canOpen: mobileMode === 'open' && hasRowColumn,
+      onEdit: canEditRows ? setEditingRowId : undefined,
+    }
     const visibility: VisibilityState = {}
     for (const { id } of table.getAllLeafColumns()) {
       const slot = slots.get(id)
@@ -712,10 +725,11 @@ export function DataTable<TData, TValue>({
         : slot === 'value'
     }
     const title = available.find((column) => slots.get(column.id) === 'title')
-    pinning = {
-      left: mobileMode === 'slide' && title ? [...(visibility._select ? ['_select'] : []), title.id] : [],
+    const pinning = {
+      left: title ? ['_select', ...(mobileMode === 'choose' ? ['_expand'] : []), title.id].filter((id) => visibility[id]) : [],
       right: [],
     }
+    pinnedCells = mobileMode === 'slide' ? pinning : { left: [], right: [] }
     table.setOptions((prev) => ({
       ...prev,
       state: { ...prev.state, columnVisibility: visibility, columnPinning: pinning },
@@ -756,6 +770,13 @@ export function DataTable<TData, TValue>({
 
   const rows = table.getRowModel().rows
 
+  // The panel closes with its row or with the phone form. Forget the row then, or
+  // the panel would open again by itself when they come back.
+  const isEditedRowGone = editingRowId !== null && !(canEditRows && rows.some((row) => row.id === editingRowId))
+  useEffect(() => {
+    if (isEditedRowGone) setEditingRowId(null)
+  }, [isEditedRowGone])
+
   // Virtualizer — always called but only active when virtualRows is true.
   // `virtualRowHeight` is only the ESTIMATE: each rendered row group carries
   // `virtualizer.measureElement` as its ref, so real heights (including an
@@ -785,7 +806,7 @@ export function DataTable<TData, TValue>({
         id: (col as { id?: string }).id,
         header: (col as { header?: unknown }).header,
       })),
-      columnPinningState: pinning,
+      columnPinningState: pinnedCells,
       sortable,
       filterable,
       filterableColumns,
@@ -923,6 +944,7 @@ export function DataTable<TData, TValue>({
             canSelect={picksForActions}
             selecting={isSelecting}
             onSelectingChange={setSelecting}
+            panelButtonRef={panelButtonRef}
           />
         )}
 
@@ -955,7 +977,7 @@ export function DataTable<TData, TValue>({
             />
             {totals && !loading && rows.length > 0 && <DataTableListTotals />}
           </>
-        ) : mobileMode === 'slide' ? (
+        ) : mobileMode === 'slide' || mobileMode === 'choose' ? (
           <SlideFrame scrollRef={scrollContainerRef}>{tableContent}</SlideFrame>
         ) : (
           tableContent
@@ -972,7 +994,7 @@ export function DataTable<TData, TValue>({
         )}
 
         {isPhoneForm && editable && (
-          <DataTableEditSheet<TData> rowId={editingRowId} onClose={() => setEditingRowId(null)} />
+          <DataTableEditSheet<TData> rowId={editingRowId} onClose={() => setEditingRowId(null)} panelButtonRef={panelButtonRef} />
         )}
 
         {/* Bulk action bar */}

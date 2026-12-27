@@ -1,5 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -47,6 +47,27 @@ function setPhone(isPhone: boolean) {
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia
 }
+
+/** A phone that can be turned: crossing 640px tells the table. */
+function setTurnablePhone() {
+  let isPhone = true
+  const listeners = new Set<(event: { matches: boolean }) => void>()
+  window.matchMedia = ((query: string) => ({
+    get matches() {
+      return isPhone && query.includes('max-width')
+    },
+    media: query,
+    addEventListener: (_: string, listener: () => void) => query.includes('max-width: 639px') && listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+  })) as unknown as typeof window.matchMedia
+  return (next: boolean) =>
+    act(() => {
+      isPhone = next
+      listeners.forEach((listener) => listener({ matches: next }))
+    })
+}
+
+const archive = [{ label: 'Archive', onClick: () => {} }]
 
 beforeEach(() => setPhone(true))
 afterEach(() => {
@@ -136,6 +157,64 @@ describe.each(['slide', 'choose', 'open'] as const)('DataTable mobileView="%s"',
     expect(screen.getByText('Sent to Meru Foods')).toBeInTheDocument()
   })
 
+  it('names a row by its title, wherever that column is', () => {
+    render(
+      <InvoiceTable
+        mobileView={mobileView}
+        selectable
+        editable
+        onRowClick={() => {}}
+        columns={[
+          { id: 'star', header: 'Star', cell: () => <button type="button">Star</button>, meta: { mobile: 'action' } },
+          { accessorKey: 'amount', header: 'Amount', meta: { align: 'right' } },
+          { accessorKey: 'number', header: 'Number' },
+          { accessorKey: 'client', header: 'Client', meta: { mobile: 'title' } },
+        ]}
+      />,
+    )
+    expect(heads().slice(0, 2)).toEqual(['', 'Client'])
+    expect(screen.getByRole('checkbox', { name: 'Select row Meru Foods' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `${mobileView === 'open' ? 'Details' : 'Edit'} Meru Foods` })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Meru Foods' })).toHaveAttribute('data-row-name')
+  })
+
+  it('picks a row by a tap while Select is on', async () => {
+    const user = userEvent.setup()
+    const onRowClick = vi.fn()
+    const onSelectionChange = vi.fn()
+    render(
+      <InvoiceTable
+        mobileView={mobileView}
+        selectable
+        selectableFilter={(row) => row.id !== 'c'}
+        onRowClick={onRowClick}
+        onSelectionChange={onSelectionChange}
+        bulkActions={archive}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Select' }))
+    await user.click(screen.getByText('Asha Textiles'))
+    expect(onSelectionChange).toHaveBeenLastCalledWith([invoices[1]], new Set(['b']))
+    await user.click(screen.getByText('Lotus Clinics'))
+    await user.click(screen.getByText('Asha Textiles'))
+    expect(onSelectionChange).toHaveBeenLastCalledWith([], new Set())
+    expect(onRowClick).not.toHaveBeenCalled()
+    expect(screen.queryByText('INV-1') === null).toBe(mobileView !== 'slide')
+  })
+
+  it('does not open the edit panel again after the phone was turned', async () => {
+    const user = userEvent.setup()
+    const turn = setTurnablePhone()
+    render(<InvoiceTable mobileView={mobileView} editable />)
+    if (mobileView === 'open') await user.click(screen.getByRole('button', { name: 'Details Meru Foods' }))
+    await user.click(screen.getByRole('button', { name: 'Edit Meru Foods' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    turn(false)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    turn(true)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('has no axe violations', async () => {
     const { container } = render(<InvoiceTable mobileView={mobileView} sortable filterable globalFilter editable totals />)
     expect(await axe(container)).toHaveNoViolations()
@@ -151,7 +230,49 @@ describe('DataTable mobileView="slide"', () => {
   })
 })
 
+describe('DataTable mobileView="slide", its edges', () => {
+  it('draws the focus ring on the pinned cells, which cover the ring of the row', () => {
+    render(<InvoiceTable mobileView="slide" selectable onRowClick={() => {}} />)
+    const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell')
+    const rings = cells.map((cell) => !!cell.querySelector('[class*="group-focus-visible/row:block"]'))
+    expect(rings).toEqual([true, true, false, false, false, false])
+    // Room for the ring of the checkbox beside the next pinned cell.
+    expect(cells[0]).toHaveClass('[&:has([role=checkbox])]:pr-ds-02')
+    expect(cells[0]).not.toHaveClass('[&:has([role=checkbox])]:pr-0')
+  })
+
+  it('centres the empty text on the screen, not on the sliding table', () => {
+    render(<InvoiceTable mobileView="slide" data={[]} />)
+    expect(screen.getByText('No results.')).toHaveClass('sticky', 'w-[100cqi]')
+  })
+
+  it('works without ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    render(<InvoiceTable mobileView="slide" />)
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('DataTable mobileView="choose"', () => {
+  it('has a soft edge while a part of it is off the screen', () => {
+    const scrollWidth = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400)
+    const { container } = render(<InvoiceTable mobileView="choose" editable />)
+    expect(container.querySelector('[data-has-more]')).toBeInTheDocument()
+    scrollWidth.mockRestore()
+  })
+
+  it('names a column of a group after both', () => {
+    const quarter = (name: string, key: 'amount' | 'paid'): ColumnDef<Invoice, unknown> => ({
+      header: name,
+      columns: [{ accessorKey: key, header: 'Actual' }],
+    })
+    render(
+      <InvoiceTable mobileView="choose" columns={[{ accessorKey: 'client', header: 'Client' }, quarter('Q1', 'amount'), quarter('Q2', 'paid')]} />,
+    )
+    expect(screen.getByRole('button', { name: 'Showing Q1, Actual' })).toBeInTheDocument()
+  })
+
   it('starts with the value, and the arrows and the menu change the columns', async () => {
     const user = userEvent.setup()
     render(<InvoiceTable mobileView="choose" totals />)
@@ -200,5 +321,37 @@ describe('DataTable mobileView="open"', () => {
     expect(onRowClick).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Open Meru Foods' }))
     expect(onRowClick).toHaveBeenCalledExactlyOnceWith(invoices[0])
+  })
+
+  it('does not open a row that has nothing more to show', async () => {
+    const user = userEvent.setup()
+    render(<InvoiceTable mobileView="open" columns={[columns[0], columns[3]]} />)
+    await user.click(screen.getByText('Meru Foods'))
+    expect(screen.getAllByRole('row')).toHaveLength(4)
+  })
+})
+
+describe('DataTable expandable', () => {
+  it('leaves row.getCanExpand() of a wide table alone', () => {
+    setPhone(false)
+    const canExpand: boolean[] = []
+    render(
+      <InvoiceTable
+        mobileView="open"
+        expandable
+        renderExpanded={() => null}
+        columns={[
+          {
+            accessorKey: 'client',
+            header: 'Client',
+            cell: ({ row }) => {
+              canExpand.push(row.getCanExpand())
+              return row.original.client
+            },
+          },
+        ]}
+      />,
+    )
+    expect(new Set(canExpand)).toEqual(new Set([false]))
   })
 })

@@ -254,10 +254,12 @@ export function getRowNameIds(prefix: string, rowIndex: number) {
   }
 }
 
-/** The column's name in words: its header when that is text, else its id */
+/** The column's name in words: its header when that is text, else its id. After the name of its group: "Q1, Actual" */
 export function getColumnLabel<TData>(column: Column<TData, unknown>): string {
   const { header } = column.columnDef
-  return typeof header === 'string' && header ? header : column.id
+  const label = typeof header === 'string' && header ? header : column.id
+  const hasGroupName = typeof column.parent?.columnDef.header === 'string' && !!column.parent.columnDef.header
+  return hasGroupName ? `${getColumnLabel(column.parent!)}, ${label}` : label
 }
 
 /** The first column a person reads as data: not the checkbox, not the expander */

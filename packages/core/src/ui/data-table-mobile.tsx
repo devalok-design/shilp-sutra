@@ -25,7 +25,8 @@ export type MobileSlot = 'title' | 'value' | 'detail' | 'action' | 'hide'
 /**
  * Where each column goes in a phone row. `meta.mobile` decides; without it the
  * first column is the title, the first right-aligned one the value, a column
- * without data (buttons) an action, and the rest are details.
+ * without data (buttons) an action, and the rest are details. There is always a
+ * title, because it names the row.
  */
 export function getMobileSlots<TData>(columns: Column<TData, unknown>[]): Map<string, MobileSlot> {
   const slots = new Map<string, MobileSlot>()
@@ -43,6 +44,14 @@ export function getMobileSlots<TData>(columns: Column<TData, unknown>[]): Map<st
   if (title) slots.set(title.id, 'title')
   const value = taken.has('value') ? undefined : open.find((column) => column.columnDef.meta?.align === 'right')
   for (const column of open) slots.set(column.id, column === value ? 'value' : 'detail')
+  if (!title && !taken.has('title')) {
+    const ids = [...slots.keys()]
+    const fallback =
+      ids.find((id) => slots.get(id) !== 'action' && slots.get(id) !== 'hide') ??
+      ids.find((id) => slots.get(id) !== 'hide') ??
+      ids[0]
+    if (fallback) slots.set(fallback, 'title')
+  }
   return slots
 }
 
@@ -50,6 +59,10 @@ export function getMobileSlots<TData>(columns: Column<TData, unknown>[]): Map<st
 export interface MobileTable {
   mode: 'slide' | 'choose' | 'open'
   slots: Map<string, MobileSlot>
+  /** Select was pressed, so a tap on a row picks it */
+  selecting: boolean
+  /** `open`: a row has more to show than its title and value */
+  canOpen: boolean
   /** Opens the edit panel for a row. Absent when nothing can be edited */
   onEdit?: (rowId: string) => void
 }
@@ -152,12 +165,12 @@ export function SlideFrame({
     const update = () => setHasMore(box.scrollWidth - box.clientWidth - Math.abs(box.scrollLeft) > 1)
     update()
     box.addEventListener('scroll', update, { passive: true })
-    const observer = new ResizeObserver(update)
-    observer.observe(box)
-    if (box.firstElementChild) observer.observe(box.firstElementChild)
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update)
+    observer?.observe(box)
+    if (box.firstElementChild) observer?.observe(box.firstElementChild)
     return () => {
       box.removeEventListener('scroll', update)
-      observer.disconnect()
+      observer?.disconnect()
     }
   }, [scrollRef])
   return (
@@ -242,19 +255,31 @@ export function MobileCell({
   children: React.ReactNode
 }) {
   const isTitle = mobile.slots.get(columnId) === 'title'
-  if (isTitle && mobile.mode !== 'slide') return <div className="min-w-24 wrap-anywhere">{children}</div>
+  if (isTitle && mobile.mode !== 'slide') {
+    // `choose` can have a checkbox and buttons beside it, so there it gives way sooner.
+    return <div className={cn('wrap-anywhere', mobile.mode === 'choose' ? 'min-w-16' : 'min-w-24')}>{children}</div>
+  }
   return (
     <div
       className={cn(
         'w-max',
         // A figure is never broken. The column grows.
-        align === 'right' ? 'ms-auto' : cn('wrap-anywhere', isTitle ? 'max-w-40' : mobile.mode === 'slide' ? 'max-w-60' : 'max-w-44'),
+        align === 'right' ? 'ms-auto' : cn('wrap-anywhere', isTitle ? 'max-w-40' : mobile.mode === 'slide' ? 'max-w-60' : mobile.mode === 'choose' ? 'max-w-32' : 'max-w-44'),
         align === 'center' && 'mx-auto',
       )}
     >
       {children}
     </div>
   )
+}
+
+/** What a cell of a phone table changes about its padding. */
+export function getMobileCellClass(mobile: MobileTable | undefined, columnId: string) {
+  // Room for the focus ring of the checkbox, which the pinned title beside it would cover.
+  if (mobile?.mode === 'slide' && columnId === '_select') return '[&:has([role=checkbox])]:pr-ds-02'
+  // Buttons bring their own space, and the title needs it more.
+  if (mobile?.mode === 'choose' && (columnId === '_row' || mobile.slots.get(columnId) === 'action')) return 'ps-0'
+  return undefined
 }
 
 /** Fields for the editable columns of one row. A phone has no double click. */
@@ -278,7 +303,7 @@ function EditPanel<TData>({
 
   return (
     <form
-      className="flex flex-col gap-ds-05 pt-ds-03"
+      className="flex flex-col gap-ds-05 pt-ds-05"
       onSubmit={(e) => {
         e.preventDefault()
         const changes = cells.flatMap((cell) => {
@@ -289,7 +314,6 @@ function EditPanel<TData>({
         onSave(changes)
       }}
     >
-      <h2 className="text-heading-sm text-surface-fg">Edit row</h2>
       {cells.map((cell) => (
         <div key={cell.id} className="flex flex-col gap-ds-02">
           <Label htmlFor={`${id}-${cell.column.id}`}>{getColumnLabel(cell.column)}</Label>
@@ -312,23 +336,48 @@ function EditPanel<TData>({
 }
 
 /** The edit panel, for every phone form. */
-export function DataTableEditSheet<TData>({ rowId, onClose }: { rowId: string | null; onClose: () => void }) {
+export function DataTableEditSheet<TData>({
+  rowId,
+  onClose,
+  panelButtonRef,
+}: {
+  rowId: string | null
+  onClose: () => void
+  /** Takes the focus when the edited row is gone */
+  panelButtonRef: React.RefObject<HTMLButtonElement | null>
+}) {
   const { table, onCellEdit } = useDataTableContext<TData>()
   const row = rowId === null ? undefined : table.getRowModel().rows.find((item) => item.id === rowId)
   const onCellEditRef = React.useRef(onCellEdit)
+  const lastRowId = React.useRef(rowId)
   React.useEffect(() => {
     onCellEditRef.current = onCellEdit
+    if (rowId !== null) lastRowId.current = rowId
   })
   // One edit at a time, each with the handler of the render before it. A handler
   // that copies the rows it was rendered with would else keep only the last field.
-  const save = (rowIndex: number, changes: { columnId: string; value: string }[]) => {
+  // It may also have moved the row, or taken it away.
+  const save = (id: string, changes: { columnId: string; value: string }[]) => {
     for (const { columnId, value } of changes) {
-      flushSync(() => onCellEditRef.current?.(rowIndex, columnId, value))
+      const current = table.getCoreRowModel().rowsById[id]
+      if (!current) return
+      flushSync(() => onCellEditRef.current?.(current.index, columnId, value))
     }
   }
   return (
-    <BottomSheet open={!!row} onOpenChange={(open) => !open && onClose()} title="Edit row">
-      {row && <EditPanel key={row.id} row={row} onSave={(changes) => save(row.index, changes)} onClose={onClose} />}
+    <BottomSheet
+      open={!!row}
+      onOpenChange={(open) => !open && onClose()}
+      title="Edit row"
+      showTitle
+      onCloseAutoFocus={(event) => {
+        // The Edit button is gone with its row, for example when the new value does not fit the filter.
+        if (!panelButtonRef.current || table.getRowModel().rows.some((item) => item.id === lastRowId.current)) return
+        event.preventDefault()
+        panelButtonRef.current.focus()
+      }}
+    >
+      {row && <EditPanel key={row.id} row={row} onSave={(changes) => save(row.id, changes)} onClose={onClose} />}
     </BottomSheet>
   )
 }

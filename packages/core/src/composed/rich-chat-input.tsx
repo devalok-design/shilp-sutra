@@ -130,8 +130,14 @@ export interface RichChatInputProps extends Omit<React.HTMLAttributes<HTMLDivEle
    *
    * An empty composer starts on the first reader without `outside`, and goes
    * back to it after every message.
+   *
+   * The composer never picks a reader who is `outside`. With no one else to
+   * fall back on, or when the chosen reader is gone from the list, no one is
+   * chosen and nothing can be sent until the writer picks.
    */
   readers?: ChatReader[]
+  /** Shown beside the switch and on the send button while no reader is chosen. @default 'Choose who reads this' */
+  chooseReaderLabel?: string
   /** Accessible name of the switch. @default 'Who reads this' */
   readersLabel?: string
   /** Runs when the reader changes: by the switch, or by the return to the team after a message. */
@@ -395,6 +401,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       content = '',
       readers,
       readersLabel = 'Who reads this',
+      chooseReaderLabel = 'Choose who reads this',
       onReaderChange,
       draft,
       onDraftChange,
@@ -435,11 +442,20 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     // `home` is the team: the composer starts there and returns there. The
     // reader of a draft counts only together with its words or files, so an
     // empty box can never open on someone outside.
-    const home = readers?.find((r) => !r.outside) ?? readers?.[0]
+    //
+    // No fallback anywhere: a reader that does not resolve stays unchosen, and
+    // an unchosen reader blocks sending. Words must not go to someone the
+    // writer did not see named.
+    const hasReaders = readers !== undefined
+    const home = readers?.find((r) => !r.outside)
     const [readerValue, setReaderValue] = React.useState(() =>
-      draft && (draft.html || draft.attachments?.length) ? draft.reader : undefined,
+      (draft && (draft.html || draft.attachments?.length) ? draft.reader : undefined) ?? home?.value,
     )
-    const reader = readers?.find((r) => r.value === readerValue) ?? home
+    // Readers that load later. From here on the choice is held by value, so a
+    // changed list cannot move the words to another reader.
+    if (readerValue === undefined && home) setReaderValue(home.value)
+    const reader = readers?.find((r) => r.value === readerValue)
+    const switchRef = React.useRef<HTMLDivElement>(null)
     const readerHintId = React.useId()
     const placeholder = reader?.placeholder ?? placeholderProp
 
@@ -663,7 +679,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
           // Tiptap 3.34 keeps role="textbox" on the editor, which needs an
           // accessible name; the placeholder is the visible prompt.
           'aria-label': placeholder,
-          ...(reader && { 'aria-describedby': readerHintId }),
+          ...(hasReaders && { 'aria-describedby': readerHintId }),
         },
         handlePaste: (_view, event) => {
           const files = Array.from(event.clipboardData?.files ?? [])
@@ -686,6 +702,10 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
 
       if (!hasText && !hasAttachments && !hasVoice) return
       if (isStreaming) return
+      if (hasReaders && !reader) {
+        switchRef.current?.querySelector<HTMLElement>('[role="radio"]')?.focus()
+        return
+      }
 
       const message: RichChatInputMessage = {
         html: hasText ? editor.getHTML() : '',
@@ -717,10 +737,9 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       setScheduledDate(null)
       setState('idle')
       changeReader(home?.value)
-      // The named button turns off once the box is empty, and a disabled button
-      // drops focus to the page.
-      if (reader) editor.commands.focus()
-    }, [editor, attachments, voiceNote, isStreaming, onSubmit, onSchedule, scheduledDate, reader, home?.value, changeReader])
+      // Ready for the next message, with the prompt that names the team.
+      if (hasReaders) editor.commands.focus()
+    }, [editor, attachments, voiceNote, isStreaming, onSubmit, onSchedule, scheduledDate, hasReaders, reader, home?.value, changeReader])
 
     // Wire submit ref (for enter-to-send extension)
     submitRef.current = handleSubmit
@@ -857,7 +876,9 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         return { editorIsEmpty: e.isEmpty }
       },
     })
-    const editorIsEmpty = editorDerived?.editorIsEmpty ?? true
+    // The subscription only runs on a change to the document, so a box that opens
+    // with words has no answer from it yet: ask the editor.
+    const editorIsEmpty = editorDerived?.editorIsEmpty ?? editor?.isEmpty ?? true
 
     // Track character count via editor event (useEditorState's deep-equal comparison
     // swallows storage.characterCount changes since the function reference is stable)
@@ -875,8 +896,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     const hasContent = !editorIsEmpty || attachments.length > 0 || !!voiceNote
     const isInline = variant === 'inline'
     const showToolbar = toolbarExpanded || state === 'review' || variant === 'expanded'
-    const btnSize = reader ? 'icon-sm' : 'icon-md'
-    const iconSize = reader ? 'sm' : 'md'
+    const btnSize = hasReaders ? 'icon-sm' : 'icon-md'
+    const iconSize = hasReaders ? 'sm' : 'md'
 
     // Beside the box, or in its bottom row when the composer names a reader:
     // "Send to Asha" needs room that a phone does not have beside the box.
@@ -884,16 +905,16 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       actionButton ?? (
         (onFileUpload || onImageUpload) ? (
           <Button
-            variant={reader ? 'ghost' : 'solid'}
-            color={reader ? 'neutral' : undefined}
+            variant={hasReaders ? 'ghost' : 'solid'}
+            color={hasReaders ? 'neutral' : undefined}
             size={btnSize}
             onClick={() => fileInputRef.current?.click()}
-            disabled={reader ? disabled : undefined}
+            disabled={hasReaders ? disabled : undefined}
             title="Attach"
             aria-label="Attach file"
             className="shrink-0"
           >
-            <Icon icon={reader ? IconPaperclip : IconPlus} size={iconSize} />
+            <Icon icon={hasReaders ? IconPaperclip : IconPlus} size={iconSize} />
           </Button>
         ) : null
       )
@@ -936,7 +957,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               </Button>
             </motion.div>
           )}
-          {!isStreaming && state !== 'recording' && hasContent && onSchedule && (
+          {!isStreaming && state !== 'recording' && hasContent && onSchedule && (!hasReaders || reader) && (
             <motion.div
               key="split-send"
               initial={{ scale: 0.8, opacity: 0 }}
@@ -947,8 +968,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               <SplitButton
                 onClick={handleSubmit}
                 disabled={disabled}
-                aria-label={reader ? undefined : scheduledDate ? 'Schedule send' : 'Send'}
-                size={reader ? 'sm' : btnSize}
+                aria-label={hasReaders ? undefined : scheduledDate ? 'Schedule send' : 'Send'}
+                size={hasReaders ? 'sm' : btnSize}
                 dropdownContent={
                   <ScheduleDropdownContent
                     onSchedule={(date) => setScheduledDate(date)}
@@ -957,13 +978,13 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
                   />
                 }
               >
-                {(!reader || scheduledDate) && <Icon icon={scheduledDate ? IconClock : IconSend} size={iconSize} />}
+                {(!hasReaders || scheduledDate) && <Icon icon={scheduledDate ? IconClock : IconSend} size={iconSize} />}
                 {reader?.sendLabel}
               </SplitButton>
             </motion.div>
           )}
           {/* One button for both states, so naming the reader never blinks. */}
-          {reader && !isStreaming && state !== 'recording' && (hasContent ? !onSchedule : !onVoiceRecord) && (
+          {hasReaders && !isStreaming && state !== 'recording' && (hasContent ? !onSchedule || !reader : !onVoiceRecord) && (
             <motion.div
               key="reader-send"
               initial={{ scale: 0.8, opacity: 0 }}
@@ -972,17 +993,20 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               transition={{ duration: durations.moderate01 }}
             >
               <Button
-                variant={hasContent ? 'solid' : 'soft'}
-                color={hasContent ? 'accent' : 'neutral'}
+                variant={hasContent && reader ? 'solid' : 'soft'}
+                color={hasContent && reader ? 'accent' : 'neutral'}
                 size="sm"
-                onClick={handleSubmit}
-                disabled={disabled || !hasContent}
+                // Not `disabled` while the box is empty: the words name the
+                // reader, so they stay readable, and the button keeps focus.
+                aria-disabled={!hasContent || !reader || undefined}
+                onClick={hasContent ? handleSubmit : () => editor?.commands.focus()}
+                disabled={disabled}
               >
-                {reader.sendLabel}
+                {reader?.sendLabel ?? chooseReaderLabel}
               </Button>
             </motion.div>
           )}
-          {!reader && !isStreaming && state !== 'recording' && hasContent && !onSchedule && (
+          {!hasReaders && !isStreaming && state !== 'recording' && hasContent && !onSchedule && (
             <motion.div
               key="send"
               initial={{ scale: 0.8, opacity: 0 }}
@@ -1008,7 +1032,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               </Button>
             </motion.div>
           )}
-          {!reader && !isStreaming && state !== 'recording' && !hasContent && !onVoiceRecord && (
+          {!hasReaders && !isStreaming && state !== 'recording' && !hasContent && !onVoiceRecord && (
             <motion.div
               key="send-disabled"
               initial={{ scale: 0.8, opacity: 0 }}
@@ -1031,19 +1055,20 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
           ref={ref}
           className={cn(
             'border-t border-surface-border-subtle px-ds-05 py-ds-04',
-            reader ? 'flex flex-col gap-ds-03' : 'flex items-center gap-ds-03',
+            hasReaders ? 'flex flex-col gap-ds-03' : 'flex items-center gap-ds-03',
             className,
           )}
           {...props}
         >
-          {reader && readers ? (
+          {readers ? (
             <div className="flex flex-wrap items-center gap-x-ds-04 gap-y-ds-02">
-              {readers.length > 1 && (
+              {(readers.length > 1 || (readers.length === 1 && !reader)) && (
                 <SegmentedControl
+                  ref={switchRef}
                   size="sm"
                   aria-label={readersLabel}
                   options={readers.map((r) => ({ id: r.value, text: r.label }))}
-                  value={reader.value}
+                  value={reader?.value ?? ''}
                   onValueChange={changeReader}
                   disabled={disabled}
                   className={READER_SWITCH}
@@ -1051,7 +1076,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               )}
               {/* Announced on every change, the return to the team included. */}
               <p id={readerHintId} role="status" className="text-body-sm text-surface-fg-muted">
-                {reader.hint}
+                {reader?.hint ?? chooseReaderLabel}
               </p>
             </div>
           ) : (
@@ -1294,7 +1319,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               )
             })()}
 
-            {reader && (
+            {hasReaders && (
               <div className="flex items-center justify-between gap-ds-03 px-ds-03 pb-ds-03">
                 <div>{actionSlot}</div>
                 {sendSlot}
@@ -1309,12 +1334,13 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               ref={fileInputRef}
               type="file"
               multiple
+              hidden
               className="hidden"
               onChange={handleFileInput}
             />
           </div>
 
-          {!reader && sendSlot}
+          {!hasReaders && sendSlot}
 
           {/* Disclaimer */}
           {disclaimer && (

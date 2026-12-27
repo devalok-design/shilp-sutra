@@ -118,7 +118,8 @@ const MessageRoot = React.forwardRef<HTMLDivElement, MessageProps>(
                   'max-w-[85%] rounded-bubble px-ds-04 py-ds-03',
                   placement === 'end'
                     ? 'bg-accent-3 text-surface-fg'
-                    : 'bg-surface-panel text-surface-fg',
+                    // The outline carries the shape: on a white page the fill is white too.
+                    : 'border border-surface-border-strong bg-surface-panel text-surface-fg',
                 )}
               >
                 {children}

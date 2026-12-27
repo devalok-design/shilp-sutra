@@ -251,6 +251,8 @@ export const TestUndo: Story = {
     await waitFor(async () => expect(await box(canvas)).toHaveTextContent('It costs ₹18,500'))
     await expect(canvas.getByRole('radio', { name: 'Asha' })).toBeChecked()
     await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull()
+    // Ready to go again without touching the box first.
+    await expect(await canvas.findByRole('button', { name: 'Send to Asha' })).not.toHaveAttribute('aria-disabled')
   },
 }
 
@@ -263,7 +265,7 @@ export const TestFilesFollowTheSwitch: Story = {
     await userEvent.upload(input, new File(['a'], 'label.pdf', { type: 'application/pdf' }))
     await canvas.findByText('label.pdf')
     await userEvent.click(canvas.getByRole('radio', { name: 'Asha' }))
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Send to Asha' })).toBeEnabled())
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Send to Asha' })).not.toHaveAttribute('aria-disabled'))
     await userEvent.click(canvas.getByRole('button', { name: 'Send to Asha' }))
     await expect(args.onSend).toHaveBeenCalledWith(
       expect.objectContaining({ reader: 'client', attachments: [expect.objectContaining({ name: 'label.pdf' })] }),

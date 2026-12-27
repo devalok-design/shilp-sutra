@@ -153,6 +153,10 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
       [ref],
     )
 
+    // With nothing selected (a controlled value outside the options) the first
+    // option takes the Tab stop, or the keyboard could not reach the group.
+    const tabStop = options.some((o) => o.id === selected) ? selected : options[0]?.id
+
     // Keyboard navigation
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return
@@ -222,7 +226,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
                 role="radio"
                 aria-checked={isSelected}
                 aria-label={option.ariaLabel}
-                tabIndex={isSelected ? 0 : -1}
+                tabIndex={option.id === tabStop ? 0 : -1}
                 disabled={disabled}
                 onClick={() => emit(option.id)}
                 className={cn(

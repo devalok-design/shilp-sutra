@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach,describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
-import { RichChatInput, type RichChatInputProps } from './rich-chat-input'
+import { type ChatReader, RichChatInput, type RichChatInputProps } from './rich-chat-input'
 import { RichTextViewer } from './rich-text-editor'
 
 // ── TipTap in jsdom ───────────────────────────────────────────────────
@@ -634,5 +634,126 @@ describe('RichChatInput', () => {
       })
       expect(screen.getByRole('status', { name: 'Replying to Dana' })).toBeInTheDocument()
     })
+  })
+
+  // ── Readers ─────────────────────────────────────────────────────
+
+  describe('readers', () => {
+    const readers: ChatReader[] = [
+      { value: 'client', label: 'Asha', hint: 'Asha will read this', placeholder: 'Write to Asha', sendLabel: 'Send to Asha', outside: true },
+      { value: 'team', label: 'Team only', hint: 'Asha will not see it', placeholder: 'Write to the team', sendLabel: 'Post to team' },
+    ]
+
+    it('starts on the team, wherever it is in the list', async () => {
+      renderInput({ readers })
+      expect(await waitForEditor()).toHaveAccessibleName('Write to the team')
+      expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()
+    })
+
+    it('ignores the reader of a draft without words or files', async () => {
+      renderInput({ readers, draft: { html: '', reader: 'client' } })
+      await waitForEditor()
+      expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()
+    })
+
+    it('opens a draft with its reader and files, sends all of it and goes back to the team', async () => {
+      const onReaderChange = vi.fn()
+      const onDraftChange = vi.fn()
+      const file = { url: 'https://files.example/a.pdf', name: 'a.pdf', size: 1, type: 'file' }
+      const { onSubmit } = renderInput({
+        readers, onReaderChange, onDraftChange,
+        draft: { html: '<p>Two more days</p>', reader: 'client', attachments: [file] },
+      })
+      await waitForEditor()
+      expect(onDraftChange).not.toHaveBeenCalled()
+      await userEvent.click(await screen.findByRole('button', { name: 'Send to Asha' }))
+      expect(onSubmit).toHaveBeenCalledWith({ html: '<p>Two more days</p>', plainText: 'Two more days', attachments: [file], reader: 'client' })
+      expect(onReaderChange).toHaveBeenCalledExactlyOnceWith('team')
+      expect(onDraftChange).toHaveBeenLastCalledWith(null)
+      expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()
+    })
+
+    it('reports the draft again when only the reader changes', async () => {
+      const onDraftChange = vi.fn()
+      renderInput({ readers, onDraftChange, content: '<p>Hello</p>' })
+      await waitForEditor()
+      await userEvent.click(screen.getByRole('radio', { name: 'Asha' }))
+      expect(onDraftChange).toHaveBeenLastCalledWith({ html: '<p>Hello</p>', reader: 'client' })
+    })
+
+    it('never picks an outside reader by itself, and sends nothing until one is picked', async () => {
+      const { onSubmit } = renderInput({ readers: [readers[0]!], content: '<p>Our margin is 40%</p>' })
+      const editor = await waitForEditor()
+      expect(screen.getByRole('radio', { name: 'Asha' })).not.toBeChecked()
+      expect(editor).toHaveAccessibleDescription('Choose who reads this')
+      await userEvent.click(await screen.findByRole('button', { name: 'Choose who reads this' }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole('radio', { name: 'Asha' })).toHaveFocus()
+      await userEvent.click(screen.getByRole('radio', { name: 'Asha' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Send to Asha' }))
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reader: 'client' }))
+    })
+
+    it('Enter sends nothing while no reader is chosen', async () => {
+      const { onSubmit } = renderInput({ readers: [readers[0]!], content: '<p>Hello</p>' })
+      const editor = await waitForEditor()
+      editor.focus()
+      await userEvent.keyboard('{Enter}')
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole('radio', { name: 'Asha' })).toHaveFocus()
+    })
+
+    it('sends nothing while the list of readers is empty, then starts on the team', async () => {
+      const onSubmit = vi.fn()
+      const { rerender } = render(<RichChatInput onSubmit={onSubmit} readers={[]} content="<p>Hello</p>" />)
+      await waitForEditor()
+      await userEvent.click(await screen.findByRole('button', { name: 'Choose who reads this' }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      rerender(<RichChatInput onSubmit={onSubmit} readers={readers} content="<p>Hello</p>" />)
+      expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()
+    })
+
+    it.each([
+      ['the chosen reader is gone', undefined],
+      ['a draft names a reader who is gone', { html: '<p>Hello</p>', reader: 'someone' }],
+    ])('keeps the words back when %s', async (_, draft) => {
+      const onSubmit = vi.fn()
+      const props = { onSubmit, draft, content: '<p>Hello</p>' }
+      const { rerender } = render(<RichChatInput {...props} readers={readers} />)
+      await waitForEditor()
+      rerender(<RichChatInput {...props} readers={[readers[0]!, { ...readers[1]!, value: 'everyone', label: 'Everyone' }]} />)
+      for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked()
+      await userEvent.click(await screen.findByRole('button', { name: 'Choose who reads this' }))
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it('an empty send does nothing', async () => {
+      const { onSubmit } = renderInput({ readers })
+      await waitForEditor()
+      await userEvent.click(screen.getByRole('button', { name: 'Post to team' }))
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it('without readers a message has no reader and no switch', async () => {
+      const { onSubmit } = renderInput({ content: '<p>Hi</p>' })
+      await waitForEditor()
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled())
+      await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+      expect(onSubmit).toHaveBeenCalledWith({ html: '<p>Hi</p>', plainText: 'Hi' })
+      expect(screen.queryByRole('radiogroup')).toBeNull()
+    })
+
+    it('has no axe violations', async () => {
+      const { container } = renderInput({ readers })
+      await waitForEditor()
+      expect(await axe(container)).toHaveNoViolations()
+    })
+  })
+
+  it('the prompt follows the placeholder prop', async () => {
+    const { rerender } = render(<RichChatInput onSubmit={vi.fn()} placeholder="One" />)
+    const editor = await waitForEditor()
+    rerender(<RichChatInput onSubmit={vi.fn()} placeholder="Two" />)
+    await waitFor(() => expect(editor.querySelector('p')).toHaveAttribute('data-placeholder', 'Two'))
   })
 })

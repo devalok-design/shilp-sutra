@@ -235,4 +235,12 @@ describe('Button', () => {
       expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true')
     })
   })
+
+  it("keeps the caller's aria-disabled and aria-busy", () => {
+    render(<Button aria-disabled="true" aria-busy="true">Next</Button>)
+    const button = screen.getByRole('button')
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(button).not.toBeDisabled()
+  })
 })

@@ -34,6 +34,7 @@ import {
 } from '../ui/dialog'
 import { Icon } from '../ui/icon'
 import { IconProvider } from '../ui/icon-context'
+import { isComposing } from '../ui/lib/is-composing'
 import { getIsMac, getModifierDisplay,matchesKeybinding } from '../ui/lib/keybinding'
 import { springs,tweens } from '../ui/lib/motion'
 import { normalizeIcon } from '../ui/lib/normalize-icon'
@@ -391,6 +392,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
 
     // -- Keyboard handler --
     const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (isComposing(e)) return
       switch (e.key) {
         case 'ArrowDown': {
           if (!hasGroups || filteredItems.length === 0) return

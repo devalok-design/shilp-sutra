@@ -516,8 +516,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }}
         data-palette={paletteAttr}
         disabled={resolvedDisabled || (loading && !isProcessing)}
-        aria-busy={loading || isProcessing || undefined}
-        aria-disabled={isProcessing && processingDisabled || undefined}
+        // Rendered after `...props`, so the caller's own value has to be kept here.
+        aria-busy={loading || isProcessing || props['aria-busy']}
+        aria-disabled={(isProcessing && processingDisabled) || props['aria-disabled']}
         onClick={isAsync ? handleAsyncClick : (isProcessing && processingDisabled ? undefined : onClick)}
       >
         {/* Grain layers render as direct children (need absolute positioning) */}

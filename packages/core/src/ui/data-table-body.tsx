@@ -14,6 +14,7 @@ import {
   isDataColumn,
   useDataTableContext,
 } from './data-table-context'
+import { isComposing } from './lib/is-composing'
 import { springs } from './lib/motion'
 import { cn } from './lib/utils'
 import { Skeleton } from './skeleton'
@@ -54,6 +55,7 @@ function CellEditInput({
       onChange={(e) => setValue(e.target.value)}
       onBlur={handleSave}
       onKeyDown={(e) => {
+        if (isComposing(e)) return
         if (e.key === 'Enter') {
           e.preventDefault()
           handleSave()

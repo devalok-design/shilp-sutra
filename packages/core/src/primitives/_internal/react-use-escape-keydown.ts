@@ -14,6 +14,9 @@ function useEscapeKeydown(
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // shilp-sutra: the Escape that drops a half-typed word in a typing helper (IME)
+      // belongs to the helper, not to the dialog or menu around the field.
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === 'Escape') {
         onEscapeKeyDown(event);
       }

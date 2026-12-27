@@ -6,6 +6,7 @@ import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from '../ui/icon'
+import { isComposing } from '../ui/lib/is-composing'
 import { springs } from '../ui/lib/motion'
 import { cn } from '../ui/lib/utils'
 import {
@@ -176,7 +177,7 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
 
     function handleSearchKeyDown(e: React.KeyboardEvent) {
       const count = filteredItems.length
-      if (count === 0) return
+      if (count === 0 || isComposing(e)) return
 
       if (e.key === 'ArrowDown') {
         e.preventDefault()

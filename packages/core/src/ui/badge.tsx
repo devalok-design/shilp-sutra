@@ -13,6 +13,7 @@ import { Icon } from './icon'
 import type { IconInput } from './lib/icon-input'
 import { durations,springs } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
+import { slotContent } from './lib/slot-content'
 import { cn, setsHeight } from './lib/utils'
 
 // ── Color map — single source of truth for all badge color × variant combos ──
@@ -239,7 +240,7 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
     const hasLeading = !!(dot || startIcon || (onClick && selected && !startIcon && !dot))
     const hasTrailing = !!(onDismiss || endIcon)
 
-    const content = (
+    const renderContent = (label: React.ReactNode) => (
       <>
           {/* Dot indicator — animated entrance, uses the shared <Dot> (current colour + pulse) */}
           <AnimatePresence>
@@ -282,12 +283,12 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
           {truncate || maxWidth ? (
             <span
               className="truncate"
-              title={typeof children === 'string' ? children : undefined}
+              title={typeof label === 'string' ? label : undefined}
             >
-              {children}
+              {label}
             </span>
           ) : (
-            children
+            label
           )}
 
           {/* End icon */}
@@ -295,6 +296,30 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
             <span className={cn('shrink-0', iconSizeMap[resolvedSize])}>{normalizeIcon(endIcon)}</span>
           )}
       </>
+    )
+
+    const renderDismiss = (label: React.ReactNode) => (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          // With `asChild` the badge can be a link, and removing it must not follow it.
+          e.preventDefault()
+          onDismiss?.()
+        }}
+        className={cn(
+          // -my-px: the button is 1px taller than the line and must not grow the badge.
+          '-my-px shrink-0 rounded-pill text-current/60 hover:text-current hover:bg-current/10 transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-accent-9',
+          resolvedSize === 'xs'
+            ? 'p-0 -mr-0.5 min-w-ds-05 min-h-ds-05'
+            : 'p-px',
+        )}
+        aria-label={
+          `Remove ${typeof label === 'string' ? label : ''}`.trim() || 'Remove'
+        }
+      >
+        <Icon icon={IconX} size="xs" />
+      </button>
     )
 
     return (
@@ -325,42 +350,24 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
           {...(Comp === 'button' && disabled ? { disabled: true } : {})}
           {...props}
         >
-          {split ? (
-            <button
-              type="button"
-              aria-pressed={pressed}
-              disabled={disabled}
-              onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
-              className="inline-flex items-center gap-[inherit] bg-transparent p-0 text-inherit outline-hidden"
-            >
-              {content}
-            </button>
-          ) : (
-            content
-          )}
-
-          {/* Dismiss button */}
-          {onDismiss && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDismiss()
-              }}
-              className={cn(
-                // -my-px: the button is 1px taller than the line and must not grow the badge.
-                '-my-px shrink-0 rounded-pill text-current/60 hover:text-current hover:bg-current/10 transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-accent-9',
-                resolvedSize === 'xs'
-                  ? 'p-0 -mr-0.5 min-w-ds-05 min-h-ds-05'
-                  : 'p-px',
+          {slotContent(asChild, children, (label) => (
+            <>
+              {split ? (
+                <button
+                  type="button"
+                  aria-pressed={pressed}
+                  disabled={disabled}
+                  onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
+                  className="inline-flex items-center gap-[inherit] bg-transparent p-0 text-inherit outline-hidden"
+                >
+                  {renderContent(label)}
+                </button>
+              ) : (
+                renderContent(label)
               )}
-              aria-label={
-                `Remove ${typeof children === 'string' ? children : ''}`.trim() || 'Remove'
-              }
-            >
-              <Icon icon={IconX} size="xs" />
-            </button>
-          )}
+              {onDismiss && renderDismiss(label)}
+            </>
+          ))}
         </Comp>
       </MotionPreference>
     )

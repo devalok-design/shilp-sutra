@@ -23,6 +23,7 @@ import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
 import Mention from '@tiptap/extension-mention'
 import { CharacterCount,Placeholder } from '@tiptap/extensions'
+import { EditorState } from '@tiptap/pm/state'
 import { type Editor,EditorContent, Extension, useEditor, useEditorState } from '@tiptap/react'
 import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
@@ -86,6 +87,8 @@ export interface RichChatInputMessage {
   voiceNote?: { blob: Blob; duration: number }
   /** `value` of the reader this message is for. Set when `readers` is passed. It covers the words and the files. */
   reader?: string
+  /** `true` when that reader is `outside`. Keep it with `reader` when you make a draft from this message. */
+  readerOutside?: boolean
 }
 
 /** One group of people a message can go to. Every text is required, so the reader is always named in words. */
@@ -107,6 +110,11 @@ export interface ChatReader {
 export interface RichChatInputDraft {
   html: string
   reader?: string
+  /**
+   * Whether the reader was `outside` when the writer chose them. A draft for someone outside
+   * needs `true` here. Without it no one is chosen, and the writer has to choose again.
+   */
+  readerOutside?: boolean
   attachments?: Array<{ url: string; name: string; size: number; type: string }>
 }
 
@@ -132,8 +140,8 @@ export interface RichChatInputProps extends Omit<React.HTMLAttributes<HTMLDivEle
    * back to it after every message.
    *
    * The composer never picks a reader who is `outside`. With no one else to
-   * fall back on, or when the chosen reader is gone from the list, no one is
-   * chosen and nothing can be sent until the writer picks.
+   * fall back on, or when the chosen reader is gone from the list or has become
+   * `outside`, no one is chosen and nothing can be sent until the writer picks.
    */
   readers?: ChatReader[]
   /** Shown beside the switch and on the send button while no reader is chosen. @default 'Choose who reads this' */
@@ -214,6 +222,19 @@ const CHAT_PROSE = [
 ].join(' ')
 
 // ── Reader switch ───────────────────────────────────────────────
+const NO_READERS: ChatReader[] = []
+
+/** `outside` is what the writer saw when they chose, not what the list says now. */
+interface ReaderChoice {
+  value: string
+  outside: boolean
+}
+
+/** `<p></p>` is an empty box. Pictures, files and emoji count as words. */
+function hasWords(html: string): boolean {
+  return html.replace(/<(?!img\b)(?![^>]*\sdata-)[^>]*>|&nbsp;/gi, '').trim() !== ''
+}
+
 // The chosen reader is the page's own text colour turned round, so it reads
 // without hue.
 const READER_SWITCH =
@@ -396,7 +417,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       placeholder: placeholderProp = 'Type a message...',
       disabled = false,
       content = '',
-      readers,
+      readers: readersProp,
       readersLabel = 'Who reads this',
       chooseReaderLabel = 'Choose who reads this',
       onReaderChange,
@@ -443,23 +464,33 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     // No fallback anywhere: a reader that does not resolve stays unchosen, and
     // an unchosen reader blocks sending. Words must not go to someone the
     // writer did not see named.
-    const hasReaders = readers !== undefined
+    //
+    // Once there were readers, a list that goes missing counts as empty: a
+    // refetch must not turn this into a box that sends to no one in particular.
+    const [hasReaders, setHasReaders] = React.useState(readersProp !== undefined)
+    if (readersProp !== undefined && !hasReaders) setHasReaders(true)
+    const readers = readersProp ?? (hasReaders ? NO_READERS : undefined)
     const home = readers?.find((r) => !r.outside)
-    const [readerValue, setReaderValue] = React.useState(() =>
-      (draft && (draft.html || draft.attachments?.length) ? draft.reader : undefined) ?? home?.value,
+    const homeChoice: ReaderChoice | undefined = home && { value: home.value, outside: false }
+    const [choice, setChoice] = React.useState<ReaderChoice | undefined>(() =>
+      draft?.reader !== undefined && (hasWords(draft.html) || draft.attachments?.length)
+        ? { value: draft.reader, outside: draft.readerOutside === true }
+        : homeChoice,
     )
     // Readers that load later. From here on the choice is held by value, so a
     // changed list cannot move the words to another reader.
-    if (readerValue === undefined && home) setReaderValue(home.value)
-    const reader = readers?.find((r) => r.value === readerValue)
+    if (choice === undefined && homeChoice) setChoice(homeChoice)
+    // The same value can come to mean more people, when a client joins the
+    // thread. Someone chosen as part of the team does not count as chosen then.
+    const reader = readers?.find((r) => r.value === choice?.value && (!r.outside || choice.outside))
     const switchRef = React.useRef<HTMLDivElement>(null)
     const readerHintId = React.useId()
     const placeholder = reader?.placeholder ?? placeholderProp
 
     const changeReader = React.useCallback(
-      (value: string | undefined) => {
-        setReaderValue(value)
-        if (value !== undefined && value !== reader?.value) onReaderChange?.(value)
+      (next: ChatReader | undefined) => {
+        setChoice(next && { value: next.value, outside: !!next.outside })
+        if (next && next.value !== reader?.value) onReaderChange?.(next.value)
       },
       [reader?.value, onReaderChange],
     )
@@ -543,14 +574,20 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     const maxHeightPx = config.maxHeight
 
     // ── Voice Recorder ────────────────────────────────────────
+    // Goes up when a recording is over for the writer. What a slow `onTranscribe`
+    // still brings back after that belongs to no message, least of all the next one.
+    const recordingRef = React.useRef(0)
+    React.useEffect(() => () => { recordingRef.current += 1 }, [])
     const voiceRecorder = useVoiceRecorder({
       maxDuration,
       onComplete: async (blob, duration, waveformData) => {
+        const recording = recordingRef.current
         onVoiceRecord?.(blob, duration)
 
         // If consumer provides a transcription handler, try to transcribe
         if (onTranscribe) {
           const text = await onTranscribe(blob, duration)
+          if (recording !== recordingRef.current) return
           if (text != null) {
             // Insert transcribed text into the editor instead of attaching voice note
             editor?.chain().focus().insertContent(text).run()
@@ -575,6 +612,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     }, [voiceRecorder])
 
     const handleCancelRecording = React.useCallback(() => {
+      recordingRef.current += 1
       voiceRecorder.cancel()
       setState('idle')
     }, [voiceRecorder])
@@ -700,7 +738,10 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       if (!hasText && !hasAttachments && !hasVoice) return
       if (isStreaming) return
       if (hasReaders && !reader) {
-        switchRef.current?.querySelector<HTMLElement>('[role="radio"]')?.focus()
+        // Never onto someone outside: Enter held down would choose them.
+        const radios = switchRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')
+        const inside = readers?.findIndex((r) => !r.outside) ?? -1
+        ;(radios?.[inside] ?? switchRef.current)?.focus()
         return
       }
 
@@ -719,7 +760,10 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         message.voiceNote = { blob: voiceNote.blob, duration: voiceNote.duration }
       }
 
-      if (reader) message.reader = reader.value
+      if (reader) {
+        message.reader = reader.value
+        if (reader.outside) message.readerOutside = true
+      }
 
       if (scheduledDate && onSchedule) {
         onSchedule(message, scheduledDate)
@@ -729,14 +773,21 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
 
       // Reset everything
       editor.commands.clearContent()
+      if (hasReaders) {
+        // A new state has no history. Undo would bring a sent team note back into
+        // a box that may now name someone outside.
+        const { doc, plugins } = editor.state
+        editor.view.updateState(EditorState.create({ doc, plugins }))
+      }
+      recordingRef.current += 1
       setAttachments([])
       setVoiceNote(null)
       setScheduledDate(null)
       setState('idle')
-      changeReader(home?.value)
+      changeReader(home)
       // Ready for the next message, with the prompt that names the team.
       if (hasReaders) editor.commands.focus()
-    }, [editor, attachments, voiceNote, isStreaming, onSubmit, onSchedule, scheduledDate, hasReaders, reader, home?.value, changeReader])
+    }, [editor, attachments, voiceNote, isStreaming, onSubmit, onSchedule, scheduledDate, hasReaders, readers, reader, home, changeReader])
 
     // Wire submit ref (for enter-to-send extension)
     submitRef.current = handleSubmit
@@ -781,7 +832,9 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     const onDraftChangeRef = React.useRef(onDraftChange)
     onDraftChangeRef.current = onDraftChange
     const hasDraftListener = !!onDraftChange
-    const readerId = reader?.value
+    // The choice, also while it does not hold: the draft must open just as undecided.
+    const readerId = choice?.value
+    const readerOutside = !!choice?.outside
     const draftStarted = React.useRef(false)
     React.useEffect(() => {
       if (!editor || !hasDraftListener) return
@@ -795,7 +848,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         }
         onDraftChangeRef.current?.({
           html: editor.isEmpty ? '' : editor.getHTML(),
-          ...(readerId !== undefined && { reader: readerId }),
+          ...(hasReaders && readerId !== undefined && { reader: readerId }),
+          ...(hasReaders && readerOutside && { readerOutside }),
           ...(files.length > 0 && { attachments: files }),
         })
       }
@@ -804,7 +858,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       draftStarted.current = true
       editor.on('update', report)
       return () => { editor.off('update', report) }
-    }, [editor, hasDraftListener, attachments, readerId])
+    }, [editor, hasDraftListener, attachments, hasReaders, readerId, readerOutside])
 
     // ── File Handling ─────────────────────────────────────────
     const processFile = React.useCallback(async (file: File) => {
@@ -919,7 +973,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
 
     // Send/mic/recording buttons — animated transitions between states
     const sendSlot = (
-      <div className="flex items-center gap-ds-02 shrink-0">
+      // A long name gets shorter before the button leaves the box.
+      <div className={cn('flex items-center gap-ds-02', hasReaders ? 'min-w-0' : 'shrink-0')}>
         {sendOptions && sendOptions.length > 0 && state !== 'recording' && (
           <SplitSendDropdown options={sendOptions} />
         )}
@@ -961,8 +1016,10 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
               transition={{ duration: durations.moderate01 }}
+              className="min-w-0"
             >
               <SplitButton
+                className="max-w-full"
                 onClick={handleSubmit}
                 disabled={disabled}
                 aria-label={hasReaders ? undefined : scheduledDate ? 'Schedule send' : 'Send'}
@@ -976,7 +1033,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
                 }
               >
                 {(!hasReaders || scheduledDate) && <Icon icon={scheduledDate ? IconClock : IconSend} size={iconSize} />}
-                {reader?.sendLabel}
+                {reader && <span className="truncate">{reader.sendLabel}</span>}
               </SplitButton>
             </motion.div>
           )}
@@ -988,8 +1045,10 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
               transition={{ duration: durations.moderate01 }}
+              className="min-w-0"
             >
               <Button
+                className="max-w-full"
                 variant={hasContent && reader ? 'solid' : 'soft'}
                 color={hasContent && reader ? 'accent' : 'neutral'}
                 size="sm"
@@ -999,7 +1058,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
                 onClick={hasContent ? handleSubmit : () => editor?.commands.focus()}
                 disabled={disabled}
               >
-                {reader?.sendLabel ?? chooseReaderLabel}
+                <span className="truncate">{reader?.sendLabel ?? chooseReaderLabel}</span>
               </Button>
             </motion.div>
           )}
@@ -1059,14 +1118,14 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         >
           {readers ? (
             <div className="flex flex-wrap items-center gap-x-ds-04 gap-y-ds-02">
-              {(readers.length > 1 || (readers.length === 1 && !reader)) && (
+              {(readers.length > 1 || (readers.length === 1 && (!reader || reader.outside))) && (
                 <SegmentedControl
                   ref={switchRef}
                   size="sm"
                   aria-label={readersLabel}
                   options={readers.map((r) => ({ id: r.value, text: r.label }))}
                   value={reader?.value ?? ''}
-                  onValueChange={changeReader}
+                  onValueChange={(value) => changeReader(readers.find((r) => r.value === value))}
                   disabled={disabled}
                   className={READER_SWITCH}
                 />
@@ -1320,7 +1379,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
 
             {hasReaders && (
               <div className="flex items-center justify-between gap-ds-03 px-ds-03 pb-ds-03">
-                <div>{actionSlot}</div>
+                <div className="shrink-0">{actionSlot}</div>
                 {sendSlot}
               </div>
             )}

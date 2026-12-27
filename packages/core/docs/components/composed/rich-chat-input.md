@@ -48,11 +48,11 @@ Compact rich text chat input for unified human+AI workspaces. Built on TipTap.
     onSchedule: (message: RichChatInputMessage, scheduledAt: Date) => void — if set, a schedule button appears next to send
     sendOptions: Array<{ label: string; icon?: ComponentType<{ className?: string }>; onSelect: () => void }> — split-send dropdown options
 
-RichChatInputMessage: { html: string; plainText: string; attachments?: Array<{ url: string; name: string; size: number; type: string }>; voiceNote?: { blob: Blob; duration: number }; reader?: string }
+RichChatInputMessage: { html: string; plainText: string; attachments?: Array<{ url: string; name: string; size: number; type: string }>; voiceNote?: { blob: Blob; duration: number }; reader?: string; readerOutside?: boolean }
 
 ChatReader: { value: string; label: string; hint: string; placeholder: string; sendLabel: string; outside?: boolean }
 
-RichChatInputDraft: { html: string; reader?: string; attachments?: Array<{ url: string; name: string; size: number; type: string }> }
+RichChatInputDraft: { html: string; reader?: string; readerOutside?: boolean; attachments?: Array<{ url: string; name: string; size: number; type: string }> }
 
 ChatToolbarItem: 'bold' | 'italic' | 'underline' | 'strike' | 'highlight' | 'code' | 'bulletList' | 'orderedList' | 'blockquote' | 'link' | 'mention' | 'emoji' | 'slash'
 
@@ -130,14 +130,16 @@ const readers = [
   readers={readers}
   draft={drafts[chatId]}
   onDraftChange={(draft) => saveDraft(chatId, draft)}
-  onSubmit={(message) => send(chatId, message)} // message.reader is 'client' or 'team'
+  // Test for the client by name, so that anything else stays inside the team.
+  onSubmit={(message) => (message.reader === 'client' ? sendToClient(chatId, message) : postToTeam(chatId, message))}
 />
 ```
 
 - **It starts with the team and goes back to the team** after every message, sent or scheduled. The team is the first reader without `outside`.
-- **It never picks an `outside` reader.** While the list is empty, when it holds only outside readers, or when the chosen reader is no longer in it, nothing can be sent until someone is chosen. Pass `readers={[]}` while the readers load, not `undefined`.
-- **A draft keeps its reader.** A draft without words or files does not, so an empty box opens on the team.
-- **Files, voice notes and scheduled messages follow `message.reader`.** `onFileUpload` runs when the file is picked, before the reader is final. Upload it as private, and open it for `message.reader` in `onSubmit`.
+- **It never picks an `outside` reader.** While the list is empty, when it holds only outside readers, or when the chosen reader is no longer in it or has become `outside`, nothing can be sent until someone is chosen. Pass `readers={[]}` while the readers load, not `undefined`: a box that has had no readers yet sends without one.
+- **A draft keeps its reader.** A draft without words or files does not, so an empty box opens on the team. Save `readerOutside` with it: a draft for someone outside opens on them only when it is `true`.
+- **Give each chat its own `key`.** `draft` is read once. Without a new `key` the words and the reader of one chat stay in the box when another chat opens, and can be sent there.
+- **Files, voice notes and scheduled messages follow `message.reader`.** `onFileUpload` runs when the file is picked, before the reader is final. Upload it as private, and open it for `message.reader` in `onSubmit`. `onVoiceRecord` and `sendOptions[].onSelect` get no reader, so do not send from them. A voice note is not part of the draft.
 - **Check the reader on the server too.** The switch tells people who reads a message; it does not guard anything.
 - Show the messages with [Message](../ui/chat.md): `highlight="internal"` for the team, `Message.Undo` for the seconds in which a message can be taken back.
 
@@ -153,6 +155,7 @@ const readers = [
 ### Unreleased
 - **Added** `readers`, `readersLabel`, `chooseReaderLabel` and `onReaderChange`: one box for team notes and messages to a client. The message carries `reader`.
 - **Added** `draft` and `onDraftChange`.
+- **Fixed** A transcript that arrives after Cancel no longer lands in the next message.
 - **Fixed** A box that opens with `content` can send it at once. Before, the Send button stayed off until the first click or key.
 - **Fixed** The prompt follows a changed `placeholder`.
 - **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.

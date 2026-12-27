@@ -300,8 +300,10 @@ function MessageBody({ children, className, ...props }: MessageBodyProps) {
   return (
     <div
       className={cn(
-        'leading-relaxed whitespace-pre-wrap',
+        'whitespace-pre-wrap',
         highlight === 'internal' ? 'text-body-sm text-surface-fg-muted' : 'text-body-md text-surface-fg',
+        // After the size, which sets a line height of its own.
+        'leading-relaxed',
         className,
       )}
       {...props}
@@ -457,7 +459,8 @@ function MessageUndo({
   const buttonRef = React.useRef<HTMLButtonElement>(null)
   const sendsAtMs = sendsAt.getTime()
   const [seconds, setSeconds] = React.useState(() => secondsUntil(sendsAt))
-  const [firstSeconds] = React.useState(seconds)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read once for each time of sending
+  const firstSeconds = React.useMemo(() => secondsUntil(sendsAt), [sendsAtMs])
 
   React.useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -473,6 +476,12 @@ function MessageUndo({
     tick()
     return () => clearTimeout(timer)
   }, [sendsAtMs])
+
+  const handleUndo = () => {
+    // A timer can be late, in a tab that was asleep. The message is gone by then.
+    if (sendsAtMs > Date.now()) onUndo()
+    else setSeconds(0)
+  }
 
   return (
     <div
@@ -490,7 +499,7 @@ function MessageUndo({
           {/* Said once. The number that counts down stays out of the live region. */}
           <span className="sr-only">{formatWait(to, firstSeconds)}</span>
           <span aria-hidden="true" className="tabular-nums">{formatWait(to, seconds)}</span>
-          <Button ref={buttonRef} size="sm" variant="soft" color="neutral" onClick={onUndo}>
+          <Button ref={buttonRef} size="sm" variant="soft" color="neutral" onClick={handleUndo}>
             {undoLabel}
           </Button>
         </>

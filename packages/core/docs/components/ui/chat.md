@@ -217,7 +217,7 @@ Animated bouncing dots with a text description of who is typing.
 - In MessageInput, Enter sends and Shift+Enter adds a line. Focus stays in the field. The field is named by `placeholder`.
 - Pressing Send with the keyboard disables the button, and focus is lost to the page. Move it back to the field in `onSubmit`. The `ref` is the wrapper, so find the `textarea` inside it.
 - `Message.Actions` shows on hover, and when focus is inside the message. On a touch screen it stays hidden until then.
-- `Message.Undo` is read once, with the seconds at that moment. The countdown is not read. If the time runs out while focus is on Undo, focus stays at the message.
+- `Message.Undo` is read once, with the seconds at that moment, and only inside a live region such as MessageList. The countdown is not read. If the time runs out while focus is on Undo, focus stays at the message.
 - `Message.EditableBody` opens with Enter or Space. Enter saves and Escape cancels. Leaving the field also saves.
 
 ## Do and don't

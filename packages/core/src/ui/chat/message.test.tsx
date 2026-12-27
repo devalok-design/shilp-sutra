@@ -172,6 +172,21 @@ describe('Message', () => {
       expect(document.body.textContent).toBe('')
     })
 
+    it('does not take back a message that has already gone, when the timer is late', () => {
+      const onUndo = vi.fn()
+      render(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 2000)} onUndo={onUndo} />)
+      vi.setSystemTime(Date.now() + 5000)
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      expect(onUndo).not.toHaveBeenCalled()
+      expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    })
+
+    it('says the new wait when the time of sending changes', () => {
+      const { rerender } = render(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 8000)} onUndo={vi.fn()} />)
+      rerender(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 17000)} onUndo={vi.fn()} />)
+      expect(screen.getAllByText('Goes to Asha in 17 seconds')).toHaveLength(2)
+    })
+
     it('keeps focus at the message when the time runs out on the button', () => {
       const { container } = render(
         <Message.Undo to="Asha" sendsAt={new Date('2026-12-27T10:00:02Z')} onUndo={() => {}} />,
@@ -183,6 +198,11 @@ describe('Message', () => {
   })
 
   // ── Author ───────────────────────────────────────────────────────────
+  it.each(['internal', undefined] as const)('Body keeps its open line height (highlight: %s)', (highlight) => {
+    render(<Message highlight={highlight}><Message.Body>Two lines</Message.Body></Message>)
+    expect(screen.getByText('Two lines')).toHaveClass('leading-relaxed')
+  })
+
   it('Author renders name and formatted timestamp', () => {
     render(
       <Message>

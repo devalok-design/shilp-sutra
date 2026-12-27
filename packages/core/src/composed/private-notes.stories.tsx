@@ -41,6 +41,8 @@ interface Entry {
   mine?: boolean
   sendsAt?: Date
   draft?: RichChatInputDraft
+  /** Taken back while the box was in use. The words wait here. */
+  takenBack?: boolean
 }
 
 const asha = { name: 'Asha', initials: 'AM' }
@@ -67,7 +69,7 @@ const Face = ({ entry }: { entry: Entry }) => (
   </Avatar>
 )
 
-function Row({ entry, onUndo }: { entry: Entry; onUndo: () => void }) {
+function Row({ entry, onUndo, onEdit }: { entry: Entry; onUndo: () => void; onEdit?: () => void }) {
   if (entry.team) {
     return (
       <Message highlight="internal">
@@ -87,6 +89,12 @@ function Row({ entry, onUndo }: { entry: Entry; onUndo: () => void }) {
           <VisuallyHidden>{entry.mine ? 'You to Asha' : 'Asha'}</VisuallyHidden>
           <Message.Body>{entry.text}</Message.Body>
         </Message>
+        {entry.takenBack && (
+          <div className="mt-ds-02 flex flex-wrap items-center justify-end gap-ds-03 text-body-sm">
+            <p role="status">Not sent. Only you see this.</p>
+            {onEdit && <Button size="sm" variant="soft" color="neutral" onClick={onEdit}>Edit</Button>}
+          </div>
+        )}
         {entry.sendsAt && (
           <Message.Undo className="mt-ds-02" to="Asha" sendsAt={entry.sendsAt} onUndo={onUndo} />
         )}
@@ -105,42 +113,55 @@ interface ChatProps {
 function Chat({ undoSeconds = 8, onSend, start }: ChatProps) {
   const [entries, setEntries] = React.useState<Entry[]>(start?.entries ?? history)
   const [box, setBox] = React.useState<{ key: number; draft?: RichChatInputDraft }>({ key: 0, draft: start?.draft })
-  const writing = React.useRef(!!start?.draft)
+  const [writing, setWriting] = React.useState(!!start?.draft)
   const wrapper = React.useRef<HTMLDivElement>(null)
 
   const send = (message: RichChatInputMessage) => {
     onSend?.(message)
-    const team = message.reader === 'team'
+    // Ask for the client by name: anything else stays inside the team.
+    const team = message.reader !== 'client'
     setEntries((all) => [
       ...all,
       {
-        id: all.length + 1,
+        id: Math.max(...all.map((e) => e.id)) + 1,
         ...you,
         at: 'now',
         text: message.plainText,
         team,
         ...(!team && {
           sendsAt: new Date(Date.now() + undoSeconds * 1000),
-          draft: { html: message.html, reader: message.reader, attachments: message.attachments },
+          draft: {
+            html: message.html,
+            reader: message.reader,
+            readerOutside: message.readerOutside,
+            attachments: message.attachments,
+          },
         }),
       },
     ])
   }
 
-  // The words go back into the box with the reader they were written for. If
-  // something else is being written by now, that is kept and nothing is mixed.
-  const undo = (entry: Entry) => {
-    if (writing.current) return
-    setEntries((all) => all.filter((e) => e !== entry))
+  // The words go back into the box with the reader they were written for.
+  const edit = (entry: Entry) => {
+    setEntries((all) => all.filter((e) => e.id !== entry.id))
     setBox((b) => ({ key: b.key + 1, draft: entry.draft }))
-    writing.current = true
+    setWriting(true)
     window.setTimeout(() => wrapper.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus(), 50)
+  }
+
+  // Undo always stops the message. If something else is being written by now,
+  // the words wait in the chat, so the two are never mixed.
+  const undo = (entry: Entry) => {
+    if (!writing) return edit(entry)
+    setEntries((all) => all.map((e) => (e.id === entry.id ? { ...e, sendsAt: undefined, takenBack: true } : e)))
   }
 
   return (
     <div ref={wrapper} className="flex h-full min-h-0 flex-1 flex-col">
       <MessageList className="min-h-0 flex-1">
-        {entries.map((entry) => <Row key={entry.id} entry={entry} onUndo={() => undo(entry)} />)}
+        {entries.map((entry) => (
+          <Row key={entry.id} entry={entry} onUndo={() => undo(entry)} onEdit={writing ? undefined : () => edit(entry)} />
+        ))}
       </MessageList>
       <RichChatInput
         key={box.key}
@@ -148,7 +169,7 @@ function Chat({ undoSeconds = 8, onSend, start }: ChatProps) {
         className="px-ds-04"
         readers={readers}
         draft={box.draft}
-        onDraftChange={(draft) => { writing.current = draft !== null }}
+        onDraftChange={(draft) => setWriting(draft !== null)}
         onSubmit={send}
         onFileUpload={async (file) => ({ url: `https://files.example/${file.name}`, name: file.name, size: file.size })}
       />
@@ -253,6 +274,77 @@ export const TestUndo: Story = {
     await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull()
     // Ready to go again without touching the box first.
     await expect(await canvas.findByRole('button', { name: 'Send to Asha' })).not.toHaveAttribute('aria-disabled')
+  },
+}
+
+export const TestUndoWhileWriting: Story = {
+  name: 'Test: Undo stops the message while something else is being written',
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('radio', { name: 'Asha' }))
+    await userEvent.type(await box(canvas), 'It costs ₹18,500{Enter}')
+    await userEvent.type(await box(canvas), 'Our margin is 40%')
+    await userEvent.click(await canvas.findByRole('button', { name: 'Undo' }))
+    await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull()
+    await expect(canvas.getByText('Not sent. Only you see this.')).toBeVisible()
+    await expect(await box(canvas)).toHaveTextContent('Our margin is 40%')
+    await expect(canvas.getByRole('radio', { name: 'Team only' })).toBeChecked()
+
+    await userEvent.type(await box(canvas), '{Enter}')
+    await userEvent.click(await canvas.findByRole('button', { name: 'Edit' }))
+    await waitFor(async () => expect(await box(canvas)).toHaveTextContent('It costs ₹18,500'))
+    await expect(canvas.getByRole('radio', { name: 'Asha' })).toBeChecked()
+  },
+}
+
+export const TestCtrlZAfterSending: Story = {
+  name: 'Test: Ctrl+Z does not bring a sent team note back into the box',
+  args: { onSend: fn() },
+  play: async ({ canvas, args }) => {
+    const editor = await box(canvas)
+    await userEvent.type(editor, 'Our margin is 40%{Enter}')
+    await expect(args.onSend).toHaveBeenCalledOnce()
+    await userEvent.click(canvas.getByRole('radio', { name: 'Asha' }))
+    await userEvent.click(editor)
+    for (const key of ['Control', 'Meta']) await userEvent.keyboard(`{${key}>}z{/${key}}`)
+    await expect(editor).toHaveTextContent('')
+    await userEvent.keyboard('{Enter}')
+    await expect(args.onSend).toHaveBeenCalledOnce()
+
+    // Undo still works on the words of the next message.
+    await userEvent.type(editor, 'Hello')
+    for (const key of ['Control', 'Meta']) await userEvent.keyboard(`{${key}>}z{/${key}}`)
+    await expect(editor).toHaveTextContent('')
+  },
+}
+
+export const TestLongNameOnAPhone: Story = {
+  name: 'Test: a long name on the send button stays inside the box',
+  render: () => (
+    <div className="w-[320px]">
+      {[undefined, () => {}].map((onSchedule, i) => (
+        <RichChatInput
+          key={i}
+          aria-label={`Composer ${i + 1}`}
+          readers={[{ ...readers[1]!, label: 'Team', sendLabel: 'Post to Lakshmi Venkataraman Iyer and team' }]}
+          content="<p>Hello</p>"
+          onSubmit={() => {}}
+          onSchedule={onSchedule}
+          onFileUpload={async (file) => ({ url: '', name: file.name, size: file.size })}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const [plain, split] = await canvas.findAllByRole('region', { name: /^Composer/ })
+    const send = await within(plain!).findByRole('button', { name: /^Post to Lakshmi/ })
+    const arrow = await within(split!).findByRole('button', { name: 'More options' })
+    await waitFor(() => {
+      for (const [button, region] of [[send, plain], [arrow, split]] as const) {
+        const right = region!.getBoundingClientRect().right
+        expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(right)
+        expect(button.getBoundingClientRect().width).toBeGreaterThan(20)
+      }
+    })
   },
 }
 

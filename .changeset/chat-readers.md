@@ -6,4 +6,4 @@ One box for team notes and client messages. `RichChatInput` takes `readers`: a s
 
 What looks different: `Message highlight="internal"` has no tint. The note is set in, smaller and without a bubble, and says "to the team" after the name (`audience` on `Message.Author` changes it). Remove your own "Internal" badge. Chat bubbles have a thin outline.
 
-Fixes: a `RichChatInput` that opens with `content` can send it at once, its prompt follows a changed `placeholder`, and the selected option of SegmentedControl shows in high contrast.
+Fixes: a `RichChatInput` that opens with `content` can send it at once, its prompt follows a changed `placeholder`, a transcript that arrives after Cancel no longer lands in the next message, a long label in SplitButton no longer pushes the arrow out, and the selected option of SegmentedControl shows in high contrast.

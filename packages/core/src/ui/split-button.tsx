@@ -203,7 +203,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
           disabled={disabled}
           aria-label={dropdownLabel}
           className={cn(
-            'inline-flex items-center justify-center select-none',
+            'inline-flex shrink-0 items-center justify-center select-none',
             'transition-colors duration-fast-01 ease-productive-standard',
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-inset',
             'disabled:pointer-events-none disabled:opacity-action-disabled',
@@ -232,7 +232,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
         >
           <div
             className={cn(
-              'inline-flex items-stretch overflow-hidden',
+              'inline-flex min-w-0 items-stretch overflow-hidden',
               radiusClass[size],
               variant === 'solid' && 'shadow-raised',
               variant === 'outline' && `border ${getOutlineBorderColor(color)}`,
@@ -252,7 +252,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
               disabled={disabled}
               aria-label={ariaLabel}
               className={cn(
-                'inline-flex items-center justify-center font-semibold select-none whitespace-nowrap',
+                'inline-flex min-w-0 items-center justify-center font-semibold select-none whitespace-nowrap',
                 'transition-[colors,transform] duration-fast-01 ease-productive-standard',
                 'active:scale-[0.97]',
                 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-inset',

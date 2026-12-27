@@ -1229,6 +1229,16 @@ export const MobileListDetails: Story = {
   ),
 }
 
+const manyInvoices = Array.from({ length: 5000 }, (_, i) => ({ ...invoices[i % 5], id: `m${i}`, number: `INV-${i + 1}` }))
+
+/** Only the rows in view are drawn. */
+export const MobileListVirtualized: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => (
+    <DataTable columns={invoiceColumns} data={manyInvoices} getRowId={(row) => row.id} mobileView="list" virtualRows maxHeight={480} globalFilter totals />
+  ),
+}
+
 export const MobileListLoading: Story = {
   globals: { viewport: 'mobile' },
   render: () => <DataTable columns={invoiceColumns} data={[]} mobileView="list" loading sortable globalFilter />,

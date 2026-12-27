@@ -227,7 +227,8 @@ export function DataTableMobileBar<TData>({
   const sorted = sortable ? table.getState().sorting[0] : undefined
   const sortedColumn = sorted && table.getColumn(sorted.id)
   const summary = [
-    !onePage && total > 0 && (shown === total ? rowCount(total) : `${shown} of ${rowCount(total)}`),
+    // The paging controls say it already.
+    !table.options.getPaginationRowModel && !onePage && total > 0 && (shown === total ? rowCount(total) : `${shown} of ${rowCount(total)}`),
     sortedColumn && `sorted by ${getColumnLabel(sortedColumn)}`,
   ].filter(Boolean).join(', ')
 

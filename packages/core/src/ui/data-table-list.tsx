@@ -225,7 +225,7 @@ function ListRow<TData>({
             {flexRender(cell.column.columnDef.cell, cell.getContext())}
           </div>
         ))}
-        {onEdit && (
+        {onEdit && !selecting && (
           <IconButton
             variant="ghost"
             color="neutral"
@@ -235,6 +235,8 @@ function ListRow<TData>({
             aria-label="Edit"
             aria-labelledby={`${cellId}-edit ${cellId}`}
             onClick={onEdit}
+            // Level with the first line, which is lower than the button.
+            className="-my-1"
           />
         )}
         {canExpand && !opensDetails && (
@@ -263,23 +265,30 @@ function ListRow<TData>({
   )
 }
 
-/** Column footers, as pairs of name and total. */
+/**
+ * The column footers, as pairs of name and figure. The title column's footer
+ * ("Total") names them: on its own line, or beside the figure if there is one.
+ */
 export function DataTableListTotals<TData>() {
   const { table } = useDataTableContext<TData>()
-  const headers = table.getFooterGroups()[0]?.headers.filter((header) => header.column.columnDef.footer != null) ?? []
   const slots = getMobileSlots(table.getVisibleLeafColumns())
-  if (headers.length === 0) return null
+  const headers = table.getFooterGroups()[0]?.headers.filter((header) => header.column.columnDef.footer != null) ?? []
+  const title = headers.find((header) => slots.get(header.column.id) === 'title')
+  const figures = headers.filter((header) => header !== title)
+  if (figures.length === 0) return null
+  const heading = title && flexRender(title.column.columnDef.footer, title.getContext())
   return (
-    <dl className="flex flex-col gap-ds-02 border-t border-surface-border-subtle bg-surface-panel-hover px-ds-04 py-ds-04 text-body-md font-medium text-surface-fg">
-      {headers
-        .filter((header) => slots.get(header.column.id) !== 'title')
-        .map((header) => (
+    <div className="border-t border-surface-border-subtle bg-surface-panel-hover px-ds-04 py-ds-04 text-body-md font-medium text-surface-fg">
+      {figures.length > 1 && heading}
+      <dl className="flex flex-col gap-ds-02">
+        {figures.map((header) => (
           <div key={header.id} className="flex flex-wrap justify-between gap-x-ds-04">
-            <dt>{getColumnLabel(header.column)}</dt>
+            <dt>{figures.length === 1 && heading ? heading : getColumnLabel(header.column)}</dt>
             <dd className="ms-auto text-end tabular-nums">{flexRender(header.column.columnDef.footer, header.getContext())}</dd>
           </div>
         ))}
-    </dl>
+      </dl>
+    </div>
   )
 }
 

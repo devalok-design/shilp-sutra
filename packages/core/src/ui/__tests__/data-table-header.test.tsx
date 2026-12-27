@@ -326,3 +326,49 @@ describe('DataTableHeader — column identity', () => {
     expect(screen.getByRole('columnheader', { name: 'Email', hidden: true })).toBe(emailCell)
   })
 })
+
+describe('grouped headers', () => {
+  const grouped: ColumnDef<Person, unknown>[] = [
+    { accessorKey: 'name', header: 'Name' },
+    {
+      id: 'contact',
+      header: 'Contact',
+      columns: [
+        { accessorKey: 'email', header: 'Email' },
+        { accessorKey: 'role', header: 'Role' },
+      ],
+    },
+  ]
+
+  it('spans a group heading over its columns', () => {
+    render(<DataTable columns={grouped} data={data} />)
+    const heading = screen.getByRole('columnheader', { name: 'Contact' })
+    expect(heading).toHaveAttribute('colspan', '2')
+    expect(heading).toHaveAttribute('scope', 'colgroup')
+    expect(screen.getByRole('columnheader', { name: 'Email' })).not.toHaveAttribute('colspan')
+  })
+
+  it('shows one filter per column and none for the group', () => {
+    render(<DataTable columns={grouped} data={data} filterable />)
+    expect(screen.getAllByRole('textbox').map((box) => box.getAttribute('aria-label'))).toEqual([
+      'Filter Name',
+      'Filter Email',
+      'Filter Role',
+    ])
+  })
+})
+
+it('hides the filter together with its column', () => {
+  render(
+    <DataTable
+      columns={[
+        { accessorKey: 'name', header: 'Name' },
+        { accessorKey: 'email', header: 'Email', meta: { hideBelow: 'md' } },
+      ]}
+      data={data}
+      filterable
+    />,
+  )
+  const cell = screen.getByRole('textbox', { name: 'Filter Email', hidden: true }).closest('th')
+  expect(cell).toHaveClass('hidden', 'md:table-cell')
+})

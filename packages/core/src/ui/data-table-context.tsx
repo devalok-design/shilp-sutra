@@ -159,6 +159,10 @@ export function usePinnedOffsets<TData>(
   }, [headerRef, leftKey, rightKey, columnIds, leafRow])
 }
 
+// The line beside a pinned column. Not a border: with collapsed borders the table
+// draws those, so the line would scroll away while the cell stays.
+const SEAM = 'after:pointer-events-none after:absolute after:inset-y-0 after:w-px after:bg-surface-border'
+
 /**
  * Compute sticky positioning styles for pinned columns.
  *
@@ -207,7 +211,7 @@ export function getPinnedCellStyle(
     // The rightmost left-pinned column owns the seam.
     const isEdge = leftIndex === left.length - 1
     return {
-      className: cn(base, isEdge && 'border-e border-surface-border'),
+      className: cn(base, isEdge && cn(SEAM, 'after:end-0')),
       style: { insetInlineStart: pinnedOffset('left', leftIndex, column?.getStart('left')) } as React.CSSProperties,
       // Lets Table's stripe rule reach the pinned cell specifically, rather
       // than repainting every cell in the row to achieve the same thing.
@@ -218,7 +222,7 @@ export function getPinnedCellStyle(
     // The leftmost right-pinned column owns the seam.
     const isEdge = rightIndex === 0
     return {
-      className: cn(base, isEdge && 'border-s border-surface-border'),
+      className: cn(base, isEdge && cn(SEAM, 'after:start-0')),
       style: { insetInlineEnd: pinnedOffset('right', rightIndex, column?.getAfter('right')) } as React.CSSProperties,
       'data-pinned': 'right' as const,
     }

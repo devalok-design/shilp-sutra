@@ -277,7 +277,7 @@ export const PickedRows: Story = {
             getRowId={(row) => row.id}
             selectable
             selectedIds={new Set([filterData[1]!.id, filterData[2]!.id])}
-            columnPinning={{ left: ['select', 'id'] }}
+            columnPinning={{ left: ['_select', 'id'] }}
           />
         </div>
       ))}

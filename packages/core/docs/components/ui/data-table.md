@@ -127,6 +127,9 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 
 ## Changes
 ### Unreleased
+- **Fixed** The line beside a pinned column stays visible while the table scrolls sideways.
+- **Fixed** A grouped header spans its columns. With `filterable` a group no longer gets a filter field of its own.
+- **Fixed** A column hidden with `meta.hideBelow` also hides its filter field.
 - **Changed** A selected row has a thin accent edge instead of a filled background, on pinned columns too. The ticked box still shows the selection.
 - **Fixed** Rows with `onRowClick` were mouse-only. They are now Tab stops with a row-level focus ring, and Enter/Space activates them once (ignoring keys from inner checkboxes, buttons, links, inputs).
 - **Fixed** The global search input (toolbar and standalone) had no visible focus. It now shows Input's `focus-visible` ring; its rest look is unchanged.

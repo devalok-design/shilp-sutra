@@ -49,6 +49,8 @@ export interface DataTableContextValue<TData = unknown> {
   virtualRows: boolean
   /** Whether row selection is enabled */
   selectable: boolean
+  /** Unique per table: prefix for the ids that name the row checkboxes */
+  rowNamePrefix: string
   /** Mobile view mode */
   mobileView: 'card' | 'table'
   /** Current editing cell */
@@ -161,6 +163,58 @@ export function getPinnedCellStyle(
     style: {} as React.CSSProperties,
     'data-pinned': undefined,
   }
+}
+
+/**
+ * Ids that name a row's checkbox after the row: `aria-labelledby` points at the
+ * checkbox itself ("Select row") and at the row's first data cell. The cell is
+ * referenced, not read from the data, so the name is what the cell shows.
+ */
+export function getRowNameIds(prefix: string, rowIndex: number) {
+  return {
+    checkboxId: `${prefix}-select-${rowIndex}`,
+    cellId: `${prefix}-name-${rowIndex}`,
+  }
+}
+
+/** The first column a person reads as data: not the checkbox, not the expander */
+export function isDataColumn(columnId: string) {
+  return columnId !== '_select' && columnId !== '_expand'
+}
+
+/**
+ * Tells a screen reader how many rows a search left. Always mounted next to the
+ * search field, because a live region added together with its text is often not
+ * read. Waits for a pause in typing, and is empty when there is no search.
+ */
+export function SearchResultsStatus({
+  query,
+  rowCount,
+}: {
+  query: string
+  rowCount: number
+}) {
+  const [message, setMessage] = React.useState('')
+  React.useEffect(() => {
+    if (!query) {
+      setMessage('')
+      return
+    }
+    const timer = setTimeout(() => {
+      setMessage(
+        rowCount === 0
+          ? 'No rows found'
+          : `${rowCount} ${rowCount === 1 ? 'row' : 'rows'} found`,
+      )
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [query, rowCount])
+
+  return (
+    <span role="status" className="sr-only">
+      {message}
+    </span>
+  )
 }
 
 /** Check if a column allows editing */

@@ -50,9 +50,8 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
             )
 
             return (
-              <MotionPreference>
+              <MotionPreference key={header.id}>
                 <TableHead
-                  key={header.id}
                   className={cn(
                     pinned.className,
                     getColumnMetaClasses(

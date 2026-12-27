@@ -142,6 +142,33 @@ const largeData: Task[] = Array.from({ length: 50 }, (_, i) => ({
   priority: (['low', 'medium', 'high'] as const)[i % 3],
 }))
 
+/**
+ * Keyboard regression test: Enter on Next until the last page disables the
+ * button. Focus must move to the page number instead of falling to <body>,
+ * and the same on the way back to the first page.
+ */
+export const PaginationKeepsFocus: Story = {
+  tags: ['!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => <DataTable columns={columns} data={data} paginated pageSize={2} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const next = canvas.getByRole('button', { name: 'Next page' })
+    const previous = canvas.getByRole('button', { name: 'Previous page' })
+
+    next.focus()
+    await userEvent.keyboard('{Enter}{Enter}')
+    await expect(next).toBeDisabled()
+    await waitFor(() => expect(canvas.getByText('Page 3 of 3')).toHaveFocus())
+
+    await userEvent.tab({ shift: true })
+    await expect(previous).toHaveFocus()
+    await userEvent.keyboard('{Enter}{Enter}')
+    await expect(previous).toBeDisabled()
+    await waitFor(() => expect(canvas.getByText('Page 1 of 3')).toHaveFocus())
+  },
+}
+
 export const PaginatedLargeDataset: Story = {
   render: () => (
     <DataTable

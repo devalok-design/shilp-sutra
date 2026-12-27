@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect,it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -278,6 +279,36 @@ describe('Card interactive', () => {
     expect(onEdit).toHaveBeenCalledTimes(2)
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  // The control appears without the card rendering again, so only the DOM shows it.
+  it('drops and restores the button role when a child adds or removes a control by itself', async () => {
+    const user = userEvent.setup()
+    function Row() {
+      const [editing, setEditing] = useState(false)
+      return (
+        <div onDoubleClick={() => setEditing((v) => !v)}>
+          Team {editing && <input aria-label="Name" />}
+        </div>
+      )
+    }
+    render(<Card interactive onClick={() => {}} data-testid="card"><Row /></Card>)
+    const card = screen.getByTestId('card')
+    expect(card).toHaveAttribute('role', 'button')
+    await user.dblClick(screen.getByText('Team'))
+    await waitFor(() => expect(card).not.toHaveAttribute('role'))
+    await user.dblClick(screen.getByText('Team'))
+    await waitFor(() => expect(card).toHaveAttribute('role', 'button'))
+  })
+
+  it('clicks once while a key is held down', () => {
+    const onClick = vi.fn()
+    render(<Card interactive onClick={onClick}>Open</Card>)
+    const card = screen.getByRole('button', { name: 'Open' })
+    fireEvent.keyDown(card, { key: ' ' })
+    fireEvent.keyDown(card, { key: ' ', repeat: true })
+    fireEvent.keyDown(card, { key: 'Enter', repeat: true })
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it("keeps a caller's own role, tabIndex and onKeyDown", async () => {

@@ -161,13 +161,27 @@ const InteractiveCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
     const localRef = React.useRef<HTMLDivElement>(null)
     React.useImperativeHandle(ref, () => localRef.current as HTMLDivElement, [])
 
+    const addsKeys = Boolean(onClick) && !onKeyDown
+
+    // Watched in the DOM: a child can add or remove a control by its own state,
+    // without this component rendering again.
     const [nested, setNested] = React.useState(false)
     React.useEffect(() => {
       const card = localRef.current
-      setNested(Boolean(card?.querySelector(CONTROLS) ?? card?.parentElement?.closest('a[href], button')))
-    }, [children])
-
-    const addsKeys = Boolean(onClick) && !onKeyDown
+      if (!card || !addsKeys) return
+      let last = false
+      const check = () => {
+        const next = Boolean(
+          card.querySelector(CONTROLS) ?? card.parentElement?.closest('a[href], button, [role="button"]'),
+        )
+        if (next !== last) setNested((last = next))
+      }
+      setNested(false)
+      check()
+      const observer = new MutationObserver(check)
+      observer.observe(card, { childList: true, subtree: true })
+      return () => observer.disconnect()
+    }, [addsKeys])
 
     return (
       <motion.div
@@ -186,7 +200,8 @@ const InteractiveCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
                 if (e.target !== e.currentTarget) return
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  e.currentTarget.click()
+                  // A held key repeats; a held mouse button does not click again.
+                  if (!e.repeat) e.currentTarget.click()
                 }
               }
             : onKeyDown

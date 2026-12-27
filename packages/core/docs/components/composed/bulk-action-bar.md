@@ -68,5 +68,6 @@ the canonical doc and this one only mirrors the surface.
 
 ## Gotchas
 - Prefer importing from `@devalok/shilp-sutra/ui/bulk-action-bar`. This path is kept so existing imports do not break.
+- **A bar that does not fit wraps.** The actions move below the count, and the close button stays at the end of the first row. Keep labels to a word or two.
 - Portalled placements do not render during SSR; `inline` does.
 - Inside a Dialog or Sheet use `placement="inline"`, or the portal escapes the overlay's stacking context.

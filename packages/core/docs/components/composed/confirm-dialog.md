@@ -37,10 +37,10 @@ const [open, setOpen] = useState(false)
 
 ## Accessibility
 - Has the `alertdialog` role, named by `title` and described by `description`.
-- Opening it leaves focus on the page behind, and Tab keeps moving through that page. When keyboard use matters, build it with AlertDialog and `AlertDialogCancel`, which takes focus on open.
+- Opening it moves focus to the cancel button, so pressing Enter by mistake does no harm. Tab stays within the dialog.
 - Escape calls `onOpenChange(false)`, the same as Cancel, even while `loading` is true. Ignore that call if the action can't be stopped. A click outside does nothing.
-- `loading` disables both buttons, so a focused button loses focus. The confirm button is marked busy and its spinner reads "Loading...".
-- If focus was inside the dialog, it does not go back to the trigger on close. Move it there yourself.
+- `loading` disables both buttons, and focus moves to the dialog itself. Tab reaches the buttons again once they work. The confirm button is marked busy and its spinner reads "Loading...".
+- When it closes, focus goes back to the control that had it when the dialog opened. If the action removes that control, such as a deleted row, move focus yourself.
 
 ## Do and don't
 - **Do** name the action on the confirm button: "Delete workspace", not "Yes".

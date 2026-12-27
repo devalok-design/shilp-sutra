@@ -104,7 +104,9 @@ const AlertDialogContent = React.forwardRef<
                   : { ...springs.smooth, opacity: tweens.fade }
                 }
                 className={cn(
-                  'fixed z-modal grid w-full gap-ds-05 bg-surface-overlay p-ds-06',
+                  // The dialog itself takes focus when there is no usable Cancel. A ring
+                  // around the whole box would mark nothing a person can press.
+                  'fixed z-modal grid w-full gap-ds-05 bg-surface-overlay p-ds-06 outline-hidden',
                   responsive !== false
                     ? 'inset-0 md:inset-auto md:left-[50%] md:top-[50%] md:max-w-lg md:rounded-overlay-lg md:shadow-overlay'
                     : 'left-[50%] top-[50%] max-w-lg rounded-overlay-lg shadow-overlay',

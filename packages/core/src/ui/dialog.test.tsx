@@ -185,6 +185,75 @@ describe('Dialog without a DialogTrigger: focus on close', () => {
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
+  it('can be closed when a field opens it a moment after focus', async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    function Demo() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <input
+            aria-label="Client"
+            onFocus={() => setTimeout(() => { onOpen(); setOpen(true) }, 30)}
+          />
+          {open && (
+            <Dialog open onOpenChange={setOpen}>
+              <DialogContent>
+                <DialogTitle>Pick a client</DialogTitle>
+                <DialogDescription>Text</DialogDescription>
+              </DialogContent>
+            </Dialog>
+          )}
+        </>
+      )
+    }
+    render(<Demo />)
+    await user.tab()
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument())
+    // A real key press: Escape goes down, the dialog closes, and then Escape comes up.
+    await user.keyboard('{Escape>}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await user.keyboard('{/Escape}')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the first opener when opened again while focus is still inside', async () => {
+    const user = userEvent.setup()
+    function Demo() {
+      const [open, setOpen] = React.useState(false)
+      const [mounted, setMounted] = React.useState(true)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Row 1</button>
+          <button type="button" onClick={() => setMounted(false)}>End animation</button>
+          <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+            {mounted && (
+              <DialogPrimitive.Content forceMount>
+                <DialogPrimitive.Title>Edit</DialogPrimitive.Title>
+                <DialogPrimitive.Description>Text</DialogPrimitive.Description>
+                <button type="button" onClick={() => setOpen(true)}>Undo close</button>
+              </DialogPrimitive.Content>
+            )}
+          </DialogPrimitive.Root>
+        </>
+      )
+    }
+    render(<Demo />)
+    act(() => screen.getByText('Row 1').focus())
+    await user.keyboard('{Enter}')
+    await user.keyboard('{Escape}')
+    act(() => screen.getByText('Undo close').focus())
+    await user.keyboard('{Enter}')
+    await user.keyboard('{Escape}')
+    act(() => {
+      ;(document.activeElement as HTMLElement).blur()
+      fireEvent.click(screen.getByText('End animation'))
+    })
+    await waitFor(() => expect(screen.getByText('Row 1')).toHaveFocus())
+  })
+
   it('returns focus to the last opener when opened again while still closing', async () => {
     const user = userEvent.setup()
     // The content stays mounted after closing, as it does during the exit animation.

@@ -141,11 +141,13 @@ DialogContent.displayName = CONTENT_NAME;
 //
 // A field that opens the dialog when it gains focus is no place to return to: the
 // dialog would open again, and could never be closed. `justFocused` is the element
-// whose focus is the last thing that happened, with no key or pointer event since.
+// whose focus is the last thing that happened, with no key press or click since.
+// A key going up does not count: it ends an earlier press. Escape closes the dialog,
+// focus goes back to the field, and only then does Escape come up.
 let justFocused = null;
 if (typeof document !== "undefined") {
   document.addEventListener("focusin", (event) => { justFocused = event.target; }, true);
-  for (const type of ["keydown", "keyup", "pointerdown", "pointerup", "click"]) {
+  for (const type of ["keydown", "pointerdown", "pointerup", "click"]) {
     document.addEventListener(type, () => { justFocused = null; }, true);
   }
 }

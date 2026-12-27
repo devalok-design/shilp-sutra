@@ -250,7 +250,7 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
                 transition={springs.snappy}
                 className="inline-flex shrink-0"
               >
-                <Icon icon={IconCheck} size="sm" className="text-accent-11" />
+                <Icon icon={IconCheck} size="sm" />
               </motion.span>
             )}
           </motion.button>

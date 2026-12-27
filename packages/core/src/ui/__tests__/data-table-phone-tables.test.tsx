@@ -80,6 +80,7 @@ describe.each(['slide', 'choose', 'open'] as const)('DataTable mobileView="%s"',
     render(<InvoiceTable mobileView={mobileView} selectable onSelectionChange={onSelectionChange} bulkActions={[{ label: 'Archive', onClick: () => {} }]} />)
     expect(screen.queryByRole('checkbox')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Select' }))
+    expect(screen.getAllByRole('checkbox', { name: /select all/i })).toHaveLength(1)
     await user.click(screen.getByRole('checkbox', { name: 'Select row Asha Textiles' }))
     expect(onSelectionChange).toHaveBeenLastCalledWith([invoices[1]], new Set(['b']))
   })
@@ -149,7 +150,7 @@ describe('DataTable mobileView="choose"', () => {
 
     await user.click(screen.getByRole('button', { name: 'Showing Due date' }))
     await user.click(screen.getByRole('menuitemradio', { name: 'Amount and Paid' }))
-    expect(heads()).toEqual(['Client', 'Amount', 'Paid'])
+    await waitFor(() => expect(heads()).toEqual(['Client', 'Amount', 'Paid']))
   })
 })
 

@@ -144,6 +144,8 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
         // Same row-level ring TableRowLink draws (TableRow's has-[row-link] rule).
         onRowClick &&
           'focus-visible:outline-2 focus-visible:outline-accent-9 focus-visible:-outline-offset-2',
+        // An opened row and its details are one block, so no line between them.
+        mobile && row.getIsExpanded() && 'border-b-0',
         rowClassName?.(row.original),
       )}
       onClick={onRowClick ? handleRowClick : undefined}
@@ -236,7 +238,8 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
   // On a phone the opened part keeps the width of the screen and stays in place
   // while the table slides under it.
   const colSpan = mobile ? row.getVisibleCells().length : allColumns.length
-  const cellClass = cn('bg-surface-sunken', mobile && 'first:pl-0 last:pr-0')
+  const cellClass = mobile ? 'first:pl-0 last:pr-0' : 'bg-surface-sunken'
+  const phonePadding = 'px-ds-04 pt-ds-01 pb-ds-05'
   const frameClass = mobile && 'sticky left-0 w-[100cqi]'
 
   // In virtual mode the reveal is instant: the row group's height is watched by
@@ -247,7 +250,7 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
     return (
       <TableRow>
         <TableCell colSpan={colSpan} className={cn(cellClass, mobile ? 'py-0' : 'p-ds-05')}>
-          {mobile ? <div className={cn(frameClass, 'p-ds-05')}>{content}</div> : content}
+          {mobile ? <div className={cn(frameClass, phonePadding)}>{content}</div> : content}
         </TableCell>
       </TableRow>
     )
@@ -273,7 +276,7 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
                 prefersReduced ? { duration: 0 } : { ...springs.smooth }
               }
             >
-              <div className="p-ds-05">{content}</div>
+              <div className={mobile ? phonePadding : 'p-ds-05'}>{content}</div>
             </motion.div>
           </TableCell>
         </TableRow>

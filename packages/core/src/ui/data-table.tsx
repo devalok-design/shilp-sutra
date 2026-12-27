@@ -46,6 +46,7 @@ import {
   getColumnTurns,
   getMobileSlots,
   type MobileTable,
+  SlideFrame,
 } from './data-table-mobile'
 import { DataTableMobileBar } from './data-table-mobile-bar'
 import { DataTablePagination } from './data-table-pagination'
@@ -560,6 +561,7 @@ export function DataTable<TData, TValue>({
       cell: ({ row }) => {
         const { cellId } = getRowNameIds(rowNamePrefix, row.index)
         return (
+          <div className="-my-1 flex justify-end">
           <IconButton
             variant="ghost"
             color="neutral"
@@ -570,8 +572,8 @@ export function DataTable<TData, TValue>({
             aria-labelledby={`${cellId}-row ${cellId}`}
             aria-expanded={opens ? row.getIsExpanded() : undefined}
             onClick={() => (opens ? row.toggleExpanded() : setEditingRowId(row.id))}
-            className="-my-1"
           />
+          </div>
         )
       },
       enableSorting: false,
@@ -946,6 +948,8 @@ export function DataTable<TData, TValue>({
             />
             {totals && !loading && rows.length > 0 && <DataTableListTotals />}
           </>
+        ) : mobileMode === 'slide' ? (
+          <SlideFrame scrollRef={scrollContainerRef}>{tableContent}</SlideFrame>
         ) : (
           tableContent
         )}

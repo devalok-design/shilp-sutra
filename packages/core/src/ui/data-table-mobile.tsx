@@ -133,6 +133,45 @@ export function ColumnSwitcher<TData>({
   )
 }
 
+/**
+ * A soft edge while more columns wait to the side. Without it the last column can
+ * end exactly at the edge of the screen, and nothing says that the table slides.
+ */
+export function SlideFrame({
+  scrollRef,
+  children,
+}: {
+  scrollRef: React.RefObject<HTMLDivElement | null>
+  children: React.ReactNode
+}) {
+  const [hasMore, setHasMore] = React.useState(false)
+  React.useEffect(() => {
+    const box = scrollRef.current
+    if (!box) return
+    // `scrollLeft` counts down from 0 in a right-to-left page.
+    const update = () => setHasMore(box.scrollWidth - box.clientWidth - Math.abs(box.scrollLeft) > 1)
+    update()
+    box.addEventListener('scroll', update, { passive: true })
+    const observer = new ResizeObserver(update)
+    observer.observe(box)
+    if (box.firstElementChild) observer.observe(box.firstElementChild)
+    return () => {
+      box.removeEventListener('scroll', update)
+      observer.disconnect()
+    }
+  }, [scrollRef])
+  return (
+    <div className="relative">
+      {children}
+      <div
+        aria-hidden="true"
+        data-has-more={hasMore || undefined}
+        className="pointer-events-none absolute inset-y-0 end-0 z-10 w-ds-05 bg-linear-to-l from-surface-fg/15 to-transparent opacity-0 transition-opacity duration-fast-02 data-has-more:opacity-100 rtl:bg-linear-to-r"
+      />
+    </div>
+  )
+}
+
 /** `mobileView="open"`: what an opened row shows, each value beside its column name. */
 export function MobileRowDetails<TData>({ row, mobile }: { row: Row<TData>; mobile: MobileTable }) {
   const { onRowClick, rowNamePrefix } = useDataTableContext<TData>()

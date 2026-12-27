@@ -215,7 +215,7 @@ export function DataTableMobileBar<TData>({
   selecting: boolean
   onSelectingChange: (selecting: boolean) => void
 }) {
-  const { table, sortable, filterable } = useDataTableContext<TData>()
+  const { mobile, table, sortable, filterable } = useDataTableContext<TData>()
   const [panelOpen, setPanelOpen] = React.useState(false)
   const onePage = !!table.options.manualPagination
   const filterCount = filterable ? table.getState().columnFilters.length : 0
@@ -275,8 +275,8 @@ export function DataTableMobileBar<TData>({
       )}
       {(canSelect || summary) && (
         <div className="flex min-h-ds-md items-center justify-between gap-ds-03 text-body-sm text-surface-fg-muted">
-          {selecting ? (
-            // As far in as the boxes of the rows, so they line up.
+          {selecting && !mobile ? (
+            // A table has this box in its header. As far in as the boxes of the rows, so they line up.
             <label className="flex min-h-11 cursor-pointer items-center gap-ds-03 ps-ds-04">
               <Checkbox
                 checked={table.getIsAllPageRowsSelected()}

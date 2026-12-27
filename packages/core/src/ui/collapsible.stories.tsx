@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect } from 'storybook/test'
+import { within, userEvent, expect, waitFor } from 'storybook/test'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible'
 import { Button } from './button'
+import { Input } from './input'
+import { focusWithRing, describeClips, ringTestStory } from '#.storybook/focus-ring'
 
 const meta: Meta<typeof Collapsible> = {
   title: 'Components/Layout/Collapsible',
@@ -71,4 +73,34 @@ export const DefaultOpen: Story = {
       </CollapsibleContent>
     </Collapsible>
   ),
+}
+
+/**
+ * A field flush against the open content's edge keeps its whole focus ring:
+ * the content clips only while its height animates.
+ */
+export const TestFocusRingInsideContent: Story = {
+  ...ringTestStory,
+  name: 'Test: focus ring inside open content',
+  render: () => (
+    <Collapsible className="w-80 space-y-ds-02">
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" size="sm">
+          Toggle
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent data-testid="content">
+        <Input aria-label="Webhook URL" />
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: /toggle/i }))
+    // Still clipped while the height animates open.
+    await expect(getComputedStyle(canvas.getByTestId('content')).overflowY).toBe('hidden')
+    const input = canvas.getByRole('textbox', { name: 'Webhook URL' })
+    await focusWithRing(input)
+    await waitFor(() => expect(describeClips(input)).toBe(''), { timeout: 2000 })
+  },
 }

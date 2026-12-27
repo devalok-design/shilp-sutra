@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CLOSES, PRIZE, isOpen as isBuildathonOpen } from '@/lib/buildathon'
+import { pageMetadata } from '@/lib/page-metadata'
 
 /**
  * This page gates a section on the buildathon deadline, so it cannot be a
@@ -18,12 +19,12 @@ import { CLOSES, PRIZE, isOpen as isBuildathonOpen } from '@/lib/buildathon'
  */
 export const revalidate = 900
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/agents' },
+export const metadata: Metadata = pageMetadata({
+  path: '/agents',
   title: 'For AI editors',
   description:
     'Claude Code, Cursor, Codex, Aider. Install the shilp-sutra Agent Skill once and the library lives inside your editor. Current shape, current props, current gotchas. Built on the agentskills.io standard.',
-}
+})
 
 const tools = [
   { name: 'Claude Code', note: 'Anthropic agent. Skill loads natively.' },

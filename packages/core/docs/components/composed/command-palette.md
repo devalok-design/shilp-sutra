@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A keyboard-driven command menu that opens with Ctrl+K or Cmd+K. Search grouped actions and run one without leaving the keyboard.
+
 ## Props
     groups?: CommandGroup[] (default: []) — { label: string, items: CommandItem[] }
     placeholder: string (default: "Search or jump to...")

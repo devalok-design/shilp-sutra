@@ -48,14 +48,8 @@ describe('CalendarGrid events', () => {
     const { container } = render(
       <CalendarGrid {...baseProps} />,
     )
-    // CalendarGrid uses role="grid" with gridcell children — the full row
-    // structure is composed by the parent DatePicker, so ARIA parent/child
-    // rules fire when CalendarGrid is rendered in isolation.
-    expect(await axe(container, {
-      rules: {
-        'aria-required-parent': { enabled: false },
-        'aria-required-children': { enabled: false },
-      },
-    })).toHaveNoViolations()
+    // Weeks are role="row", so the grid passes aria-required-children/-parent
+    // on its own.
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

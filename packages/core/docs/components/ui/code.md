@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Shows code in a monospace font, inline within a sentence or as a block. It does not highlight syntax.
+
 ## Props
     variant: "inline" | "block"
     children: ReactNode

@@ -33,7 +33,7 @@ Breaking changes are machine-readable in `BREAKING.json` (see `BREAKING.schema.j
 
 ## Component index
 
-Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<tier>/<name>`.
+Format: `[name](doc path)`. Each doc opens with a summary of what the component is for. Import paths follow `@devalok/shilp-sutra/<tier>/<name>`.
 
 {{COMPONENT_INDEX}}
 

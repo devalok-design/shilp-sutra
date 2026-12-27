@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
 import { Step, Stepper, StepperContent } from './stepper'
@@ -147,5 +149,34 @@ describe('StepperContent', () => {
       </StepperContent>,
     )
     expect(screen.getByText('Profile panel')).toBeInTheDocument()
+  })
+
+  describe('keyboard focus after choosing a completed step', () => {
+    function Controlled() {
+      const [step, setStep] = React.useState(2)
+      return (
+        <Stepper activeStep={step} onStepClick={setStep}>
+          <Step label="Account" />
+          <Step label="Profile" />
+          <Step label="Review" />
+        </Stepper>
+      )
+    }
+
+    it('moves focus to the chosen step instead of dropping it to <body>', async () => {
+      const user = userEvent.setup()
+      render(<Controlled />)
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Go to step 1: Account' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      const current = screen.getByRole('listitem', { name: 'Step 1: Account, current' })
+      expect(current).toHaveFocus()
+      expect(current).toHaveAttribute('tabindex', '-1')
+    })
+
+    it('has no axe violations with clickable steps', async () => {
+      const { container } = render(<Controlled />)
+      expect(await axe(container)).toHaveNoViolations()
+    })
   })
 })

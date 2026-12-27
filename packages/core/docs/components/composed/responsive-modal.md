@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+One modal that is a centered dialog on desktop and a bottom sheet you can drag closed on mobile.
+
 ## Props
 
 ### ResponsiveModal (root)

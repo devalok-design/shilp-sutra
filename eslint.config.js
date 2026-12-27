@@ -24,6 +24,7 @@ export default tseslint.config(
       // the site ended up on `next lint` — a gate that applies none of the rules
       // below. Ignoring the artefacts is what makes the real gate affordable.
       '**/.next/**',
+      '**/.open-next/**',
       'apps/site/public/r/**',
       'storybook-static/**',
       '**/next-env.d.ts',

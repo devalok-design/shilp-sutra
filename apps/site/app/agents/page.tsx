@@ -240,10 +240,7 @@ export default function AgentsPage() {
               frozen at whatever it evaluated to at build time. */}
           {isBuildathonOpen() && (
             <section className="mt-ds-12 border-t border-surface-border-subtle pt-ds-09">
-              <Text variant="label-sm" className="mb-ds-02 text-surface-fg-subtle">
-                Running now
-              </Text>
-              <Text variant="heading-md" className="mb-ds-03 text-surface-fg">
+              <Text variant="heading-md" as="h2" className="mb-ds-03 text-surface-fg">
                 Your agent can enter you into the buildathon.
               </Text>
               <Text variant="body-md" className="mb-ds-05 max-w-2xl text-pretty text-surface-fg-muted">

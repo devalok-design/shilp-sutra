@@ -10,7 +10,7 @@ export function ShowcasePicker({ currentSlug }: { currentSlug: string }) {
   return (
     <section aria-label="More showcases" className="mt-ds-12 pt-ds-08 border-t border-surface-border-subtle">
       <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-        <Text variant="heading-md" className="text-surface-fg">
+        <Text variant="heading-md" as="h2" className="text-surface-fg">
           Same library, somewhere else.
         </Text>
         <Text variant="body-sm" className="text-surface-fg-muted">
@@ -40,7 +40,6 @@ export function ShowcasePicker({ currentSlug }: { currentSlug: string }) {
                 See it
                 <IconArrowUpRight
                   size={12}
-                  className="transition-transform duration-fast-02 ease-productive-standard group-hover:translate-x-0.5"
                 />
               </span>
             </Link>

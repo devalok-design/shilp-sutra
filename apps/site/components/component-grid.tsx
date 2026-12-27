@@ -93,7 +93,7 @@ export function ComponentGrid({
                         <h4 className={CARD_TITLE}>{item.name}</h4>
                         <IconArrowUpRight
                           size={16}
-                          className="text-surface-fg-subtle group-hover:text-surface-fg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-fast-02 ease-productive-standard shrink-0 mt-1"
+                          className="text-surface-fg-subtle group-hover:text-surface-fg transition-colors duration-fast-02 ease-productive-standard shrink-0 mt-1"
                         />
                       </div>
                       <p className="text-ds-sm text-surface-fg-muted line-clamp-2">{item.summary}</p>

@@ -51,10 +51,10 @@ export default function PresetsIndexPage() {
                 className="group flex flex-col gap-ds-03 rounded-control border border-surface-border bg-surface-panel p-ds-05 transition-colors duration-fast-01 hover:border-surface-border-strong hover:bg-surface-panel-hover"
               >
                 <div className="flex items-start justify-between gap-ds-03">
-                  <Text variant="heading-xs" className="text-surface-fg">{preset.title}</Text>
+                  <Text variant="heading-xs" as="h2" className="text-surface-fg">{preset.title}</Text>
                   <IconArrowRight
                     size={16}
-                    className="mt-1 shrink-0 text-surface-fg-subtle transition-transform duration-fast-01 group-hover:translate-x-0.5"
+                    className="mt-1 shrink-0 text-surface-fg-subtle transition-colors duration-fast-01 group-hover:text-surface-fg"
                   />
                 </div>
                 <Text variant="body-sm" className="text-surface-fg-muted">{preset.description}</Text>

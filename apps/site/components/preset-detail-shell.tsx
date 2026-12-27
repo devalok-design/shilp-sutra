@@ -73,7 +73,7 @@ export function PresetDetailShell({
         aria-label="Install"
         className="flex flex-col gap-ds-04 rounded-control border border-surface-border bg-surface-panel p-ds-05"
       >
-        <Text variant="heading-xs" className="text-surface-fg">Install</Text>
+        <Text variant="heading-xs" as="h2" className="text-surface-fg">Install</Text>
         <CopyRow label="Add to your project" value={addCmd} icon={<IconTerminal2 size={14} />} />
         <CopyRow label="Or tell your AI agent" value={mcpPrompt} icon={<IconSparkles size={14} />} />
 

@@ -162,12 +162,12 @@ function FeaturedCard({ consumer }: { consumer: Consumer }) {
           <div className="flex items-center gap-ds-03 min-w-0">
             <KarmLogo type="icon" color="auto" size="md" aria-hidden className="shrink-0" />
             <div className="flex flex-col min-w-0">
-              <span className="text-ds-xs text-accent-11 truncate">
-                {consumer.type} · {consumer.status}
-              </span>
               <Text variant="heading-xl" className="text-surface-fg text-balance">
                 {consumer.name}
               </Text>
+              <span className="text-ds-xs text-accent-11 truncate">
+                {consumer.type} · {consumer.status}
+              </span>
             </div>
           </div>
 

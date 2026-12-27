@@ -43,7 +43,7 @@ export function PreviewCodeTabs({
           <div
             role="tablist"
             aria-label="View"
-            className="relative inline-flex items-center gap-ds-01 p-ds-01 rounded-control bg-surface-panel border border-surface-border-subtle"
+            className="relative inline-flex items-center gap-ds-01 p-ds-01 rounded-control bg-segment-track"
           >
             {(['preview', 'code'] as const).map((id) => {
               const active = tab === id
@@ -68,7 +68,7 @@ export function PreviewCodeTabs({
                   {active && (
                     <motion.span
                       layoutId="preview-code-tab-pill"
-                      className="absolute inset-0 rounded-control-inner bg-surface-overlay shadow-raised"
+                      className="absolute inset-0 rounded-control-inner bg-segment-thumb shadow-segment"
                       transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
                   )}

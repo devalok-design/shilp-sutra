@@ -181,7 +181,7 @@ function DocLinkCard({ item }: { item: DocCard }) {
           <item.Icon size={18} className="text-accent-11 shrink-0 mt-1" />
           <IconArrowRight
             size={16}
-            className="text-surface-fg-subtle group-hover:translate-x-1 group-hover:text-surface-fg transition-transform duration-fast-02 ease-productive-standard shrink-0 mt-1"
+            className="text-surface-fg-subtle group-hover:text-surface-fg transition-colors duration-fast-02 ease-productive-standard shrink-0 mt-1"
           />
         </div>
         <h3 className={CARD_TITLE}>{item.name}</h3>

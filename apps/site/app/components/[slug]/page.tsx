@@ -94,7 +94,8 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   const sections: Section[] = [
     ...(preview ? [{ id: 'preview', label: 'Preview' }] : []),
     ...(preview?.Variants ? [{ id: 'variants', label: 'Variants' }] : []),
-    ...sectionsOf(reference),
+    // Two docs have a Variants heading of their own, below the live ones.
+    ...sectionsOf(reference).filter((s) => !(s.id === 'variants' && preview?.Variants)),
     ...(changes ? [{ id: 'changes', label: 'Changes by version' }] : []),
   ]
 

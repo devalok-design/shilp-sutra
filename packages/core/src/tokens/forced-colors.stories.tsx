@@ -152,7 +152,7 @@ export const ComponentMatrix: Story = {
         <Alert color="info" title="Info">Heads up — this is informational.</Alert>
         <Alert color="success" title="Success">All saved.</Alert>
         <Alert color="warning" title="Warning">Something needs attention.</Alert>
-        <Alert color="error" title="Error">Subtle error — step-3 bg, step-11 text.</Alert>
+        <Alert color="error" title="Error">Subtle error — only the icon has colour.</Alert>
       </Section>
 
       <Section title="Alerts — solid (step-9 bg, fg text)">

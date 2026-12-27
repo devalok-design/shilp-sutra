@@ -636,7 +636,7 @@ const sidebarMenuButtonVariants = cva(
 // block unless the app asked for another mark, and a dot or tick goes in the corner.
 const collapsedMark = [
   'group-data-[collapsible=icon]:[--selected-fill-default:var(--selected-block-color,var(--color-surface-panel-active))]',
-  'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-bottom:var(--selected-inset)]',
+  'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-bottom:var(--spacing-ds-01)] group-data-[collapsible=icon]:[--selected-inset:var(--spacing-ds-01)]',
 ]
 
 const SidebarMenuButton = forwardRef<

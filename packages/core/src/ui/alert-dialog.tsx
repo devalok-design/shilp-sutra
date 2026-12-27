@@ -7,6 +7,7 @@ import * as React from 'react'
 import { useIsMobile } from '../hooks/use-mobile'
 import { MotionPreference } from '../motion/motion-preference'
 import { springs, tweens } from './lib/motion'
+import { footerButtonsWrap } from './lib/footer-buttons'
 import { cn } from './lib/utils'
 
 // ── Internal context to thread `open` state to animated children ──
@@ -142,6 +143,7 @@ const AlertDialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
       ref={ref}
       className={cn(
         'flex flex-col-reverse gap-ds-03 sm:flex-row sm:justify-end',
+        footerButtonsWrap,
         className,
       )}
       {...props}

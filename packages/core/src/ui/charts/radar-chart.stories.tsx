@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
+import { expect, userEvent, within } from 'storybook/test'
 
 import { RadarChart } from './radar-chart'
 
@@ -168,5 +169,20 @@ export const BrandHealth13Axes: Story = {
         </p>
       </div>
     )
+  },
+}
+
+/** An axis label is a button: the chart is a group, and Enter opens the dimension. */
+export const AxisLabelsWithTheKeyboard: Story = {
+  ...BrandHealth13Axes,
+  name: 'Test: Enter on an axis label opens it',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const chart = await canvas.findByRole('group', { name: 'Radar chart' })
+    const label = within(chart).getAllByRole('button')[2]!
+    label.focus()
+    await expect(label).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByText(`Opened dimension: ${brandDimensions[2]}`)).toBeInTheDocument()
   },
 }

@@ -59,7 +59,9 @@ describe('MarkdownViewer', () => {
     const anchor = heading.querySelector('a')
     expect(anchor).toBeInTheDocument()
     expect(anchor).toHaveAttribute('href', '#anchor-test')
+    // It only shows on hover, so the Tab key must not stop on it.
     expect(anchor).toHaveAttribute('aria-hidden', 'true')
+    expect(anchor).toHaveAttribute('tabindex', '-1')
   })
 
   // ── Links ─────────────────────────────────────────────────────────────

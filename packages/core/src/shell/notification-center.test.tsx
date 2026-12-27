@@ -242,10 +242,7 @@ describe('unreadStyle', () => {
     const cls = rowOf('Test notification').className
     // Unread keeps the plain ground and carries its own hover.
     expect(cls).toContain('bg-surface-base')
-    expect(cls).toContain('hover:bg-accent-3')
-    // `recede` must NOT also get the shared grey hover — ungated it would win
-    // on specificity and grey out the row under the cursor.
-    expect(cls).not.toContain('hover:bg-surface-panel-hover')
+    expect(cls).toContain('hover:bg-surface-panel-hover')
   })
 
   it('recede greys the READ row and gives it its own hover', () => {
@@ -277,45 +274,47 @@ describe('unreadStyle', () => {
     expect(first.parentElement!.nextElementSibling).toBe(second.parentElement)
   })
 
-  it('tint still uses the step-4 wash that beats a hovered already-read row', () => {
-    render(
-      <NotificationCenter notifications={[makeNotification()]} unreadStyle="tint" />,
-    )
-    // step 4, not 3: rows hover to surface-panel-hover, and accent-3 sits BELOW
-    // that in dark, so an unread row would lose to a row you had already read.
-    expect(rowOf('Test notification').className).toContain('bg-accent-4')
-  })
-
-  it('strong uses the heavier wash', () => {
-    render(
-      <NotificationCenter notifications={[makeNotification()]} unreadStyle="strong" />,
-    )
-    expect(rowOf('Test notification').className).toContain('bg-accent-5')
-  })
-
-  it('none paints no wash at all', () => {
-    render(
-      <NotificationCenter notifications={[makeNotification()]} unreadStyle="none" />,
-    )
-    const cls = rowOf('Test notification').className
-    expect(cls).not.toMatch(/bg-accent-\d/)
-  })
-
-  it('a READ row is never tinted, for any of the wash styles', () => {
-    for (const style of ['tint', 'strong', 'none'] as const) {
+  // A shared ungated `hover:bg-*` is (0,2,0) and a resting background is
+  // (0,1,0), so a shared hover would beat the grey of a read row.
+  it.each(['recede', 'tint', 'strong', 'none'] as const)(
+    '%s: every state owns its own hover, so nothing shares an ungated one',
+    (style) => {
       const { unmount } = render(
+        <NotificationCenter
+          notifications={[makeNotification({ title: `Unread ${style}` })]}
+          unreadStyle={style}
+        />,
+      )
+      expect(rowOf(`Unread ${style}`).className).toMatch(/hover:bg-/)
+      unmount()
+
+      render(
         <NotificationCenter
           notifications={[makeNotification({ isRead: true, title: `Read ${style}` })]}
           unreadStyle={style}
         />,
       )
-      const cls = rowOf(`Read ${style}`).className
-      expect(cls).not.toMatch(/bg-accent-\d/)
-      unmount()
-    }
-  })
+      expect(rowOf(`Read ${style}`).className).toMatch(/hover:bg-/)
+    },
+  )
 
-  it('the tier dot still carries the state when the wash is off', () => {
+  // State is a small mark (dot, bold title), never a coloured row.
+  it.each(['recede', 'tint', 'strong', 'none'] as const)(
+    '%s: no row has a coloured background, at rest or on hover',
+    (style) => {
+      for (const isRead of [false, true]) {
+        const { unmount } = render(
+          <NotificationCenter notifications={[makeNotification({ isRead })]} unreadStyle={style} />,
+        )
+        expect(rowOf('Test notification').className).not.toMatch(
+          /bg-(accent|info|success|warning|error)-/,
+        )
+        unmount()
+      }
+    },
+  )
+
+  it('the tier dot carries the state', () => {
     const { container } = render(
       <NotificationCenter notifications={[makeNotification()]} unreadStyle="none" />,
     )

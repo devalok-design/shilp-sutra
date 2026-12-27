@@ -26,7 +26,7 @@ A color field with a picker, a hex value and labeled preset swatches.
 
 **default** — Gradient swatch on left edge fading into surface background, hex text on right. Popover opens on click.
 
-**inline** — Entire trigger IS the selected color. Hex text overlaid with contrast-aware color (white on dark, dark on light). Great for color tags, labels, and compact UIs.
+**inline** — Entire trigger IS the selected color. Hex text overlaid in black or white, whichever has the higher contrast. Great for color tags, labels, and compact UIs.
 
 ## Popover Contents
 

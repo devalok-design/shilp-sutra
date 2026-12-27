@@ -745,6 +745,34 @@ describe('RichChatInput', () => {
       for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked()
     })
 
+    it('a reader who goes outside, inside and outside has to be chosen again', async () => {
+      const onSubmit = vi.fn()
+      const props = { onSubmit, content: '<p>Our margin is 40%</p>' }
+      const { rerender } = render(<RichChatInput {...props} readers={everyone} />)
+      await waitForEditor()
+      await userEvent.click(screen.getByRole('radio', { name: 'Everyone' }))
+      expect(screen.getByRole('radio', { name: 'Everyone' })).toBeChecked()
+      rerender(<RichChatInput {...props} readers={readers} />)
+      expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()
+      rerender(<RichChatInput {...props} readers={everyone} />)
+      for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked()
+      await userEvent.click(await screen.findByRole('button', { name: 'Choose who reads this' }))
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it('a draft for someone outside who is inside now stays with the team only while they are', async () => {
+      const onDraftChange = vi.fn()
+      const props = { onSubmit: vi.fn(), onDraftChange, draft: { html: '<p>Our margin is 40%</p>', reader: 'team', readerOutside: true } }
+      const { rerender } = render(<RichChatInput {...props} readers={readers} />)
+      const editor = await waitForEditor()
+      expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()
+      await userEvent.type(editor, '!')
+      await waitFor(() => expect(onDraftChange).toHaveBeenCalled())
+      expect(onDraftChange.mock.lastCall![0]).not.toHaveProperty('readerOutside')
+      rerender(<RichChatInput {...props} readers={everyone} />)
+      for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked()
+    })
+
     it('a draft for the team does not open on a team that is now outside, and stays undecided when saved again', async () => {
       const onDraftChange = vi.fn()
       renderInput({ readers: everyone, onDraftChange, draft: { html: '<p>Our margin is 40%</p>', reader: 'team' } })
@@ -757,7 +785,7 @@ describe('RichChatInput', () => {
       expect(saved).not.toHaveProperty('readerOutside')
     })
 
-    it.each(['<p></p>', '   ', '<p>&nbsp;</p>'])('a draft that holds only %j opens on the team', async (html) => {
+    it.each(['<p></p>', '   ', '<p>&nbsp;</p>', '<p>&#160;</p>', '<p>\u200b</p>', '<p data-x="1"></p>', undefined as unknown as string])('a draft that holds only %j opens on the team', async (html) => {
       renderInput({ readers, draft: { html, reader: 'client', readerOutside: true } })
       await waitForEditor()
       expect(screen.getByRole('radio', { name: 'Team only' })).toBeChecked()

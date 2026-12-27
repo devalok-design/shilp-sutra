@@ -230,9 +230,11 @@ interface ReaderChoice {
   outside: boolean
 }
 
-/** `<p></p>` is an empty box. Pictures, files and emoji count as words. */
-function hasWords(html: string): boolean {
-  return html.replace(/<(?!img\b)(?![^>]*\sdata-)[^>]*>|&nbsp;/gi, '').trim() !== ''
+/** `<p></p>` is an empty box, and so is one with only invisible characters. Pictures and emoji count as words. */
+function hasWords(html: string | undefined): boolean {
+  return (html ?? '')
+    .replace(/<(?!img\b)(?!span\b[^>]*\sdata-)[^>]*>|&(?:nbsp|#160|#xa0);|[\u200b-\u200d\u2060]/gi, '')
+    .trim() !== ''
 }
 
 // The chosen reader is the page's own text colour turned round, so it reads
@@ -480,6 +482,11 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     // Readers that load later. From here on the choice is held by value, so a
     // changed list cannot move the words to another reader.
     if (choice === undefined && homeChoice) setChoice(homeChoice)
+    // Someone outside who joins the team is chosen as part of the team from here
+    // on. If they go outside again, the writer has to choose them again.
+    if (choice?.outside && readers?.some((r) => r.value === choice.value && !r.outside)) {
+      setChoice({ value: choice.value, outside: false })
+    }
     // The same value can come to mean more people, when a client joins the
     // thread. Someone chosen as part of the team does not count as chosen then.
     const reader = readers?.find((r) => r.value === choice?.value && (!r.outside || choice.outside))

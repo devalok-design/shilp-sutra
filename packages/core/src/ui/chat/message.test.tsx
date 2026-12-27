@@ -174,10 +174,11 @@ describe('Message', () => {
 
     it('does not take back a message that has already gone, when the timer is late', () => {
       const onUndo = vi.fn()
-      render(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 2000)} onUndo={onUndo} />)
+      const { container } = render(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 2000)} onUndo={onUndo} />)
       vi.setSystemTime(Date.now() + 5000)
       fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
       expect(onUndo).not.toHaveBeenCalled()
+      expect(container.firstChild).toHaveFocus()
       expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
     })
 

@@ -479,8 +479,9 @@ function MessageUndo({
 
   const handleUndo = () => {
     // A timer can be late, in a tab that was asleep. The message is gone by then.
-    if (sendsAtMs > Date.now()) onUndo()
-    else setSeconds(0)
+    if (sendsAtMs > Date.now()) return onUndo()
+    rootRef.current?.focus()
+    setSeconds(0)
   }
 
   return (

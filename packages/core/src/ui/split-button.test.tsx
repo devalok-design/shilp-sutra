@@ -182,4 +182,13 @@ describe('SplitButton', () => {
     await user.click(screen.getByRole('button', { name: 'More options' }))
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('cuts text at its end, and keeps neighbouring text in one piece', () => {
+    const count = 3
+    render(<SplitButton onClick={noop} dropdownContent={<div>Menu</div>}><svg />Send to {count} people</SplitButton>)
+    const main = screen.getByRole('button', { name: 'Send to 3 people' })
+    expect(main.children).toHaveLength(2)
+    expect(main.lastElementChild).toHaveClass('truncate')
+    expect(main.lastElementChild).toHaveTextContent('Send to 3 people')
+  })
 })

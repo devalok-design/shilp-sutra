@@ -41,7 +41,7 @@ Lays out a row of badges and folds the ones past the limit into a "+N" badge.
 
 ## Composability
 - **Wrapper for Badge children** — doesn't style children, just lays them out and optionally collapses overflow into a "+N" indicator.
-- **Client component.** The file has `'use client'`. Server Components can still render it.
+- **Client component.** The file has `'use client'`. A Server Component can still render it, but has to import `BadgeGroup` by name. `Badge.Group` can't be read there.
 - **Overflow indicator is a Badge** — picks `variant="outline" color="neutral"` and the `size` prop on BadgeGroup. Child badges keep their own variant/color/size.
 - **Click-to-reveal pattern:** Pair `onOverflowClick` with a Popover / Sheet / Dialog that shows the full list. Without the handler, the overflow badge is inert (decorative count).
 - Doesn't accept arbitrary children — only Badges. Non-Badge children render but may look off (no gap rhythm matching).

@@ -29,7 +29,7 @@ Makes a whole table row clickable with a real link, so opening in a new tab stil
 ## Accessibility
 - It is a real link, named by its text, and gives each row one Tab stop. Enter follows it. Space does not.
 - Keyboard focus draws a ring around the whole row. With `stretch={false}` the ring is around the link only.
-- With `stretch`, a click anywhere in the row follows the link.
+- With `stretch`, a click on the link's cell or any cell to its right follows the link. Put it in the first cell to cover the whole row.
 
 ## Do and don't
 - **Do** use the row's own name as the link text: "Orbit redesign", not "View".

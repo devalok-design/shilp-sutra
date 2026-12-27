@@ -205,7 +205,7 @@ Animated bouncing dots with a text description of who is typing.
 ## Accessibility
 - MessageList is a `log`, so new messages are announced without moving focus. TypingIndicator is a `status`, and `SystemMessage variant="alert"` is announced at once.
 - In MessageInput, Enter sends and Shift+Enter adds a line. Focus stays in the field. The field is named by `placeholder`.
-- Pressing Send with the keyboard disables the button, and focus is lost to the page. Move it back to the field in `onSubmit`.
+- Pressing Send with the keyboard disables the button, and focus is lost to the page. Move it back to the field in `onSubmit`. The `ref` is the wrapper, so find the `textarea` inside it.
 - `Message.Actions` shows on hover, and when focus is inside the message. On a touch screen it stays hidden until then.
 - `Message.EditableBody` opens with Enter or Space. Enter saves and Escape cancels. Leaving the field also saves.
 

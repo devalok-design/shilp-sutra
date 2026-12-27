@@ -27,7 +27,7 @@ Shows code in a monospace font, inline within a sentence or as a block. It does 
 ## Do and don't
 - **Do** use inline code for names people type or look up, such as a prop or a command.
 - **Do** break long lines yourself where the language allows it.
-- **Don't** use it for text you only want to stand out. Use Text with `as="strong"`.
+- **Don't** use it for text you only want to stand out. Use `<strong>`, or Text with `as="strong"` and `className="font-semibold"`, since Text sets its own weight.
 - **Don't** use it where people edit code. Use Textarea, or RichTextEditor for a code block in a document.
 
 ## Composability

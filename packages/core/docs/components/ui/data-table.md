@@ -69,7 +69,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 ```
 
 ## Accessibility
-- Renders a real `<table>`. Sortable headers are buttons named "Sort by" plus the header text. Enter or Space goes through ascending, descending and unsorted, and the header reports the current order.
+- Renders a real `<table>`. Sortable headers are buttons named "Sort by" plus the header text. Enter or Space goes through both orders and then back to unsorted. Text starts ascending, and numbers start descending. The header reports the current order.
 - With `onRowClick`, Tab reaches each row and Enter or Space activates it. A screen reader is not told that the row can be pressed, so put a link or button in the row as well.
 - The row checkboxes are all named "Select row", without saying which row. The one in the header selects the current page only.
 - Editing a cell starts with a double click. There is no key for it.

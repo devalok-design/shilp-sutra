@@ -443,3 +443,38 @@ export const ContainedFocusRing: Story = {
     }
   },
 }
+
+/** A line list takes the full row, but leaves room for what stands beside it. A set height is kept. */
+export const BesideOtherControls: Story = {
+  name: 'Test: the list leaves room for a button beside it',
+  render: () => (
+    <div style={{ width: 360, display: 'grid', gap: 24 }}>
+      {([3, 6] as const).map((count) => (
+        <div key={count} data-testid={`row-${count}`} style={{ display: 'flex', gap: 8 }}>
+          <Tabs defaultValue={tabNames[0]} style={{ display: 'contents' }}>
+            <TabsList>
+              {tabNames.slice(0, count).map((name) => (
+                <TabsTrigger key={name} value={name}>{name}</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <button type="button">Add</button>
+        </div>
+      ))}
+      <Tabs defaultValue="Overview">
+        <TabsList data-testid="own-height" className="h-8">
+          <TabsTrigger value="Overview">Overview</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const count of [3, 6]) {
+      const row = canvas.getByTestId(`row-${count}`)
+      await expect(within(row).getByRole('button').getBoundingClientRect().right).toBeLessThanOrEqual(row.getBoundingClientRect().right + 0.5)
+      await expect(within(row).getByRole('tablist').offsetHeight).toBe(40)
+    }
+    await expect(canvas.getByTestId('own-height').offsetHeight).toBe(32)
+  },
+}

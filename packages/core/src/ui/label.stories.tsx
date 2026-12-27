@@ -115,3 +115,21 @@ export const OwnTextSize: Story = {
     await expect(Math.abs(stack.getBoundingClientRect().height - lineHeight)).toBeLessThanOrEqual(0.5)
   },
 }
+
+/** `first-line` does not apply to a flex or grid box, so such a label keeps its old line height. */
+export const FlexLabel: Story = {
+  name: 'Test: a flex label takes the same space',
+  render: () => (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 8 }}>
+      {['flex', 'inline-flex', 'grid'].map((display) => (
+        <Label key={display} data-testid={display} className={`${display} items-center gap-ds-02`}>Email</Label>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const display of ['flex', 'inline-flex', 'grid']) {
+      await expect(canvas.getByTestId(display).offsetHeight).toBe(14)
+    }
+  },
+}

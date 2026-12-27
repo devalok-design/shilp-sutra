@@ -666,3 +666,21 @@ export const LongLabelInNarrowContainer: Story = {
     }
   },
 }
+
+/** A height in `className` replaces the minimum of the size. */
+export const OwnHeight: Story = {
+  name: 'Test: a height you set is kept',
+  render: () => (
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+      <Badge data-testid="own-20" className="h-5 min-w-5 px-1">3</Badge>
+      <Badge data-testid="own-32" className="h-ds-sm">Draft</Badge>
+      <Badge data-testid="own-square" className="size-5 p-0">3</Badge>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByTestId('own-20').offsetHeight).toBe(20)
+    await expect(canvas.getByTestId('own-32').offsetHeight).toBe(32)
+    await expect(canvas.getByTestId('own-square').offsetHeight).toBe(20)
+  },
+}

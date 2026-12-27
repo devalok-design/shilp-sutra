@@ -13,7 +13,7 @@ import { Icon } from './icon'
 import type { IconInput } from './lib/icon-input'
 import { durations,springs } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
-import { cn } from './lib/utils'
+import { cn, setsHeight } from './lib/utils'
 
 // ── Color map — single source of truth for all badge color × variant combos ──
 const colorMap = {
@@ -315,6 +315,7 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
             selected && 'ring-1 ring-current/20 transition-shadow duration-fast-02',
             disabled && 'opacity-action-disabled pointer-events-none saturate-[0.3]',
             circle && oneLineHeight[resolvedSize],
+            setsHeight(className) && 'h-auto min-h-0',
             circle && 'justify-center rounded-pill p-0 aspect-square',
             className,
           )}

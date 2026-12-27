@@ -36,10 +36,13 @@ const Label = React.forwardRef<
       // took. No negative margin for that: it would beat a parent's `space-y-*`. A
       // text size or line height in `className` replaces both. Firefox does not make
       // a first line lower than the rest, so there every line stays one font size.
+      // `first-line` does not apply to a flex or grid label either.
       className={cn(
         classes,
         classes.split(' ').includes('leading-normal') &&
-          'first-line:leading-none supports-[-moz-appearance:none]:leading-none',
+          (/(^|\s)(inline-)?(flex|grid)(\s|$)/.test(classes)
+            ? 'leading-none'
+            : 'first-line:leading-none supports-[-moz-appearance:none]:leading-none'),
       )}
       {...props}
     >

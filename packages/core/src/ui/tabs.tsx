@@ -7,7 +7,7 @@ import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
 import { springs, tweens } from './lib/motion'
-import { cn } from './lib/utils'
+import { cn, setsHeight } from './lib/utils'
 
 /* ── Active-value context (drives layoutId indicator) ────── */
 type TabsOrientation = 'horizontal' | 'vertical'
@@ -138,19 +138,24 @@ const tabsListVariants = cva('inline-flex items-center', {
     },
     orientation: {
       // More tabs than fit: the list scrolls, not the page. A scrolling box has no
-      // minimum size, so without `shrink-0` a flex parent squashes it.
-      horizontal: 'max-w-full shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]',
+      // minimum size, so a flex parent could squash it. `contained` is as wide as
+      // its tabs and does not shrink. `line` takes the full row, so it has to
+      // shrink beside a button, and `lineMinHeight` keeps its height in a column.
+      horizontal: 'max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]',
       vertical: 'flex-col',
     },
   },
   compoundVariants: [
     // Vertical line: left border instead of bottom, fixed width, auto height
+    { variant: 'contained', orientation: 'horizontal', class: 'shrink-0' },
     { variant: 'line', orientation: 'vertical', class: 'border-b-0 border-l border-surface-border-strong w-48 shrink-0 h-auto gap-0' },
     // Vertical contained: column layout, fixed width, auto height
     { variant: 'contained', orientation: 'vertical', class: 'h-auto w-48 shrink-0' },
   ],
   defaultVariants: { variant: 'line', size: 'md', orientation: 'horizontal' },
 })
+
+const lineMinHeight: Record<string, string> = { sm: 'min-h-8', md: 'min-h-10', lg: 'min-h-12' }
 
 const tabsTriggerVariants = cva(
   'relative inline-flex items-center justify-center gap-ds-02 whitespace-nowrap font-sans font-medium transition-colors duration-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-action-disabled',
@@ -257,7 +262,11 @@ const TabsList = React.forwardRef<
             onClick?.(e)
             revealTab(e.currentTarget, (e.target as Element).closest('[role="tab"]'))
           }}
-          className={cn(tabsListVariants({ variant: resolvedVariant, size: resolvedSize, orientation }), className)}
+          className={cn(
+            tabsListVariants({ variant: resolvedVariant, size: resolvedSize, orientation }),
+            resolvedVariant === 'line' && orientation === 'horizontal' && !setsHeight(className) && lineMinHeight[resolvedSize],
+            className,
+          )}
           {...props}
         />
       </LayoutGroup>

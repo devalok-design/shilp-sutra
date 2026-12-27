@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A text field that suggests options as you type and still accepts free text. Use Combobox when the value must come from the list.
+
 ## Props
     options: AutocompleteOption[] (REQUIRED) — { value: string, label: string }
     value?: AutocompleteOption | null (controlled)

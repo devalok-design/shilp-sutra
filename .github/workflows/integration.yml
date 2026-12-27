@@ -14,8 +14,7 @@ name: Integration
 #   integration.yml    → the gates PR CI can't/doesn't run: pre-publish-audit,
 #     (this, on main)    consumer-smoke (Next+TW4), compiled-CSS coverage,
 #                        skill-ref drift. These caught the 0.49.0 breaks PR CI
-#                        missed (4 hotfix PRs). Do not delete them. (Chromatic is
-#                        NOT here — visual-review.yml owns main-push snapshots.)
+#                        missed (4 hotfix PRs). Do not delete them.
 #   release.yml        → the FULL gauntlet + publish, dispatch-only, self-verifying.
 #
 # NOTE: the gate steps below are a subset of release.yml's. When you add or
@@ -140,9 +139,3 @@ jobs:
         if: ${{ steps.affected.outputs.core == 'true' && hashFiles('tests/smoke-consumer-next15/package.json') != '' }}
         run: node scripts/audit-compiled-css.mjs --variant next15-webpack
 
-      # NOTE: Chromatic is intentionally NOT run here. visual-review.yml already
-      # snapshots every main push (non-blocking, per-commit baselines). A second,
-      # blocking Chromatic run post-merge would double snapshot quota AND could
-      # only paint a red X on an already-merged commit (gating nothing). The
-      # BLOCKING visual gate lives on the publish path (release.yml), where it
-      # can actually stop a bad baseline from shipping.

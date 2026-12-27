@@ -86,6 +86,14 @@ export interface RichChatInputMessage {
 
 export interface RichChatInputProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'content'> {
   onSubmit: (message: RichChatInputMessage) => void
+  /**
+   * Names the composer region (a landmark) for screen readers. Give each
+   * composer on a page its own name, e.g. "Reply to Asha".
+   * @default 'Message composer'
+   */
+  'aria-label'?: string
+  /** Id of a visible element that names the composer region; wins over `aria-label`. */
+  'aria-labelledby'?: string
   placeholder?: string
   disabled?: boolean
   /** Initial HTML content (not reactive — use for message editing). */
@@ -360,6 +368,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       actionButton,
       emojiSet = 'native',
       className,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledby,
       ...props
     },
     ref,
@@ -764,7 +774,10 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
           {/* Container */}
           <div
             role="region"
-            aria-label="Message composer"
+            // Per-instance name so several composers on one page stay distinct
+            // landmarks (axe landmark-unique).
+            aria-label={ariaLabel ?? (ariaLabelledby ? undefined : 'Message composer')}
+            aria-labelledby={ariaLabelledby}
             className={cn(
               'flex-1 min-w-0 overflow-hidden rounded-surface border border-surface-border-interactive bg-surface-panel-hover',
               'transition-[color,background-color,border-color,box-shadow] duration-fast-02 ease-productive-standard',

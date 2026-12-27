@@ -1,6 +1,6 @@
 /**
  * Component registry — parsed from the canonical per-component docs at
- * `packages/core/docs/components/{ui,composed,shell}/*.md` at build time.
+ * `packages/core/docs/components/{ui,composed,shell,ai}/*.md` at build time.
  *
  * Each markdown file has a known structure: H1 title, then a bullet list with
  * `Import:`, `Server-safe:`, `Category:`, then `## Props`, `## Defaults`,
@@ -14,7 +14,7 @@ import { categoryForSlug, type FunctionCategoryKey } from './component-categorie
 const REPO_ROOT = resolve(process.cwd(), '..', '..')
 const DOCS_DIR = join(REPO_ROOT, 'packages', 'core', 'docs', 'components')
 
-const LAYERS = ['ui', 'composed', 'shell'] as const
+const LAYERS = ['ui', 'composed', 'shell', 'ai'] as const
 export type Layer = (typeof LAYERS)[number]
 
 export type ComponentMeta = {
@@ -23,16 +23,40 @@ export type ComponentMeta = {
   layer: Layer
   functionCategory: FunctionCategoryKey
   importPath: string
+  /** The doc's opening paragraph as plain text: what the component is for. */
+  summary: string
   serverSafe: boolean
   variants: string[]
-  storybookUrl: string
-  storybookSlug: string
 }
 
-const STORYBOOK_BASE = 'https://devalok-design.github.io/shilp-sutra'
+/** Parts of other components that the package does not export. No page for these. */
+function isInternal(raw: string) {
+  return /^# .*\(Internal\)|^> Internal sub-component/m.test(raw)
+}
 
-function toStorybookSlug(layer: Layer, slug: string) {
-  return `${layer}-${slug}--docs`
+/**
+ * Splits a doc into its opening paragraph and the rest, both without the H1 and
+ * the header bullets.
+ */
+export function splitIntro(raw: string): { intro: string; rest: string } {
+  const firstSection = raw.search(/^## /m)
+  const end = firstSection === -1 ? raw.length : firstSection
+  const head = raw
+    .slice(0, end)
+    .replace(/^#\s+.+$/m, '')
+    .replace(/^([-*]\s+.+\n)+/m, '')
+  const body = (head + raw.slice(end)).trim()
+  if (/^(##|>)/.test(body)) return { intro: '', rest: body }
+  const [intro] = body.split(/\n\s*\n/, 1)
+  return { intro, rest: body.slice(intro.length).trim() }
+}
+
+function toPlainText(markdown: string) {
+  return markdown
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function parse(layer: Layer, slug: string, raw: string): ComponentMeta {
@@ -59,10 +83,9 @@ function parse(layer: Layer, slug: string, raw: string): ComponentMeta {
     layer,
     functionCategory: categoryForSlug(slug),
     importPath,
+    summary: toPlainText(splitIntro(raw).intro),
     serverSafe,
     variants,
-    storybookSlug: toStorybookSlug(layer, slug),
-    storybookUrl: `${STORYBOOK_BASE}/?path=/docs/${toStorybookSlug(layer, slug)}`,
   }
 }
 
@@ -72,6 +95,10 @@ export async function getRegistry(): Promise<ComponentMeta[]> {
   if (cache) return cache
 
   const all: ComponentMeta[] = []
+  // One page per slug: /components/<slug> resolves to the first layer that has it
+  // (see findLayerForSlug), so a re-export documented twice, such as
+  // bulk-action-bar, must not be listed twice.
+  const seen = new Set<string>()
   for (const layer of LAYERS) {
     const dir = join(DOCS_DIR, layer)
     let entries: string[] = []
@@ -84,7 +111,10 @@ export async function getRegistry(): Promise<ComponentMeta[]> {
       if (!file.endsWith('.md')) continue
       if (file.startsWith('_')) continue
       const slug = file.replace(/\.md$/, '')
+      if (seen.has(slug)) continue
       const raw = await fs.readFile(join(dir, file), 'utf8')
+      if (isInternal(raw)) continue
+      seen.add(slug)
       all.push(parse(layer, slug, raw))
     }
   }
@@ -95,7 +125,7 @@ export async function getRegistry(): Promise<ComponentMeta[]> {
 }
 
 export function groupByLayer(items: ComponentMeta[]): Record<Layer, ComponentMeta[]> {
-  const out: Record<Layer, ComponentMeta[]> = { ui: [], composed: [], shell: [] }
+  const out: Record<Layer, ComponentMeta[]> = { ui: [], composed: [], shell: [], ai: [] }
   for (const item of items) out[item.layer].push(item)
   return out
 }
@@ -109,6 +139,7 @@ export function groupByFunction(items: ComponentMeta[]): Record<FunctionCategory
     navigation: [],
     overlays: [],
     layout: [],
+    ai: [],
     other: [],
   }
   for (const item of items) out[item.functionCategory].push(item)

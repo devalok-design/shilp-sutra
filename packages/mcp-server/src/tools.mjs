@@ -667,6 +667,13 @@ export async function reportIssue(args, ctx = {}) {
   )
 }
 
+// `// slop-allow: <id> <reason>` — also accepted as a block comment, which is
+// the only comment form JSX children can hold: `{/* slop-allow: <id> <reason> */}`.
+const SLOP_ALLOW_RE = /(?:\/\/|\/\*)\s*slop-allow:\s*([\w-]+)/g
+function allowIdsOn(line) {
+  return line ? [...line.matchAll(SLOP_ALLOW_RE)].map((m) => m[1]) : []
+}
+
 // ── check_slop ──────────────────────────────────────────────────────────────
 // Deterministic design-quality gate. Runs the amalgamated corpus (slop-corpus.json)
 // over the code an agent is about to emit; returns anti-patterns (findings), good
@@ -677,10 +684,7 @@ export async function checkSlop({ code }) {
   }
   const src = String(code)
   const lines = src.split('\n')
-  const allowed = (line, id) => {
-    const m = line && line.match(/\/\/\s*slop-allow:\s*([\w-]+)/)
-    return !!m && m[1] === id
-  }
+  const allowed = (line, id) => allowIdsOn(line).includes(id)
   const findings = []
   for (const rule of SLOP_CORPUS.rules) {
     if (rule.kind === 'count') {
@@ -707,7 +711,14 @@ export async function checkSlop({ code }) {
   // Structural (AST) findings — nested cards, button duo, identical grids, skipped
   // headings. Parse failures degrade gracefully (regex findings still returned).
   try {
-    findings.push(...astFindings(src))
+    // An AST finding spans an element, not a line: honour the hatch on the line
+    // above the element, on its first line, or anywhere inside it (e.g. a JSX
+    // `{/* slop-allow: … */}` just above the offending child).
+    const allowedInRange = (id, start, end) => {
+      for (let n = Math.max(1, start - 1); n <= end; n++) if (allowed(lines[n - 1], id)) return true
+      return false
+    }
+    findings.push(...astFindings(src, allowedInRange))
   } catch {
     /* non-JSX or parse error — skip structural pass */
   }
@@ -911,7 +922,7 @@ export async function howToUse() {
         writing_a_component: ['check_slop(code) BEFORE emitting — fix P0/P1, keep the strengths, pull unmet guidance into the design', 'validate_snippet(code) for TW4 / prop correctness', 'then write the file'],
         using_a_preset: ['list_presets(category?) to discover', 'get_preset(name) for install steps + registry-item', 'add the @devalok registry to components.json (once)', 'npx shadcn add @devalok/<name> — or tell the agent "add the @devalok/<name> preset"', 'preview_preset(name) to read/adapt the source without installing'],
       },
-      escape_hatch: '`// slop-allow: <id> <reason>` on the offending line (or the line above) silences a check_slop finding — for deliberate, justified deviations.',
+      escape_hatch: '`// slop-allow: <id> <reason>` on the offending line (or the line above) silences a check_slop finding — for deliberate, justified deviations. Inside JSX use the block form `{/* slop-allow: <id> <reason> */}`. Structural findings (nested-cards, filled-outline-duo, identical-card-grid, skipped-heading-level) cover a whole element: put the comment on the line above that element, or anywhere inside it. Findings report `line` so you can see where to put it.',
       buildathon: buildathon.howToUseNotice() ?? undefined,
       more: SLOP_GUIDANCE.ad,
     },
@@ -946,11 +957,12 @@ function jsxAttr(node, attr) {
   return undefined
 }
 
-function astFindings(src) {
+function astFindings(src, isAllowed = () => false) {
   const ast = parse(src, { sourceType: 'module', plugins: ['jsx', 'typescript'], errorRecovery: true })
   const findings = []
   const headingLevels = []
   let nestedFlagged = false
+  const span = (node) => ({ line: node.loc?.start.line, endLine: node.loc?.end.line })
 
   const jsxChildren = (node) => (node.children || []).filter((c) => c.type === 'JSXElement')
 
@@ -959,12 +971,12 @@ function astFindings(src) {
     if (node.type === 'JSXElement') {
       const name = jsxName(node)
       if (CARD_NAME.test(name)) {
-        if (inCard && !nestedFlagged) {
+        if (inCard && !nestedFlagged && !isAllowed('nested-cards', node.loc?.start.line, node.loc?.end.line)) {
           nestedFlagged = true
-          findings.push({ id: 'nested-cards', severity: 'P1', category: 'layout', via: 'ast', message: 'Card nested inside a Card — the deepest everything-a-card tell.', fix: 'Separate with spacing / type / dividers; a card inside a card is almost always wrong.', source: 'impeccable, Setu' })
+          findings.push({ ...span(node), id: 'nested-cards', severity: 'P1', category: 'layout', via: 'ast', message: 'Card nested inside a Card — the deepest everything-a-card tell.', fix: 'Separate with spacing / type / dividers; a card inside a card is almost always wrong.', source: 'impeccable, Setu' })
         }
       }
-      if (/^h[1-6]$/.test(name)) headingLevels.push(Number(name[1]))
+      if (/^h[1-6]$/.test(name)) headingLevels.push({ level: Number(name[1]), ...span(node) })
 
       const kids = jsxChildren(node)
       const variants = kids.filter((k) => BUTTON_NAMES.has(jsxName(k))).map((k) => jsxAttr(k, 'variant'))
@@ -972,7 +984,7 @@ function astFindings(src) {
         const hasSolid = variants.some((v) => v === 'solid' || v === undefined) // solid is the default
         const hasOutline = variants.some((v) => v === 'outline' || v === 'ghost')
         if (hasSolid && hasOutline) {
-          findings.push({ id: 'filled-outline-duo', severity: 'P1', category: 'component', via: 'ast', message: 'Solid + outline/ghost button pair — the default action-row preset.', fix: 'One clear primary; make the secondary `soft`, not outline. Avoid the fill-vs-outline couplet.', source: 'Setu, impeccable' })
+          findings.push({ ...span(node), id: 'filled-outline-duo', severity: 'P1', category: 'component', via: 'ast', message: 'Solid + outline/ghost button pair — the default action-row preset.', fix: 'One clear primary; make the secondary `soft`, not outline. Avoid the fill-vs-outline couplet.', source: 'Setu, impeccable' })
         }
       }
       const cardCounts = {}
@@ -981,7 +993,7 @@ function astFindings(src) {
         if (CARD_NAME.test(kn)) cardCounts[kn] = (cardCounts[kn] || 0) + 1
       }
       if (Object.values(cardCounts).some((n) => n >= 3)) {
-        findings.push({ id: 'identical-card-grid', severity: 'P2', category: 'layout', via: 'ast', message: '3+ identical sibling cards — the icon-title-blurb grid tell.', fix: 'Vary block size by importance; separate with space + type, not a symmetric card row.', source: 'impeccable, Setu' })
+        findings.push({ ...span(node), id: 'identical-card-grid', severity: 'P2', category: 'layout', via: 'ast', message: '3+ identical sibling cards — the icon-title-blurb grid tell.', fix: 'Vary block size by importance; separate with space + type, not a symmetric card row.', source: 'impeccable, Setu' })
       }
 
       const nowInCard = inCard || CARD_NAME.test(name)
@@ -1000,12 +1012,16 @@ function astFindings(src) {
   walk(ast.program, false)
 
   for (let i = 1; i < headingLevels.length; i++) {
-    if (headingLevels[i] - headingLevels[i - 1] > 1) {
-      findings.push({ id: 'skipped-heading-level', severity: 'P1', category: 'a11y', via: 'ast', message: `Heading jumps h${headingLevels[i - 1]} → h${headingLevels[i]} — skips a level.`, fix: 'Use sequential heading levels; style with classes, not by picking a smaller tag.', source: 'axe a11y' })
+    const prev = headingLevels[i - 1].level
+    const { level, line, endLine } = headingLevels[i]
+    if (level - prev > 1 && !isAllowed('skipped-heading-level', line, endLine)) {
+      findings.push({ line, endLine, id: 'skipped-heading-level', severity: 'P1', category: 'a11y', via: 'ast', message: `Heading jumps h${prev} → h${level} — skips a level.`, fix: 'Use sequential heading levels; style with classes, not by picking a smaller tag.', source: 'axe a11y' })
       break
     }
   }
 
   const seen = new Set()
-  return findings.filter((f) => (seen.has(f.id) ? false : (seen.add(f.id), true)))
+  return findings
+    .filter((f) => f.line === undefined || !isAllowed(f.id, f.line, f.endLine ?? f.line))
+    .filter((f) => (seen.has(f.id) ? false : (seen.add(f.id), true)))
 }

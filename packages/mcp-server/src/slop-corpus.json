@@ -1,5 +1,5 @@
 {
-  "$comment": "Amalgamated anti-slop signatures for the check_slop MCP tool. Sources: shilp-sutra slop-corpus, Setu anti-patterns, impeccable absolute bans, 2026 web AI-slop tells, axe-style a11y. Deterministic (regex), no LLM. kind: 'line' (regex per line), 'count' (>=threshold matching lines), 'presence-without' (need present + missing absent). Escape: `// slop-allow: <id> <reason>` on the line or line above.",
+  "$comment": "Amalgamated anti-slop signatures for the check_slop MCP tool. Sources: shilp-sutra slop-corpus, Setu anti-patterns, impeccable absolute bans, 2026 web AI-slop tells, axe-style a11y. Deterministic (regex), no LLM. kind: 'line' (regex per line), 'count' (>=threshold matching lines), 'presence-without' (need present + missing absent). Escape: `// slop-allow: <id> <reason>` (or `{/* slop-allow: <id> <reason> */}` in JSX) on the line or line above.",
   "version": "1.0.0",
   "rules": [
     {

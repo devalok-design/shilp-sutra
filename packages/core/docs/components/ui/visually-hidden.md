@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Hides text from the screen while keeping it available to screen readers.
+
 ## Props
     standard span attributes
 

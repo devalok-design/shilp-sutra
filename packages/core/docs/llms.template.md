@@ -23,7 +23,7 @@ Branding fast path: **https://shilp-sutra.devalok.in/themer** — archetypes (`/
 - Prefer Button `variant="soft"` over `variant="outline"` for non-primary actions.
 - No `variant="destructive"` / `variant="secondary"` / `color="danger"` — use `variant="solid" color="error"`, `variant="soft"`, `color="error"`.
 - Spacing cadence: `ds-03` (related) / `ds-05` (grouped) / `ds-07` (section).
-- Cards/widgets/panels sit on `bg-surface-2`; `bg-surface-1` is for page + overlays only.
+- Cards/widgets/panels sit on `bg-surface-panel`; the page is `bg-surface-base` and overlays are `bg-surface-overlay`. The numeric `surface-1..4` names are deprecated.
 - Compose, don't re-roll: build on existing components (check `get_component(name, sections:["composition"])` or the doc's Composability section) instead of rebuilding their surface.
 - Icons: `startIcon={<Icon icon={IconX} />}` wrapper form, never bare icon components.
 
@@ -33,7 +33,7 @@ Breaking changes are machine-readable in `BREAKING.json` (see `BREAKING.schema.j
 
 ## Component index
 
-Format: `[name](doc path): summary`. Import paths follow `@devalok/shilp-sutra/<tier>/<name>`.
+Format: `[name](doc path)`. Each doc opens with a summary of what the component is for. Import paths follow `@devalok/shilp-sutra/<tier>/<name>`.
 
 {{COMPONENT_INDEX}}
 

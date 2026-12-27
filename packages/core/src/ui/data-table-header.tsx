@@ -56,8 +56,11 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
             return (
               <MotionPreference key={header.id}>
                 <TableHead
-                  colSpan={header.colSpan > 1 ? header.colSpan : undefined}
-                  scope={header.colSpan > 1 ? 'colgroup' : undefined}
+                  // Spread, so a plain heading keeps TableHead's own scope="col".
+                  {...(header.colSpan > 1 && {
+                    colSpan: header.colSpan,
+                    scope: 'colgroup',
+                  })}
                   className={cn(
                     pinned.className,
                     getColumnMetaClasses(

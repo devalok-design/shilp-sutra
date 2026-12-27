@@ -346,6 +346,7 @@ describe('grouped headers', () => {
     expect(heading).toHaveAttribute('colspan', '2')
     expect(heading).toHaveAttribute('scope', 'colgroup')
     expect(screen.getByRole('columnheader', { name: 'Email' })).not.toHaveAttribute('colspan')
+    expect(screen.getByRole('columnheader', { name: 'Email' })).toHaveAttribute('scope', 'col')
   })
 
   it('shows one filter per column and none for the group', () => {

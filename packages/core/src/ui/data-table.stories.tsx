@@ -1398,7 +1398,10 @@ export const MobileChooseNarrow: Story = {
     },
   },
   render: () => (
-    <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="choose" selectable editable onCellEdit={() => {}} />
+    // The story frame is wider than this phone.
+    <div style={{ width: 288 }}>
+      <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="choose" selectable editable onCellEdit={() => {}} />
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const edit = await within(canvasElement).findByRole('button', { name: 'Edit Asha Textiles' })
@@ -1413,7 +1416,10 @@ export const MobileOpenNarrow: Story = {
   globals: { viewport: 'mobile' },
   parameters: MobileChooseNarrow.parameters,
   render: () => (
-    <DataTable columns={invoiceColumns} data={invoices.map((row) => ({ ...row, amount: 12345678 }))} getRowId={(row) => row.id} mobileView="open" selectable />
+    // The story frame is wider than this phone.
+    <div style={{ width: 288 }}>
+      <DataTable columns={invoiceColumns} data={invoices.map((row) => ({ ...row, amount: 12345678 }))} getRowId={(row) => row.id} mobileView="open" selectable />
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const arrow = await within(canvasElement).findByRole('button', { name: 'Details Asha Textiles' })

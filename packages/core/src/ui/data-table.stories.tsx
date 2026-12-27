@@ -3,7 +3,7 @@ import { within, userEvent, expect, waitFor } from 'storybook/test'
 import { useState } from 'react'
 import { IconArchive } from '@tabler/icons-react'
 import { DataTable } from './data-table'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef, Table as TableInstance } from '@tanstack/react-table'
 import { Badge } from './badge'
 
 type Task = {
@@ -1137,4 +1137,104 @@ export const MobileCardView: Story = {
       />
     </div>
   ),
+}
+
+type Invoice = { id: string; client: string; number: string; amount: number; due: string; status: 'Paid' | 'Due' | 'Overdue' }
+
+const invoices: Invoice[] = [
+  { id: 'i1', client: 'Asha Textiles', number: 'INV-1042', amount: 184500, due: '2026-12-04', status: 'Paid' },
+  { id: 'i2', client: 'कस्तूरी हस्तशिल्प सहकारी समिति, जयपुर', number: 'INV-1043', amount: 1234567.5, due: '2026-12-18', status: 'Due' },
+  { id: 'i3', client: 'North Ridge Hospitality and Resorts Private Limited', number: 'INV-1044', amount: 48200, due: '2026-11-30', status: 'Overdue' },
+  { id: 'i4', client: 'Meru Foods', number: 'INV-1045', amount: 9900, due: '2027-01-09', status: 'Due' },
+  { id: 'i5', client: 'Lotus Clinics', number: 'INV-1046', amount: 320000, due: '2027-01-15', status: 'Due' },
+]
+
+const rupees = (value: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(value)
+const statusColor = { Paid: 'success', Due: 'neutral', Overdue: 'error' } as const
+const sumOfAmounts = ({ table }: { table: TableInstance<Invoice> }) =>
+  rupees(table.getFilteredRowModel().rows.reduce((sum, row) => sum + row.original.amount, 0))
+
+const invoiceColumns: ColumnDef<Invoice>[] = [
+  { accessorKey: 'client', header: 'Client', footer: 'Total' },
+  { accessorKey: 'number', header: 'Number', enableSorting: false },
+  {
+    accessorKey: 'due',
+    header: 'Due date',
+    cell: ({ row }) =>
+      new Date(row.original.due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => <Badge size="sm" color={statusColor[row.original.status]}>{row.original.status}</Badge>,
+  },
+  {
+    accessorKey: 'amount',
+    header: 'Amount',
+    cell: ({ row }) => rupees(row.original.amount),
+    footer: sumOfAmounts,
+    meta: { align: 'right' },
+  },
+]
+
+function InvoiceListDemo() {
+  const [rows, setRows] = useState(invoices)
+  return (
+    <DataTable
+      columns={invoiceColumns}
+      data={rows}
+      getRowId={(row) => row.id}
+      mobileView="list"
+      sortable
+      filterable
+      filterableColumns={['client', 'status']}
+      globalFilter
+      totals
+      selectable
+      bulkActions={[{ label: 'Archive', icon: <IconArchive />, onClick: () => {} }]}
+      editable
+      onCellEdit={(rowIndex, columnId, value) =>
+        setRows(rows.map((row, i) => (i === rowIndex ? { ...row, [columnId]: columnId === 'amount' ? Number(value) : value } : row)))
+      }
+    />
+  )
+}
+
+/**
+ * `mobileView="list"` below the `sm` breakpoint: one row each, with the name, one
+ * value on the right and small details below. Sorting and filters move into a
+ * panel, and Select shows the checkboxes. Wider screens keep the table.
+ */
+export const MobileListView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo />,
+}
+
+/** A tap on a row opens its details. */
+export const MobileListDetails: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => (
+    <DataTable
+      columns={invoiceColumns}
+      data={invoices}
+      getRowId={(row) => row.id}
+      mobileView="list"
+      sortable
+      expandable
+      renderExpanded={(row) => <p className="text-body-sm">Sent to {row.client} with 15 days to pay.</p>}
+      paginated
+      pageSize={3}
+    />
+  ),
+}
+
+export const MobileListLoading: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <DataTable columns={invoiceColumns} data={[]} mobileView="list" loading sortable globalFilter />,
+}
+
+export const MobileListEmpty: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <DataTable columns={invoiceColumns} data={[]} mobileView="list" sortable globalFilter noResultsText="No invoices yet." />,
 }

@@ -95,6 +95,12 @@ function exportToCsv<TData>(table: Table<TData>) {
   URL.revokeObjectURL(url)
 }
 
+/** Runs the caller's export, or downloads the filtered rows as CSV */
+export function runTableExport<TData>(table: Table<TData>, onExport?: (visibleRows: TData[]) => void) {
+  if (onExport) onExport(table.getFilteredRowModel().rows.map((row) => row.original))
+  else exportToCsv(table)
+}
+
 export function DataTableToolbar<TData>({
   table,
   globalFilter = false,
@@ -208,13 +214,7 @@ export function DataTableToolbar<TData>({
             variant="outline"
             color="neutral"
             size="sm"
-            onClick={() =>
-              onExport
-                ? onExport(
-                    table.getFilteredRowModel().rows.map((r) => r.original),
-                  )
-                : exportToCsv(table)
-            }
+            onClick={() => runTableExport(table, onExport)}
             aria-label="Export table as CSV"
           >
             <Icon icon={IconDownload} size="sm" className={toolbarIconClass} />

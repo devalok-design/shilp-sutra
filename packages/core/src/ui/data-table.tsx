@@ -22,7 +22,8 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect,
+  useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { Checkbox } from './checkbox'
 import { DataTableBody } from './data-table-body'
@@ -34,9 +35,12 @@ import {
   getRowNameIds,
   SearchResultsStatus,
 } from './data-table-context'
+import { DataTableFooter } from './data-table-footer'
 import { DataTableHeader } from './data-table-header'
+import { DataTableList, DataTableListTotals } from './data-table-list'
+import { DataTableMobileBar } from './data-table-mobile-bar'
 import { DataTablePagination } from './data-table-pagination'
-import { DataTableToolbar, type Density } from './data-table-toolbar'
+import { DataTableToolbar, type Density, runTableExport } from './data-table-toolbar'
 import { Icon } from './icon'
 import { cn } from './lib/utils'
 import { Table } from './table'
@@ -49,6 +53,10 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData extends RowData, TValue> {
     align?: 'left' | 'center' | 'right'
     hideBelow?: 'sm' | 'md' | 'lg'
+    /** Where the column goes with `mobileView="list"` */
+    mobile?: 'title' | 'value' | 'detail' | 'action' | 'hide'
+    /** Show the column's name beside its value on a phone. Default: only for right-aligned details */
+    mobileLabel?: boolean
   }
 }
 
@@ -232,8 +240,16 @@ export interface DataTableProps<TData, TValue> {
   bulkActionsPosition?: BulkActionsPosition
 
   // --- Mobile view ---
-  /** Render rows as stacked cards on small screens (below sm breakpoint). Default 'table'. */
-  mobileView?: 'card' | 'table'
+  /**
+   * What the table becomes below the `sm` breakpoint. `list`: one row each, with
+   * sorting and filters in a panel; place columns with `meta.mobile`. `card`: every
+   * field in a box. Default 'table'.
+   */
+  mobileView?: 'card' | 'list' | 'table'
+
+  // --- Totals ---
+  /** Show the columns' `footer` under the rows. Off by default. */
+  totals?: boolean
 
   // --- Toolbar export ---
   /**
@@ -278,6 +294,9 @@ export interface DataTableProps<TData, TValue> {
   rowClassName?: (row: TData) => string | undefined
 }
 
+// The server has no layout, and React warns about useLayoutEffect there.
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
 export function DataTable<TData, TValue>({
   columns,
   data,
@@ -314,6 +333,7 @@ export function DataTable<TData, TValue>({
   bulkActions,
   bulkActionsPosition = 'bottom',
   mobileView = 'table',
+  totals = false,
   enableExport,
   onExport,
   filterableColumns,
@@ -321,7 +341,8 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   // Detect below-sm viewport (640px) for card mode — separate from useIsMobile (768px)
   const [isBelowSm, setIsBelowSm] = useState(false)
-  useEffect(() => {
+  // Before paint, so a table opened on a phone does not show its wide form first.
+  useBrowserLayoutEffect(() => {
     const mql = window.matchMedia('(max-width: 639px)')
     const onChange = () => setIsBelowSm(mql.matches)
     mql.addEventListener('change', onChange)
@@ -330,6 +351,10 @@ export function DataTable<TData, TValue>({
   }, [])
 
   const showCards = mobileView === 'card' && isBelowSm
+  const showList = mobileView === 'list' && isBelowSm
+  // The checkboxes wait for the Select button when picking exists for actions.
+  const [selecting, setSelecting] = useState(false)
+  const picksForActions = selectable && !!bulkActions?.length
 
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -621,7 +646,7 @@ export function DataTable<TData, TValue>({
   // expanded row's detail panel) are measured and folded into `getTotalSize()`.
   // Without that, an expanded panel and the row after it resolve to the same
   // offset and paint on top of each other.
-  const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableSectionElement>({
+  const virtualizer = useVirtualizer<HTMLDivElement, Element>({
     count: virtualRows ? rows.length : 0,
     getScrollElement: () => scrollContainerRef.current,
     estimateSize: () => virtualRowHeight,
@@ -642,6 +667,7 @@ export function DataTable<TData, TValue>({
   }, [bulkActions, selectable, rowSelection, data, getRowIdProp])
 
   const hasSelectedRows = selectedRows.length > 0
+  const isSelecting = picksForActions && (selecting || hasSelectedRows)
 
   // Total rows for pagination display
   const totalRowCount = useServerPagination
@@ -728,6 +754,7 @@ export function DataTable<TData, TValue>({
         totalVirtualSize={totalVirtualSize}
         measureRow={measureRow}
       />
+      {totals && !loading && rows.length > 0 && <DataTableFooter />}
     </Table>
   )
 
@@ -735,7 +762,7 @@ export function DataTable<TData, TValue>({
     <DataTableProvider value={contextValue}>
       <div className={cn(className)}>
         {/* Toolbar */}
-        {toolbar && (
+        {toolbar && !showList && (
           <DataTableToolbar
             table={table}
             globalFilter={globalFilter}
@@ -753,7 +780,7 @@ export function DataTable<TData, TValue>({
         )}
 
         {/* Global search input — only show standalone when toolbar is disabled */}
-        {globalFilter && !toolbar && (
+        {globalFilter && !toolbar && !showList && (
           <div className="flex items-center gap-ds-03 pb-ds-04 border-b border-surface-border mb-ds-04">
             <Icon icon={IconSearch} size="sm" className="text-surface-fg-subtle" />
             <input
@@ -778,14 +805,45 @@ export function DataTable<TData, TValue>({
           </div>
         )}
 
-        {/* Card view on small screens, or standard table */}
-        {showCards ? (
-          <DataTableCards
+        {showList && (
+          <DataTableMobileBar<TData>
+            globalFilter={globalFilter}
+            globalFilterValue={globalFilterValue}
+            onGlobalFilterChange={setGlobalFilterValue}
+            showColumns={toolbar}
+            onExport={toolbar && (enableExport ?? true) ? () => runTableExport(table, onExport) : undefined}
+            canSelect={picksForActions}
+            selecting={isSelecting}
+            onSelectingChange={setSelecting}
+          />
+        )}
+
+        {/* List or cards on small screens, or standard table */}
+        {showList ? (
+          <DataTableList<TData>
             loading={loading}
             skeletonRowCount={skeletonRowCount}
             noResultsText={noResultsText}
             emptyState={emptyState}
+            showCheckboxes={selectable && (isSelecting || !picksForActions)}
+            selecting={isSelecting}
+            totals={totals}
+            scrollRef={scrollContainerRef}
+            maxHeight={maxHeight ?? 600}
+            virtualItems={virtualItems}
+            totalVirtualSize={totalVirtualSize}
+            measureRow={measureRow}
           />
+        ) : showCards ? (
+          <>
+            <DataTableCards
+              loading={loading}
+              skeletonRowCount={skeletonRowCount}
+              noResultsText={noResultsText}
+              emptyState={emptyState}
+            />
+            {totals && !loading && rows.length > 0 && <DataTableListTotals />}
+          </>
         ) : (
           tableContent
         )}

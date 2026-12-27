@@ -317,7 +317,7 @@ export function DataTableBody<TData>({
   virtualItems?: VirtualItem[]
   totalVirtualSize?: number
   /** `virtualizer.measureElement` — attached to each virtual row group */
-  measureRow?: (node: HTMLTableSectionElement | null) => void
+  measureRow?: (node: Element | null) => void
 }) {
   const { table, allColumns, virtualRows } = useDataTableContext<TData>()
   const rows = table.getRowModel().rows

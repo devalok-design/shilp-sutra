@@ -1,6 +1,6 @@
 'use client'
 
-import { type ColumnPinningState, type Table } from '@tanstack/react-table'
+import { type Column, type ColumnPinningState, type Table } from '@tanstack/react-table'
 import React from 'react'
 
 import { cn } from './lib/utils'
@@ -52,7 +52,7 @@ export interface DataTableContextValue<TData = unknown> {
   /** Unique per table: prefix for the ids that name the row checkboxes */
   rowNamePrefix: string
   /** Mobile view mode */
-  mobileView: 'card' | 'table'
+  mobileView: 'card' | 'list' | 'table'
   /** Current editing cell */
   editingCell: EditingCell
   /** Set editing cell */
@@ -244,6 +244,12 @@ export function getRowNameIds(prefix: string, rowIndex: number) {
     checkboxId: `${prefix}-select-${rowIndex}`,
     cellId: `${prefix}-name-${rowIndex}`,
   }
+}
+
+/** The column's name in words: its header when that is text, else its id */
+export function getColumnLabel<TData>(column: Column<TData, unknown>): string {
+  const { header } = column.columnDef
+  return typeof header === 'string' && header ? header : column.id
 }
 
 /** The first column a person reads as data: not the checkbox, not the expander */

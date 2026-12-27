@@ -1,4 +1,10 @@
-import { classStringListener, classTokens, elementName, splitVariants } from '../util/class-strings'
+import {
+  classStringListener,
+  classTokens,
+  elementName,
+  selectsOtherElement,
+  splitVariants,
+} from '../util/class-strings'
 import { createRule } from '../util/create-rule'
 
 /**
@@ -8,9 +14,13 @@ import { createRule } from '../util/create-rule'
  * `font-bold` next to one either repeats it or overrides it. On a bare
  * `<h1>`–`<h6>` a hand-set weight is the same drift without the composite.
  *
- * Reported: one of those weight classes (any variant prefix) on an `h1`–`h6`
- * element, or in the same class string as a `text-heading-*` class. Reads
- * `className` and class helpers (`cn`, `clsx`, `cva` …).
+ * Reported: one of those weight classes next to a `text-heading-*` class with
+ * the same variant prefix (`md:text-heading-md md:font-bold`), or, with any
+ * variant prefix, on an `h1`–`h6` element. In
+ * `text-body-md md:text-heading-md font-semibold` the weight still applies
+ * below `md`, so it does not count as next to the composite. A weight that
+ * lands on another element (`[&_span]:font-bold`, `*:font-bold`) is never
+ * reported. Reads `className` and class helpers (`cn`, `clsx`, `cva` …).
  *
  * Warn-only, never escalated to error (not even in `strict`).
  */
@@ -43,20 +53,18 @@ export default createRule<[], MessageIds>({
   defaultOptions: [],
   create(context) {
     return classStringListener(({ node, value, element }) => {
-      const tokens = classTokens(value)
-      const utilities = tokens.map((t) => splitVariants(t).utility)
-      const composite = tokens.find((_, i) => HEADING_COMPOSITE.test(utilities[i]!))
+      const classes = classTokens(value).map((token) => ({ token, ...splitVariants(token) }))
       const tag = elementName(element)
       const onHeading = tag !== null && HEADING_TAG.test(tag)
-      if (!composite && !onHeading) return
-      tokens.forEach((token, i) => {
-        if (!WEIGHT.test(utilities[i]!)) return
+      for (const { token, variants, utility } of classes) {
+        if (!WEIGHT.test(utility) || selectsOtherElement(variants)) continue
+        const composite = classes.find((c) => HEADING_COMPOSITE.test(c.utility) && c.variants === variants)
         if (composite) {
-          context.report({ node, messageId: 'withComposite', data: { token, composite } })
-        } else {
-          context.report({ node, messageId: 'onHeading', data: { token, tag: tag! } })
+          context.report({ node, messageId: 'withComposite', data: { token, composite: composite.token } })
+        } else if (onHeading) {
+          context.report({ node, messageId: 'onHeading', data: { token, tag } })
         }
-      })
+      }
     })
   },
 })

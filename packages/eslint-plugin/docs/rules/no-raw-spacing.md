@@ -18,7 +18,12 @@ spacing tokens. Shilp Sutra's `--spacing-ds-*` scale (`semantic.css`) has a
 token for most of those steps, and using it keeps spacing on one scale the
 system can retune in one place.
 
-Tailwind's numeric step N is N × 4px. Mapping, step → token:
+Tailwind's numeric step N is N × 0.25rem, which is N × 4px at the default
+16px root font size. The tokens are fixed px. So the two are the same size at
+a 16px root and only there: with another root font size, or a reader's larger
+browser font size, `p-4` scales and `p-ds-05` stays 16px.
+
+Mapping, step → token:
   0.5 → ds-01 (2px)    1 → ds-02 (4px)    1.5 → ds-02b (6px)
   2 → ds-03 (8px)      3 → ds-04 (12px)   4 → ds-05 (16px)
   5 → ds-05b (20px)    6 → ds-06 (24px)   7 → ds-06b (28px)
@@ -39,7 +44,7 @@ because an off-scale value is sometimes deliberate.
 
 **`rawSpacing`**
 
-> `{{token}}` uses the raw Tailwind scale. Use the design-system token `{{replacement}}` (same size).
+> `{{token}}` uses the raw Tailwind scale. Use the design-system token `{{replacement}}` (same size at a 16px root font size).
 
 **`useToken`**
 
@@ -61,7 +66,7 @@ Or enable just this rule:
 ```js
 {
   plugins: { 'shilp-sutra': shilpSutra },
-  rules: { 'shilp-sutra/no-raw-spacing': 'error' },
+  rules: { 'shilp-sutra/no-raw-spacing': 'warn' },
 }
 ```
 

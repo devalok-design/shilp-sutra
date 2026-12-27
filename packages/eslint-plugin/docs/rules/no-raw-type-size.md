@@ -47,7 +47,7 @@ Or enable just this rule:
 ```js
 {
   plugins: { 'shilp-sutra': shilpSutra },
-  rules: { 'shilp-sutra/no-raw-type-size': 'error' },
+  rules: { 'shilp-sutra/no-raw-type-size': 'warn' },
 }
 ```
 

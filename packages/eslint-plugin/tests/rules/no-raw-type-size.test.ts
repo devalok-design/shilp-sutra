@@ -24,6 +24,10 @@ tester.run('no-raw-type-size', rule, {
     { code: '<span className="text-ds-2xs">x</span>', filename: '/src/composed/status-chip.tsx' },
     // not the micro sizes
     '<p className="text-ds-xs-foo text-ds-md">x</p>',
+    // cut by an interpolation: could be any `text-ds-xs…` class
+    '<p className={`flex text-ds-xs${s}`}>x</p>',
+    // a cva option name, not a class
+    "const v = cva('x', { variants: { size: { 'text-ds-xs': 'text-ds-sm' } }, defaultVariants: { size: 'text-ds-xs' } })",
   ],
   invalid: [
     {

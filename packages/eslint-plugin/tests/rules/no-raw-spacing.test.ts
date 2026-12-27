@@ -1,6 +1,8 @@
 import { RuleTester } from '@typescript-eslint/rule-tester'
 
-import rule from '../../src/rules/no-raw-spacing'
+import { expect, it } from 'vitest'
+
+import rule, { toDsSpacing } from '../../src/rules/no-raw-spacing'
 
 const tester = new RuleTester({
   languageOptions: {
@@ -10,6 +12,35 @@ const tester = new RuleTester({
       ecmaFeatures: { jsx: true },
     },
   },
+})
+
+/** One report whose suggestion turns `code` into `output` (none for template text). */
+function raw(token: string, replacement: string, output?: string) {
+  const data = { token, replacement }
+  return {
+    messageId: 'rawSpacing' as const,
+    data,
+    suggestions: output ? [{ messageId: 'useToken' as const, data, output }] : [],
+  }
+}
+
+it.each([
+  // a variant that contains the same class name is left alone
+  ['[&_.p-4]:p-4', '[&_.p-4]:p-ds-05'],
+  ['has-[.mt-2]:mt-2', 'has-[.mt-2]:mt-ds-03'],
+  ['md:group-[.gap-2]:gap-2', 'md:group-[.gap-2]:gap-ds-03'],
+  // the important marker stays on the side it was written
+  ['!p-4', '!p-ds-05'],
+  ['p-4!', 'p-ds-05!'],
+  ['[&_.p-4]:p-4!', '[&_.p-4]:p-ds-05!'],
+  ['md:!-mt-2', 'md:!-mt-ds-03'],
+  ['md:-mt-2!', 'md:-mt-ds-03!'],
+])('toDsSpacing(%s) is %s', (token, expected) => {
+  expect(toDsSpacing(token)).toBe(expected)
+})
+
+it('does not claim the token is the same size at every root font size', () => {
+  expect(rule.meta.messages.rawSpacing).toContain('16px root font size')
 })
 
 tester.run('no-raw-spacing', rule, {
@@ -28,6 +59,24 @@ tester.run('no-raw-spacing', rule, {
     // strings outside className and helpers are ignored
     "const label = 'p-4'",
     "foo('gap-2')",
+    // a class cut by an interpolation is not a whole class
+    "<div className={`gap-1${dense ? '' : '.5'}`}>x</div>",
+    '<div className={`${side}p-4 flex`}>x</div>',
+    '<div className={`flex ${a}mt-2${b} grid`}>x</div>',
+    // ... nor is the string inside the interpolation, on either side
+    "<div className={`gap-${'p-4'}`}>x</div>",
+    "<div className={`p-4${x ? '' : 'p-2'}`}>x</div>",
+    "<div className={`flex ${x ? 'p-1' : 'p-2'}.5`}>x</div>",
+    "<div className={`${a && 'p-4'}${b && 'p-2'}`}>x</div>",
+    // nested templates and helpers inherit the cut
+    "<div className={`md:${`${a ? 'p-4' : 'p-2'}`}`}>x</div>",
+    "<div className={`md:${cn('p-4')}`}>x</div>",
+    "cn(`md:${cn('p-4')}`)",
+    // cva names are not classes: groups, options, defaults, compound conditions
+    "cva('x', { variants: { gap: { 'gap-2': 'gap-ds-03' } }, defaultVariants: { gap: 'gap-2' } })",
+    "cva('x', { variants: { 'p-4': { on: 'p-ds-05' } }, compoundVariants: [{ gap: 'gap-2', pad: ['p-4', 'p-2'], class: 'flex' }] })",
+    "cva({ base: 'flex', variants: { gap: { 'gap-2': 'gap-ds-03' } }, defaultVariants: { gap: 'gap-2' } })",
+    "cva('x', { variants: { gap: { 'gap-2': 'gap-ds-03' } } as const, defaultVariants: { gap: 'gap-2' } } satisfies Config)",
   ],
   invalid: [
     {
@@ -79,6 +128,62 @@ tester.run('no-raw-spacing', rule, {
         { messageId: 'rawSpacing', data: { token: 'my-40', replacement: 'my-ds-13' }, suggestions: [{ messageId: 'useToken', data: { token: 'my-40', replacement: 'my-ds-13' }, output: "<div className={clsx({ 'm-20': a }, cn('mx-24 my-ds-13 mb-5 mr-7'))}>x</div>" }] },
         { messageId: 'rawSpacing', data: { token: 'mb-5', replacement: 'mb-ds-05b' }, suggestions: [{ messageId: 'useToken', data: { token: 'mb-5', replacement: 'mb-ds-05b' }, output: "<div className={clsx({ 'm-20': a }, cn('mx-24 my-40 mb-ds-05b mr-7'))}>x</div>" }] },
         { messageId: 'rawSpacing', data: { token: 'mr-7', replacement: 'mr-ds-06b' }, suggestions: [{ messageId: 'useToken', data: { token: 'mr-7', replacement: 'mr-ds-06b' }, output: "<div className={clsx({ 'm-20': a }, cn('mx-24 my-40 mb-5 mr-ds-06b'))}>x</div>" }] },
+      ],
+    },
+    {
+      code: '<div className="[&_.p-4]:p-4 has-[.mt-2]:mt-2!">x</div>',
+      errors: [
+        raw('[&_.p-4]:p-4', '[&_.p-4]:p-ds-05', '<div className="[&_.p-4]:p-ds-05 has-[.mt-2]:mt-2!">x</div>'),
+        raw('has-[.mt-2]:mt-2!', 'has-[.mt-2]:mt-ds-03!', '<div className="[&_.p-4]:p-4 has-[.mt-2]:mt-ds-03!">x</div>'),
+      ],
+    },
+    {
+      // the suggestion edits the class itself, not a quoted copy inside a variant
+      code: `<div className="[&[data-a='p-4']]:flex p-4 [&[href$='x']]:p-2">x</div>`,
+      errors: [
+        raw('p-4', 'p-ds-05', `<div className="[&[data-a='p-4']]:flex p-ds-05 [&[href$='x']]:p-2">x</div>`),
+        raw("[&[href$='x']]:p-2", "[&[href$='x']]:p-ds-03", `<div className="[&[data-a='p-4']]:flex p-4 [&[href$='x']]:p-ds-03">x</div>`),
+      ],
+    },
+    {
+      // whitespace next to the interpolation: the classes are whole
+      code: "<div className={`p-4 ${x ? 'gap-2' : ' gap-3 '} mt-6`}>x</div>",
+      errors: [
+        raw('p-4', 'p-ds-05'),
+        raw('gap-2', 'gap-ds-03', "<div className={`p-4 ${x ? 'gap-ds-03' : ' gap-3 '} mt-6`}>x</div>"),
+        raw('gap-3', 'gap-ds-04', "<div className={`p-4 ${x ? 'gap-2' : ' gap-ds-04 '} mt-6`}>x</div>"),
+        raw('mt-6', 'mt-ds-06'),
+      ],
+    },
+    {
+      // only the class at the cut is dropped; the outer ends of the template are whole
+      code: "<div className={`p-4 gap-1${x ? '.5' : '.5 mb-2'}`}>x</div>",
+      errors: [
+        raw('p-4', 'p-ds-05'),
+        raw('mb-2', 'mb-ds-03', "<div className={`p-4 gap-1${x ? '.5' : '.5 mb-ds-03'}`}>x</div>"),
+      ],
+    },
+    {
+      code: "<div className={`flex ${cn('p-4')}`}>x</div>",
+      errors: [raw('p-4', 'p-ds-05', "<div className={`flex ${cn('p-ds-05')}`}>x</div>")],
+    },
+    {
+      // cva: base, option values and compound classes are read, names are not
+      code: "cva(['p-4'], { variants: { gap: { 'gap-2': ['gap-3', { 'mt-1': on }] } }, compoundVariants: [{ gap: 'gap-2', class: 'mt-6' }, { gap: 'gap-2', className: cn('mb-6') }] })",
+      errors: [
+        raw('p-4', 'p-ds-05', "cva(['p-ds-05'], { variants: { gap: { 'gap-2': ['gap-3', { 'mt-1': on }] } }, compoundVariants: [{ gap: 'gap-2', class: 'mt-6' }, { gap: 'gap-2', className: cn('mb-6') }] })"),
+        raw('gap-3', 'gap-ds-04', "cva(['p-4'], { variants: { gap: { 'gap-2': ['gap-ds-04', { 'mt-1': on }] } }, compoundVariants: [{ gap: 'gap-2', class: 'mt-6' }, { gap: 'gap-2', className: cn('mb-6') }] })"),
+        raw('mt-1', 'mt-ds-02', "cva(['p-4'], { variants: { gap: { 'gap-2': ['gap-3', { 'mt-ds-02': on }] } }, compoundVariants: [{ gap: 'gap-2', class: 'mt-6' }, { gap: 'gap-2', className: cn('mb-6') }] })"),
+        raw('mt-6', 'mt-ds-06', "cva(['p-4'], { variants: { gap: { 'gap-2': ['gap-3', { 'mt-1': on }] } }, compoundVariants: [{ gap: 'gap-2', class: 'mt-ds-06' }, { gap: 'gap-2', className: cn('mb-6') }] })"),
+        raw('mb-6', 'mb-ds-06', "cva(['p-4'], { variants: { gap: { 'gap-2': ['gap-3', { 'mt-1': on }] } }, compoundVariants: [{ gap: 'gap-2', class: 'mt-6' }, { gap: 'gap-2', className: cn('mb-ds-06') }] })"),
+      ],
+    },
+    {
+      // object keys in clsx/cn are classes, whatever they are called
+      code: "cn({ 'gap-2': a, variants: 'p-4' })",
+      errors: [
+        raw('gap-2', 'gap-ds-03', "cn({ 'gap-ds-03': a, variants: 'p-4' })"),
+        raw('p-4', 'p-ds-05', "cn({ 'gap-2': a, variants: 'p-ds-05' })"),
       ],
     },
   ],

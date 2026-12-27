@@ -18,9 +18,13 @@ Heading weight belongs to the type scale, not to each call site. The
 `font-bold` next to one either repeats it or overrides it. On a bare
 `<h1>`–`<h6>` a hand-set weight is the same drift without the composite.
 
-Reported: one of those weight classes (any variant prefix) on an `h1`–`h6`
-element, or in the same class string as a `text-heading-*` class. Reads
-`className` and class helpers (`cn`, `clsx`, `cva` …).
+Reported: one of those weight classes next to a `text-heading-*` class with
+the same variant prefix (`md:text-heading-md md:font-bold`), or, with any
+variant prefix, on an `h1`–`h6` element. In
+`text-body-md md:text-heading-md font-semibold` the weight still applies
+below `md`, so it does not count as next to the composite. A weight that
+lands on another element (`[&_span]:font-bold`, `*:font-bold`) is never
+reported. Reads `className` and class helpers (`cn`, `clsx`, `cva` …).
 
 Warn-only, never escalated to error (not even in `strict`).
 
@@ -50,7 +54,7 @@ Or enable just this rule:
 ```js
 {
   plugins: { 'shilp-sutra': shilpSutra },
-  rules: { 'shilp-sutra/no-heading-weight': 'error' },
+  rules: { 'shilp-sutra/no-heading-weight': 'warn' },
 }
 ```
 

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A searchable popover for picking several items, with sections, a selection limit and optional server-side search.
+
 ## Props
     items: MultiSelectItem[] (flat list — use `groups` for grouped rendering)
     groups: MultiSelectGroup[] (grouped items with section headers)

@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Shows progress through a sequence of steps, marking each as completed, active or pending.
+
 ## Props
 ### Stepper
     activeStep: number (REQUIRED, 0-indexed)

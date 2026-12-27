@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Text you click to edit in place. Enter saves the change and Escape brings the old text back.
+
 ## Props
     value: string (current text value)
     onSave: (newValue: string) => void | Promise<void> (called on commit; async shows spinner)

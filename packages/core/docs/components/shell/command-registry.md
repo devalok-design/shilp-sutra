@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+Holds the pages and commands an app registers, so the command palette can list them.
+
 Exports: CommandRegistryProvider, useCommandRegistry
 
 ## Props

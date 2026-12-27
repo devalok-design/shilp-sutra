@@ -16,13 +16,14 @@ import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CARD_INTERACTIVE, CARD_TITLE } from '@/lib/card-recipe'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/docs' },
+export const metadata: Metadata = pageMetadata({
+  path: '/docs',
   title: 'Docs',
   description:
     'Pick your framework and get going. Setup recipes for Next.js, Vite, Astro, Remix, TanStack Start. Plus theming, server components, troubleshoot.',
-}
+})
 
 type DocCard = {
   slug: string

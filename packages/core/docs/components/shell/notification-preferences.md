@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+A settings panel for choosing which notifications arrive, by project and channel, and for muting the rest.
+
 ## Props
     preferences?: NotificationPreference[]
     projects?: NotificationProject[]

@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: composed
 
+A due-date label that updates itself and moves from green to yellow to red as the deadline gets close or passes.
+
 ## Props
     deadline: Date | string (deadline timestamp)
     warningThreshold: number (minutes before deadline to show warning color)

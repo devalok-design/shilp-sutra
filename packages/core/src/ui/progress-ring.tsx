@@ -165,9 +165,19 @@ const MultiProgressRing = React.forwardRef<SVGSVGElement, MultiProgressRingProps
           const circumference = 2 * Math.PI * radius
           const progress = Math.min(Math.max((ring.value) / (ring.max ?? 100), 0), 1)
           const offset = circumference * (1 - progress)
+          const max = ring.max ?? 100
 
+          // Each ring is its own progressbar, named like a single ProgressRing,
+          // so assistive tech reads every ring's value instead of an empty group.
           return (
-            <React.Fragment key={i}>
+            <g
+              key={i}
+              role="progressbar"
+              aria-valuenow={ring.value}
+              aria-valuemin={0}
+              aria-valuemax={max}
+              aria-label={ring.label ?? `${Math.round(progress * 100)}% progress`}
+            >
               <circle
                 cx={center}
                 cy={center}
@@ -190,7 +200,7 @@ const MultiProgressRing = React.forwardRef<SVGSVGElement, MultiProgressRingProps
                 transition={prefersReducedMotion ? { duration: 0 } : springs.smooth}
                 transform={`rotate(-90 ${center} ${center})`}
               />
-            </React.Fragment>
+            </g>
           )
         })}
       </svg>

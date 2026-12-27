@@ -17,10 +17,10 @@ Publishing is decoupled from merging so releases are *paced*, not churned out on
 
 1. Developer adds a `.changeset/*.md` file describing the change + bump type.
 2. Push / merge to `main`.
-3. **`version.yml`** runs `changesets/action`, opening (or updating) a **Version Packages** PR that bumps `package.json` versions and regenerates `CHANGELOG.md`. **`integration.yml`** runs the release-unique gates (pre-publish-audit, consumer-smoke, compiled-CSS coverage, skill-drift, Chromatic) as a post-merge net. **Neither publishes.**
+3. **`version.yml`** runs `changesets/action`, opening (or updating) a **Version Packages** PR that bumps `package.json` versions and regenerates `CHANGELOG.md`. **`integration.yml`** runs the release-unique gates (pre-publish-audit, consumer-smoke, compiled-CSS coverage, skill-drift) as a post-merge net. **Neither publishes.**
 4. **A human reviews the Version PR against the Reviewer Checklist below**, then merges it (bumps versions, deletes changesets). Merging **no longer publishes**.
-5. **A maintainer dispatches `release.yml`** — Actions UI "Run workflow" or `gh workflow run release.yml`. It runs the full gauntlet (`pre-publish-audit.mjs` 45 hard gates + build + consumer-smoke + Chromatic) and publishes to npm via OIDC Trusted Publisher + sigstore provenance. A stable dispatch is **refused if unreleased changesets are still pending** (you forgot to merge the Version PR).
-6. Chromatic visual baseline snapshot + Storybook deploy run after publish.
+5. **A maintainer dispatches `release.yml`** — Actions UI "Run workflow" or `gh workflow run release.yml`. It runs the full gauntlet (`pre-publish-audit.mjs` 45 hard gates + build + consumer-smoke) and publishes to npm via OIDC Trusted Publisher + sigstore provenance. A stable dispatch is **refused if unreleased changesets are still pending** (you forgot to merge the Version PR).
+6. Storybook deploy runs after publish.
 
 The skill has three moments:
 
@@ -43,7 +43,7 @@ Before approving + merging the Version Packages PR, walk through this list. Trea
 - [ ] **`AGENTS.md` BEGIN/END markers + linked paths.** If markers or paths inside them changed, verify links still resolve to the right files. A broken `AGENTS.md` path means AI agents (Claude Code, Cursor, Copilot, Codex) can't find the recipes — silent failure mode.
 
 ### Visual / behavioral
-- [ ] **Chromatic run is green on the source branch**, OR intentional visual diffs are explicitly approved in Chromatic's UI.
+- [ ] **Visual changes are shown**: every PR in the release that changes how a component looks carries a before/after screenshot, and the Storybook browser tests (`ci.yml`) are green.
 - [ ] **Storybook spot-check** for any component with changed CVA, new variants, or DOM changes. Run `pnpm dev`, find the story, confirm the change is intentional.
 - [ ] **Token + surface layering hygiene.** Changed components still obey the surface rule (cards on `bg-surface-2`, overlays on `bg-surface-1`). Pre-publish-audit enforces this, but eyeball anything new.
 
@@ -70,7 +70,7 @@ Should show the version that was bumped in the PR. If breaking changes exist, in
 
 | Thought | Reality |
 |---------|---------|
-| "It's just a patch, skip Storybook" | Every release goes through the full checklist. Don't skip Chromatic + Storybook review. |
+| "It's just a patch, skip Storybook" | Every release goes through the full checklist. Don't skip the Storybook review. |
 | "Pre-publish script is too slow" | Catching issues post-publish is slower. CI runs it for you. |
 | "I already checked this manually" | Manual checks missed bg-surface-1 across 50 files. Trust the script. |
 | "The tests pass so it's fine" | Tests don't catch visual regressions, token misuse, or missing docs. |
@@ -85,7 +85,7 @@ Should show the version that was bumped in the PR. If breaking changes exist, in
 
 - Approving a Version Packages PR without reading every consumed changeset body
 - Saying "should be fine" about any gate
-- Skipping Chromatic / Storybook review because "the diff is small"
+- Skipping the Storybook review because "the diff is small"
 - Merging before CI's pre-publish-audit has passed (wait for the green check)
 - Bypassing the Version Packages PR by hand-bumping `package.json` (breaks changesets' state tracking)
 - Running `npm publish` locally when release.yml is working

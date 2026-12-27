@@ -68,8 +68,10 @@ export interface BulkActionBarProps
 export type BulkActionsPlacement = 'bottom' | 'top' | 'inline'
 
 const PLACEMENT_CLASSES: Record<BulkActionsPlacement, string> = {
-  bottom: 'fixed bottom-ds-06 start-1/2 z-sticky -translate-x-1/2',
-  top: 'fixed top-ds-06 start-1/2 z-sticky -translate-x-1/2',
+  // `w-max`: with only `start-1/2` the browser offers half the screen, and the
+  // bar breaks up long before it has to. The cap keeps a gutter on a phone.
+  bottom: 'fixed bottom-ds-06 start-1/2 z-sticky w-max max-w-[calc(100vw-2rem)] -translate-x-1/2',
+  top: 'fixed top-ds-06 start-1/2 z-sticky w-max max-w-[calc(100vw-2rem)] -translate-x-1/2',
   // No `fixed`, no transform — it takes part in the layout it is placed in.
   inline: 'relative',
 }
@@ -161,7 +163,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             transition={slideTransition}
             className={cn(
               PLACEMENT_CLASSES[placement],
-              'flex items-center gap-ds-04 rounded-surface bg-surface-overlay px-ds-05 py-ds-03 shadow-floating',
+              'flex flex-wrap items-center gap-x-ds-04 gap-y-ds-02 rounded-surface bg-surface-overlay px-ds-05 py-ds-03 shadow-floating',
               className,
             )}
             role="toolbar"
@@ -174,7 +176,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             onKeyDown={handleKeyDown}
             {...props}
           >
-            <Badge variant="solid" size="sm">{count} selected</Badge>
+            <Badge variant="solid" size="sm" className="shrink-0 whitespace-nowrap">{count} selected</Badge>
 
             {hasSelectAll && (
               <Button
@@ -188,7 +190,8 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
               </Button>
             )}
 
-            <div className="flex items-center gap-ds-02">
+            {/* On a phone: count and close on the first row, the actions below. */}
+            <div className="flex min-w-0 flex-wrap items-center gap-ds-02 max-sm:order-last max-sm:basis-full">
               {actions.map((action, i) => {
                 const controlIndex = selectAllOffset + i
                 const isConfirming = confirming === i
@@ -198,9 +201,9 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
                       key={action.label}
                       role="group"
                       aria-live="assertive"
-                      className="flex items-center gap-ds-02"
+                      className="flex flex-wrap items-center gap-ds-02"
                     >
-                      <span className="whitespace-nowrap text-body-sm text-surface-fg-muted">
+                      <span className="text-body-sm text-surface-fg-muted">
                         {action.confirmMessage ?? 'Are you sure?'}
                       </span>
                       <Button
@@ -245,16 +248,18 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
               })}
             </div>
 
-            <Button
-              ref={(el) => { controlRefs.current[total - 1] = el }}
-              variant="ghost"
-              size="icon-sm"
-              tabIndex={focusedIndex === total - 1 ? 0 : -1}
-              onClick={onClearSelection}
-              aria-label="Clear selection"
-            >
-              <Icon icon={IconX} size="sm" />
-            </Button>
+            <span className="inline-flex max-sm:ml-auto">
+              <Button
+                ref={(el) => { controlRefs.current[total - 1] = el }}
+                variant="ghost"
+                size="icon-sm"
+                tabIndex={focusedIndex === total - 1 ? 0 : -1}
+                onClick={onClearSelection}
+                aria-label="Clear selection"
+              >
+                <Icon icon={IconX} size="sm" />
+              </Button>
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

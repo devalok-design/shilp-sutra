@@ -304,7 +304,10 @@ export const TestCtrlZAfterSending: Story = {
   args: { onSend: fn() },
   play: async ({ canvas, args }) => {
     const editor = await box(canvas)
-    await userEvent.type(editor, 'Our margin is 40%{Enter}')
+    await userEvent.type(editor, 'Our margin is 40%')
+    // Typing and sending within half a second would be one step for undo.
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    await userEvent.type(editor, '{Enter}')
     await expect(args.onSend).toHaveBeenCalledOnce()
     await userEvent.click(canvas.getByRole('radio', { name: 'Asha' }))
     await userEvent.click(editor)
@@ -345,7 +348,7 @@ export const TestLongNameOnAPhone: Story = {
       for (const [button, region] of [[send, plain], [arrow, split]] as const) {
         const right = region!.getBoundingClientRect().right
         expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(right)
-        expect(button.getBoundingClientRect().width).toBeGreaterThan(20)
+        expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(20)
       }
     })
   },

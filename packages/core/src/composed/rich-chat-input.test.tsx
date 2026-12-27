@@ -586,6 +586,9 @@ describe('RichChatInput', () => {
       await user.click(quote)
       expect(editor.querySelector('blockquote')).toHaveTextContent('Ship it')
       await waitFor(() => expect(quote).toHaveAttribute('aria-pressed', 'true'))
+      // TipTap returns focus to the editor in the next animation frame. Until
+      // then Enter would press the Quote button again.
+      await waitFor(() => expect(editor).toHaveFocus())
 
       await user.keyboard('{Enter}')
       expect(onSubmit).toHaveBeenCalledOnce()

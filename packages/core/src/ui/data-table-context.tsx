@@ -190,9 +190,12 @@ export function isDataColumn(columnId: string) {
 export function SearchResultsStatus({
   query,
   rowCount,
+  onePage = false,
 }: {
   query: string
   rowCount: number
+  /** Server pagination: the search only sees the loaded page. */
+  onePage?: boolean
 }) {
   const [message, setMessage] = React.useState('')
   React.useEffect(() => {
@@ -201,14 +204,11 @@ export function SearchResultsStatus({
       return
     }
     const timer = setTimeout(() => {
-      setMessage(
-        rowCount === 0
-          ? 'No rows found'
-          : `${rowCount} ${rowCount === 1 ? 'row' : 'rows'} found`,
-      )
+      const count = rowCount === 0 ? 'No rows' : `${rowCount} ${rowCount === 1 ? 'row' : 'rows'}`
+      setMessage(`${count} found${onePage ? ' on this page' : ''}`)
     }, 500)
     return () => clearTimeout(timer)
-  }, [query, rowCount])
+  }, [query, rowCount, onePage])
 
   return (
     <span role="status" className="sr-only">

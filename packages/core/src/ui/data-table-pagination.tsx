@@ -30,7 +30,10 @@ export function DataTablePagination<TData>({
   React.useEffect(() => {
     const pressed = pressedRef.current
     pressedRef.current = null
-    if (pressed?.disabled) pageInfoRef.current?.focus()
+    if (!pressed?.disabled) return
+    // Not when the app has moved focus itself, for example from onPageChange.
+    const active = pressed.ownerDocument.activeElement
+    if (!active || active === pressed || active === pressed.ownerDocument.body) pageInfoRef.current?.focus()
   })
   const rememberPressed = (e: React.MouseEvent<HTMLButtonElement>) => {
     const button = e.currentTarget

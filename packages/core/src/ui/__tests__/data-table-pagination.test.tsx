@@ -305,6 +305,36 @@ describe('DataTablePagination — keyboard focus at the ends', () => {
     expect(screen.getByLabelText('Previous page')).toHaveFocus()
   })
 
+  it('leaves focus where the app moved it when the last page opens', async () => {
+    function App() {
+      const [page, setPage] = useState(1)
+      return (
+        <>
+          <input aria-label="Filter" />
+          <DataTable
+            columns={columns}
+            data={manyRows.slice(0, 10)}
+            pagination={{
+              page,
+              pageSize: 10,
+              total: 20,
+              onPageChange: (next) => {
+                setPage(next)
+                screen.getByLabelText('Filter').focus()
+              },
+            }}
+          />
+        </>
+      )
+    }
+    render(<App />)
+    const user = userEvent.setup()
+    screen.getByLabelText('Next page').focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+    expect(screen.getByLabelText('Filter')).toHaveFocus()
+  })
+
   it('moves focus to the page number when Previous reaches the first page', async () => {
     render(
       <DataTable columns={columns} data={manyRows} paginated pageSize={20} />,

@@ -1596,6 +1596,26 @@ describe('DataTable — row checkbox names', () => {
 })
 
 describe('DataTable — search result announcement', () => {
+  it.each([false, true])(
+    'with server pagination, says the count is for this page only (toolbar: %s)',
+    async (toolbar) => {
+      render(
+        <DataTable
+          columns={columns}
+          data={data}
+          globalFilter
+          toolbar={toolbar}
+          pagination={{ page: 1, pageSize: data.length, total: 500, onPageChange: () => {} }}
+        />,
+      )
+      const user = userEvent.setup()
+      await user.type(screen.getByLabelText('Search all columns'), 'on another page')
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent('No rows found on this page'),
+      )
+    },
+  )
+
   it('announces the match count for the search field without a toolbar', async () => {
     render(<DataTable columns={columns} data={data} globalFilter />)
     const user = userEvent.setup()

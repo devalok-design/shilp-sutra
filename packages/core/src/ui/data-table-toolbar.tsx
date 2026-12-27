@@ -135,6 +135,7 @@ export function DataTableToolbar<TData>({
           <SearchResultsStatus
             query={globalFilterValue}
             rowCount={table.getFilteredRowModel().rows.length}
+            onePage={table.options.manualPagination}
           />
         </div>
       )}

@@ -9,10 +9,10 @@ A dropdown for choosing one value from a short list, with sizes, variants and va
 ## Props
 ### SelectTrigger
     variant: "default" | "outline" | "ghost" | "chip" | "chip-soft"
-      chip: inline property chip, plain (value on no fill, grey on hover)
-      chip-soft: inline property chip, filled with the soft step of `data-palette` (default accent)
     state: "default" | "error" | "warning" | "success" (validation; sets aria-invalid when error. Inherited from FormField when omitted)
     size: "xs" | "sm" | "md" | "lg"
+
+`variant="chip"` is an inline property chip with no fill, and grey on hover. `variant="chip-soft"` is the same chip filled with the soft step of `data-palette` (accent by default).
 
 ## Compound Components
     Select (root — value, onValueChange, defaultValue)

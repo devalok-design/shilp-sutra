@@ -102,7 +102,10 @@ export async function getDoc(slug: string): Promise<DocPage | null> {
   const meta = DOC_META[slug]
   if (!meta) return null
   try {
-    const source = await fs.readFile(join(RECIPES_DIR, `${slug}.md`), 'utf8')
+    const file = await fs.readFile(join(RECIPES_DIR, `${slug}.md`), 'utf8')
+    // The guides link to each other as files, which works on GitHub and in the
+    // package. On the site each file is a page: ./install-vite.md#x is /docs/install-vite#x.
+    const source = file.replace(/\]\(\.\/([\w-]+)\.md/g, '](/docs/$1')
     return { slug, ...meta, source }
   } catch {
     return null

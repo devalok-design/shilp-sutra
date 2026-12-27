@@ -69,7 +69,7 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
               {resolvedTitle && (
                 <h1
                   className={cn(
-                    'text-heading-md font-semibold text-surface-fg',
+                    'text-heading-md font-semibold break-words text-surface-fg',
                     titleClassName,
                   )}
                 >
@@ -77,7 +77,7 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
                 </h1>
               )}
               {subtitle && (
-                <p className="text-body-md text-surface-fg-subtle line-clamp-2">
+                <p className="text-body-md text-surface-fg-subtle line-clamp-2 break-words">
                   {subtitle}
                 </p>
               )}

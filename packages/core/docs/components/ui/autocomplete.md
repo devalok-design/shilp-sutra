@@ -36,6 +36,18 @@ A text field that suggests options as you type and still accepts free text. Use 
 />
 ```
 
+## Accessibility
+- The field has the `combobox` role. Focus stays in it while the arrow keys move through the list, and each option is announced as you reach it.
+- The list opens as soon as the field gets focus. ArrowDown and ArrowUp move and stop at the ends, Home and End jump, Enter picks, and Escape closes the list and keeps what was typed.
+- Inside FormField, the `<Label>` names the field. Elsewhere, pair a Label with it or pass `aria-label`. With neither, the placeholder is the name.
+- The number of matches is not announced.
+
+## Do and don't
+- **Do** use it when people may type something that isn't in the list.
+- **Do** write `emptyText` that says what to do next, such as "No match. You can still use this name".
+- **Don't** use it when only a listed value is allowed. Use Combobox.
+- **Don't** use the placeholder in place of a label. It disappears once someone types.
+
 ## Composability
 - **Composes `Input`** — the field is the DS `Input`, so it inherits `size`, error/`state` painting, read-only, hover, and FormField wiring. Autocomplete owns only the dropdown + behavior.
 - **Autocomplete vs Combobox:** Autocomplete allows free-text input (users can type anything); Combobox enforces selection from the list.

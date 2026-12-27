@@ -154,6 +154,19 @@ Import from `@devalok/shilp-sutra/ui/lib/date-utils` (no date-fns needed). All w
 />
 ```
 
+## Accessibility
+- Opening DatePicker moves focus to the chosen day, or to today. Arrow keys move by day and week, Home goes to the start of the week, and PageUp and PageDown change the month.
+- Enter picks the day, closes the calendar and returns focus to the button. Escape closes it without a change.
+- Each day is announced in full, such as "Saturday, December 26, 2026".
+- The button is announced by its placeholder, then as "Change date, Feb 1, 2027". A `<Label>` or FormField does not name it. Say which date it is in `placeholder`, such as "Pick a due date".
+- In TimePicker, the chosen hour and minute are marked by colour in the lists and are not announced there. The button announces the time after the panel closes.
+
+## Do and don't
+- **Do** use `minDate`, `maxDate` or `disabledDates` to rule out days that can't be chosen, and say why next to the field.
+- **Do** offer `presets` when people mostly pick a day close to today.
+- **Don't** use it for a date of birth or another day far in the past. Use an Input, or three.
+- **Don't** make people pick a range with two DatePickers. Use DateRangePicker.
+
 ## Composability
 - **7 sub-components in one kit:** DatePicker, DateRangePicker, DateTimePicker, TimePicker, CalendarGrid, MonthPicker, YearPicker, Presets. Built on Popover (trigger + calendar content) + date-fns.
 - **Layered abstractions:**

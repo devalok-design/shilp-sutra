@@ -12,7 +12,7 @@ export function InputOtpHero() {
   const [value, setValue] = React.useState('')
   return (
     <div className="flex flex-col gap-ds-03">
-      <InputOTP maxLength={6} value={value} onChange={setValue}>
+      <InputOTP aria-label="6-digit code" maxLength={6} value={value} onChange={setValue}>
         <InputOTPGroup>
           <InputOTPSlot index={0} />
           <InputOTPSlot index={1} />
@@ -36,7 +36,7 @@ export function InputOtpVariants() {
   return (
     <div className="grid grid-cols-1 gap-ds-06">
       <Block title="4 slots, no separator">
-        <InputOTP maxLength={4}>
+        <InputOTP aria-label="4-digit code" maxLength={4}>
           <InputOTPGroup>
             <InputOTPSlot index={0} />
             <InputOTPSlot index={1} />
@@ -47,7 +47,7 @@ export function InputOtpVariants() {
       </Block>
 
       <Block title="6 slots with separator">
-        <InputOTP maxLength={6}>
+        <InputOTP aria-label="6-digit code" maxLength={6}>
           <InputOTPGroup>
             <InputOTPSlot index={0} />
             <InputOTPSlot index={1} />
@@ -63,7 +63,7 @@ export function InputOtpVariants() {
       </Block>
 
       <Block title="error state">
-        <InputOTP maxLength={4} state="error">
+        <InputOTP aria-label="4-digit code" maxLength={4} state="error">
           <InputOTPGroup>
             <InputOTPSlot index={0} />
             <InputOTPSlot index={1} />

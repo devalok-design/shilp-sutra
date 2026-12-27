@@ -47,6 +47,18 @@ A one-time code field split into single-character slots, with a callback when th
 </InputOTP>
 ```
 
+## Accessibility
+- All the boxes are one text field, so it is one Tab stop and a pasted code fills every box.
+- The phone keyboard shows numbers, and phones can offer the code from a text message (`autocomplete="one-time-code"`).
+- It has no name of its own. Pass `aria-label`, such as "6-digit code".
+- Inside FormField it picks up the helper text and error, but the `<Label>` is not connected. Give FormField an `inputId` and pass the same value as `id`.
+
+## Do and don't
+- **Do** say where the code was sent, and offer a way to send it again.
+- **Do** keep what was typed when the code is wrong, so people can compare it.
+- **Don't** use it for passwords or for codes of varying length. Use Input.
+- **Don't** split the code into separate fields of your own. Paste stops working.
+
 ## Composability
 - Size propagates from InputOTP → InputOTPSlot via `InputOTPSizeContext` — don't set size on individual slots.
 - Inside `<FormField>`: auto-inherits state, aria-describedby, aria-required from context. Explicit `state="error"` overrides.

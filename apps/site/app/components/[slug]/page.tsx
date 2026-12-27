@@ -12,7 +12,9 @@ import { PropsSection } from '@/components/props-section'
 import { PreviewCodeTabs } from '@/components/preview-code-tabs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { Experience } from '@/content/experiences'
 import { FUNCTION_CATEGORIES } from '@/lib/component-categories'
+import { experienceSections, isExperienceSlug } from '@/lib/component-experiences'
 import {
   extractExampleCode,
   findLayerForSlug,
@@ -88,10 +90,12 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   const afterProps = afterPropsAt < 0 ? '' : fromProps.slice(afterPropsAt)
   const defaults = reference.match(/^## Defaults\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? ''
 
-  const preview = hasPreview(slug) ? getPreview(slug) : null
+  const experience = isExperienceSlug(slug) ? slug : null
+  const preview = !experience && hasPreview(slug) ? getPreview(slug) : null
   const exampleCode = extractExampleCode(raw)
 
   const sections: Section[] = [
+    ...(experience ? experienceSections(experience) : []),
     ...(preview ? [{ id: 'preview', label: 'Preview' }] : []),
     ...(preview?.Variants ? [{ id: 'variants', label: 'Variants' }] : []),
     // Two docs have a Variants heading of their own, below the live ones.
@@ -154,7 +158,9 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
 
           <OnThisPageMenu sections={sections} />
 
-          {preview ? (
+          {experience ? (
+            <Experience slug={experience} />
+          ) : preview ? (
             <>
               <section aria-labelledby="preview" className="mb-ds-09">
                 <Text as="h2" id="preview" variant="heading-md" className="scroll-mt-24 text-surface-fg mb-ds-04">

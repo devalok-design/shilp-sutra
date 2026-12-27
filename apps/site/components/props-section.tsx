@@ -52,7 +52,7 @@ function PropsTable({ label, rows }: { label: string; rows: PropRow[] }) {
               </th>
               <td className={`${cell} text-surface-fg-muted`}>
                 <code className="font-mono text-surface-fg wrap-anywhere">{row.type}</code>
-                {row.note && <p className="mt-ds-02">{inlineMarkdown(row.note)}</p>}
+                {row.note && <p className="mt-ds-02 wrap-anywhere">{inlineMarkdown(row.note)}</p>}
                 {row.default !== undefined && (
                   <p className="mt-ds-02 sm:hidden">
                     Default: <code className="font-mono text-surface-fg wrap-anywhere">{row.default}</code>

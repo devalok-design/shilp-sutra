@@ -39,7 +39,7 @@ describe('Alert', () => {
     expect(screen.getByRole('alert').querySelector('svg')).toHaveAttribute('fill', 'currentColor')
   })
 
-  it.each(['4 days, and you have 2 left.', 'Published!', 'Still there?', 'She said “wait.”', 'छुट्टी कम है।'])(
+  it.each(['4 days, and you have 2 left.', 'Published!', 'Still there?', 'She said “wait.”', 'He said «wait.»', 'छुट्टी कम है।', 'इति॥', 'هل أنت متأكد؟', '保存しました。'])(
     'runs the text on after a title that is a sentence: %s',
     (title) => {
       render(<Alert title={title}>The other 2 will be unpaid.</Alert>)
@@ -54,6 +54,25 @@ describe('Alert', () => {
       expect(screen.getByText(title)).toHaveClass('block')
     },
   )
+
+  it('keeps words whole, so a table column cannot shrink it to one letter a line', () => {
+    render(<Alert color="error">The import failed</Alert>)
+    expect(screen.getByRole('alert')).toHaveClass('min-w-0')
+    expect(screen.getByText('The import failed')).toHaveClass('wrap-break-word')
+  })
+
+  it('draws the icon in the text colour of high contrast', () => {
+    const icon = () => screen.getByRole('alert').querySelector('span')
+    const { rerender } = render(<Alert color="error">Failed</Alert>)
+    expect(icon()).toHaveClass('forced-colors:text-[CanvasText]')
+    rerender(<Alert color="error" variant="solid">Failed</Alert>)
+    expect(icon()).not.toHaveClass('forced-colors:text-[CanvasText]')
+  })
+
+  it('outline text without a title has the colour of the page text', () => {
+    render(<Alert variant="outline" color="warning">Payment is late</Alert>)
+    expect(screen.getByText('Payment is late')).toHaveClass('text-surface-fg')
+  })
 
   it('keeps title and text apart for a screen reader', () => {
     render(<Alert title="Caution">Changes take effect at once.</Alert>)

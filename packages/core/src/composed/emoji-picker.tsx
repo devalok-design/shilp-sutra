@@ -3,6 +3,7 @@
 import { EmojiPicker as Frimousse } from 'frimousse'
 import * as React from 'react'
 
+import { isComposing } from '../ui/lib/is-composing'
 import { cn } from '../ui/lib/utils'
 import {
   Popover,
@@ -91,6 +92,11 @@ function EmojiPicker({ onSelect, emojibaseUrl, className }: EmojiPickerProps) {
       <div className="p-ds-03">
         <Frimousse.Search
           placeholder="Search emoji…"
+          // frimousse picks on Enter, and the panel around the picker closes on
+          // Escape, both from outside this field. A typing helper's keys stop here.
+          onKeyDown={(e) => {
+            if (isComposing(e)) e.stopPropagation()
+          }}
           className="w-full rounded-control bg-surface-panel-hover px-ds-03 py-ds-02b text-body-sm text-surface-fg placeholder:text-surface-fg-subtle focus-ring"
         />
       </div>

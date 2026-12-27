@@ -14,10 +14,11 @@ vi.mock('frimousse', () => {
     </div>
   )
   const Passthrough = ({ children }: AnyProps) => <div>{children}</div>
+  const Search = (props: Record<string, unknown>) => <input {...props} />
   const ActiveEmoji = ({ children }: { children: (p: { emoji?: { emoji: string; label: string } }) => React.ReactNode }) => <div>{children({ emoji: undefined })}</div>
   const SkinToneSelector = (props: Record<string, unknown>) => <button type="button" {...props} />
   return {
-    EmojiPicker: { Root, Search: Passthrough, Viewport: Passthrough, List: Passthrough, Loading: Passthrough, Empty: Passthrough, ActiveEmoji, SkinToneSelector },
+    EmojiPicker: { Root, Search, Viewport: Passthrough, List: Passthrough, Loading: Passthrough, Empty: Passthrough, ActiveEmoji, SkinToneSelector },
   }
 })
 
@@ -34,6 +35,26 @@ describe('EmojiPicker', () => {
     render(<EmojiPicker onSelect={onSelect} />)
     fireEvent.click(screen.getByText('Pick emoji'))
     expect(onSelect).toHaveBeenCalledWith({ id: 'grinning-face', native: '\u{1F604}' })
+  })
+
+  // frimousse listens on `document`, so a key that gets there picks an emoji.
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229', { keyCode: 229 }],
+  ])('keeps the keys of a typing helper in the search field (%s)', (_name, helper) => {
+    const onKey = vi.fn()
+    document.addEventListener('keydown', onKey)
+    try {
+      render(<EmojiPicker onSelect={vi.fn()} />)
+      const search = screen.getByPlaceholderText('Search emoji…')
+      fireEvent.keyDown(search, { key: 'Enter', ...helper })
+      fireEvent.keyDown(search, { key: 'Escape', ...helper })
+      expect(onKey).not.toHaveBeenCalled()
+      fireEvent.keyDown(search, { key: 'Enter' })
+      expect(onKey).toHaveBeenCalledTimes(1)
+    } finally {
+      document.removeEventListener('keydown', onKey)
+    }
   })
 })
 

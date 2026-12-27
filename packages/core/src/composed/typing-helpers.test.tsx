@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 import { CommandPalette } from './command-palette'
 import { InlineEdit } from './inline-edit'
 import { MultiSelectPopover } from './multi-select-popover'
+import { RichTextEditor } from './rich-text-editor'
 
 // A typing helper (an input method for Hindi, Japanese and others) is still
 // building a word: its keys are not for the field. Safari sends keyCode 229
@@ -26,6 +27,16 @@ const options = [
 ]
 
 describe.each(helpers)('keys of a typing helper (%s)', (_name, helper) => {
+  it('the link field in RichTextEditor does not close', async () => {
+    render(<RichTextEditor />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Link' }))
+    const field = screen.getByPlaceholderText('https://...')
+    fireEvent.keyDown(field, { key: 'Escape', ...helper })
+    expect(field).toBeInTheDocument()
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(field).not.toBeInTheDocument()
+  })
+
   it('InlineEdit does not save or cancel', async () => {
     const onSave = vi.fn()
     render(<InlineEdit value="Old" onSave={onSave} aria-label="Title" />)

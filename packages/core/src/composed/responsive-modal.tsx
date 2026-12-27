@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from '@primitives/react-dialog'
 import { IconX } from '@tabler/icons-react'
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion'
+import { animate, AnimatePresence, motion, useDragControls, useMotionValue, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
@@ -193,7 +193,9 @@ const ResponsiveModalContent = React.forwardRef<
 
   const [activeSnap, setActiveSnap] = React.useState(initialSnap)
   const [sheetHeight, setSheetHeight] = React.useState(0)
-  const internalRef = React.useRef<HTMLDivElement>(null)
+  // State, not a ref: the panel enters the page after `open` has changed.
+  const [panel, setPanel] = React.useState<HTMLDivElement | null>(null)
+  const y = useMotionValue<number | string>(0)
 
   // Reset to the opening snap each time it re-opens.
   React.useEffect(() => {
@@ -202,19 +204,17 @@ const ResponsiveModalContent = React.forwardRef<
 
   // Measure the laid-out sheet height so snap rest positions can be expressed in px.
   React.useEffect(() => {
-    if (!isMobile) return
-    const el = internalRef.current
-    if (!el) return
-    const measure = () => setSheetHeight(el.getBoundingClientRect().height)
+    if (!isMobile || !panel) return
+    const measure = () => setSheetHeight(panel.getBoundingClientRect().height)
     measure()
     const ro = new ResizeObserver(measure)
-    ro.observe(el)
+    ro.observe(panel)
     return () => ro.disconnect()
-  }, [isMobile, open])
+  }, [isMobile, panel])
 
   const composedRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      internalRef.current = node
+      setPanel(node)
       if (typeof ref === 'function') ref(node)
       else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
     },
@@ -243,6 +243,8 @@ const ResponsiveModalContent = React.forwardRef<
         // Content-height sheet: single rest; drag down past threshold dismisses.
         if (info.offset.y > DRAG_DISMISS_THRESHOLD_PX || info.velocity.y > DRAG_DISMISS_VELOCITY) {
           onClose()
+        } else {
+          animate(y, 0, springs.smooth)
         }
         return
       }
@@ -257,9 +259,12 @@ const ResponsiveModalContent = React.forwardRef<
         onClose()
         return
       }
-      setActiveSnap(nearestSnapIndex(draggedVisible, sortedSnaps))
+      const next = nearestSnapIndex(draggedVisible, sortedSnaps)
+      setActiveSnap(next)
+      // The same stop as before changes no state, so the sheet is sent back here.
+      animate(y, restY(next), springs.smooth)
     },
-    [sortedSnaps, restY, activeSnap, maxSnap, sheetHeight, onClose],
+    [sortedSnaps, restY, activeSnap, maxSnap, sheetHeight, onClose, y],
   )
 
   // ── Desktop: centered Dialog ──
@@ -304,11 +309,7 @@ const ResponsiveModalContent = React.forwardRef<
           >
             <motion.div
               className={cn(isMobile ? mobileClasses : desktopClasses, className)}
-              style={
-                hasSnaps
-                  ? { height: `${maxSnap * 100}dvh` }
-                  : undefined
-              }
+              style={{ y, ...(hasSnaps && { height: `${maxSnap * 100}dvh` }) }}
               initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}
               // Every value in both, so that a phone turned with the modal open leaves none behind.
               animate={

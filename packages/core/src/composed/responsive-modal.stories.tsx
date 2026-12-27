@@ -1,3 +1,4 @@
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
 
@@ -191,4 +192,51 @@ export const WithBackground: Story = {
       </ResponsiveModalContent>
     </ResponsiveModal>
   ),
+}
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** The sheet opens at its first stop, and a drag moves it between the stops. */
+export const SnapPointsOnPhone: Story = {
+  name: 'Test: the sheet rests at its snap points',
+  globals: { viewport: 'phone' },
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone',
+      options: { phone: { name: 'Phone', styles: { width: '390px', height: '760px' }, type: 'mobile' } },
+    },
+  },
+  render: WithSnapPoints.render,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Choose a slot' })
+    const shown = () => (window.innerHeight - sheet.getBoundingClientRect().top) / window.innerHeight
+    const restsAt = (part: number) => waitFor(() => expect(shown()).toBeCloseTo(part, 2), { timeout: 3000 })
+    const drag = async (by: number) => {
+      const handle = sheet.firstElementChild!
+      const from = handle.getBoundingClientRect().top + 8
+      const send = (type: string, clientY: number) =>
+        handle.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: 195, clientY }))
+      send('pointerdown', from)
+      for (let i = 1; i <= 12; i++) {
+        send('pointermove', from + (by * i) / 12)
+        await wait(20)
+      }
+      await wait(200)
+      send('pointerup', from + by)
+    }
+
+    await restsAt(0.4)
+    // Too short to reach the next stop: it goes back.
+    await drag(-60)
+    await wait(300)
+    await restsAt(0.4)
+    await drag(-300)
+    await restsAt(0.9)
+    await drag(300)
+    await restsAt(0.4)
+    await expect(sheet).toBeInTheDocument()
+    await drag(200)
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+  },
 }

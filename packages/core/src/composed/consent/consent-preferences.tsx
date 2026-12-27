@@ -53,6 +53,12 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
     if (!save(next).reloading) announce(copy.savedAnnouncement(engine.getState().choice, engine.categories))
   }
 
+  // An in-app link does not reload the page, so the dialog would stay open over
+  // the policy. A modified click opens a new tab and leaves this page as it is.
+  const closeForNavigation = (e: React.MouseEvent) => {
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) closePreferences()
+  }
+
   return (
     <Dialog open={preferencesOpen} onOpenChange={(open) => !open && closePreferences()}>
       <DialogContent className={className} aria-describedby={`${baseId}-intro`}>
@@ -64,7 +70,9 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
               <>
                 {' '}
                 <Link asChild>
-                  <PolicyLink href={policyHref}>{copy.policyLinkText}</PolicyLink>
+                  <PolicyLink href={policyHref} onClick={closeForNavigation}>
+                    {copy.policyLinkText}
+                  </PolicyLink>
                 </Link>
               </>
             )}

@@ -325,4 +325,47 @@ describe('policy link', () => {
     expect(inDialog).toHaveAttribute('data-router-link')
     expect(inDialog).toHaveAttribute('href', '/privacy')
   })
+
+  // An in-app link does not reload the page, so nothing else would close the
+  // dialog and it would sit on top of the policy page.
+  it('closes the dialog on a plain click, and keeps it for a new-tab click', async () => {
+    const user = userEvent.setup()
+    const navigate = vi.fn()
+    const AppLink = React.forwardRef<
+      HTMLAnchorElement,
+      React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
+    >(({ children, onClick, ...props }, ref) => (
+      <a
+        ref={ref}
+        {...props}
+        onClick={(e) => {
+          onClick?.(e)
+          e.preventDefault()
+          navigate(props.href)
+        }}
+      >
+        {children}
+      </a>
+    ))
+    AppLink.displayName = 'AppLink'
+    render(
+      <LinkProvider component={AppLink}>
+        <ConsentProvider policyHref="/privacy">
+          <main>Page</main>
+        </ConsentProvider>
+      </LinkProvider>,
+    )
+    await waitFor(() => expect(banner()).toBeInTheDocument())
+    await user.click(within(banner()).getByRole('button', { name: /manage/i }))
+    const link = within(await screen.findByRole('dialog')).getByRole('link')
+
+    await user.keyboard('{Control>}')
+    await user.click(link)
+    await user.keyboard('{/Control}')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.click(link)
+    expect(navigate).toHaveBeenLastCalledWith('/privacy')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
 })

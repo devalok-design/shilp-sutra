@@ -25,7 +25,7 @@ A due-date label that updates itself and moves from green to yellow to red as th
 
 ## Accessibility
 - Renders plain text, such as "3h left" or "Overdue by 2h", so the relative format does not depend on colour.
-- With `format="absolute"`, only colour and weight show that a date is close or past. Add a word such as "Overdue" next to it.
+- With `format="absolute"`, only colour, weight and the pulse show that a date is close or past. Add a word such as "Overdue" next to it.
 - In the relative format, the exact date is in a tooltip that opens on hover. The text can't take focus, so keyboard users don't get it.
 - Critical and overdue text pulses. The pulse stops when someone has asked for reduced motion.
 - Changes to the text are not announced.

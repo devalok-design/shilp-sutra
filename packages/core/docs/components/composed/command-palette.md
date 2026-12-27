@@ -42,7 +42,7 @@ CommandItem shape: { id, label, description?, icon?, shortcut?, onSelect: () => 
 
 ## Composability
 - **Built on Dialog (portal).** Search matches any item whose label or text description contains the query. Global Ctrl+K / Cmd+K by default; customize via `keybinding`.
-- **Groups + items are data-driven.** Each item: `{ id, label, icon?, shortcut?, description?, onSelect }`. Labels accept ReactNode for rich rendering; pair with `filterValue` for typeahead matching against a text representation.
+- **Groups + items are data-driven.** Each item: `{ id, label, icon?, shortcut?, description?, onSelect }`. Labels accept ReactNode for rich rendering; pair with `filterValue`, which is matched instead of the label when set.
 - **renderLabel hook** lets you highlight matched characters in query (`(query) => ReactNode`).
 - **Controlled / uncontrolled** via `open`+`onOpenChange` or `defaultOpen`.
 - **AppCommandPalette (shell)** is the app-wide variant with CommandRegistry — use that for global palettes with dynamically registered commands.

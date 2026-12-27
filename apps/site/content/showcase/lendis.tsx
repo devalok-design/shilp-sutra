@@ -149,7 +149,7 @@ function MetricTile({
       {/* whitespace-nowrap so values never silently overflow-truncate mid-
           digit (Amal's #9: ₹2,50,00, was getting cut). tabular-nums keeps
           amounts dance-free during sorting. */}
-      <Text variant="heading-md" className="text-surface-fg tabular-nums whitespace-nowrap">
+      <Text variant="heading-md" as="p" className="text-surface-fg tabular-nums whitespace-nowrap">
         {value}
       </Text>
       {raw ? (

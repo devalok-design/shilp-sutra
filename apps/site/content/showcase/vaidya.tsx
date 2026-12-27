@@ -282,7 +282,7 @@ export function VaidyaShowcase() {
                 <Text variant="label-sm" className="text-surface-fg-subtle">
                   Patient, MRN 4382-019
                 </Text>
-                <Text variant="heading-md" className="text-surface-fg text-balance truncate">
+                <Text variant="heading-md" as="h2" className="text-surface-fg text-balance truncate">
                   Rohan Suri
                 </Text>
                 <div className="flex flex-wrap items-center gap-ds-02">

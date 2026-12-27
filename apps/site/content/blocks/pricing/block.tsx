@@ -104,10 +104,10 @@ export function PricingBlock() {
               </div>
             )}
             <CardHeader>
-              <CardTitle>{tier.name}</CardTitle>
+              <CardTitle><h2 className="font-sans">{tier.name}</h2></CardTitle>
               <CardDescription>{tier.blurb}</CardDescription>
               <div className="flex items-baseline gap-ds-02 mt-ds-04">
-                <Text variant="heading-xl" className="text-surface-fg">
+                <Text variant="heading-xl" as="p" className="text-surface-fg">
                   {tier.price}
                 </Text>
                 <Text variant="body-sm" className="text-surface-fg-subtle">
@@ -139,7 +139,7 @@ export function PricingBlock() {
       </div>
 
       <section className="max-w-2xl mx-auto px-page-x flex flex-col gap-ds-05">
-        <Text variant="heading-md" className="text-surface-fg text-center">
+        <Text variant="heading-md" as="h2" className="text-surface-fg text-center">
           Common questions.
         </Text>
         <dl className="flex flex-col gap-ds-04">

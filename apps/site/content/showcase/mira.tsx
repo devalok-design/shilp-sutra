@@ -306,7 +306,7 @@ export function MiraShowcase() {
                 </AnimatePresence>
               </Text>
               <div className="flex items-center flex-wrap gap-ds-03 mt-ds-01">
-                <Text variant="heading-md" className="text-surface-fg tabular-nums">
+                <Text variant="heading-md" as="p" className="text-surface-fg tabular-nums">
                   {formatInr(activeBlend.priceInr)}
                 </Text>
                 <Text variant="body-sm" className="text-surface-fg-subtle tabular-nums">
@@ -496,7 +496,7 @@ export function MiraShowcase() {
                           <Text variant="label-sm" className="text-surface-fg-muted">
                             Subtotal
                           </Text>
-                          <Text variant="heading-sm" className="text-surface-fg tabular-nums">
+                          <Text variant="heading-sm" as="p" className="text-surface-fg tabular-nums">
                             {formatInr(cart.reduce((sum, l) => sum + l.priceInr, 0))}
                           </Text>
                         </div>
@@ -641,7 +641,7 @@ export function MiraShowcase() {
                 decoding="async"
               />
               <div className="flex flex-col gap-ds-03">
-                <Text variant="heading-sm" className="text-surface-fg text-balance">
+                <Text variant="heading-sm" as="h3" className="text-surface-fg text-balance">
                   Three hands made this piece.
                 </Text>
                 <Text variant="body-md" className="text-surface-fg-muted max-w-prose">
@@ -689,7 +689,7 @@ export function MiraShowcase() {
         {/* Related products */}
         <div>
           <div className="flex items-end justify-between mb-ds-04">
-            <Text variant="heading-md" className="text-surface-fg">
+            <Text variant="heading-md" as="h2" className="text-surface-fg">
               Worn together
             </Text>
             <Text variant="body-sm" className="text-surface-fg-subtle">

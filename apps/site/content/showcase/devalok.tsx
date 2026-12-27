@@ -141,7 +141,7 @@ export function DevalokShowcase() {
           role="group"
           aria-label="Atmatah Shilpam Kritvah. From the soul, we craft."
         >
-          <Text variant="heading-2xl" className="text-surface-fg text-balance">
+          <Text variant="heading-2xl" as="h2" className="text-surface-fg text-balance">
             आत्मतः शिल्पं कृत्वा
           </Text>
           <Text variant="body-lg" className="text-accent-11 italic" aria-hidden>
@@ -348,7 +348,7 @@ export function DevalokShowcase() {
           <div className="flex items-start gap-ds-03">
             <IconFeather size={20} className="text-accent-11 mt-1 shrink-0" aria-hidden />
             <div className="flex flex-col gap-ds-01">
-              <Text variant="heading-sm" className="text-surface-fg">
+              <Text variant="heading-sm" as="h4" className="text-surface-fg">
                 Conversation, understanding, creation.
               </Text>
               <Text variant="body-sm" className="text-surface-fg-muted">
@@ -395,7 +395,7 @@ export function DevalokShowcase() {
       </Card>
 
       <footer className="flex flex-col items-center gap-ds-02 py-ds-06 text-center">
-        <Text variant="heading-md" className="text-accent-11 italic">
+        <Text variant="heading-md" as="p" className="text-accent-11 italic">
           Atmatah Shilpam Kritvah.
         </Text>
         <Text variant="body-sm" className="text-surface-fg-muted">

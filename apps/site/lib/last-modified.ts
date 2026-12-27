@@ -37,7 +37,7 @@ function commitDates(): Map<string, Date> {
   }
 
   let date: Date | null = null
-  for (const line of git('log', '--no-merges', '--format=@%cI', '--name-only', '--', ...CONTENT_PATHS).split('\n')) {
+  for (const line of git('log', '--no-merges', '--no-renames', '--format=@%cI', '--name-only', '--', ...CONTENT_PATHS).split('\n')) {
     if (line.startsWith('@')) date = new Date(line.slice(1))
     // Newest first, so the first date seen for a file is its latest.
     else if (line && date && !dates.has(line)) dates.set(line, date)

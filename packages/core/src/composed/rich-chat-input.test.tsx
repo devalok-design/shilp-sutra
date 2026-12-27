@@ -4,6 +4,7 @@ import { beforeEach,describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import { RichChatInput, type RichChatInputProps } from './rich-chat-input'
+import { RichTextViewer } from './rich-text-editor'
 
 // ── TipTap in jsdom ───────────────────────────────────────────────────
 // TipTap v3 with immediatelyRender:false creates the ProseMirror editor
@@ -449,6 +450,174 @@ describe('RichChatInput', () => {
   })
 
   // ── Sub-component unit tests ───────────────────────────────────
+
+  // ── Suggestion lists own Enter while open ───────────────────────
+
+  describe('emoji and mention lists', () => {
+    const mentions = [
+      { id: '1', label: 'Aarav Sharma' },
+      { id: '2', label: 'Priya Patel' },
+    ]
+
+    async function typeInEditor(text: string) {
+      const editor = await waitForEditor()
+      const user = userEvent.setup()
+      await user.click(editor)
+      await user.type(editor, text)
+      return { editor, user }
+    }
+
+    it('Enter picks the highlighted emoji and does not send', async () => {
+      const { onSubmit } = renderInput()
+      const { editor, user } = await typeInEditor('Nice :smile')
+      const options = await screen.findAllByRole('option')
+      const picked = options[0].textContent!.split(':')[0]
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).not.toHaveBeenCalled()
+      await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+      expect(editor.textContent).toContain(picked)
+      expect(editor.textContent).not.toContain(':smile')
+
+      // The list is closed, so the next Enter sends.
+      await user.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+      expect(onSubmit.mock.calls[0][0].html).toContain(picked)
+    })
+
+    it('Enter picks the highlighted person and does not send', async () => {
+      const { onSubmit } = renderInput({ mentions })
+      const { editor, user } = await typeInEditor('Hi @pri')
+      await screen.findByRole('option', { name: /Priya Patel/ })
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(editor.textContent).toContain('@Priya Patel')
+    })
+
+    it.each([
+      ['emoji', 'Hi :zzzqq'],
+      ['emoji', 'Thanks :)'],
+      ['emoji', 'Hi :-D'],
+      ['emoji', 'Hi :-P'],
+      ['emoji', 'Hi :-o'],
+      ['mention', 'Ask @nobody'],
+    ])('Enter sends when the %s list has nothing to offer: "%s"', async (_list, text) => {
+      const { onSubmit } = renderInput({ mentions })
+      const { user } = await typeInEditor(text)
+      // Let the (async) lookup settle on "no results".
+      await act(() => new Promise(r => setTimeout(r, 100)))
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+      expect(onSubmit.mock.calls[0][0].plainText).toBe(text)
+    })
+
+    it.each(['Thanks :D', 'Ha :p'])('Enter sends a one-letter smiley as typed: "%s"', async (text) => {
+      const { onSubmit } = renderInput()
+      const { user } = await typeInEditor(text)
+      const options = await screen.findAllByRole('option')
+      options.forEach(o => expect(o).toHaveAttribute('aria-selected', 'false'))
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+      expect(onSubmit.mock.calls[0][0].plainText).toBe(text)
+    })
+
+    it('ArrowDown then Enter picks from the list after one letter', async () => {
+      const { onSubmit } = renderInput()
+      const { editor, user } = await typeInEditor('Thanks :D')
+      await screen.findAllByRole('option')
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true')
+      await user.keyboard('{Enter}')
+      expect(onSubmit).not.toHaveBeenCalled()
+      await waitFor(() => expect(editor.textContent).not.toContain(':D'))
+    })
+
+    it('Enter does not send a half-typed mention while the search is still running', async () => {
+      const onMentionSearch = vi.fn(() => new Promise<typeof mentions>(() => {}))
+      const { onSubmit } = renderInput({ onMentionSearch })
+      const { user } = await typeInEditor('Hi @pri')
+      await waitFor(() => expect(onMentionSearch).toHaveBeenCalledWith('pri'))
+      await act(() => new Promise(r => setTimeout(r, 50)))
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['emoji', 'Hi :smile'],
+      ['mention', 'Hi @pri'],
+    ])('Escape closes the %s list, keeps the text, and Enter then sends', async (_list, text) => {
+      const { onSubmit } = renderInput({ mentions })
+      const { user } = await typeInEditor(text)
+      await screen.findAllByRole('option')
+
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+      expect(onSubmit.mock.calls[0][0].plainText).toBe(text)
+    })
+
+    it('Ctrl+Enter still sends while the emoji list is open', async () => {
+      const { onSubmit } = renderInput()
+      const { user } = await typeInEditor('Hi :smile')
+      await screen.findAllByRole('option')
+
+      await user.keyboard('{Control>}{Enter}{/Control}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+    })
+  })
+
+  // ── Quote ───────────────────────────────────────────────────────
+
+  describe('Quote button', () => {
+    it('turns the line into a quote, sends it as a blockquote, and the viewer shows it', async () => {
+      const { onSubmit } = renderInput({ variant: 'expanded' })
+      const editor = await waitForEditor()
+      const user = userEvent.setup()
+      await user.click(editor)
+      await user.type(editor, 'Ship it')
+
+      const quote = screen.getByRole('button', { name: 'Quote' })
+      await user.click(quote)
+      expect(editor.querySelector('blockquote')).toHaveTextContent('Ship it')
+      await waitFor(() => expect(quote).toHaveAttribute('aria-pressed', 'true'))
+      // TipTap returns focus to the editor in the next animation frame. Until
+      // then Enter would press the Quote button again.
+      await waitFor(() => expect(editor).toHaveFocus())
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+      const { html, plainText } = onSubmit.mock.calls[0][0]
+      expect(html).toContain('<blockquote><p>Ship it</p></blockquote>')
+      expect(plainText).toContain('Ship it')
+
+      const { container } = render(<RichTextViewer content={html} />)
+      await waitFor(() => expect(container.querySelector('blockquote')).toHaveTextContent('Ship it'))
+    })
+
+    it('pressing Quote again removes the quote', async () => {
+      renderInput({ variant: 'expanded' })
+      const editor = await waitForEditor()
+      const user = userEvent.setup()
+      await user.click(editor)
+      await user.type(editor, 'Ship it')
+
+      const quote = screen.getByRole('button', { name: 'Quote' })
+      await user.click(quote)
+      expect(editor.querySelector('blockquote')).toBeInTheDocument()
+      await user.click(quote)
+      expect(editor.querySelector('blockquote')).not.toBeInTheDocument()
+      expect(editor).toHaveTextContent('Ship it')
+    })
+  })
 
   describe('ReplyBanner (via RichChatInput)', () => {
     it('renders reply author and preview', () => {

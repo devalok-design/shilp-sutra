@@ -157,6 +157,8 @@ const CHAT_PROSE = [
   '[&_p:last-child]:mb-0',
   '[&_ul]:ml-ds-04 [&_ul]:list-disc [&_ol]:ml-ds-04 [&_ol]:list-decimal',
   '[&_li]:text-surface-fg',
+  // slop-allow: side-stripe — blockquote left-rule is standard typography, not a card accent-rail
+  '[&_blockquote]:border-l-[3px] [&_blockquote]:border-accent-6 [&_blockquote]:pl-ds-04 [&_blockquote]:italic',
   '[&_code]:rounded [&_code]:bg-surface-panel [&_code]:px-ds-02 [&_code]:py-[1px] [&_code]:text-body-md [&_code]:text-accent-11',
   '[&_strong]:font-semibold [&_strong]:text-surface-fg',
   '[&_mark]:rounded-xs [&_mark]:bg-warning-3 [&_mark]:px-[2px]',
@@ -482,7 +484,6 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
           heading: false,
           horizontalRule: false,
           codeBlock: false,
-          blockquote: false,
           // v3: Underline + Link included in StarterKit
           link: {
             openOnClick: false,
@@ -495,8 +496,9 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         CharacterCount.configure({ limit: maxLength || undefined }),
         FileAttachment,
         EmojiNode,
-        createEmojiSuggestion(),
-        // Enter-to-send
+        // Enter-to-send. TipTap gives a LATER extension first refusal on a key,
+        // so this has to come before the suggestion lists: an open list picks
+        // its highlighted item on Enter instead of sending the message.
         Extension.create({
           name: 'enterToSend',
           addKeyboardShortcuts() {
@@ -508,6 +510,15 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
                 }
                 return false
               },
+            }
+          },
+        }),
+        createEmojiSuggestion({ minQueryToPick: 2 }),
+        // After the emoji list on purpose: these work while it is open.
+        Extension.create({
+          name: 'chatEnterShortcuts',
+          addKeyboardShortcuts() {
+            return {
               'Shift-Enter': () => {
                 if (enterBehaviorRef.current === 'send') {
                   this.editor.commands.splitBlock()

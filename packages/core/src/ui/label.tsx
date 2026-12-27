@@ -23,7 +23,7 @@ const Label = React.forwardRef<
   const resolvedId = id ?? fieldCtx.labelId
   const resolvedRequired = required ?? fieldCtx.required
   const classes = cn(
-    'font-sans text-body-md font-medium text-surface-fg leading-snug transition-opacity duration-fast-01 ease-productive-standard peer-disabled:opacity-action-disabled',
+    'font-sans text-body-md font-medium text-surface-fg leading-normal transition-opacity duration-fast-01 ease-productive-standard peer-disabled:opacity-action-disabled',
     className,
   )
   return (
@@ -31,10 +31,16 @@ const Label = React.forwardRef<
       ref={ref}
       id={resolvedId}
       htmlFor={resolvedHtmlFor}
-      // leading-snug keeps wrapped lines apart (Hindi above all). The margins take
-      // back what it adds, so one line still takes one font size of space. A text
-      // size or line height in `className` replaces it, and then nothing is added.
-      className={cn(classes.split(' ').includes('leading-snug') && '-my-[0.1875em]', classes)}
+      // leading-normal keeps wrapped lines apart (Hindi above all). The first line
+      // stays one font size high, so a label on one line takes the space it always
+      // took. No negative margin for that: it would beat a parent's `space-y-*`. A
+      // text size or line height in `className` replaces both. Firefox does not make
+      // a first line lower than the rest, so there every line stays one font size.
+      className={cn(
+        classes,
+        classes.split(' ').includes('leading-normal') &&
+          'first-line:leading-none supports-[-moz-appearance:none]:leading-none',
+      )}
       {...props}
     >
       {children}

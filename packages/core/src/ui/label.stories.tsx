@@ -63,7 +63,7 @@ export const WrappedHindi: Story = {
     const tops = [...new Set([...range.getClientRects()].map((line) => line.top))]
     await expect(tops.length).toBeGreaterThan(1)
     const fontSize = parseFloat(getComputedStyle(label).fontSize)
-    await expect((tops[1] - tops[0]) / fontSize).toBeGreaterThanOrEqual(1.3)
+    await expect((tops[1] - tops[0]) / fontSize).toBeGreaterThanOrEqual(1.25)
   },
 }
 
@@ -79,6 +79,25 @@ export const OneLineKeepsItsHeight: Story = {
     const stack = within(canvasElement).getByTestId('stack')
     const fontSize = parseFloat(getComputedStyle(stack.firstElementChild!).fontSize)
     await expect(Math.abs(stack.getBoundingClientRect().height - fontSize)).toBeLessThanOrEqual(0.5)
+  },
+}
+
+/** The space a form puts around a label stays: `space-y-*` on the parent, or a margin of its own. */
+export const KeepsTheSpaceAround: Story = {
+  name: 'Test: the space around a label stays',
+  render: () => (
+    <div className="flex flex-col space-y-4" style={{ width: 240 }}>
+      <Label htmlFor="space-email">Email</Label>
+      <Input id="space-email" />
+      <Label htmlFor="space-name" className="mb-ds-03 block">Name</Label>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const label = canvas.getByText('Email')
+    const gap = canvas.getByLabelText('Email').getBoundingClientRect().top - label.getBoundingClientRect().bottom
+    await expect(gap).toBeGreaterThanOrEqual(15)
+    await expect(getComputedStyle(canvas.getByText('Name')).marginBottom).toBe('8px')
   },
 }
 

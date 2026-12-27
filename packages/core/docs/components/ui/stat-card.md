@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A dashboard tile for one metric: its label, value, change since last period and optional icon or progress.
+
 ## Props
     label: string (heading text)
     title: string (alias for label)

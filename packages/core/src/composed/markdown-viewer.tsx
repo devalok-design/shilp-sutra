@@ -189,7 +189,9 @@ const MarkdownViewer = React.forwardRef<HTMLDivElement, MarkdownViewerProps>(({
               {children}
             </a>
           ),
-          code: ({ className: codeClassName, children, ...codeProps }) => {
+          // `node` is react-markdown's syntax-tree object; spreading it onto
+          // the DOM rendered node="[object Object]" on every inline <code>.
+          code: ({ className: codeClassName, children, node: _node, ...codeProps }) => {
             const langMatch = codeClassName ? /language-(\w+)/.exec(codeClassName) : null
             if (langMatch) {
               const lang = langMatch[1]

@@ -4,6 +4,8 @@
 - Server-safe: No (uses LinkContext)
 - Category: ui
 
+Makes a whole table row clickable with a real link, so opening in a new tab still works.
+
 ## Props
     href: string (required) — navigation target; rendered through the LinkContext Link component (framework router aware)
     stretch: boolean (default true) — stretch the click target across the whole row via a pseudo-element; pass false for a title-only link that keeps row text selectable

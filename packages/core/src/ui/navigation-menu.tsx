@@ -8,6 +8,7 @@ import * as React from 'react'
 import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { springs, tweens } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 const NavigationMenu = React.forwardRef<
@@ -48,17 +49,22 @@ const NavigationMenuItem = NavigationMenuPrimitive.Item
 const NavigationMenuTrigger = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, asChild, ...props }, ref) => (
   <NavigationMenuPrimitive.Trigger
     ref={ref}
     className={cn(
       'group inline-flex h-ds-sm-plus w-max items-center justify-center rounded-control bg-transparent px-ds-05 py-ds-03 text-body-md font-medium transition-colors hover:bg-surface-panel-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 disabled:pointer-events-none disabled:opacity-action-disabled',
       className,
     )}
+    asChild={asChild}
     {...props}
   >
-    {children}{' '}
-    <Icon icon={IconChevronDown} size="sm" className="relative top-[1px] ml-ds-02 transition-transform duration-moderate-02 group-data-[state=open]:rotate-180" />
+    {slotContent(asChild, children, (content) => (
+      <>
+        {content}{' '}
+        <Icon icon={IconChevronDown} size="sm" className="relative top-[1px] ml-ds-02 transition-transform duration-moderate-02 group-data-[state=open]:rotate-180" />
+      </>
+    ))}
   </NavigationMenuPrimitive.Trigger>
 ))
 NavigationMenuTrigger.displayName = NavigationMenuPrimitive.Trigger.displayName

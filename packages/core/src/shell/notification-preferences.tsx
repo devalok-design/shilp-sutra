@@ -154,7 +154,7 @@ const NotificationPreferences = React.forwardRef<HTMLDivElement, NotificationPre
   return (
     <>
       <Card ref={ref} className={className} {...(props as Omit<typeof props, 'color'>)}>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-ds-03">
           <CardTitle className="text-body-md font-semibold">
             Notification Preferences
           </CardTitle>
@@ -203,7 +203,7 @@ const NotificationPreferences = React.forwardRef<HTMLDivElement, NotificationPre
                       <p className="text-body-md font-medium text-surface-fg">
                         {channelInfo.label}
                       </p>
-                      <p className="text-body-sm text-surface-fg-subtle">
+                      <p className="text-body-sm break-words text-surface-fg-subtle">
                         {getProjectName(pref.projectId)}
                       </p>
                     </div>

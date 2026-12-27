@@ -11,6 +11,7 @@ import { useFormField } from './form'
 import { Icon } from './icon'
 import { type FieldState, resolveFieldState } from './lib/field-state'
 import { springs, tweens } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 /**
@@ -108,7 +109,7 @@ export interface SelectTriggerProps
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   SelectTriggerProps
->(({ className, children, variant, state: stateProp, size, ...props }, ref) => {
+>(({ className, children, asChild, variant, state: stateProp, size, ...props }, ref) => {
   const fieldCtx = useFormField()
   // Explicit `state` prop wins over FormField context (shared precedence).
   const state = resolveFieldState((stateProp ?? undefined) as FieldState | undefined, fieldCtx.state)
@@ -125,15 +126,20 @@ const SelectTrigger = React.forwardRef<
     {...props}
     // Explicit id wins; otherwise adopt FormField's inputId so <Label htmlFor> resolves.
     id={props.id ?? fieldCtx.inputId}
+    asChild={asChild}
   >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <Icon
-        icon={IconChevronDown}
-        size={variant === 'chip' || variant === 'chip-soft' ? 'xs' : 'sm'}
-        className={cn('shrink-0', variant === 'chip-soft' ? 'opacity-70' : 'opacity-50')}
-      />
-    </SelectPrimitive.Icon>
+    {slotContent(asChild, children, (content) => (
+      <>
+        {content}
+        <SelectPrimitive.Icon asChild>
+          <Icon
+            icon={IconChevronDown}
+            size={variant === 'chip' || variant === 'chip-soft' ? 'xs' : 'sm'}
+            className={cn('shrink-0', variant === 'chip-soft' ? 'opacity-70' : 'opacity-50')}
+          />
+        </SelectPrimitive.Icon>
+      </>
+    ))}
   </SelectPrimitive.Trigger>
   )
 })
@@ -230,7 +236,7 @@ SelectLabel.displayName = SelectPrimitive.Label.displayName
 const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, asChild, ...props }, ref) => (
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
@@ -238,14 +244,19 @@ const SelectItem = React.forwardRef<
       'relative flex w-full cursor-default select-none items-center rounded-control py-ds-02b pl-ds-03 pr-ds-07 text-body-md wrap-anywhere outline-hidden transition-colors duration-fast-01 ease-productive-standard hover:bg-surface-panel-hover focus:bg-surface-panel-hover focus:text-surface-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-action-disabled',
       className,
     )}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute right-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <Icon icon={IconCheck} size="sm" />
-      </SelectPrimitive.ItemIndicator>
-    </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute right-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <SelectPrimitive.ItemIndicator>
+            <Icon icon={IconCheck} size="sm" />
+          </SelectPrimitive.ItemIndicator>
+        </span>
+        <SelectPrimitive.ItemText>{content}</SelectPrimitive.ItemText>
+      </>
+    ))}
   </SelectPrimitive.Item>
 ))
 SelectItem.displayName = SelectPrimitive.Item.displayName

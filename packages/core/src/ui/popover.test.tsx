@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -106,6 +106,24 @@ describe('Popover below 768px', () => {
 
   afterEach(() => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: originalWidth })
+  })
+
+  it('returns focus to the trigger when the bottom sheet closes', async () => {
+    const user = userEvent.setup()
+    render(
+      <Popover>
+        <PopoverTrigger>Trigger</PopoverTrigger>
+        <PopoverContent>
+          <button type="button">Inside</button>
+        </PopoverContent>
+      </Popover>,
+    )
+    await user.tab()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus())
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('renders content as a bottom sheet by default', () => {

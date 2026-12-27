@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PageHeader } from './page-header'
 
@@ -173,5 +174,26 @@ export const CustomTitleClass: Story = {
     title: 'Analytics',
     subtitle: 'Real-time performance metrics and insights.',
     titleClassName: 'text-ds-2xl font-bold',
+  },
+}
+
+/** A long unbroken title or subtitle breaks inside the header on a phone. */
+export const LongWordOnPhone: Story = {
+  name: 'Test: a long word stays on a phone screen',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  args: {
+    title: 'Devalok_Brand_Guidelines_Final_v3_approved_by_client_2026.pdf',
+    subtitle: 'https://karm.example.com/projects/brand/deliverables/2026/december/final',
+  },
+  play: async ({ canvasElement }) => {
+    for (const el of canvasElement.querySelectorAll<HTMLElement>('h1, p')) {
+      await expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth)
+      await expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+    }
   },
 }

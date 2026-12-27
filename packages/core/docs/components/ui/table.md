@@ -116,11 +116,13 @@ See the `RichCells` story for all of these live.
 - For anything beyond trivial display, prefer DataTable — don't rebuild sorting/pagination/selection on top of bare Table
 - Inside a Card, first/last cells inherit `--card-spacing` so edge columns align with the card's slots; standalone tables fall back to 12px edges
 - Numeric columns: add `text-right tabular-nums` (DataTable does this via column meta `align: 'right'`)
+- `<TableRow data-state="selected">` marks a selected row with a thin accent edge on its first cell. The row keeps its own background. Show a ticked checkbox in the row too, because the edge is not announced
 - A `sticky top-0` header sticks to its NEAREST scroll container, and Table's wrapper always is one (`overflow-auto`, for horizontal scroll). A height on an outer div therefore never makes the header stick: put the height on the wrapper with `containerProps={{ style: { maxHeight: 400 } }}`
 
 ## Changes
 ### Unreleased
 - **Added** `containerProps` and `containerRef` for the scroll wrapper `<div>`, so a Table can be its own vertical scroller and a sticky header sticks.
+- **Changed** A selected row has a thin accent edge instead of a filled background. Stripes and hover look the same on selected and other rows.
 
 ### v0.45.0
 - **Added** `TableRowLink` (ui/table-row-link) — real-anchor whole-row navigation with pseudo-element stretch (Safari-safe: anchored to the cell, clipped by the table's `overflow-x-clip`), row-level focus ring, `stretch={false}` title-only mode.

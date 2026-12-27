@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, waitFor } from 'storybook/test'
 
 import { TruncatedText } from './truncated-text'
 
@@ -42,6 +43,23 @@ export const Middle: Story = {
       <TruncatedText mode="middle">{LONG_FILE}</TruncatedText>
     </Box>
   ),
+}
+
+/** The shortened name fits its box, also after the box changes and is measured again. */
+export const MiddleFits: Story = {
+  name: 'Test: a shortened file name is not cut',
+  render: Middle.render,
+  play: async ({ canvas }) => {
+    await document.fonts.ready
+    const text = () => canvas.getByLabelText(LONG_FILE)
+    const box = text().parentElement!
+    for (const width of [220, 180, 181, 220]) {
+      box.style.width = `${width}px`
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      await waitFor(() => expect(text().scrollWidth).toBeLessThanOrEqual(text().clientWidth))
+      await expect(text().textContent).toMatch(/^Q3-.*….*\.pdf$/)
+    }
+  },
 }
 
 export const Clamp: Story = {

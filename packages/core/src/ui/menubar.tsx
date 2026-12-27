@@ -8,6 +8,7 @@ import * as React from 'react'
 import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { springs, tweens } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 // ── Internal contexts to thread open state ──
@@ -99,7 +100,7 @@ const MenubarSubTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.SubTrigger> & {
     inset?: boolean
   }
->(({ className, inset, children, ...props }, ref) => (
+>(({ className, inset, children, asChild, ...props }, ref) => (
   <MenubarPrimitive.SubTrigger
     ref={ref}
     className={cn(
@@ -107,10 +108,15 @@ const MenubarSubTrigger = React.forwardRef<
       inset && 'pl-ds-07',
       className,
     )}
+    asChild={asChild}
     {...props}
   >
-    <span className="min-w-0 truncate">{children}</span>
-    <Icon icon={IconChevronRight} size="sm" className="ml-auto shrink-0" />
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="min-w-0 truncate">{content}</span>
+        <Icon icon={IconChevronRight} size="sm" className="ml-auto shrink-0" />
+      </>
+    ))}
   </MenubarPrimitive.SubTrigger>
 ))
 MenubarSubTrigger.displayName = MenubarPrimitive.SubTrigger.displayName
@@ -214,7 +220,7 @@ MenubarItem.displayName = MenubarPrimitive.Item.displayName
 const MenubarCheckboxItem = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+>(({ className, children, asChild, checked, ...props }, ref) => (
   <MenubarPrimitive.CheckboxItem
     ref={ref}
     className={cn(
@@ -222,14 +228,19 @@ const MenubarCheckboxItem = React.forwardRef<
       className,
     )}
     checked={checked}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <MenubarPrimitive.ItemIndicator>
-        <Icon icon={IconCheck} size="sm" />
-      </MenubarPrimitive.ItemIndicator>
-    </span>
-    {children}
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <MenubarPrimitive.ItemIndicator>
+            <Icon icon={IconCheck} size="sm" />
+          </MenubarPrimitive.ItemIndicator>
+        </span>
+        {content}
+      </>
+    ))}
   </MenubarPrimitive.CheckboxItem>
 ))
 MenubarCheckboxItem.displayName = MenubarPrimitive.CheckboxItem.displayName
@@ -237,21 +248,26 @@ MenubarCheckboxItem.displayName = MenubarPrimitive.CheckboxItem.displayName
 const MenubarRadioItem = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, asChild, ...props }, ref) => (
   <MenubarPrimitive.RadioItem
     ref={ref}
     className={cn(
       'relative flex cursor-default select-none items-center rounded-control py-ds-02b pl-ds-07 pr-ds-03 text-body-md outline-hidden transition-colors focus:bg-surface-panel-hover focus:text-surface-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-action-disabled',
       className,
     )}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <MenubarPrimitive.ItemIndicator>
-        <IconCircle className="h-2 w-2 fill-current" />
-      </MenubarPrimitive.ItemIndicator>
-    </span>
-    <span className="min-w-0 truncate">{children}</span>
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <MenubarPrimitive.ItemIndicator>
+            <IconCircle className="h-2 w-2 fill-current" />
+          </MenubarPrimitive.ItemIndicator>
+        </span>
+        <span className="min-w-0 truncate">{content}</span>
+      </>
+    ))}
   </MenubarPrimitive.RadioItem>
 ))
 MenubarRadioItem.displayName = MenubarPrimitive.RadioItem.displayName

@@ -9,6 +9,7 @@ import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { springs, tweens } from './lib/motion'
 import { useControllableOpen } from './lib/use-controllable-open'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 // ── Internal contexts to thread open state ──
@@ -121,7 +122,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
     inset?: boolean
   }
->(({ className, inset, children, ...props }, ref) => (
+>(({ className, inset, children, asChild, ...props }, ref) => (
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
@@ -129,10 +130,15 @@ const DropdownMenuSubTrigger = React.forwardRef<
       inset && 'pl-ds-07',
       className,
     )}
+    asChild={asChild}
     {...props}
   >
-    <span className="min-w-0 truncate">{children}</span>
-    <Icon icon={IconChevronRight} size="sm" className="ml-auto shrink-0" />
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="min-w-0 truncate">{content}</span>
+        <Icon icon={IconChevronRight} size="sm" className="ml-auto shrink-0" />
+      </>
+    ))}
   </DropdownMenuPrimitive.SubTrigger>
 ))
 DropdownMenuSubTrigger.displayName =
@@ -235,7 +241,7 @@ DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName
 const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+>(({ className, children, asChild, checked, ...props }, ref) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
@@ -243,14 +249,19 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       className,
     )}
     checked={checked}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Icon icon={IconCheck} size="sm" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
-    {children}
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <DropdownMenuPrimitive.ItemIndicator>
+            <Icon icon={IconCheck} size="sm" />
+          </DropdownMenuPrimitive.ItemIndicator>
+        </span>
+        {content}
+      </>
+    ))}
   </DropdownMenuPrimitive.CheckboxItem>
 ))
 DropdownMenuCheckboxItem.displayName =
@@ -259,21 +270,26 @@ DropdownMenuCheckboxItem.displayName =
 const DropdownMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, asChild, ...props }, ref) => (
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
       'relative flex cursor-default select-none items-center rounded-control py-ds-02b pl-ds-07 pr-ds-03 text-body-md outline-hidden transition-colors duration-fast-01 ease-productive-standard hover:bg-surface-panel-hover focus:bg-surface-panel-hover focus:text-surface-fg active:bg-surface-panel-active data-[disabled]:pointer-events-none data-[disabled]:opacity-action-disabled',
       className,
     )}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <IconCircle className="h-2 w-2 fill-current" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
-    <span className="min-w-0 truncate">{children}</span>
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <DropdownMenuPrimitive.ItemIndicator>
+            <IconCircle className="h-2 w-2 fill-current" />
+          </DropdownMenuPrimitive.ItemIndicator>
+        </span>
+        <span className="min-w-0 truncate">{content}</span>
+      </>
+    ))}
   </DropdownMenuPrimitive.RadioItem>
 ))
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName

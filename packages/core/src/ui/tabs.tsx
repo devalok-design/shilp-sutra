@@ -7,6 +7,7 @@ import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
 import { springs, tweens } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn, setsHeight } from './lib/utils'
 
 /* ── Active-value context (drives layoutId indicator) ────── */
@@ -293,7 +294,7 @@ const lineIndicatorColorMap: Record<TabsColor, string> = {
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(({ className, variant: variantProp, children, ...props }, ref) => {
+>(({ className, variant: variantProp, children, asChild, ...props }, ref) => {
   const listContext = React.useContext(TabsListContext)
   const activeValue = React.useContext(TabsValueContext)
   const orientation = React.useContext(TabsOrientationContext)
@@ -318,34 +319,39 @@ const TabsTrigger = React.forwardRef<
           variant === 'line' && isVertical && '-ml-px -mb-0',
           className,
         )}
+        asChild={asChild}
         {...props}
       >
-        {/* Contained variant: sliding pill background */}
-        {variant === 'contained' && isActive && (
-          <motion.span
-            layoutId={`${listContext.layoutId}-contained`}
-            className="absolute inset-0 rounded-control bg-segment-thumb shadow-segment"
-            transition={springs.smooth}
-          />
-        )}
-        {/* Content sits above the indicator */}
-        <span className="relative z-[1] inline-flex min-w-0 items-center gap-ds-02">
-          <span className="truncate">{children}</span>
-        </span>
-        {/* Line variant: sliding indicator -- bottom underline (horizontal) or left bar (vertical) */}
-        {variant === 'line' && isActive && (
-          <motion.span
-            layoutId={`${listContext.layoutId}-line`}
-            className={cn(
-              'absolute',
-              isVertical
-                ? 'left-0 top-0 bottom-0 w-0.5'
-                : 'bottom-0 left-0 right-0 h-0.5',
-              lineIndicatorColorMap[color],
+        {slotContent(asChild, children, (content) => (
+          <>
+            {/* Contained variant: sliding pill background */}
+            {variant === 'contained' && isActive && (
+              <motion.span
+                layoutId={`${listContext.layoutId}-contained`}
+                className="absolute inset-0 rounded-control bg-segment-thumb shadow-segment"
+                transition={springs.smooth}
+              />
             )}
-            transition={springs.smooth}
-          />
-        )}
+            {/* Content sits above the indicator */}
+            <span className="relative z-[1] inline-flex min-w-0 items-center gap-ds-02">
+              <span className="truncate">{content}</span>
+            </span>
+            {/* Line variant: sliding indicator -- bottom underline (horizontal) or left bar (vertical) */}
+            {variant === 'line' && isActive && (
+              <motion.span
+                layoutId={`${listContext.layoutId}-line`}
+                className={cn(
+                  'absolute',
+                  isVertical
+                    ? 'left-0 top-0 bottom-0 w-0.5'
+                    : 'bottom-0 left-0 right-0 h-0.5',
+                  lineIndicatorColorMap[color],
+                )}
+                transition={springs.smooth}
+              />
+            )}
+          </>
+        ))}
       </TabsPrimitive.Trigger>
     </MotionPreference>
   )

@@ -1,3 +1,4 @@
+import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { within, userEvent, expect, waitFor } from 'storybook/test'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
@@ -351,6 +352,39 @@ export const MoreTabsThanFit: Story = {
     for (const name of [...tabNames].reverse().slice(1)) {
       await userEvent.keyboard('{ArrowLeft}')
       await expectInView(name)
+    }
+  },
+}
+
+/** A flex parent with too little room must not squash the list: a scrolling box has no minimum size. */
+export const InTightFlexParents: Story = {
+  name: 'Test: a flex parent does not squash the list',
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['line', 'contained'] as const).map((variant) => (
+        <React.Fragment key={variant}>
+          <Tabs defaultValue="one" style={{ display: 'flex', flexDirection: 'column', height: 160, overflow: 'hidden' }}>
+            <TabsList variant={variant} aria-label={`${variant} column`}>
+              <TabsTrigger value="one">One</TabsTrigger>
+              <TabsTrigger value="two">Two</TabsTrigger>
+            </TabsList>
+            <div style={{ height: 600 }} />
+          </Tabs>
+          <Tabs defaultValue="one" style={{ display: 'flex', width: 360 }}>
+            <TabsList variant={variant} aria-label={`${variant} row`}>
+              <TabsTrigger value="one">One tab</TabsTrigger>
+              <TabsTrigger value="two">Two tab</TabsTrigger>
+            </TabsList>
+            <div style={{ width: '100%' }} />
+          </Tabs>
+        </React.Fragment>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const list of within(canvasElement).getAllByRole('tablist')) {
+      await expect(list.getBoundingClientRect().height).toBeGreaterThanOrEqual(32)
+      await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth)
     }
   },
 }

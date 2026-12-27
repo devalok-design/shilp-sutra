@@ -137,8 +137,9 @@ const tabsListVariants = cva('inline-flex items-center', {
       lg: 'h-12',
     },
     orientation: {
-      // More tabs than fit: the list scrolls, not the page.
-      horizontal: 'max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]',
+      // More tabs than fit: the list scrolls, not the page. A scrolling box has no
+      // minimum size, so without `shrink-0` a flex parent squashes it.
+      horizontal: 'max-w-full shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]',
       vertical: 'flex-col',
     },
   },

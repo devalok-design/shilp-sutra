@@ -35,7 +35,7 @@ Wraps a form control with its helper text and validation state, and connects the
 
 ## Accessibility
 - FormField connects three things: the label to the field, the helper text to the field, and the error or required state to the field.
-- **Label:** `<Label>` names Input, Textarea, NumberInput, Select, Combobox, Autocomplete, Checkbox, Switch, RadioGroup, ColorInput and a Slider with one thumb. InputOTP needs a matching `id`, and DatePicker and FileUpload are not connected.
+- **Label:** `<Label>` names Input, Textarea, NumberInput, Select, Combobox, Autocomplete, Checkbox, Switch, RadioGroup, ColorInput, Slider, InputOTP and the four date and time pickers. FileUpload is not connected.
 - **Helper text:** it is read out after the field's name when someone reaches the field.
 - **Error:** with `state="error"`, the field is announced as invalid. The helper text gets the `alert` role, so an error that appears is read out at once.
 
@@ -70,7 +70,6 @@ const field = useFormField()  // { state, helperTextId, inputId, labelId, requir
 - FormHelperText auto-reads state and id from FormField context
 - FormHelperText renders role="alert" when state="error"
 - Don't nest FormField components — one FormField per field
-- InputOTP does not take its id from FormField: set `inputId` on FormField and the same `id` on InputOTP
 
 ## Changes
 ### v0.18.0

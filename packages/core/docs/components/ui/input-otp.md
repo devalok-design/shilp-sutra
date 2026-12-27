@@ -50,8 +50,8 @@ A one-time code field split into single-character slots, with a callback when th
 ## Accessibility
 - All the boxes are one text field, so it is one Tab stop and a pasted code fills every box.
 - The phone keyboard shows numbers, and phones can offer the code from a text message (`autocomplete="one-time-code"`).
-- It has no name of its own. Pass `aria-label`, such as "6-digit code".
-- Inside FormField it picks up the helper text and error, but the `<Label>` is not connected. Give FormField an `inputId` and pass the same value as `id`.
+- Inside FormField, the `<Label>` names it, and it picks up the helper text and error.
+- Outside FormField it has no name of its own. Pass `aria-label`, such as "6-digit code".
 
 ## Do and don't
 - **Do** say where the code was sent, and offer a way to send it again.

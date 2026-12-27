@@ -38,6 +38,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { Button } from '../ui/button'
+import { useFormField } from '../ui/form'
 import { Icon } from '../ui/icon'
 import { MENTION_TOKEN_CLASS } from '../ui/lib/mention'
 import { cn } from '../ui/lib/utils'
@@ -492,9 +493,15 @@ const RichTextEditorProvider = React.forwardRef<HTMLDivElement, RichTextEditorPr
   emojiSet: _emojiSet = 'native',
   // Default-render-only flag; dropped here so it never leaks onto the DOM.
   sourceToggle: _sourceToggle,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
   children,
   ...props
 }, ref) {
+  const field = useFormField()
   const editorRef = React.useRef<ReturnType<typeof useEditor>>(null)
   const isInternalChangeRef = React.useRef(false)
   const reduceMotion = useReducedMotion()
@@ -540,6 +547,29 @@ const RichTextEditorProvider = React.forwardRef<HTMLDivElement, RichTextEditorPr
       type: 'fileAttachment',
       attrs: { url: result.url, name: result.name, size: result.size },
     }).run()
+  }
+
+  // The name and the field state belong on the text itself, not on the box
+  // around it. Read-only text is not a field, so it does not keep the role.
+  const labelledBy = ariaLabelledBy ?? (ariaLabel ? undefined : field.labelId)
+  const name: Record<string, string> = labelledBy
+    ? { 'aria-labelledby': labelledBy }
+    : ariaLabel || editable
+      ? { 'aria-label': ariaLabel ?? placeholder }
+      : {}
+  const describedBy = ariaDescribedBy ?? field.helperTextId
+  const invalid = ariaInvalid ?? (field.state === 'error' ? true : undefined)
+  const required = ariaRequired ?? field.required
+  const textboxAttributes: Record<string, string> = {
+    ...name,
+    ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+    ...(editable
+      ? {
+          'aria-multiline': 'true',
+          ...(invalid ? { 'aria-invalid': String(invalid) } : {}),
+          ...(required ? { 'aria-required': 'true' } : {}),
+        }
+      : { role: Object.keys(name).length > 0 ? 'group' : '' }),
   }
 
   const editor = useEditor({
@@ -634,6 +664,7 @@ const RichTextEditorProvider = React.forwardRef<HTMLDivElement, RichTextEditorPr
           'focus:outline-hidden',
           'min-h-[120px] px-ds-04 py-ds-04',
         ),
+        ...textboxAttributes,
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -648,6 +679,11 @@ const RichTextEditorProvider = React.forwardRef<HTMLDivElement, RichTextEditorPr
   React.useEffect(() => {
     editorRef.current = editor
   }, [editor])
+
+  // `useEditor` reads `editable` once and keeps the editor's own state after that.
+  React.useEffect(() => {
+    if (editor && editor.isEditable !== editable) editor.setEditable(editable, false)
+  }, [editor, editable])
 
   // Close emoji picker on click outside
   React.useEffect(() => {
@@ -942,6 +978,7 @@ const RichTextViewer = React.forwardRef<HTMLDivElement, RichTextViewerProps>(
     editorProps: {
       attributes: {
         class: cn(...PROSE_CLASSES),
+        role: '', // Tiptap's default is "textbox"; this is text to read.
       },
     },
   })

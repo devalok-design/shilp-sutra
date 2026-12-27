@@ -176,6 +176,9 @@ function BottomNavLink({
   const Link = useLink()
   return (
     <motion.div
+      // framer-motion gives an element with whileTap tabIndex=0. This wrapper only
+      // animates the press; the link inside is the one Tab stop.
+      tabIndex={-1}
       whileTap={reduced ? undefined : { scale: 0.96 }}
       transition={reduced ? { duration: 0 } : springs.snappy}
       className="flex min-w-0 flex-1 basis-0"

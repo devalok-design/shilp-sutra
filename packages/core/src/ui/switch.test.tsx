@@ -90,4 +90,20 @@ describe('Switch', () => {
     // accent checked color
     expect(toggle).toHaveClass('data-[state=checked]:bg-accent-9')
   })
+
+  it('is one Tab stop: the thumb does not take focus', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Switch aria-label="First" />
+        <Switch aria-label="Off limits" disabled />
+        <button type="button">After</button>
+      </>,
+    )
+
+    await user.tab()
+    expect(screen.getByRole('switch', { name: 'First' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+  })
 })

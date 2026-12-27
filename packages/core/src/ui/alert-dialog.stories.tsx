@@ -1,6 +1,9 @@
-import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect, waitFor } from 'storybook/test'
+import * as React from 'react'
+import { expect, userEvent, waitFor,within } from 'storybook/test'
+
+import { focusWithRing, overlaps, ringBox, ringTestStory } from '#.storybook/focus-ring'
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +16,6 @@ import {
   AlertDialogTrigger,
 } from './alert-dialog'
 import { Button } from './button'
-import { focusWithRing, overlaps, ringBox, ringTestStory } from '#.storybook/focus-ring'
 
 const meta: Meta<typeof AlertDialog> = {
   title: 'Components/Feedback/AlertDialog',
@@ -71,7 +73,7 @@ export const MobileResponsive: Story = {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm action</AlertDialogTitle>
             <AlertDialogDescription>
-              On mobile viewports, this alert dialog slides up from the bottom and fills the screen.
+              On a phone this slides up from the bottom and takes only the room it needs.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -107,6 +109,94 @@ export const Destructive: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
+}
+
+const phone390 = {
+  viewport: {
+    defaultViewport: 'phone390',
+    options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '760px' } } },
+  },
+}
+
+const openSettled = async (canvasElement: HTMLElement) => {
+  await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open Alert' }))
+  const dialog = await within(document.body).findByRole('alertdialog')
+  await waitFor(() => expect(Math.abs(dialog.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThan(1), { timeout: 3000 })
+  return dialog
+}
+
+/** A short question takes only the room it needs, at the bottom of the screen. */
+export const ShortQuestionOnPhone: Story = {
+  name: 'Test: a short question on a phone',
+  parameters: phone390,
+  render: MobileResponsive.render,
+  play: async ({ canvasElement }) => {
+    const box = (await openSettled(canvasElement)).getBoundingClientRect()
+    await expect(box.height).toBeLessThan(window.innerHeight / 2)
+    await expect(box.left).toBe(0)
+    await expect(box.width).toBe(document.documentElement.clientWidth)
+  },
+}
+
+/** Stacked buttons fill the row, a wrapped Button as much as a plain one. */
+export const StackedButtonsFillTheRow: Story = {
+  name: 'Test: stacked buttons fill the row',
+  parameters: phone390,
+  render: () => (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="solid">Open Alert</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogTitle>Delete this task?</AlertDialogTitle>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction asChild>
+            <Button color="error">Delete task</Button>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = within(await openSettled(canvasElement))
+    const width = (name: string) => dialog.getByRole('button', { name }).getBoundingClientRect().width
+    await expect(width('Cancel')).toBe(342)
+    await expect(width('Delete task')).toBe(342)
+  },
+}
+
+/** A long one stops at 85% of the screen and scrolls, so every line and button can be reached. */
+export const LongQuestionOnPhone: Story = {
+  name: 'Test: a long question on a phone',
+  parameters: phone390,
+  render: () => (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="solid">Open Alert</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {'Its tasks, files and messages go with it, for everyone on the project. '.repeat(30)}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction>Delete project</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await openSettled(canvasElement)
+    await expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight * 0.85 + 1)
+    await expect(dialog.scrollTop).toBe(0)
+    dialog.scrollTop = dialog.scrollHeight
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
+    await expect(cancel.getBoundingClientRect().bottom).toBeLessThan(window.innerHeight)
+  },
 }
 
 /**

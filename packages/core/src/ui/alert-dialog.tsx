@@ -6,8 +6,8 @@ import * as React from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
 import { MotionPreference } from '../motion/motion-preference'
-import { springs, tweens } from './lib/motion'
 import { footerButtonsWrap } from './lib/footer-buttons'
+import { springs, tweens } from './lib/motion'
 import { cn } from './lib/utils'
 
 // ── Internal context to thread `open` state to animated children ──
@@ -65,7 +65,11 @@ const AlertDialogOverlay = React.forwardRef<
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 
 interface AlertDialogContentProps extends React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> {
-  /** When true (default), AlertDialog fills the screen on mobile (<768px). Set false to always use centered modal. */
+  /**
+   * Below 768px the dialog is a panel at the bottom edge, as tall as its content
+   * (up to 85% of the screen, then it scrolls). Set false to centre it there too.
+   * @default true
+   */
   responsive?: boolean
 }
 
@@ -98,7 +102,8 @@ const AlertDialogContent = React.forwardRef<
             >
               <motion.div
                 initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
-                animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
+                // All four values both ways: a phone can be turned while the question is open.
+                animate={isMobile ? { opacity: 1, scale: 1, x: 0, y: 0 } : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
                 exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
                 transition={isMobile
                   ? springs.smooth
@@ -107,9 +112,14 @@ const AlertDialogContent = React.forwardRef<
                 className={cn(
                   // The dialog itself takes focus when there is no usable Cancel. A ring
                   // around the whole box would mark nothing a person can press.
-                  'fixed z-modal grid w-full gap-ds-05 bg-surface-overlay p-ds-06 outline-hidden',
+                  'fixed z-modal grid max-h-svh w-full gap-ds-05 overflow-y-auto bg-surface-overlay p-ds-06 outline-hidden',
+                  // Clears the home bar of a phone. Zero anywhere else.
+                  'pb-[max(var(--spacing-ds-06),env(safe-area-inset-bottom))]',
                   responsive !== false
-                    ? 'inset-0 md:inset-auto md:left-[50%] md:top-[50%] md:max-w-lg md:rounded-overlay-lg md:shadow-overlay'
+                    ? [
+                        'shadow-overlay md:left-[50%] md:top-[50%] md:max-w-lg md:rounded-overlay-lg',
+                        'max-md:inset-x-0 max-md:bottom-0 max-md:mx-auto max-md:max-h-[85svh] max-md:rounded-t-overlay-lg max-md:border-t max-md:border-surface-border-strong',
+                      ]
                     : 'left-[50%] top-[50%] max-w-lg rounded-overlay-lg shadow-overlay',
                   className,
                 )}
@@ -146,6 +156,8 @@ const AlertDialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
       className={cn(
         'flex flex-col-reverse gap-ds-03 sm:flex-row sm:justify-end',
         footerButtonsWrap,
+        // Button sits in a wrapper of its own; stacked, both fill the row like a plain button.
+        'max-sm:[&>span>button]:w-full',
         className,
       )}
       {...props}

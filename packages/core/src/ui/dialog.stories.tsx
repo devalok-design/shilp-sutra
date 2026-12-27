@@ -225,5 +225,10 @@ export const LongButtonOnPhone: Story = {
       expect(text.getBoundingClientRect().height).toBeLessThanOrEqual(box.height)
     })
     await expect(within(dialog).getByRole('button', { name: 'Cancel' }).getBoundingClientRect().height).toBeCloseTo(40, 0)
+    // Button sets a width in whole pixels on its wrapper. Here that must not count,
+    // or a label with a fraction of a pixel more wraps for nothing.
+    const wrapper = share.parentElement!
+    wrapper.style.width = '100px'
+    await waitFor(() => expect(share.getBoundingClientRect().width).toBeGreaterThan(200))
   },
 }

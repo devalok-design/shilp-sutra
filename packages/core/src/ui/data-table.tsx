@@ -777,6 +777,7 @@ export function DataTable<TData, TValue>({
             <SearchResultsStatus
               query={globalFilterValue}
               rowCount={table.getFilteredRowModel().rows.length}
+              onePage={table.options.manualPagination}
             />
           </div>
         )}

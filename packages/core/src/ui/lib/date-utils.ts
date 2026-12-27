@@ -75,18 +75,28 @@ export function toDateOnly(date: Date): DateOnly {
   return fromUTC(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())))
 }
 
+// Building a formatter costs far more than using one, and lists ask for a day per
+// row on every render. An app uses one zone or a few, so this stays small.
+const dayFormatters = new Map<string, Intl.DateTimeFormat>()
+
 /**
  * Today's calendar day in `timeZone` (an IANA name such as `'Asia/Kolkata'`).
  * Without a time zone it uses the device's. `now` is for tests.
  */
 export function todayIn(timeZone?: string, now: Date = new Date()): DateOnly {
-  // en-CA prints YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
+  if (timeZone === undefined) return toDateOnly(now)
+  let formatter = dayFormatters.get(timeZone)
+  if (!formatter) {
+    // en-CA prints YYYY-MM-DD.
+    formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+    dayFormatters.set(timeZone, formatter)
+  }
+  return formatter.format(now)
 }
 
 /** `d` moved by `n` days (negative goes back). */

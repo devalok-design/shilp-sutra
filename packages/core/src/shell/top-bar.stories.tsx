@@ -19,6 +19,7 @@ import { useOnline } from '../hooks/use-online'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { FormField } from '../ui/form'
+import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { SidebarProvider, SidebarTrigger } from '../ui/sidebar'
 import { Textarea } from '../ui/textarea'
@@ -321,14 +322,27 @@ export const Offline: Story = {
   },
 }
 
+const screenOf = (width: number) => ({
+  viewport: {
+    defaultViewport: `w${width}`,
+    options: { [`w${width}`]: { name: `${width} px`, styles: { width: `${width}px`, height: '640px' } } },
+  },
+})
+
+/** With shorter words and two buttons, the bar on a phone is as tall as without a status. */
+export const OfflineOnAPhone: Story = {
+  parameters: screenOf(360),
+  render: () => <OfflineBar offline />,
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBeLessThan(768)
+    // 36px buttons, 12px above and below, and the line.
+    await expect(canvasElement.querySelector('header')!.offsetHeight).toBe(61)
+  },
+}
+
 /** Without shorter words the text wraps on a phone. It is never cut and never leaves the screen. */
 export const StatusWithLongWords: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'phone360',
-      options: { phone360: { name: 'Phone 360', styles: { width: '360px', height: '640px' } } },
-    },
-  },
+  parameters: screenOf(360),
   render: () => (
     <TopBar>
       <TopBar.Left>
@@ -346,13 +360,46 @@ export const StatusWithLongWords: Story = {
     const bar = canvasElement.querySelector('header')!
     await expect(window.innerWidth).toBeLessThan(768)
     await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
-    // As tall as a bar without a status: 36px buttons, 12px above and below, and the line.
-    await expect(bar.offsetHeight).toBe(61)
     const status = canvas.getByRole('status').getBoundingClientRect()
     const avatar = canvas.getAllByRole('button').at(-1)!.getBoundingClientRect()
     await expect(status.right).toBeLessThanOrEqual(avatar.left)
   },
 }
+
+/** Beside a search field there is room for the title only, up to 1280px. */
+const StatusBesideSearch: Story = {
+  render: () => (
+    <div className="flex flex-col gap-ds-06">
+      {[false, true].map((offline) => (
+        <TopBar key={String(offline)}>
+          <TopBar.Left>
+            <SidebarTrigger />
+            <TopBar.Status show={offline} icon={IconCloudOff} title="Offline." short="Can’t save now">
+              You can read, but not save yet
+            </TopBar.Status>
+          </TopBar.Left>
+          <TopBar.Center>
+            <Input aria-label="Search" placeholder="Search" className="w-full max-w-md" />
+          </TopBar.Center>
+          <TopBar.Right>
+            <TopBar.UserMenu user={mockUser} onNavigate={fn()} onLogout={fn()} />
+          </TopBar.Right>
+        </TopBar>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const [online, offline] = [...canvasElement.querySelectorAll('header')]
+    await expect(offline!.offsetHeight).toBe(online!.offsetHeight)
+    const [first, second] = canvas.getAllByRole('textbox', { name: 'Search' })
+    const trigger = online!.querySelector('button')!.getBoundingClientRect()
+    await expect(first!.getBoundingClientRect().left).toBeGreaterThanOrEqual(trigger.right)
+    const words = canvas.getAllByRole('status')[1]!.getBoundingClientRect()
+    await expect(second!.getBoundingClientRect().left).toBeGreaterThanOrEqual(words.right)
+  },
+}
+export const StatusBesideSearchPhone: Story = { ...StatusBesideSearch, parameters: screenOf(360) }
+export const StatusBesideSearchTablet: Story = { ...StatusBesideSearch, parameters: screenOf(768) }
 
 function NoteForm({ startOffline }: { startOffline: boolean }) {
   const online = useOnline() && !startOffline

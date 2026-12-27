@@ -48,7 +48,7 @@ Many messages read better as part of the page. Take the first that fits:
 - **Do** put it next to the thing it is about.
 - **Do** say what happened, then what to do next.
 - **Do** write the title as a sentence with a full stop. The text then runs on after it. A title without one, such as "Caution", gets its own line.
-- **Do** put it under what it is about, above the button. **Don't** put it at the top of the page, away from both.
+- **Do** put it under what it is about, above the button or beside it. **Don't** put it at the top of the page, away from both.
 - **Don't** add a fill, a border or a line at the side to the default look.
 - **Don't** use it for a message that goes away by itself. Use Toast.
 - **Don't** use it for an error on one field. Use FormHelperText.

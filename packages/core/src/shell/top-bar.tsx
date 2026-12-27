@@ -69,6 +69,9 @@ interface TopBarRootProps extends React.HTMLAttributes<HTMLElement> {
   className?: string
 }
 
+/** Whether something stands in the middle of the bar, which leaves little room beside it. */
+const HasCenterContext = React.createContext(false)
+
 const TopBarRoot = React.forwardRef<HTMLElement, TopBarRootProps>(
   ({ className, children, ...props }, ref) => {
     // Detect if a Center zone is present to switch to grid layout
@@ -88,7 +91,7 @@ const TopBarRoot = React.forwardRef<HTMLElement, TopBarRootProps>(
           className,
         )}
       >
-        {children}
+        <HasCenterContext.Provider value={hasCenter}>{children}</HasCenterContext.Provider>
       </header>
     )
   },
@@ -107,7 +110,7 @@ const TopBarLeft = React.forwardRef<HTMLDivElement, TopBarLeftProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex items-center gap-ds-04 has-data-topbar-status:min-w-0', className)}
+      className={cn('flex items-center gap-ds-04', className)}
       {...props}
     >
       {children}
@@ -256,6 +259,9 @@ TopBarTitle.displayName = 'TopBar.Title'
  * A few words about the whole app that stay in the bar until it is over, such as being
  * offline. Put it last in `TopBar.Left`, and keep it mounted: turn it on and off with
  * `show`, so that a screen reader reads the words out when they appear.
+ *
+ * In a bar with a `TopBar.Center`, screens under 1280px show only the icon and the title.
+ * A screen reader still gets all the words.
  */
 export interface TopBarStatusProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -272,37 +278,46 @@ export interface TopBarStatusProps
 }
 
 const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
-  ({ show = true, icon, title, children, short, className, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="status"
-      data-topbar-status=""
-      {...props}
-      className={
-        show
-          ? // Two lines of body-sm are as tall as the buttons, so on a phone the bar does not grow.
-            cn('flex min-w-0 items-center gap-ds-03 text-body-sm text-surface-fg md:text-body-md', className)
-          : 'sr-only'
-      }
-    >
-      {show && (
-        <>
-          {icon && (
-            <span className="flex shrink-0" aria-hidden="true">
-              <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
-            </span>
-          )}
-          <span className="min-w-0 wrap-anywhere">
-            <strong className="font-semibold">{title}</strong>
-            {short != null && <span className="md:hidden"> {short}</span>}
-            {children != null && (
-              <span className={cn(short != null && 'max-md:hidden')}> {children}</span>
+  ({ show = true, icon, title, children, short, className, ...props }, ref) => {
+    const hasCenter = React.useContext(HasCenterContext)
+    return (
+      <div
+        ref={ref}
+        role="status"
+        {...props}
+        className={
+          show
+            ? // Two lines of body-sm are as tall as the buttons. The words give way before the
+              // page title does, down to their longest word.
+              cn('flex shrink-[99] items-center gap-ds-03 text-body-sm text-surface-fg lg:text-body-md', className)
+            : 'sr-only'
+        }
+      >
+        {show && (
+          <>
+            {icon && (
+              <span className="flex shrink-0" aria-hidden="true">
+                <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
+              </span>
             )}
-          </span>
-        </>
-      )}
-    </div>
-  ),
+            <span>
+              <strong className="font-semibold">{title}</strong>
+              {hasCenter ? (
+                <span className="max-xl:sr-only"> {children ?? short}</span>
+              ) : (
+                <>
+                  {short != null && <span className="md:hidden"> {short}</span>}
+                  {children != null && (
+                    <span className={cn(short != null && 'max-md:hidden')}> {children}</span>
+                  )}
+                </>
+              )}
+            </span>
+          </>
+        )}
+      </div>
+    )
+  },
 )
 TopBarStatus.displayName = 'TopBar.Status'
 

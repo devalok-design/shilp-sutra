@@ -55,7 +55,7 @@ Gap values: tight = gap-ds-02, default = gap-ds-04, loose = gap-ds-06
     icon?: ReactNode | ComponentType
     title: string (REQUIRED) — the state with its full stop: "Offline."
     children?: ReactNode — what it means for the person
-    short?: ReactNode — shorter words under 768px; without it, phones show children
+    short?: ReactNode — shorter words under 768px; without it, phones show children. Give it when the bar has more than two buttons
     className?: string
 
 ### TopBar.UserMenu
@@ -157,7 +157,7 @@ const online = useOnline()
 ## Do and don't
 - **Do** write `tooltip` as the action or place: "Search", "Assistant".
 - **Do** give the page its own `<h1>` in the content, since the title here is an `<h2>` and disappears on phones.
-- **Do** use `TopBar.Status` for a state of the whole app that will pass. It moves nothing on the page.
+- **Do** use `TopBar.Status` for a state of the whole app that will pass. With `short` and up to three buttons and the avatar, the bar keeps its height at 360px. More words or buttons make it taller.
 - **Don't** turn Save off while offline. Let people press it, then tell them why it did not save.
 - **Don't** fill the bar with icon buttons. Keep the few that people use on every page, and move the rest to `userMenuItems`.
 - **Don't** put page actions such as "Save" here. Use PageHeader.
@@ -176,6 +176,8 @@ const online = useOnline()
 - `TopBar.IconButton` renders any number of action buttons — no artificial limit. Use responsive hiding (`className="hidden md:flex"`) for mobile.
 - `TopBar.UserMenu` includes Profile link, color mode toggle, and logout automatically. `userMenuItems` are inserted between Profile and the toggle.
 - Requires SidebarProvider wrapper for SidebarTrigger to work.
+
+- With `TopBar.Center`, `TopBar.Status` shows only its icon and title under 1280px. A screen reader still gets all the words.
 
 ## Changes
 ### Unreleased

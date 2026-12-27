@@ -293,6 +293,20 @@ describe('TopBar', () => {
       expect(screen.getByText('Can’t save now')).toHaveClass('md:hidden')
     })
 
+    it('keeps the words for a screen reader when a search field leaves no room for them', () => {
+      render(
+        <TopBar>
+          <TopBar.Left>
+            <TopBar.Status title="Offline." short="Can’t save now">You can read, but not save yet</TopBar.Status>
+          </TopBar.Left>
+          <TopBar.Center><input aria-label="Search" /></TopBar.Center>
+        </TopBar>,
+      )
+      expect(screen.getByRole('status')).toHaveTextContent('Offline. You can read, but not save yet')
+      expect(screen.getByText('You can read, but not save yet')).toHaveClass('max-xl:sr-only')
+      expect(screen.queryByText('Can’t save now')).toBeNull()
+    })
+
     it('hides the icon from screen readers', () => {
       render(bar(true))
       expect(screen.getByTestId('cloud').closest('[aria-hidden="true"]')).not.toBeNull()

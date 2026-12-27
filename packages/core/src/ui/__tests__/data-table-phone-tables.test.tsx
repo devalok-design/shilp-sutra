@@ -202,6 +202,52 @@ describe.each(['slide', 'choose', 'open'] as const)('DataTable mobileView="%s"',
     expect(screen.queryByText('INV-1') === null).toBe(mobileView !== 'slide')
   })
 
+  it('reports every changed field, also when the id of the row is one of them', async () => {
+    const user = userEvent.setup()
+    const seen: unknown[][] = []
+    function ByNumber() {
+      const [data, setData] = React.useState(invoices)
+      return (
+        <InvoiceTable
+          mobileView={mobileView}
+          editable
+          data={data}
+          getRowId={(row) => row.number}
+          onCellEdit={(index, columnId, value) => {
+            seen.push([data[index]!.client, columnId, value])
+            setData(data.map((row, i) => (i === index ? { ...row, [columnId]: value } : row)))
+          }}
+        />
+      )
+    }
+    render(<ByNumber />)
+    if (mobileView === 'open') await user.click(screen.getByRole('button', { name: 'Details Asha Textiles' }))
+    await user.click(screen.getByRole('button', { name: 'Edit Asha Textiles' }))
+    const panel = within(screen.getByRole('dialog'))
+    for (const [label, value] of [['Number', 'INV-9'], ['Paid', '700']] as const) {
+      await user.clear(panel.getByLabelText(label))
+      await user.type(panel.getByLabelText(label), value)
+    }
+    await user.click(panel.getByRole('button', { name: 'Save' }))
+    expect(seen).toEqual([['Asha Textiles', 'number', 'INV-9'], ['Asha Textiles', 'paid', '700']])
+  })
+
+  it('keeps the focus in the table when the edited row is gone and there is no Sort button', async () => {
+    const user = userEvent.setup()
+    function Shrinking() {
+      const [data, setData] = React.useState(invoices)
+      return <InvoiceTable mobileView={mobileView} editable data={data} onCellEdit={(index) => setData(data.filter((_, i) => i !== index))} />
+    }
+    const { container } = render(<Shrinking />)
+    if (mobileView === 'open') await user.click(screen.getByRole('button', { name: 'Details Meru Foods' }))
+    await user.click(screen.getByRole('button', { name: 'Edit Meru Foods' }))
+    await user.type(within(screen.getByRole('dialog')).getByLabelText('Paid'), '1')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(container.contains(document.activeElement)).toBe(true))
+    expect(document.activeElement).not.toBe(container)
+  })
+
   it('does not open the edit panel again after the phone was turned', async () => {
     const user = userEvent.setup()
     const turn = setTurnablePhone()

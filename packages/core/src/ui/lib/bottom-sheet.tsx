@@ -14,7 +14,7 @@ export interface BottomSheetProps {
   className?: string
   /** Show drag handle bar at top. @default true */
   dragHandle?: boolean
-  /** Allow swipe-to-dismiss, from the drag handle. @default true */
+  /** Allow swipe-to-dismiss, from the drag handle. Needs `dragHandle`. @default true */
   swipeable?: boolean
   /** The name of the dialog, for a screen reader. */
   title?: string

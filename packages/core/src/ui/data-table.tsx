@@ -381,6 +381,7 @@ export function DataTable<TData, TValue>({
   const isPhoneForm = showList || !!mobileMode
   const [editingRowId, setEditingRowId] = useState<string | null>(null)
   const panelButtonRef = useRef<HTMLButtonElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const [turnIndex, setTurnIndex] = useState(0)
 
   const [sorting, setSorting] = useState<SortingState>([])
@@ -888,7 +889,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <DataTableProvider value={contextValue}>
-      <div data-selected-mark={selectedMark} data-selected-color={selectedColor} className={cn(className)}>
+      <div ref={rootRef} data-selected-mark={selectedMark} data-selected-color={selectedColor} className={cn(className)}>
         {/* Toolbar */}
         {toolbar && !isPhoneForm && (
           <DataTableToolbar
@@ -994,7 +995,7 @@ export function DataTable<TData, TValue>({
         )}
 
         {isPhoneForm && editable && (
-          <DataTableEditSheet<TData> rowId={editingRowId} onClose={() => setEditingRowId(null)} panelButtonRef={panelButtonRef} />
+          <DataTableEditSheet<TData> rowId={editingRowId} onClose={() => setEditingRowId(null)} panelButtonRef={panelButtonRef} rootRef={rootRef} />
         )}
 
         {/* Bulk action bar */}

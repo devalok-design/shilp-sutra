@@ -340,11 +340,14 @@ export function DataTableEditSheet<TData>({
   rowId,
   onClose,
   panelButtonRef,
+  rootRef,
 }: {
   rowId: string | null
   onClose: () => void
   /** Takes the focus when the edited row is gone */
   panelButtonRef: React.RefObject<HTMLButtonElement | null>
+  /** The whole table, for when it has no such button */
+  rootRef: React.RefObject<HTMLDivElement | null>
 }) {
   const { table, onCellEdit } = useDataTableContext<TData>()
   const row = rowId === null ? undefined : table.getRowModel().rows.find((item) => item.id === rowId)
@@ -357,11 +360,18 @@ export function DataTableEditSheet<TData>({
   // One edit at a time, each with the handler of the render before it. A handler
   // that copies the rows it was rendered with would else keep only the last field.
   // It may also have moved the row, or taken it away.
-  const save = (id: string, changes: { columnId: string; value: string }[]) => {
+  const save = (rowIdBefore: string, changes: { columnId: string; value: string }[]) => {
+    let id = rowIdBefore
     for (const { columnId, value } of changes) {
-      const current = table.getCoreRowModel().rowsById[id]
+      const before = table.getCoreRowModel()
+      const current = before.rowsById[id]
       if (!current) return
       flushSync(() => onCellEditRef.current?.(current.index, columnId, value))
+      const after = table.getCoreRowModel()
+      if (after.rowsById[id] || after.rows.length !== before.rows.length) continue
+      // The edited field may be the one that `getRowId` returns, so the row has a new id.
+      const renamed = after.rows.filter((item) => !before.rowsById[item.id])
+      if (renamed.length === 1) id = renamed[0]!.id
     }
   }
   return (
@@ -372,9 +382,15 @@ export function DataTableEditSheet<TData>({
       showTitle
       onCloseAutoFocus={(event) => {
         // The Edit button is gone with its row, for example when the new value does not fit the filter.
-        if (!panelButtonRef.current || table.getRowModel().rows.some((item) => item.id === lastRowId.current)) return
+        if (table.getRowModel().rows.some((item) => item.id === lastRowId.current)) return
+        // A button before the search field, which would open the keyboard.
+        const next =
+          panelButtonRef.current ??
+          rootRef.current?.querySelector<HTMLElement>('button:enabled') ??
+          rootRef.current?.querySelector<HTMLElement>('input')
+        if (!next) return
         event.preventDefault()
-        panelButtonRef.current.focus()
+        next.focus()
       }}
     >
       {row && <EditPanel key={row.id} row={row} onSave={(changes) => save(row.id, changes)} onClose={onClose} />}

@@ -1,6 +1,7 @@
 // @server-safe
 import * as React from "react"
 
+import type { SelectedMark } from "./lib/selected-mark"
 import { cn } from "./lib/utils"
 
 /** Row density — sets --table-py, which header and body cells both read. */
@@ -34,6 +35,8 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
    * for very wide/dense tables; hairline separators are the default row cue.
    */
   striped?: boolean
+  /** How a selected row is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
   /**
    * Props for the wrapper `<div>` that owns the table's scrolling
    * (`relative w-full overflow-auto`); `className` and `style` merge in. Give it a
@@ -46,7 +49,7 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, density = 'standard', striped, containerProps, containerRef, ...props }, ref) => (
+  ({ className, density = 'standard', striped, selectedMark, containerProps, containerRef, ...props }, ref) => (
     <div
       ref={containerRef}
       {...containerProps}
@@ -54,6 +57,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     >
       <table
         ref={ref}
+        data-selected-mark={selectedMark}
         className={cn(
           // overflow-x-clip contains TableRowLink's 100vw stretch pseudo-element
           // without creating a horizontal scrollbar (the wrapper owns scrolling).
@@ -124,15 +128,12 @@ const TableRow = React.forwardRef<
     className={cn(
       // panel-hover, NOT panel — tables live on cards (surface-panel), so a
       // surface-panel hover would be invisible (the 0.44-era port bug).
-      // A selected row has a thin edge and no fill, so it is striped and hovered
-      // like any other row. The edge is drawn by the first cell: a pinned cell is
-      // opaque and would cover one drawn by the row. It is a background image and
-      // not an inset shadow, because Firefox lets the shadow bleed into faint
-      // lines above and below the cell.
+      // A selected row has no fill of its own: `selected-row` makes the name heavier
+      // and adds the mark that `data-selected-mark` asks for.
       // `group/row` lets TableRowActions reveal on row hover/focus; the has-[]
       // rule draws a row-level focus ring when a TableRowLink inside is
       // keyboard-focused (the anchor itself suppresses its own ring).
-      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:[&>:first-child]:bg-[linear-gradient(var(--color-accent-9),var(--color-accent-9))] data-[state=selected]:[&>:first-child]:bg-[length:3px_100%] data-[state=selected]:[&>:first-child]:bg-no-repeat data-[state=selected]:[&>:first-child]:bg-left rtl:data-[state=selected]:[&>:first-child]:bg-right data-[state=selected]:forced-colors:outline data-[state=selected]:forced-colors:outline-1",
+      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:selected-row",
       "has-[[data-slot=row-link]:focus-visible]:outline-2 has-[[data-slot=row-link]:focus-visible]:outline-accent-9 has-[[data-slot=row-link]:focus-visible]:-outline-offset-2",
       className,
     )}

@@ -21,7 +21,7 @@ describe('SystemMessage', () => {
     expect(root).toHaveClass('flex', 'justify-center')
     // Inner banner has a red outline and no red fill
     const banner = root.firstChild as HTMLElement
-    expect(banner).toHaveClass('border-error-7', 'bg-surface-panel')
+    expect(banner).toHaveClass('border-error-9', 'bg-surface-panel')
     expect(screen.getByText('Connection lost')).toBeInTheDocument()
   })
 

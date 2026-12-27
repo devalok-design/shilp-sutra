@@ -48,44 +48,37 @@ const UPLOAD_COMPLETE_DELAY = 3000
 const TOAST_TYPE_CONFIG: Record<
   ToastType,
   {
-    accentClass: string
     iconClass: string
     icon: React.ForwardRefExoticComponent<any> | null
     timerBarClass: string
   }
 > = {
   message: {
-    accentClass: '',
     iconClass: '',
     icon: null,
     timerBarClass: 'bg-surface-border',
   },
   success: {
-    accentClass: 'bg-success-9',
     iconClass: 'text-success-11',
     icon: IconCircleCheck,
     timerBarClass: 'bg-success-9',
   },
   error: {
-    accentClass: 'bg-error-9',
     iconClass: 'text-error-11',
     icon: IconCircleX,
     timerBarClass: 'bg-error-9',
   },
   warning: {
-    accentClass: 'bg-warning-9',
     iconClass: 'text-warning-11',
     icon: IconAlertTriangle,
     timerBarClass: 'bg-warning-9',
   },
   info: {
-    accentClass: 'bg-info-9',
     iconClass: 'text-info-11',
     icon: IconInfoCircle,
     timerBarClass: 'bg-info-9',
   },
   loading: {
-    accentClass: 'bg-accent-9',
     iconClass: 'text-accent-11',
     icon: null,
     timerBarClass: 'bg-accent-9',
@@ -140,7 +133,6 @@ function ToastContent({
   cancel,
   duration = DEFAULT_DURATION,
   showTimerBar = true,
-  showAccent = false,
   selfDismissId,
 }: {
   type: ToastType
@@ -150,8 +142,6 @@ function ToastContent({
   cancel?: ToastActionOptions
   duration?: number
   showTimerBar?: boolean
-  /** Render the colored left accent bar. Off by default (status = icon + timer bar). */
-  showAccent?: boolean
   /** When set, this component manages its own dismiss timer (hover-aware). */
   selfDismissId?: string | number
 }) {
@@ -194,7 +184,7 @@ function ToastContent({
         className={cn(
           'group relative flex w-full overflow-hidden rounded-overlay-sm border border-neutral-2 bg-surface-overlay shadow-floating',
           // A red outline on error only — the one you must not miss.
-          type === 'error' && 'border-error-7',
+          type === 'error' && 'border-error-9',
         )}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -202,13 +192,6 @@ function ToastContent({
         onBlurCapture={() => setFocused(false)}
         transition={springs.smooth}
       >
-        {/* Left accent bar — opt-in via showAccent (status is carried by icon + timer bar) */}
-        {showAccent && config.accentClass && (
-          <div
-            className={cn('w-1 shrink-0 rounded-l-overlay-sm', config.accentClass)}
-          />
-        )}
-
         {/* Content */}
         <div className="flex min-w-0 flex-1 items-start gap-ds-03 p-ds-04">
           {/* Status icon — animates between spinner ↔ typed icon */}
@@ -487,14 +470,11 @@ function UploadToastContent({
   onRetry,
   onRemove,
   selfDismissId,
-  showAccent = false,
 }: {
   files: UploadFile[]
   onRetry?: (fileId: string) => void
   onRemove?: (fileId: string) => void
   selfDismissId?: string | number
-  /** Render the colored left accent bar. Off by default. */
-  showAccent?: boolean
 }) {
   const [hovered, setHovered] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
@@ -523,12 +503,6 @@ function UploadToastContent({
     return () => clearTimeout(timer)
   }, [selfDismissId, allTerminal, paused])
 
-  const accentClass = allTerminal
-    ? errorCount > 0
-      ? 'bg-error-7'
-      : 'bg-success-7'
-    : 'bg-accent-9'
-
   const timerBarType: ToastType = allTerminal
     ? errorCount > 0
       ? 'error'
@@ -546,7 +520,7 @@ function UploadToastContent({
         className={cn(
           'group relative flex w-full overflow-hidden rounded-overlay-sm border border-neutral-2 bg-surface-overlay shadow-floating',
           // A red outline when the batch ended with failures.
-          uploadUrgent && 'border-error-7',
+          uploadUrgent && 'border-error-9',
         )}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -554,11 +528,6 @@ function UploadToastContent({
         onBlurCapture={() => setFocused(false)}
         transition={springs.smooth}
       >
-        {/* Left accent bar — opt-in via showAccent */}
-        {showAccent && (
-          <div className={cn('w-1 shrink-0 rounded-l-overlay-sm', accentClass)} />
-        )}
-
         {/* Content */}
         <div className="min-w-0 flex-1 p-ds-04">
           {/* Header — icon morphs between upload ↔ result */}
@@ -679,7 +648,6 @@ function createTypedToast(
         action={options?.action}
         cancel={options?.cancel}
         duration={duration}
-        showAccent={options?.showAccent}
       />
     ),
     createSonnerOptions(options, duration),
@@ -829,7 +797,6 @@ toast.upload = (options: ToastUploadOptions) => {
         onRetry={options.onRetry}
         onRemove={options.onRemove}
         selfDismissId={toastId}
-        showAccent={options.showAccent}
       />
     ),
     {

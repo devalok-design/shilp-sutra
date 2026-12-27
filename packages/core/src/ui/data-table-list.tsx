@@ -13,7 +13,6 @@ import {
 } from './data-table-context'
 import { getMobileSlots, type MobileSlot } from './data-table-mobile'
 import { IconButton } from './icon-button'
-import { PICKED_EDGE } from './lib/picked-edge'
 import { cn } from './lib/utils'
 import { Skeleton } from './skeleton'
 
@@ -74,7 +73,10 @@ function ListRow<TData>({
       className={cn(
         'group/row relative border-b border-surface-border-subtle last:border-b-0',
         isTarget && 'hover:bg-surface-panel-hover',
-        isSelected && PICKED_EDGE.full,
+        isSelected && [
+          'bg-[linear-gradient(var(--selected-row-fill,transparent),var(--selected-row-fill,transparent))]',
+          'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]',
+        ],
         rowClassName?.(row.original),
       )}
     >
@@ -109,11 +111,20 @@ function ListRow<TData>({
 
         <div className="flex min-w-0 flex-1 flex-col gap-ds-01">
           {/* An amount that does not fit beside the name takes its own line. */}
-          <div className="flex flex-wrap items-baseline gap-x-ds-04 gap-y-ds-01">
-            <div id={cellId} className="line-clamp-2 min-w-32 flex-1 wrap-anywhere text-body-md font-medium text-surface-fg">
-              {title.map((cell) => (
-                <React.Fragment key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</React.Fragment>
-              ))}
+          <div
+            className={cn(
+              'flex flex-wrap items-baseline gap-x-ds-04 gap-y-ds-01',
+              // The block and the high-contrast outline are on the whole row, above. A ticked box needs no second tick.
+              isSelected && 'selected-row [--selected-row-fill:transparent] forced-colors:outline-none',
+              isSelected && showCheckbox && '[--selected-end:var(--selected-end-boxed,none)]',
+            )}
+          >
+            <div data-row-name className="min-w-32 flex-1 text-body-md font-medium text-surface-fg">
+              <div id={cellId} className="line-clamp-2 wrap-anywhere">
+                {title.map((cell) => (
+                  <React.Fragment key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</React.Fragment>
+                ))}
+              </div>
             </div>
             {values.length > 0 && (
               <div id={valueId} className="ms-auto max-w-full text-end text-body-md text-surface-fg tabular-nums">

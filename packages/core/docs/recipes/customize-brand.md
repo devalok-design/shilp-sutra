@@ -241,6 +241,35 @@ Most consumers should not touch this. The DS scale is tuned for the typography r
 
 Available shadows: `--shadow-raised`, `--shadow-overlay`, `--shadow-floating`, `--shadow-brand`. Each is a multi-layer composite — overriding one without considering its layers usually produces flat-looking shadows.
 
+## Choose how the current item is marked
+
+Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier. One setting adds more:
+
+| Value | What people see | Use it when | Weak side |
+|---|---|---|---|
+| `icon` (default) | Heavier words, plus the filled icon you pass | Most apps. It is the calmest | An item without an icon has only its heavier words |
+| `block` | A grey block | People must find their place at a glance, or the menu has no icons | Pointing at another item also turns that item grey |
+| `dot` | A small dot at the end, in your accent colour | Quiet screens with short names | A dot often means unread, or a status. Don't use it where items also show those |
+| `tick` | A tick at the end | People pick things: options, files, rows | In a menu or beside a task, it can read as done |
+
+Set it once for the whole app, on `<html>`:
+
+```html
+<html data-selected-mark="block">
+```
+
+Or for one part of a page, on any element. The nearest one counts. `Sidebar`, `MasterDetail`, `TreeView`, `TabsList`, `Table` and `DataTable` also take it as a prop:
+
+```jsx
+<TreeView selectedMark="tick" items={files} />
+```
+
+- Filled icons are yours to pass. TreeView has `selectedIcon` and BottomNavbar has `activeIcon`. In a `SidebarMenuButton`, choose the icon yourself: `<Icon icon={isActive ? IconHomeFilled : IconHome} />`.
+- A row with a ticked checkbox gets no second tick.
+- A sidebar collapsed to icons shows the grey block for `icon` too, because there are no words to make heavier.
+- With Windows high contrast on, every mark also has an outline.
+- The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
+
 ## Light + dark in lockstep
 
 Every override should consider both modes. Pattern:

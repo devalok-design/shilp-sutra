@@ -8,12 +8,13 @@ A nested list for files, folders or other hierarchies, with expanding branches, 
 
 ## Props
 ### TreeView
-    items: TreeNode[] (data-driven mode) — { id, label, icon?, disabled?, children? }
+    items: TreeNode[] (data-driven mode) — { id, label, icon?, selectedIcon?, disabled?, children? }
     defaultExpanded: string[]
     defaultSelected: string[]
     multiSelect: boolean
     checkboxes: boolean
     onSelect: (ids: string[]) => void
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the selected row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
     onExpand: (ids: string[]) => void
     children: ReactNode (declarative mode)
 
@@ -22,6 +23,7 @@ A nested list for files, folders or other hierarchies, with expanding branches, 
     label: ReactNode
     secondaryLabel: ReactNode
     icon: ReactNode
+    selectedIcon: ReactNode (shown in place of `icon` while the row is selected, such as the filled version)
     actions: ReactNode
     disabled: boolean
     depth: number
@@ -82,6 +84,10 @@ A nested list for files, folders or other hierarchies, with expanding branches, 
 - For a simple flat checkbox list, use RadioGroup/Checkbox + Stack — TreeView is overkill for non-hierarchical data
 
 ## Changes
+### Unreleased
+- **Changed** A selected row has heavier words and no fill.
+- **Added** `selectedMark` on TreeView and `selectedIcon` on an item.
+
 ### v0.4.2
 - **Added** TreeItem now accepts `className` prop
 

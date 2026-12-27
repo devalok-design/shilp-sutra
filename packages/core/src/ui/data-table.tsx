@@ -53,6 +53,7 @@ import { DataTablePagination } from './data-table-pagination'
 import { DataTableToolbar, type Density, runTableExport } from './data-table-toolbar'
 import { Icon } from './icon'
 import { IconButton } from './icon-button'
+import type { SelectedMark } from './lib/selected-mark'
 import { cn } from './lib/utils'
 import { Table } from './table'
 
@@ -164,6 +165,8 @@ export interface DataTableProps<TData, TValue> {
   toolbar?: boolean
   /** Row density — controls cell vertical padding */
   density?: Density
+  /** How a selected row is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
   /** Initial column pinning configuration */
   columnPinning?: { left?: string[]; right?: string[] }
 
@@ -327,6 +330,7 @@ export function DataTable<TData, TValue>({
   onSelectionChange,
   toolbar = false,
   density: initialDensity = 'standard',
+  selectedMark,
   columnPinning: initialColumnPinning,
   editable = false,
   onCellEdit,
@@ -860,7 +864,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <DataTableProvider value={contextValue}>
-      <div className={cn(className)}>
+      <div data-selected-mark={selectedMark} className={cn(className)}>
         {/* Toolbar */}
         {toolbar && !isPhoneForm && (
           <DataTableToolbar

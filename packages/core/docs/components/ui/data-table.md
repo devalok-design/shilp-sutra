@@ -21,6 +21,7 @@ A table for real datasets, built on TanStack Table: sorting, filters, pagination
     pageSizeOptions: number[] — page-size selector options (default [10, 20, 50, 100])
     selectable: boolean — enable row selection with checkboxes
     selectedIds: Set<string> — controlled selection state
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the selected row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
     selectableFilter: (row: TData) => boolean — disable selection on certain rows
     getRowId: (row: TData) => string — custom row ID accessor
     onSelectionChange: (selectedRows: TData[], selectedIds: Set<string>) => void — does NOT fire on mount
@@ -175,10 +176,11 @@ If you are not sure, start with `list`.
 - **Added** `totals`: a last row with each column's `footer`.
 - **Added** `meta.mobile` and `meta.mobileLabel` on a column.
 - **Fixed** The CSV of an `expandable` table no longer has an empty `_expand` column.
+- **Changed** A selected row has a heavier name instead of a filled background. The ticked box still shows the selection.
+- **Added** `selectedMark`, to add a grey block, a dot or a tick to selected rows.
 - **Fixed** The line beside a pinned column stays visible while the table scrolls sideways.
 - **Fixed** A grouped header spans its columns. With `filterable` a group no longer gets a filter field of its own.
 - **Fixed** A column hidden with `meta.hideBelow` also hides its filter field.
-- **Changed** A selected row has a thin accent edge instead of a filled background, on pinned columns too. The ticked box still shows the selection.
 - **Fixed** Rows with `onRowClick` were mouse-only. They are now Tab stops with a row-level focus ring, and Enter/Space activates them once (ignoring keys from inner checkboxes, buttons, links, inputs).
 - **Fixed** The global search input (toolbar and standalone) had no visible focus. It now shows Input's `focus-visible` ring; its rest look is unchanged.
 - **Fixed** `stickyHeader` did not stick: Table's `overflow-auto` wrapper was the header's scrollport and never scrolled vertically. That wrapper is now the single scroll box, capped by `maxHeight`; with `virtualRows` it replaces the old outer scroll div at the same height (600px default).

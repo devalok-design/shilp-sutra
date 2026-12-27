@@ -228,6 +228,130 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────
+   SELECTED MARK
+   One look for the current or picked item: side menu, list beside a
+   detail, folder tree, upright tabs, table rows.
+
+   `data-selected-mark` on any ancestor picks the look. It only sets
+   inherited variables, so the nearest one wins and server-rendered
+   tables follow it too. Without it, or with `icon`, the variables are
+   unset and the fallbacks below apply.
+   ─────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  [data-selected-mark] {
+    --selected-fill: initial;
+    --selected-row-fill: initial;
+    --selected-end: initial;
+    --selected-end-boxed: initial;
+    --selected-end-width: initial;
+    --selected-end-height: initial;
+    --selected-end-color: initial;
+    --selected-end-radius: initial;
+    --selected-end-border: initial;
+    --selected-end-turn: initial;
+  }
+
+  [data-selected-mark='block'] {
+    --selected-fill: color-mix(in oklab, var(--color-surface-fg) 9%, transparent);
+    --selected-row-fill: color-mix(in oklab, var(--color-surface-fg) 6%, transparent);
+    --selected-end: none;
+  }
+
+  [data-selected-mark='dot'] {
+    --selected-fill: transparent;
+    --selected-end: '';
+    --selected-end-boxed: '';
+    --selected-end-width: 7px;
+    --selected-end-height: 7px;
+    --selected-end-color: var(--color-accent-9);
+    --selected-end-radius: 50%;
+    --selected-end-border: 0;
+    --selected-end-turn: 0deg;
+  }
+
+  [data-selected-mark='tick'] {
+    --selected-fill: transparent;
+    --selected-end: '';
+    --selected-end-width: 5px;
+    --selected-end-height: 10px;
+    --selected-end-border: 0 1.5px 1.5px 0;
+    --selected-end-turn: 45deg;
+  }
+}
+
+/* For a flex row: a menu link, a list item, a tree row, an upright tab.
+   The item can set --selected-arrow to '' to end in an arrow when no other
+   mark is asked for, and --selected-fill-default for a block in that case. */
+@utility selected-mark {
+  color: var(--color-surface-fg);
+  font-weight: var(--font-weight-semibold);
+  background-image: linear-gradient(
+    var(--selected-fill, var(--selected-fill-default, transparent)),
+    var(--selected-fill, var(--selected-fill-default, transparent))
+  );
+
+  &::after {
+    content: var(--selected-end, var(--selected-arrow, none));
+    box-sizing: border-box;
+    flex: none;
+    width: var(--selected-end-width, 7px);
+    height: var(--selected-end-height, 7px);
+    margin-inline: auto 3px;
+    border: solid currentColor;
+    border-width: var(--selected-end-border, 1.5px 1.5px 0 0);
+    border-radius: var(--selected-end-radius, 0);
+    background-color: var(--selected-end-color, transparent);
+    rotate: var(--selected-end-turn, var(--selected-arrow-turn, 45deg));
+  }
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* For a table row. The name is the cell with `data-row-name`, or else the first
+   cell without a checkbox. The mark sits in that cell's end padding, so picking
+   a row moves nothing. A row with a checkbox needs no second tick. */
+@utility selected-row {
+  & > * {
+    background-image: linear-gradient(var(--selected-row-fill, transparent), var(--selected-row-fill, transparent));
+  }
+
+  &:has([role='checkbox'], input[type='checkbox']) {
+    --selected-end: var(--selected-end-boxed, none);
+  }
+
+  & > [data-row-name],
+  &:not(:has(> [data-row-name])) > :nth-child(1 of :not(:has([role='checkbox'], input[type='checkbox']))) {
+    font-weight: var(--font-weight-semibold);
+
+    &::before {
+      content: var(--selected-end, none);
+      box-sizing: border-box;
+      float: inline-end;
+      width: var(--selected-end-width, 7px);
+      height: var(--selected-end-height, 7px);
+      margin-block-start: calc((1lh - var(--selected-end-height, 7px)) / 2);
+      margin-inline-end: -10px;
+      border: solid currentColor;
+      border-width: var(--selected-end-border, 0);
+      border-radius: var(--selected-end-radius, 0);
+      background-color: var(--selected-end-color, transparent);
+      rotate: var(--selected-end-turn, 0deg);
+    }
+  }
+
+  @media (forced-colors: active) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
    SAFE AREA INSETS
    For notched/island devices. `env()` falls back to 0 on browsers
    without safe-area metadata.

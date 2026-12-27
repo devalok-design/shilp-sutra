@@ -11,6 +11,7 @@ import type { IconInput } from './lib/icon-input'
 import { springs, tweens } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
 import { slotContent } from './lib/slot-content'
+import type { SelectedMark } from './lib/selected-mark'
 import { cn, setsHeight } from './lib/utils'
 
 /* ── Active-value context (drives layoutId indicator) ────── */
@@ -150,9 +151,8 @@ const tabsListVariants = cva('inline-flex items-center', {
     },
   },
   compoundVariants: [
-    // Vertical line: left border instead of bottom, fixed width, auto height
     { variant: 'contained', orientation: 'horizontal', class: 'shrink-0' },
-    { variant: 'line', orientation: 'vertical', class: 'border-b-0 border-l border-surface-border-strong w-48 shrink-0 h-auto gap-0' },
+    { variant: 'line', orientation: 'vertical', class: 'border-b-0 w-48 shrink-0 h-auto gap-0' },
     // Vertical contained: column layout, fixed width, auto height
     { variant: 'contained', orientation: 'vertical', class: 'h-auto w-48 shrink-0' },
   ],
@@ -209,6 +209,8 @@ export interface TabsListProps
     VariantProps<typeof tabsListVariants> {
   /** Color axis — affects active tab indicator and text color. @default "accent" */
   color?: TabsColor
+  /** How the open tab of a vertical `line` list is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
 }
 
 /**
@@ -227,7 +229,7 @@ function revealTab(list: HTMLElement | null, tab: Element | null | undefined) {
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
->(({ className, variant, size, color, onFocus, onClick, ...props }, ref) => {
+>(({ className, variant, size, color, selectedMark, onFocus, onClick, ...props }, ref) => {
   const orientation = React.useContext(TabsOrientationContext)
   const activeValue = React.useContext(TabsValueContext)
   const listRef = React.useRef<HTMLDivElement>(null)
@@ -258,6 +260,7 @@ const TabsList = React.forwardRef<
       <LayoutGroup>
         <TabsPrimitive.List
           ref={listRef}
+          data-selected-mark={selectedMark}
           onFocus={(e) => {
             onFocus?.(e)
             if (e.target.matches(':focus-visible')) revealTab(e.currentTarget, e.target.closest('[role="tab"]'))
@@ -321,13 +324,12 @@ const TabsTrigger = React.forwardRef<
         ref={ref}
         className={cn(
           tabsTriggerVariants({ variant, size }),
-          variant === 'line' && lineActiveColorMap[color],
-          // Vertical: full width triggers, left margin instead of bottom
+          variant === 'line' && !isVertical && lineActiveColorMap[color],
           isVertical ? 'w-full justify-start' : 'shrink-0',
           // The scrolling list would clip a ring around a line tab, so draw it inside.
           // A contained list has padding for it, and the pill would cover an inner ring.
           variant === 'line' && !isVertical && 'focus-visible:ring-inset focus-visible:ring-offset-0',
-          variant === 'line' && isVertical && '-ml-px -mb-0',
+          variant === 'line' && isVertical && 'mb-0 rounded-control data-[state=active]:selected-mark',
           className,
         )}
         asChild={asChild}
@@ -352,17 +354,11 @@ const TabsTrigger = React.forwardRef<
               )}
               <span className="truncate">{content}</span>
             </span>
-            {/* Line variant: sliding indicator -- bottom underline (horizontal) or left bar (vertical) */}
-            {variant === 'line' && isActive && (
+            {/* The sliding underline. A vertical list has the selected mark instead. */}
+            {variant === 'line' && !isVertical && isActive && (
               <motion.span
                 layoutId={`${listContext.layoutId}-line`}
-                className={cn(
-                  'absolute',
-                  isVertical
-                    ? 'left-0 top-0 bottom-0 w-0.5'
-                    : 'bottom-0 left-0 right-0 h-0.5',
-                  lineIndicatorColorMap[color],
-                )}
+                className={cn('absolute bottom-0 left-0 right-0 h-0.5', lineIndicatorColorMap[color])}
                 transition={springs.smooth}
               />
             )}

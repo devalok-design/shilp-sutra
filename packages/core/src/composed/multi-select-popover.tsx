@@ -236,7 +236,7 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
                 )}
                 <span className="flex-1 min-w-0">
                   {/* The tick and the weight mark a picked row. No fill. */}
-                  <span className={cn('block truncate text-body-md font-body text-surface-fg', isSelected && 'font-medium')}>{item.label}</span>
+                  <span className={cn('block truncate text-body-md font-body text-surface-fg', isSelected && 'font-semibold')}>{item.label}</span>
                   {item.description && (
                     <span className="block truncate text-caption text-surface-fg-subtle">{item.description}</span>
                   )}
@@ -250,7 +250,7 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
                 transition={springs.snappy}
                 className="inline-flex shrink-0"
               >
-                <Icon icon={IconCheck} size="sm" className="text-accent-11" />
+                <Icon icon={IconCheck} size="sm" />
               </motion.span>
             )}
           </motion.button>

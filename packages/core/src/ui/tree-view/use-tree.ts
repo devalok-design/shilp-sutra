@@ -6,6 +6,8 @@ export interface TreeNode {
   id: string
   label: string
   icon?: IconInput
+  /** Shown in place of `icon` while the item is chosen, such as a filled folder. */
+  selectedIcon?: IconInput
   children?: TreeNode[]
   disabled?: boolean
 }

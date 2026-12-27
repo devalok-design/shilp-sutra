@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from './input-otp'
+import { expect, within } from 'storybook/test'
+
+import { FormField, FormHelperText } from './form'
+import { InputOTP, InputOTPGroup, InputOTPSeparator,InputOTPSlot } from './input-otp'
+import { Label } from './label'
 
 const meta: Meta<typeof InputOTP> = {
   title: 'Components/Inputs/InputOTP',
@@ -115,4 +119,27 @@ export const ErrorState: Story = {
       </InputOTPGroup>
     </InputOTP>
   ),
+}
+
+/** The field's `Label` names the code input, and its helper text describes it. */
+export const InFormField: Story = {
+  render: () => (
+    <FormField state="error" required>
+      <Label>Sign-in code</Label>
+      <InputOTP maxLength={4}>
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+          <InputOTPSlot index={2} />
+          <InputOTPSlot index={3} />
+        </InputOTPGroup>
+      </InputOTP>
+      <FormHelperText>That code has expired.</FormHelperText>
+    </FormField>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox')
+    await expect(input).toHaveAccessibleName('Sign-in code')
+    await expect(input).toHaveAccessibleDescription('That code has expired.')
+  },
 }

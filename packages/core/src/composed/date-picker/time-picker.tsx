@@ -11,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '../../ui/popover'
+import { usePickerField } from './use-picker-field'
 
 export interface TimePickerProps extends Omit<React.ComponentPropsWithoutRef<'button'>, 'onChange' | 'value'> {
   /** The currently selected time (as a Date object). */
@@ -159,6 +160,11 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
     return format(value, fmt)
   }, [value, timeFormat, showSeconds])
 
+  const { triggerProps, requiredHintId } = usePickerField(props, {
+    label: displayText ? `Selected time: ${displayText}` : placeholder,
+    fieldLabel: displayText ?? placeholder,
+  })
+
   const selectedHour = timeFormat === '12h' ? hours12 : hours24
 
   const columnClass =
@@ -179,6 +185,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
           type="button"
           disabled={disabled}
           {...props}
+          {...triggerProps}
           className={cn(
             'inline-flex h-ds-sm-plus items-center gap-ds-03 rounded-surface border border-surface-border-interactive bg-surface-panel-hover px-ds-04 text-left transition-colors duration-fast-01 ease-productive-standard',
             'hover:border-surface-border-interactive-strong',
@@ -186,7 +193,6 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
             disabled && 'opacity-action-disabled pointer-events-none',
             className,
           )}
-          aria-label={displayText ? `Selected time: ${displayText}` : placeholder}
         >
           <Icon icon={IconClock} size="sm" stroke="light" className="text-surface-fg-subtle" />
           <span
@@ -199,6 +205,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
           >
             {displayText ?? placeholder}
           </span>
+          {requiredHintId && <span hidden id={requiredHintId}>Required</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -223,7 +230,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
                     selectedHour === h ? itemSelected : itemDefault,
                   )}
                   aria-label={`${h} hours`}
-                  aria-selected={selectedHour === h || undefined}
+                  aria-pressed={selectedHour === h}
                 >
                   {timeFormat === '24h' ? padTwo(h) : h}
                 </button>
@@ -247,7 +254,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
                     minutes === m ? itemSelected : itemDefault,
                   )}
                   aria-label={`${padTwo(m)} minutes`}
-                  aria-selected={minutes === m || undefined}
+                  aria-pressed={minutes === m}
                 >
                   {padTwo(m)}
                 </button>
@@ -272,7 +279,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
                       seconds === s ? itemSelected : itemDefault,
                     )}
                     aria-label={`${padTwo(s)} seconds`}
-                    aria-selected={seconds === s || undefined}
+                    aria-pressed={seconds === s}
                   >
                     {padTwo(s)}
                   </button>
@@ -299,7 +306,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
                       ampm === period ? itemSelected : itemDefault,
                     )}
                     aria-label={period}
-                    aria-selected={ampm === period || undefined}
+                    aria-pressed={ampm === period}
                   >
                     {period}
                   </button>

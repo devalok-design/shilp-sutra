@@ -31,7 +31,7 @@ const FormFieldContext = React.createContext<FormFieldContextValue>({})
  *
  * **Automatic a11y wiring:** FormField generates a stable ID (or uses a provided `helperTextId`)
  * and passes it to `FormHelperText` via context. Use the `useFormField()` hook in custom inputs
- * to read `{ state, helperTextId, required }` and spread onto your input element.
+ * to read `{ state, helperTextId, inputId, labelId, required }` and spread onto your input element.
  *
  * @example
  * <FormField state="error">
@@ -124,14 +124,19 @@ const FormHelperText = React.forwardRef<HTMLParagraphElement, FormHelperTextProp
 FormHelperText.displayName = 'FormHelperText'
 
 /**
- * Hook to read FormField context — returns `{ state, helperTextId, required }`.
- * Use in custom input components to auto-wire `aria-describedby` and `aria-invalid`.
+ * Hook to read FormField context — returns `{ state, helperTextId, inputId, labelId, required }`.
+ * Use in custom input components to auto-wire the name, `aria-describedby` and `aria-invalid`.
+ *
+ * - `inputId`: the id `Label` points its `htmlFor` at. Put it on your control's `id`.
+ * - `labelId`: the id of the `Label` itself. A control that is not a native form
+ *   element (a `div` or `span` with a role) uses it as `aria-labelledby` instead.
  *
  * @example
  * function MyCustomInput(props) {
- *   const { state, helperTextId, required } = useFormField()
+ *   const { state, helperTextId, inputId, required } = useFormField()
  *   return (
  *     <input
+ *       id={inputId}
  *       aria-describedby={helperTextId}
  *       aria-invalid={state === 'error' || undefined}
  *       aria-required={required}

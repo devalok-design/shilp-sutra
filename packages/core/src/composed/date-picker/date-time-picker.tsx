@@ -19,6 +19,7 @@ import {
 } from '../../ui/popover'
 import { CalendarGrid, focusCalendarTabStop } from './calendar-grid'
 import { MonthPicker } from './month-picker'
+import { usePickerField } from './use-picker-field'
 import { YearPicker } from './year-picker'
 
 type CalendarView = 'days' | 'months' | 'years'
@@ -164,6 +165,11 @@ const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePickerProps>(
     return format(value, fmt)
   }, [value, timeFormat])
 
+  const { triggerProps, requiredHintId } = usePickerField(props, {
+    label: displayText ? `Selected: ${displayText}` : placeholder,
+    fieldLabel: displayText ?? placeholder,
+  })
+
   // --- Render calendar view ---
 
   const renderView = () => {
@@ -215,13 +221,13 @@ const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePickerProps>(
           ref={ref}
           type="button"
           {...props}
+          {...triggerProps}
           className={cn(
             'inline-flex h-ds-sm-plus items-center gap-ds-03 rounded-surface border border-surface-border-interactive bg-surface-panel-hover px-ds-04 text-left transition-colors duration-fast-01 ease-productive-standard',
             'hover:border-surface-border-interactive-strong',
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
             className,
           )}
-          aria-label={displayText ? `Selected: ${displayText}` : placeholder}
         >
           <Icon icon={IconCalendarClock} size="sm" stroke="light" className="text-surface-fg-subtle" />
           <span
@@ -234,6 +240,7 @@ const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePickerProps>(
           >
             {displayText ?? placeholder}
           </span>
+          {requiredHintId && <span hidden id={requiredHintId}>Required</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent

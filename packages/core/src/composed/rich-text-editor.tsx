@@ -552,24 +552,23 @@ const RichTextEditorProvider = React.forwardRef<HTMLDivElement, RichTextEditorPr
   // The name and the field state belong on the text itself, not on the box
   // around it. Read-only text is not a field, so it does not keep the role.
   const labelledBy = ariaLabelledBy ?? (ariaLabel ? undefined : field.labelId)
-  const name: Record<string, string> = labelledBy
-    ? { 'aria-labelledby': labelledBy }
-    : ariaLabel || editable
-      ? { 'aria-label': ariaLabel ?? placeholder }
-      : {}
+  // Both, because a FormField always has a label id, also without a Label. The
+  // browser uses `aria-label` when `aria-labelledby` points at nothing.
+  const label = ariaLabel ?? (editable ? placeholder : undefined)
   const describedBy = ariaDescribedBy ?? field.helperTextId
   const invalid = ariaInvalid ?? (field.state === 'error' ? true : undefined)
   const required = ariaRequired ?? field.required
   const textboxAttributes: Record<string, string> = {
-    ...name,
+    ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}),
+    ...(label ? { 'aria-label': label } : {}),
     ...(describedBy ? { 'aria-describedby': describedBy } : {}),
     ...(editable
       ? {
           'aria-multiline': 'true',
           ...(invalid ? { 'aria-invalid': String(invalid) } : {}),
-          ...(required ? { 'aria-required': 'true' } : {}),
+          ...(required ? { 'aria-required': String(required) } : {}),
         }
-      : { role: Object.keys(name).length > 0 ? 'group' : '' }),
+      : { role: labelledBy || label ? 'group' : '' }),
   }
 
   const editor = useEditor({

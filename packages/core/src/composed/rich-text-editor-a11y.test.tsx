@@ -27,6 +27,20 @@ describe('RichTextEditor for screen readers', () => {
     expect(box).toBeRequired()
   })
 
+  it('keeps the placeholder as its name in a FormField without a Label', () => {
+    render(
+      <FormField>
+        <RichTextEditor placeholder="Write the brief" />
+      </FormField>,
+    )
+    expect(screen.getByRole('textbox', { name: 'Write the brief' })).toBeInTheDocument()
+  })
+
+  it('is not required with aria-required="false"', () => {
+    render(<RichTextEditor aria-required="false" />)
+    expect(screen.getByRole('textbox')).not.toBeRequired()
+  })
+
   it('is not a field when it is read only', () => {
     const { rerender } = render(<RichTextEditor editable={false} content="<p>Hello</p>" />)
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()

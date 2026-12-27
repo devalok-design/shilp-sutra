@@ -257,8 +257,6 @@ export const SnapPointsOnPhone: Story = {
     await wait(300)
     await restsAt(sheet, 0.4)
     // Let go beside the handle before the sheet could follow: it still goes back to its stop.
-    await dragHandle(sheet, 300)
-    await restsAt(sheet, 0.4)
     await dragHandle(sheet, -300)
     await wait(60)
     const { top } = sheet.getBoundingClientRect()

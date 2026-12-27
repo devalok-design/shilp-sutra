@@ -6,7 +6,7 @@ import { Step, Stepper } from '@devalok/shilp-sutra/ui/stepper'
 export function StepperHero() {
   const [step, setStep] = React.useState(1)
   return (
-    <div className="max-w-2xl">
+    <div className="w-full max-w-2xl overflow-x-auto p-ds-03">
       <Stepper activeStep={step} onStepClick={setStep}>
         <Step label="Account" description="Create your credentials" />
         <Step label="Profile" description="Add your details" />
@@ -43,7 +43,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   return (
     <div className="flex flex-col gap-ds-04 p-ds-05 rounded-control border border-surface-border-subtle bg-surface-panel">
       <span className="text-ds-xs font-mono text-surface-fg-subtle">{title}</span>
-      <div>{children}</div>
+      <div className="overflow-x-auto">{children}</div>
     </div>
   )
 }

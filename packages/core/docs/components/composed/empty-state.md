@@ -29,6 +29,17 @@ Note: EmptyState was server-safe prior to v0.18.0 but is NO LONGER server-safe d
 />
 ```
 
+## Accessibility
+- The title is a level 3 heading, and the level can't be changed. Place it under a level 2 heading.
+- The icon is decoration, so the title and description have to make sense without it.
+- It is not announced when it appears. After a search or filter, put it in an element with `role="status"`.
+
+## Do and don't
+- **Do** say why it is empty and what to do next.
+- **Do** offer one action, such as "Create project".
+- **Don't** use it for an error. Use ErrorDisplay or Alert.
+- **Don't** use the same words for "nothing yet" and "no results". The next step is different.
+
 ## Composability
 - **Centered block for "no data" / "no results" states.** Renders icon + title + description + optional action slot.
 - **Icon composition:** Accepts both JSX (`<IconFolder />`) and component references (`IconFolder`). Component refs auto-instantiate with correct sizing. Default icon is the Devalok chakra.

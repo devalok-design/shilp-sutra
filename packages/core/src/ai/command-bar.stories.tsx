@@ -790,3 +790,16 @@ export const LongHintOnPhone: Story = {
     await expect(field.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
 }
+
+/** The same for a single hint, which is the field's own placeholder. */
+export const LongSingleHintOnPhone: Story = {
+  name: 'Test: a single long hint ends in an ellipsis',
+  parameters: LongHintOnPhone.parameters,
+  args: { variant: 'hero', placeholder: 'Show me every pending correction from the last two weeks' },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox')
+    // Chromium and Safari take this from the input, not from ::placeholder.
+    await expect(getComputedStyle(input).textOverflow).toBe('ellipsis')
+    await expect(input.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+}

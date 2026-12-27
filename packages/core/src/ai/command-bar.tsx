@@ -537,7 +537,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
             aria-autocomplete={hasGroups ? 'list' : undefined}
             aria-label={agentName ? `Ask ${agentName}` : 'AI Command Bar'}
             className={cn(
-              'min-w-0 flex-1 bg-transparent text-surface-fg outline-hidden placeholder:text-ellipsis',
+              'min-w-0 flex-1 bg-transparent text-surface-fg text-ellipsis outline-hidden',
               'placeholder:text-surface-fg-subtle',
               isCompact ? 'h-9 text-body-sm' : 'h-12 text-body-lg',
               isProcessing && 'cursor-wait',

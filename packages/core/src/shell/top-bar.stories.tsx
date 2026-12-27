@@ -323,8 +323,12 @@ export const Offline: Story = {
 
 /** Without shorter words the text wraps on a phone. It is never cut and never leaves the screen. */
 export const StatusWithLongWords: Story = {
-  globals: { viewport: 'mobile' },
-  decorators: [(Story) => <div className="w-full max-w-[360px]"><Story /></div>],
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone360',
+      options: { phone360: { name: 'Phone 360', styles: { width: '360px', height: '640px' } } },
+    },
+  },
   render: () => (
     <TopBar>
       <TopBar.Left>

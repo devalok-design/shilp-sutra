@@ -102,7 +102,7 @@ The whole Sidebar ecosystem is driven by `SidebarContext` — the Provider owns 
 
 ## Changes
 ### Unreleased
-- **Changed** The current page has heavier words and, collapsed to icons, a grey block. It has no line at its edge and no fill. Other items in a `SidebarGroup` are a step quieter.
+- **Changed** The current page has heavier words. Collapsed to icons, it shows the filled icon you pass, or a grey block behind an outline icon. It has no line at its edge and no fill. Other items in a `SidebarGroup` are a step quieter.
 - **Added** `selectedMark`, to mark the current page with a grey block, a dot or a tick.
 - **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
 - **Added** `aria-current` on the current item: "page" on a link, "true" on a plain button.

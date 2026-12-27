@@ -637,10 +637,11 @@ const sidebarMenuButtonVariants = cva(
   },
 )
 
-// Collapsed to icons there are no words to make heavier. So the item gets a grey
-// block unless the app asked for another mark, and a dot or tick goes in the corner.
+// Collapsed to icons there are no words to make heavier, so the filled icon is the
+// mark. An icon that is not a filled one (Tabler's have stroke=none) would show
+// nothing, so it gets a grey block. A dot or tick goes in the corner.
 const collapsedMark = [
-  'group-data-[collapsible=icon]:[--selected-fill-default:var(--selected-block-color,var(--color-surface-panel-active))]',
+  'group-data-[collapsible=icon]:not-has-[svg[fill=currentColor][stroke=none]]:[--selected-fill-default:var(--selected-block-color,var(--color-surface-panel-active))]',
   'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-bottom:var(--spacing-ds-01)] group-data-[collapsible=icon]:[--selected-inset:var(--spacing-ds-01)]',
 ]
 

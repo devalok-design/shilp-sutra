@@ -40,6 +40,7 @@ Starts an action. Comes in several variants, sizes and colors, with icon slots a
 - Renders a native `<button>`. Enter and Space activate it.
 - `loading` sets `aria-busy` and disables the button, so it leaves the tab order until loading ends.
 - `processing` sets `aria-busy`. With `processingDisabled` (the default) it also sets `aria-disabled`, and the button stays in the tab order.
+- Your own `aria-disabled` is announced and keeps the button in the tab order. It does not stop the click or fade the button, so return early in `onClick`. Use `disabled` when the button does not need focus.
 - An icon-only button has no text to announce. Use IconButton, or pass `aria-label`.
 - With `asChild`, the child element keeps its own role, so a link is still announced as a link.
 

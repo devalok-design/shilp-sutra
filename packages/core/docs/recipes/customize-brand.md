@@ -290,8 +290,8 @@ The same components take it as a prop, and `neutral` takes the colour away again
 - With `icon`, the open row in a `MasterDetail` list also ends in a small arrow. The other marks replace it.
 - A table row that starts with a checkbox gets no second tick.
 - In a table, the mark is on the name: the first column of your data. Don't hide that column on small screens.
-- A sidebar collapsed to icons shows the grey block for `icon` too, because there are no words to make heavier.
 - Its colours and sizes are tokens, such as `--selected-dot-color`, `--selected-block-color` and `--selected-text-color`. Set them in your own CSS to change every mark at once.
+- In a sidebar collapsed to icons, `icon` shows only the filled icon. With an outline icon there would be nothing to see, so that item gets the grey block. This works with Tabler's filled icons. Icons from another set always get the block.
 - With Windows high contrast on, every mark also has an outline.
 - The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
 

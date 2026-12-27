@@ -226,7 +226,8 @@ const MasterDetailListItem = React.forwardRef<HTMLButtonElement, MasterDetailLis
           'hover:bg-surface-panel-hover',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-7 focus-visible:ring-inset',
           // The mark sits in the end padding, so opening a row does not re-wrap its name.
-          "data-[active=true]:selected-mark [--selected-end-position:absolute] [--selected-arrow:''] rtl:[--selected-arrow-turn:-135deg]",
+          // It is as far from the end as in a side menu, clear of the line beside the list.
+          "pe-ds-07 [--selected-inset:var(--spacing-ds-05)] data-[active=true]:selected-mark [--selected-end-position:absolute] [--selected-arrow:''] rtl:[--selected-arrow-turn:-135deg]",
           className,
         )}
         {...props}

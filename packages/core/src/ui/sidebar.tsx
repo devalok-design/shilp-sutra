@@ -6,6 +6,7 @@ import { cva,VariantProps } from 'class-variance-authority'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   ComponentProps,
+  ComponentPropsWithoutRef,
   createContext,
   CSSProperties,
   ElementRef,
@@ -410,7 +411,7 @@ const SidebarRail = forwardRef<HTMLButtonElement, ComponentProps<'button'>>(
 )
 SidebarRail.displayName = 'SidebarRail'
 
-export type SidebarInsetProps = ComponentProps<'main'> & {
+export type SidebarInsetProps = ComponentPropsWithoutRef<'main'> & {
   /**
    * Element to render. Defaults to `'main'`, which gives the page its main
    * landmark. Pass `'div'` (or `'section'`) when your app renders its own

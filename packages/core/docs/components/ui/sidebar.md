@@ -68,7 +68,8 @@ An app sidebar that collapses, with menu groups, active states and tooltips for 
       </SidebarGroup>
     </SidebarContent>
   </Sidebar>
-  <SidebarInset>
+  {/* as="div" because the page brings its own <main>: one main landmark per page */}
+  <SidebarInset as="div">
     <SidebarTrigger />
     <main>Page content</main>
   </SidebarInset>

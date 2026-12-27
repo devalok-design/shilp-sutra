@@ -11,10 +11,12 @@ import { cn } from '../../ui/lib/utils'
 // MarkdownViewer itself is not reused: it adds heading anchors and pulls in the
 // syntax highlighter, neither of which belongs in a chat block.
 const MARKDOWN_STYLES = cn(
-  'text-body-md [&>*]:mb-ds-03 [&>*:last-child]:mb-0',
+  // max-w-prose: a chat reply on a wide screen keeps a readable line length.
+  'max-w-prose text-body-md [&>*]:mb-ds-03 [&>*:last-child]:mb-0',
   '[&_p]:leading-ds-relaxed [&_strong]:font-semibold',
   '[&_h1]:text-heading-xs [&_h1]:font-semibold [&_h1]:mt-ds-05',
   '[&_h2]:font-semibold [&_h2]:mt-ds-04 [&_h3]:font-semibold [&_h3]:mt-ds-03',
+  '[&_:is(h4,h5,h6)]:font-semibold [&_:is(h4,h5,h6)]:mt-ds-03',
   '[&>*:first-child]:mt-0',
   '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-ds-06 [&_ol]:pl-ds-06 [&_li]:mt-ds-01',
   '[&_li.task-list-item]:list-none',

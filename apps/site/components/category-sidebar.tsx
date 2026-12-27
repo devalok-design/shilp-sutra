@@ -17,8 +17,8 @@ export type CategorySidebarGroup = {
  * its own basePath and its own category groups.
  *
  * UX intent (unchanged from the docs-only version):
- *   <lg: per-category accordion. Only the category holding the current item
- *        is open by default; user can tap others to expand.
+ *   <lg: one closed button, so the page opens with its own title. It opens a
+ *        per-category accordion, with the current item's category open.
  *   lg+: always-open; plain headings; reads as a static sidebar.
  *
  * Every list is in the server HTML and CSS decides what shows. It used to wait
@@ -32,13 +32,17 @@ export function CategorySidebar({
   groups,
   currentCategory,
   navLabel = 'Category navigation',
+  listLabel,
 }: {
   basePath: string
   currentSlug: string
   groups: CategorySidebarGroup[]
   currentCategory?: string
   navLabel?: string
+  /** What the closed button on a small screen says, such as "All components". */
+  listLabel: string
 }) {
+  const [listOpen, setListOpen] = useState(false)
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {}
     for (const g of groups) init[g.key] = g.key === currentCategory
@@ -46,7 +50,25 @@ export function CategorySidebar({
   })
 
   return (
-    <nav aria-label={navLabel} className="flex flex-col gap-ds-04 lg:gap-ds-06">
+    <nav aria-label={navLabel} className="rounded-control border border-surface-border bg-surface-panel lg:border-0 lg:bg-transparent">
+      <button
+        type="button"
+        aria-controls="category-lists"
+        aria-expanded={listOpen}
+        onClick={() => setListOpen((v) => !v)}
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-ds-03 rounded-control px-ds-04 text-left text-ds-md font-medium text-surface-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 lg:hidden"
+      >
+        {listLabel}
+        <IconChevronDown
+          size={16}
+          aria-hidden
+          className={`text-surface-fg-muted transition-transform duration-fast-02 motion-reduce:transition-none ${listOpen ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div
+        id="category-lists"
+        className={`flex-col gap-ds-04 px-ds-02 pt-ds-02 pb-ds-04 lg:flex lg:gap-ds-06 lg:p-0 ${listOpen ? 'flex' : 'hidden'}`}
+      >
       {groups.map((group) => {
         if (group.items.length === 0) return null
         const expanded = Boolean(openMap[group.key])
@@ -95,10 +117,11 @@ export function CategorySidebar({
                     <Link
                       href={`${basePath}/${doc.slug}`}
                       aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setListOpen(false)}
                       className={[
                         'block px-ds-03 py-ds-02 rounded-control-inner text-ds-sm transition-colors duration-fast-01',
                         isActive
-                          ? 'bg-accent-3 text-accent-11 font-medium'
+                          ? 'font-semibold text-surface-fg'
                           : 'text-surface-fg-muted hover:bg-surface-panel-hover hover:text-surface-fg',
                       ].join(' ')}
                     >
@@ -111,6 +134,7 @@ export function CategorySidebar({
           </div>
         )
       })}
+      </div>
     </nav>
   )
 }

@@ -4,6 +4,7 @@
  */
 import { promises as fs } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { resolveDocLinks } from './doc-links'
 
 const REPO_ROOT = resolve(process.cwd(), '..', '..')
 const RECIPES_DIR = join(REPO_ROOT, 'packages', 'core', 'docs', 'recipes')
@@ -103,10 +104,7 @@ export async function getDoc(slug: string): Promise<DocPage | null> {
   if (!meta) return null
   try {
     const file = await fs.readFile(join(RECIPES_DIR, `${slug}.md`), 'utf8')
-    // The guides link to each other as files, which works on GitHub and in the
-    // package. On the site each file is a page: ./install-vite.md#x is /docs/install-vite#x.
-    const source = file.replace(/\]\(\.\/([\w-]+)\.md/g, '](/docs/$1')
-    return { slug, ...meta, source }
+    return { slug, ...meta, source: resolveDocLinks(file, `recipes/${slug}.md`) }
   } catch {
     return null
   }

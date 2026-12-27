@@ -31,7 +31,7 @@ export async function GET() {
 
   const docs = getAllDocSlugs().flatMap((slug) => {
     const meta = getDocMeta(slug)
-    return meta ? [`- [${meta.title}](${SITE_URL}/docs/${slug}): ${getCategoryLabel(meta.category)}`] : []
+    return meta ? [`- [${meta.title}](${SITE_URL}/docs/${slug}.md): ${getCategoryLabel(meta.category)}`] : []
   })
 
   const lines = [
@@ -54,7 +54,7 @@ export async function GET() {
     '',
     '## Components',
     `- [Components](${SITE_URL}/components): ${components.length} accessible React components from shilp-sutra. UI primitives, composed patterns, app shell. Builder-ready, brand-aware, RSC-safe per import.`,
-    ...components.map((c) => `- [${c.name}](${SITE_URL}/components/${c.slug}): \`${c.importPath}\`. ${c.summary}`),
+    ...components.map((c) => `- [${c.name}](${SITE_URL}/components/${c.slug}.md): \`${c.importPath}\`. ${c.summary}`),
     '',
     '## Blocks',
     ...blocks.map((b) => `- [${b.title}](${SITE_URL}/blocks/${b.slug}): ${b.description}`),

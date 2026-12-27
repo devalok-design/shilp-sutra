@@ -56,6 +56,7 @@ export default async function ComponentsPage() {
                   currentSlug=""
                   groups={sidebarGroups}
                   navLabel="Component categories"
+                  listLabel="All components"
                 />
               </aside>
               <div className="flex flex-col gap-ds-04 min-w-0">

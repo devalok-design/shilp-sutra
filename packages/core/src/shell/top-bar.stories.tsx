@@ -401,7 +401,7 @@ const statusBesideSearch = (title?: string): Story => ({
 })
 export const StatusBesideSearchWide: Story = { ...statusBesideSearch('Quarterly review of the office'), parameters: screenOf(1440) }
 export const StatusBesideSearchPhone: Story = { ...statusBesideSearch(), parameters: screenOf(360) }
-export const StatusBesideSearchTablet: Story = { ...statusBesideSearch('My tasks'), parameters: screenOf(768) }
+export const StatusBesideSearchTablet: Story = { ...statusBesideSearch(), parameters: screenOf(768) }
 
 function NoteForm({ startOffline }: { startOffline: boolean }) {
   const online = useOnline() && !startOffline

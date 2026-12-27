@@ -68,6 +68,21 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 />
 ```
 
+## Accessibility
+- Renders a real `<table>`. Sortable headers are buttons named "Sort by" plus the header text. Enter or Space goes through both orders and then back to unsorted. Text starts ascending, and numbers start descending. The header reports the current order.
+- With `onRowClick`, Tab reaches each row and Enter or Space activates it. A screen reader is not told that the row can be pressed, so put a link or button in the row as well.
+- Each row checkbox is named "Select row" plus the text of the row's first data cell, such as "Select row EMP-001". If that cell has no text, the name is only "Select row". The checkbox in the header selects the current page only.
+- Editing a cell starts with a double click. There is no key for it.
+- With `globalFilter`, a screen reader hears "3 rows found" or "No rows found" after a pause in typing. Results of the column filters are not announced, so show the number of results in a live region (`role="status"`).
+- When the last or first page disables the pagination button you pressed, focus moves to the "Page 3 of 3" text.
+
+## Do and don't
+- **Do** put the text that identifies a row in its first data column. It names the row's checkbox.
+- **Do** use plain text for each column `header`. It names the sort button, the filter field and the entry in the Columns menu.
+- **Do** pass `aria-label` or visible text for any button you put in a cell, and include the row's name: "Edit Orbit redesign".
+- **Don't** use `editable` as the one way to change a value. Add a row action that opens a Dialog with the same field.
+- **Don't** rely on `onRowClick` with `mobileView="card"`, because cards don't run it. Put a Link in the first column.
+
 ## Composability
 **Server vs client mode is prop-driven, not explicit.**
 - Pass `onSort` → server-side sort (manual, rows stay in data order — you're responsible for re-fetching).
@@ -76,7 +91,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - Mix-and-match: `onSort` + no pagination = server sort + client pagination.
 
 **Companion components:**
-- `DataTableToolbar` — enabled via `toolbar={true}`. Provides column visibility, density switcher, CSV export. Reads table state via `DataTableContext` (internal). Rendered ABOVE the table automatically.
+- `DataTableToolbar` — enabled via `toolbar={true}`. Provides column visibility, density switcher, CSV export. DataTable passes it the table instance and state as props. Rendered ABOVE the table automatically.
 - `BulkActionBar` (floating) — appears when rows are selected AND `bulkActions` array is non-empty. Synced with `selectedIds`; shows count + action buttons.
 - `EmptyState` from `@devalok/shilp-sutra/composed` — pass to `emptyState` prop. Takes precedence over `noResultsText` string.
 
@@ -88,7 +103,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 **Row click model:**
 - `onRowClick` fires on row-level click BUT excludes clicks on checkboxes, buttons, links, and inputs automatically. No manual `stopPropagation` needed for standard interactive elements. With `onRowClick` set, each row is also a Tab stop (`tabIndex=0`, row-level focus ring) and Enter or Space on the focused row calls it once; keys pressed inside those inner controls are left to them. For real navigation prefer `TableRowLink` (cmd/ctrl+click, middle-click, context menu work).
 
-**Virtualization:** `virtualRows={true}` enables row virtualization via `@tanstack/react-virtual`. Turn it on for 1000+ row datasets; the scroll container must have a bounded height. Rows stay in normal table flow (each windowed row is its own `<tbody>` measured by the virtualizer, with spacer row groups reserving the un-rendered remainder), so column widths keep tracking `<thead>` and `virtualRowHeight` is only the pre-measurement estimate.
+**Virtualization:** `virtualRows={true}` enables row virtualization via `@tanstack/react-virtual`. Turn it on for 1000+ row datasets. The table then scrolls inside its own 600px box; `maxHeight` changes that height. Rows stay in normal table flow (each windowed row is its own `<tbody>` measured by the virtualizer, with spacer row groups reserving the un-rendered remainder), so column widths keep tracking `<thead>` and `virtualRowHeight` is only the pre-measurement estimate.
 
 **Virtualization + expansion:** `virtualRows` and `expandable` compose. Because each row group is measured, an expanded detail panel of any height contributes to the total scroll size and pushes the rows below it down. The reveal is instant in virtual mode (no height animation) — an animating height would fire a resize on every frame.
 
@@ -104,7 +119,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - selectedIds syncs via useEffect — provide getRowId for custom row IDs
 - onRowClick does NOT fire when clicking checkboxes, buttons, links, or inputs
 - Use density="compact" for Karm-style h-9 rows
-- `virtualRows={true}` requires a bounded scroll container — unbounded height silently disables virtualization
+- `virtualRows={true}` caps the table at 600px and scrolls it inside that box. Pass `maxHeight` for another height
 - `stickyHeader` sticks inside the table's own scroll box, never to the page. Wrapping DataTable in your own `max-height` + `overflow-auto` div does NOT make the header stick (Table's `overflow-auto` wrapper sits between them); pass `maxHeight` instead
 - `onSelectionChange` does NOT fire on mount, and does NOT fire when selection is synced from the `selectedIds` prop — only on genuine selection changes
 - `filterableColumns` is ignored unless `filterable` is also set

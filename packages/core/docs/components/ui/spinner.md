@@ -26,6 +26,17 @@ A loading indicator that can finish with a success check or an error cross.
 <Spinner variant="bare" /> {/* uses currentColor, for embedding in buttons */}
 ```
 
+## Accessibility
+- Has the `status` role with hidden text: "Loading...", "Complete" or "Error". It needs no `aria-label`.
+- The hidden text can't be changed. When it matters what is loading, show that as text next to it.
+- Several spinners on one page are each announced. Show one for the whole area.
+
+## Do and don't
+- **Do** use it for a short wait of unknown length.
+- **Do** set `delay` so that a fast response shows no spinner.
+- **Don't** use it when the shape of the content is known. Use Skeleton.
+- **Don't** put one inside a Button. Use the button's `loading` prop.
+
 ## Composability
 - **Prefer Button's `loading` prop** for inline button spinners — Button's integration is automatic (disables, sets aria-busy, positions the spinner). Manual Spinner inside Button is more work for no gain.
 - **`variant="bare"`** uses `currentColor` — drop it into any surface (button, toolbar, badge, icon group) and it picks up the parent's text color automatically.

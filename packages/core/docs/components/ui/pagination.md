@@ -6,6 +6,25 @@
 
 Previous, next and numbered page links for long lists, with an ellipsis when there are too many pages to show.
 
+## Props
+### PaginationNav
+    totalPages: number (REQUIRED)
+    currentPage: number (REQUIRED)
+    onPageChange: (page: number) => void (REQUIRED)
+    siblingCount: number (default: 1)
+
+### PaginationLink
+    isActive: boolean (default: false)
+    asChild: boolean (default: false)
+    disabled: boolean (default: false)
+    onClick: (event: MouseEvent) => void
+
+### PaginationPrevious / PaginationNext
+    disabled: boolean (default: false)
+    onClick: (event: MouseEvent) => void
+
+Pages count from 1. PaginationPrevious and PaginationNext always show their own icon and the word Previous or Next.
+
 ## Compound Components
     PaginationRoot (nav)
       PaginationContent (ul)
@@ -62,6 +81,7 @@ Previous, next and numbered page links for long lists, with an ellipsis when the
 
 ## Gotchas
 - Root component is PaginationRoot (NOT Pagination)
+- `asChild` works on PaginationLink only. PaginationPrevious and PaginationNext accept it in their types, but it throws an error. For a previous or next link with a router, use `<PaginationLink asChild>` with your own label
 - PaginationNav is the convenience wrapper — prefer it unless you need custom rendering
 
 ## Changes

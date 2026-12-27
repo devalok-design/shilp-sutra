@@ -27,6 +27,19 @@ Text you click to edit in place. Enter saves the change and Escape brings the ol
 />
 ```
 
+## Accessibility
+- It is a text field that looks like text. Tab reaches it, and its content is selected when it gets focus.
+- Enter saves. Moving away with Tab or a click also saves. Escape puts the old text back.
+- Escape also removes focus from the field. The next Tab returns to it.
+- Without `aria-label` or `aria-labelledby`, it is announced as "Click to edit", which doesn't say what is being edited. Pass one, such as "Project name".
+- Saving is shown by a spinner. If a save fails, the old text comes back with no announcement, so say so with a toast.
+
+## Do and don't
+- **Do** use it for one short value people change now and then, such as a title.
+- **Do** offer Undo for a value that matters, because clicking away saves.
+- **Don't** use it for a value people must fill in. Use FormField and Input.
+- **Don't** use it for more than one line. Use Textarea.
+
 ## Composability
 - **contentEditable-based** — the text IS the editor (Notion / Linear / Figma layer-name pattern). No separate input field appears.
 - **Keyboard contract:** Click to focus (auto-selects text, like Finder rename). Type to edit. Enter saves, Escape reverts. Paste strips rich content.

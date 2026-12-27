@@ -39,6 +39,7 @@ vi.mock('remark-gfm', () => ({
 
 import { AICommandProvider, useAICommand } from '../ai-command-provider'
 import { BlockRenderer } from '../block-renderer'
+import { ErrorBlock } from '../blocks/error'
 import { TextBlock } from '../blocks/text'
 import { CommandBar } from '../command-bar'
 import { AIConversation } from '../conversation'
@@ -148,6 +149,22 @@ describe('TextBlock', () => {
     )
     const results = await axe(container)
     expect(results).toHaveNoViolations()
+  })
+
+  // No @tailwindcss/typography: the block must carry its own list styling.
+  it('styles markdown lists without the typography plugin', () => {
+    render(<TextBlock data={{ content: '- one\n- two\n\n1. three' }} />)
+    const wrapper = screen.getByTestId('markdown').parentElement! // react-markdown is mocked here
+    expect(wrapper.className).toContain('[&_ul]:list-disc')
+    expect(wrapper.className).toContain('[&_ol]:list-decimal')
+    expect(wrapper.closest('.prose')).toBeNull()
+  })
+
+  it('styles markdown lists in an error block too', () => {
+    render(<ErrorBlock data={{ title: 'Failed', message: '- one\n- two' }} />)
+    const wrapper = screen.getByTestId('markdown').parentElement!
+    expect(wrapper.className).toContain('[&_ul]:list-disc')
+    expect(wrapper.closest('.prose')).toBeNull()
   })
 })
 

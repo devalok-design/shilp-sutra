@@ -47,4 +47,4 @@ A due-date label that updates itself and moves from green to yellow to red as th
 - Color is semantic: green (on-track) -> yellow (warning threshold) -> red (critical/overdue)
 - Overdue deadlines show bold red text with "Overdue by Xd/h/m"
 - Relative format uses `Date.now()` at render time, so it can be up to one `refreshInterval` old
-- On a page built ahead of time or rendered on the server, the time left can differ from the browser's, and React reports a hydration error. Render it in the browser only
+- On a page built ahead of time or rendered on the server, the HTML holds the time left from when it was built. The current time and color replace it as soon as the page is ready

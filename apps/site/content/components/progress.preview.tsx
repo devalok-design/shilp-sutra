@@ -15,22 +15,22 @@ export function ProgressVariants() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-ds-06">
       <Block title="color">
-        <Progress value={45} color="accent" />
-        <Progress value={45} color="success" />
-        <Progress value={45} color="warning" />
-        <Progress value={45} color="error" />
+        <Progress value={45} color="accent" aria-label="Accent progress" />
+        <Progress value={45} color="success" aria-label="Success progress" />
+        <Progress value={45} color="warning" aria-label="Warning progress" />
+        <Progress value={45} color="error" aria-label="Error progress" />
       </Block>
 
       <Block title="size">
-        <Progress value={60} size="sm" />
-        <Progress value={60} size="md" />
-        <Progress value={60} size="lg" />
+        <Progress value={60} size="sm" aria-label="Small progress" />
+        <Progress value={60} size="md" aria-label="Medium progress" />
+        <Progress value={60} size="lg" aria-label="Large progress" />
       </Block>
 
       <Block title="autoColor by value">
-        <Progress value={40} autoColor showValue />
-        <Progress value={72} autoColor showValue />
-        <Progress value={95} autoColor showValue />
+        <Progress value={40} autoColor showValue aria-label="Storage used" />
+        <Progress value={72} autoColor showValue aria-label="Storage used" />
+        <Progress value={95} autoColor showValue aria-label="Storage used" />
       </Block>
 
       <Block title="indeterminate">
@@ -39,6 +39,7 @@ export function ProgressVariants() {
 
       <Block title="segments">
         <Progress
+          aria-label="Tasks by status"
           segments={[
             { value: 40, color: 'success' },
             { value: 25, color: 'warning' },
@@ -49,8 +50,8 @@ export function ProgressVariants() {
 
       <Block title="compound (Root / Track / Indicator)">
         <Progress.Root value={68} size="md">
-          <Progress.Label>Storage</Progress.Label>
-          <Progress.Track>
+          <Progress.Label id="progress-demo-storage">Storage</Progress.Label>
+          <Progress.Track aria-labelledby="progress-demo-storage">
             <Progress.Indicator color="accent" />
           </Progress.Track>
           <Progress.Value />

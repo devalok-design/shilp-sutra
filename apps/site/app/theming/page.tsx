@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { ThemingHub } from '@/components/themer/ThemingHub'
@@ -12,12 +13,13 @@ export const metadata: Metadata = pageMetadata({
   path: '/theming',
   title: 'Theming',
   description:
-    'Build your own brand on shilp-sutra. Pick an archetype, paste your brand color, take a wizard, or dial OKLCH by hand — one page, one live preview, install + CSS to paste.',
+    'Put your brand on Shilp Sutra. Paste a brand colour, pick an archetype or set OKLCH by hand, watch the live preview, then copy the CSS.',
 })
 
 export default function ThemingPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Theming', href: '/theming' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

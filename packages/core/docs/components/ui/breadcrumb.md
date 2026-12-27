@@ -6,6 +6,16 @@
 
 Shows where the current page sits in the site's hierarchy and links back to each level above it.
 
+## Props
+### BreadcrumbLink
+    href: string
+    asChild: boolean (default: false)
+
+### BreadcrumbSeparator
+    children: ReactNode (replaces the chevron)
+
+The other parts take the props of the element they render, listed under Compound Components.
+
 ## Compound Components
     Breadcrumb (root nav)
       BreadcrumbList (ol)

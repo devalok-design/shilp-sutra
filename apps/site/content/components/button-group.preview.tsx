@@ -6,10 +6,10 @@ import { ButtonGroup } from '@devalok/shilp-sutra/ui/button-group'
 
 export function ButtonGroupHero() {
   return (
-    <ButtonGroup variant="outline">
-      <Button>Day</Button>
-      <Button>Week</Button>
-      <Button>Month</Button>
+    <ButtonGroup variant="outline" aria-label="Calendar navigation">
+      <Button>Previous</Button>
+      <Button>Today</Button>
+      <Button>Next</Button>
     </ButtonGroup>
   )
 }
@@ -18,7 +18,7 @@ export function ButtonGroupVariants() {
   return (
     <div className="grid grid-cols-1 gap-ds-06">
       <Block title="attached (default)">
-        <ButtonGroup variant="soft">
+        <ButtonGroup variant="soft" aria-label="Position">
           <Button>Left</Button>
           <Button>Center</Button>
           <Button>Right</Button>
@@ -26,7 +26,7 @@ export function ButtonGroupVariants() {
       </Block>
 
       <Block title="attached={false}">
-        <ButtonGroup variant="soft" attached={false}>
+        <ButtonGroup variant="soft" attached={false} aria-label="Clipboard">
           <Button>Copy</Button>
           <Button>Paste</Button>
           <Button>Cut</Button>
@@ -34,7 +34,7 @@ export function ButtonGroupVariants() {
       </Block>
 
       <Block title="orientation=vertical">
-        <ButtonGroup variant="outline" orientation="vertical">
+        <ButtonGroup variant="outline" orientation="vertical" aria-label="Text formatting">
           <Button startIcon={<IconBold />}>Bold</Button>
           <Button startIcon={<IconItalic />}>Italic</Button>
           <Button startIcon={<IconUnderline />}>Underline</Button>
@@ -42,7 +42,7 @@ export function ButtonGroupVariants() {
       </Block>
 
       <Block title="color=accent">
-        <ButtonGroup variant="solid" color="accent">
+        <ButtonGroup variant="solid" color="accent" aria-label="Pages">
           <Button>One</Button>
           <Button>Two</Button>
           <Button>Three</Button>

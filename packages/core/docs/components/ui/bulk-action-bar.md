@@ -60,6 +60,18 @@ overlay:
 <BulkActionBar placement="inline" show={n > 0} count={n} … />
 ```
 
+## Accessibility
+- Has the `toolbar` role and the name "Bulk actions". It is one Tab stop. Left and Right arrows move between its buttons, and Home and End go to the first and last.
+- Focus stays where it is when the bar appears, and the bar is not announced. With `bottom` or `top` it sits at the end of the page, so it comes last in the Tab order.
+- An action with `requiresConfirmation` moves focus to Confirm. Escape or Cancel closes the question.
+- Escape inside the bar clears the selection. After that, and after Confirm or Cancel, focus is lost to the page. Move it back to the list in `onClearSelection` and in the action's `onClick`.
+
+## Do and don't
+- **Do** set `requiresConfirmation` on an action that can't be undone, and say what will happen in `confirmMessage`.
+- **Do** use `placement="inline"` next to the list when you can. It is quicker to reach by keyboard.
+- **Don't** disable the first action. Unless the bar shows "Select all", Tab then can't get into it. Leave the action out instead.
+- **Don't** use it for actions on a single row. Use `TableRowActions` or a DropdownMenu.
+
 ## Composability
 - **Standalone floating toolbar** — use with DataTable, TreeView, or any selection-capable UI.
 - **DataTable auto-integration:** DataTable's `bulkActions` prop renders this internally, so you rarely render it directly alongside a DataTable. `bulkActionsPosition` maps to `placement`.

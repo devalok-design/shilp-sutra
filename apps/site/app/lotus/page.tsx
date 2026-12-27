@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { LotusShowcase } from '@/components/lotus-showcase'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -16,6 +17,7 @@ export const metadata: Metadata = pageMetadata({
 export default function LotusPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Lotus', href: '/lotus' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-7xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

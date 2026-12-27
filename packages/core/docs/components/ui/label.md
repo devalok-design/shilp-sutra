@@ -16,14 +16,26 @@ The text label for a form control, with a required marker.
 <Label htmlFor="email" required>Email Address</Label>
 ```
 
+## Accessibility
+- Inside FormField, the label is connected to the field without any ids. It also takes `required` from FormField.
+- Outside FormField, give the field an `id` and pass the same value as `htmlFor`.
+- Clicking the label focuses the field, or ticks a checkbox, so it makes small controls easier to hit.
+- The asterisk is hidden from screen readers. They hear "required" from the field, which needs `required` on FormField or on the field.
+
+## Do and don't
+- **Do** give every field a label that stays visible.
+- **Do** keep it to a few words, and put the rest in FormHelperText.
+- **Don't** use a placeholder in its place.
+- **Don't** put a link or a button inside a label. Clicking it also triggers the field.
+
 ## Composability
-- **Label is NOT auto-wired by FormField** — you must explicitly pair `<Label htmlFor="x" />` with the matching `<Input id="x" />` (or Checkbox/Radio/Switch/Select). Screen-reader label association depends on this.
-- Radix Label primitive underneath — clicking the Label focuses its associated control, which is why the `htmlFor`/`id` pairing matters.
-- `required={true}` only renders the red asterisk; it does NOT set `aria-required` on the associated control (that comes from FormField context on the control itself).
+- **Inside FormField, no ids are needed:** `<Label>` takes the field's id from FormField. Pass `htmlFor` yourself only outside FormField, or to point at a different control.
+- Radix Label primitive underneath: clicking the Label focuses its associated control.
+- `required` on Label only renders the red asterisk; it does not set `aria-required` on the control. `required` on FormField does both.
 - Works with any input-like component in the library — pair with Input, Textarea, NumberInput, Checkbox, Radio, Switch, Select, Combobox, Autocomplete.
 
 ## Gotchas
-- Use with FormField for automatic aria wiring on the control (but the Label-to-control association is always manual)
+- An explicit `htmlFor` wins over FormField, so it must match the `id` on the control
 
 ## Changes
 ### v0.2.0

@@ -20,7 +20,7 @@ Devalok's brand texture: a fine noise grain and soft gradient laid over any surf
     sheen: false
     animated: false
     hoverIntensify: false
-    tint: undefined (no gradient, noise texture only)
+    tint: undefined (a faint black-to-white gradient)
 
 ## Example
 ```jsx
@@ -43,20 +43,31 @@ Devalok's brand texture: a fine noise grain and soft gradient laid over any surf
 </div>
 ```
 
+## Accessibility
+- It is hidden from screen readers and lets clicks pass through to what is under it.
+- With reduced motion, the `animated` fade-in is skipped.
+- The grain changes the colour behind text, so check contrast with it on, mostly at `heavy`.
+
+## Do and don't
+- **Do** put text at `z-[2]` or higher, so it sits above the grain.
+- **Do** start with `subtle` and go up only if the surface is large.
+- **Don't** put `medium` or `heavy` behind long text. Leave the surface plain.
+- **Don't** use it to show that something is selected or disabled. Use the component's own state.
+
 ## Composability
 - **Brand texture overlay** — drops into any parent with `relative overflow-hidden isolate`. Auto-inherits the parent's border radius.
 - **Button auto-extracts Grain children** — if you nest `<DevalokGrain>` inside a `<Button>`, Button auto-separates it from the label slot and positions it correctly. No extra wrapping needed.
 - **Card, custom hero sections, landing-page tiles** — wrap in a positioned container (or add the `relative overflow-hidden isolate` classes to Card explicitly) and drop Grain in as a sibling to your content.
 - **z-layer contract:** Grain renders at `z-[1]`. Content on top needs `z-[2]+`. The component doesn't boost child z-index — that's consumer responsibility.
 - **`hoverIntensify` depends on parent** — the parent must have the Tailwind `group` class so `group-hover:` selectors apply. Forgetting this silently disables the effect.
-- **Tint composes with surface:** Pass an OKLCH color (or CSS variable reference like `var(--color-accent-9)`) to `tint` for a directional gradient on top of the noise. Without tint, just noise.
+- **Tint composes with surface:** Pass an OKLCH color (or CSS variable reference like `var(--color-accent-9)`) to `tint` for a directional gradient on top of the noise. Without tint, the gradient is a faint black-to-white one.
 
 ## Gotchas
 - Parent element MUST have `relative overflow-hidden isolate` for the grain to render correctly
 - The grain layers are absolute-positioned at `z-[1]` — content that should appear above must use `z-[2]` or higher
 - Uses `rounded-[inherit]` to match parent border-radius automatically
 - Renders `aria-hidden="true"` — purely decorative
-- Without `tint`, only the noise texture renders (no directional gradient)
+- Without `tint`, the directional gradient still renders, in faint black and white
 - `hoverIntensify` requires the parent to have a `group` class for `group-hover:` to work
 - Respects `prefers-reduced-motion` — entrance animation disabled when user prefers reduced motion
 

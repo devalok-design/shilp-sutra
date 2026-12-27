@@ -21,12 +21,22 @@ Lays out a set of icons with one shared size, stroke and gap, and can act as a l
 
 ## Example
 ```jsx
-<IconGroup size="sm" gap="tight" role="toolbar" label="Formatting">
+<IconGroup size="sm" gap="tight">
   <Icon icon={IconBold} label="Bold" />
   <Icon icon={IconItalic} label="Italic" />
   <Icon icon={IconUnderline} label="Underline" />
 </IconGroup>
 ```
+
+## Accessibility
+- The group has no role, and each icon is announced by its own `label`.
+- `label` on the group does nothing unless `role="toolbar"` is set. That role adds a name only. It doesn't add arrow keys or make the icons focusable.
+
+## Do and don't
+- **Do** use it for a row of icons that are only looked at.
+- **Do** give each icon a `label` when there is no text beside it.
+- **Don't** use it for icons people press. Use ButtonGroup with IconButton.
+- **Don't** use it for on and off formatting choices. Use ToggleGroup.
 
 ## Composability
 - **IconProvider wrapper + layout** — IconGroup is IconProvider plus a flex container. All child `<Icon>` elements auto-size via the provider. Don't pass size to nested Icons.

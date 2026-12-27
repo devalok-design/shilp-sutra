@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@deva
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { CodeBlock } from '@/components/code-block'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CLOSES, PRIZE, isOpen as isBuildathonOpen } from '@/lib/buildathon'
@@ -23,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/agents',
   title: 'For AI editors',
   description:
-    'Claude Code, Cursor, Codex, Aider. Install the shilp-sutra Agent Skill once and the library lives inside your editor. Current shape, current props, current gotchas. Built on the agentskills.io standard.',
+    'Install the Shilp Sutra Agent Skill once, and Claude Code, Cursor, Codex or Aider writes code with the current components and props.',
 })
 
 const tools = [
@@ -83,6 +84,7 @@ const chatSurfaces = [
 export default function AgentsPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'For AI editors', href: '/agents' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-5xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

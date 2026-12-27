@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHeader } from '@/components/page-header'
 import { PresetDetailShell } from '@/components/preset-detail-shell'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getPreset, getPresetSlugs, getPresetSource } from '@/lib/presets-registry'
@@ -33,6 +34,7 @@ export default async function PresetDetailPage({ params }: { params: Promise<{ s
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Preset Library', href: '/presets' }, { label: preset.title, href: `/presets/${slug}` }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

@@ -15,6 +15,7 @@ import { CalendarGrid, focusCalendarTabStop } from './calendar-grid'
 import { MonthPicker } from './month-picker'
 import type { PresetKey } from './presets'
 import { Presets } from './presets'
+import { usePickerField } from './use-picker-field'
 import { YearPicker } from './year-picker'
 
 type CalendarView = 'days' | 'months' | 'years'
@@ -120,6 +121,11 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     return placeholder
   }
 
+  const { triggerProps, requiredHintId } = usePickerField(props, {
+    label: rangeStart && rangeEnd ? `Change date range, ${displayText()}` : placeholder,
+    fieldLabel: displayText(),
+  })
+
   const renderCalendarGrids = () => {
     if (monthCount === 1) {
       return (
@@ -201,8 +207,8 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
         <button
           ref={ref}
           type="button"
-          aria-label={rangeStart && rangeEnd ? `Change date range, ${displayText()}` : placeholder}
           {...props}
+          {...triggerProps}
           className={cn(
             'inline-flex h-ds-sm-plus items-center gap-ds-03 rounded-surface border border-surface-border-interactive bg-surface-panel-hover px-ds-04 text-left transition-colors duration-fast-01 ease-productive-standard',
             'hover:border-surface-border-interactive-strong',
@@ -221,6 +227,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
           >
             {displayText()}
           </span>
+          {requiredHintId && <span hidden id={requiredHintId}>Required</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent

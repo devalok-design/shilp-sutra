@@ -11,17 +11,22 @@ interface MentionListRef {
 
 interface MentionListProps {
   items: MentionItem[]
+  /** The lookup for the current query has not answered yet. */
+  loading?: boolean
   command: (item: MentionItem) => void
 }
 
 const MentionList = React.forwardRef<MentionListRef, MentionListProps>(
-  ({ items, command }, ref) => {
+  ({ items, loading, command }, ref) => {
     const [selectedIndex, setSelectedIndex] = React.useState(0)
 
     React.useEffect(() => setSelectedIndex(0), [items])
 
     React.useImperativeHandle(ref, () => ({
       onKeyDown: ({ event }: SuggestionKeyDownProps) => {
+        // Nothing to pick: the key belongs to the editor. While the lookup is
+        // still running, hold Enter so it cannot act on a half-typed query.
+        if (!items.length) return !!loading && event.key === 'Enter'
         if (event.key === 'ArrowUp') {
           setSelectedIndex((i) => (i + items.length - 1) % items.length)
           return true
@@ -94,6 +99,7 @@ export function createSuggestionRenderer(onMentionSelect?: (item: MentionItem) =
           <MentionList
             ref={(r) => { componentRef = r }}
             items={props.items as MentionItem[]}
+            loading={props.loading}
             command={(item) => {
               props.command({ id: item.id, label: item.label })
               onMentionSelect?.(item)
@@ -115,6 +121,7 @@ export function createSuggestionRenderer(onMentionSelect?: (item: MentionItem) =
           <MentionList
             ref={(r) => { componentRef = r }}
             items={props.items as MentionItem[]}
+            loading={props.loading}
             command={(item) => {
               props.command({ id: item.id, label: item.label })
               onMentionSelect?.(item)

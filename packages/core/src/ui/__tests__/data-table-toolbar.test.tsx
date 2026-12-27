@@ -1,5 +1,5 @@
 import { type ColumnDef, getCoreRowModel, getFilteredRowModel,useReactTable } from '@tanstack/react-table'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -40,6 +40,7 @@ function ToolbarHarness({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    state: { globalFilter: globalFilterValue },
   })
 
   return (
@@ -96,6 +97,42 @@ describe('DataTableToolbar', () => {
 
   it('renders column visibility button', () => {
     render(<ToolbarHarness />)
-    expect(screen.getByLabelText('Toggle column visibility')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /toggle column visibility/i })).toBeInTheDocument()
+  })
+
+  it('names every button with the words it shows', () => {
+    render(<ToolbarHarness />)
+    // WCAG 2.5.3: a voice user says the word on the button.
+    for (const text of ['Columns', 'Standard', 'Export']) {
+      expect(screen.getByText(text).closest('button')).toHaveAccessibleName(
+        expect.stringContaining(text),
+      )
+    }
+  })
+})
+
+describe('DataTableToolbar — search result announcement', () => {
+  it('says how many rows match, once typing stops, and is silent otherwise', async () => {
+    const user = userEvent.setup()
+    render(<ToolbarHarness globalFilter />)
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+
+    const search = screen.getByLabelText('Search all columns')
+    await user.type(search, 'Alpha')
+    // Not on every keystroke.
+    expect(status).toBeEmptyDOMElement()
+    await waitFor(() => expect(status).toHaveTextContent('1 row found'))
+
+    await user.clear(search)
+    await waitFor(() => expect(status).toBeEmptyDOMElement())
+
+    await user.type(search, 'zzz')
+    await waitFor(() => expect(status).toHaveTextContent('No rows found'))
+  })
+
+  it('adds no live region without search', () => {
+    render(<ToolbarHarness />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })

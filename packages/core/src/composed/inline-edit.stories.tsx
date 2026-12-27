@@ -57,6 +57,15 @@ function WithPlaceholderDemo() {
 
 export const WithPlaceholder: Story = {
   render: () => <WithPlaceholderDemo />,
+  play: async ({ canvasElement }) => {
+    const textbox = within(canvasElement).getByRole('textbox')
+    // The hint is painted, takes up room, and is not part of the text.
+    await waitFor(() =>
+      expect(getComputedStyle(textbox, '::before').content).toBe('"Add a title..."'),
+    )
+    await expect(textbox.textContent).toBe('')
+    await expect(textbox.getBoundingClientRect().width).toBeGreaterThan(50)
+  },
 }
 
 function AsyncSaveDemo() {

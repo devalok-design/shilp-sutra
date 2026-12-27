@@ -211,6 +211,42 @@ export const States: Story = {
   ),
 }
 
+/**
+ * Read-only vs editable, both with sections. Only the read-only field takes
+ * the sunken fill and the default cursor; an icon or label section alone must
+ * not. The play function compares the computed fills in a real browser.
+ */
+export const ReadOnly: Story = {
+  render: () => (
+    <div className="flex flex-col gap-ds-05 max-w-sm">
+      <div className="flex flex-col gap-ds-03">
+        <Label htmlFor="ro-editable">Editable, with sections</Label>
+        <Input id="ro-editable" startSection={<Icon icon={IconMail} />} endSection="@devalok.in" placeholder="name" />
+      </div>
+      <div className="flex flex-col gap-ds-03">
+        <Label htmlFor="ro-readonly">Read-only, with sections</Label>
+        <Input id="ro-readonly" readOnly startSection={<Icon icon={IconMail} />} endSection="@devalok.in" defaultValue="mudit" />
+      </div>
+      <div className="flex flex-col gap-ds-03">
+        <Label htmlFor="ro-bare">Editable, bare</Label>
+        <Input id="ro-bare" placeholder="no sections" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const wrap = (label: string) => canvas.getByLabelText(label).parentElement!
+    const style = (label: string) => getComputedStyle(wrap(label))
+    const editable = style('Editable, with sections')
+    const bare = style('Editable, bare')
+    const readOnly = style('Read-only, with sections')
+    await expect(editable.backgroundColor).toBe(bare.backgroundColor)
+    await expect(editable.cursor).not.toBe('default')
+    await expect(readOnly.backgroundColor).not.toBe(bare.backgroundColor)
+    await expect(readOnly.cursor).toBe('default')
+  },
+}
+
 /** Disabled input — shows reduced opacity and not-allowed cursor on the wrapper. */
 export const Disabled: Story = {
   args: {

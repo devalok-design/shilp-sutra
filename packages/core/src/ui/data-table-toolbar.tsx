@@ -10,6 +10,7 @@ import { type Table } from '@tanstack/react-table'
 import * as React from 'react'
 
 import { Button } from './button'
+import { SearchResultsStatus } from './data-table-context'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -111,10 +112,14 @@ export function DataTableToolbar<TData>({
     .filter((col) => col.getCanHide() && col.id !== '_select')
 
   return (
-    <div className={cn('flex items-center gap-ds-03 pb-ds-04', className)} {...props}>
+    // Search and buttons share one line while both fit, then the buttons move to
+    // a second line, and wrap themselves in a container narrower than the three.
+    <div className={cn('flex flex-wrap items-center gap-ds-03 pb-ds-04', className)} {...props}>
       {/* Global search */}
       {globalFilter && (
-        <div className="flex flex-1 items-center gap-ds-02">
+        // max-w-full lets it shrink below the field's natural width once alone
+        // on its line.
+        <div className="flex max-w-full flex-1 items-center gap-ds-02">
           <Icon icon={IconSearch} size="sm" className={toolbarIconClass} />
           <input
             type="text"
@@ -123,7 +128,7 @@ export function DataTableToolbar<TData>({
             placeholder="Search all columns..."
             aria-label="Search all columns"
             className={cn(
-              'flex-1 bg-transparent text-body-md',
+              'min-w-0 flex-1 bg-transparent text-body-md',
               'text-surface-fg placeholder:text-surface-fg-subtle',
               'outline-hidden rounded-control',
               // Input's focus treatment; invisible at rest (no border, no fill).
@@ -131,10 +136,21 @@ export function DataTableToolbar<TData>({
               'h-ds-sm',
             )}
           />
+          <SearchResultsStatus
+            query={globalFilterValue}
+            rowCount={table.getFilteredRowModel().rows.length}
+          />
         </div>
       )}
 
-      <div className="ml-auto flex items-center gap-ds-03">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-ds-03',
+          // Under the search field the buttons share its left edge. On one line
+          // the field takes all free space, so they still sit at the right.
+          !globalFilter && 'ml-auto justify-end',
+        )}
+      >
         {/* Column visibility dropdown */}
         {toggleableColumns.length > 0 && (
           <DropdownMenu>
@@ -143,7 +159,7 @@ export function DataTableToolbar<TData>({
                 variant="outline"
                 color="neutral"
                 size="sm"
-                aria-label="Toggle column visibility"
+                aria-label="Columns: toggle column visibility"
               >
                 <Icon icon={IconColumns3} size="sm" className={toolbarIconClass} />
                 Columns

@@ -47,7 +47,8 @@ A modal that asks for a decision and stays open until the person picks an action
 ## Accessibility
 - Has the `alertdialog` role. `AlertDialogTitle` gives it its name and `AlertDialogDescription` its description.
 - Opening it moves focus to `AlertDialogCancel`, so pressing Enter by mistake does no harm. Tab stays within the dialog.
-- Escape closes it, the same as choosing Cancel, and focus goes back to the trigger. A click outside does nothing.
+- Escape closes it, the same as choosing Cancel, and focus goes back to the `AlertDialogTrigger`. A click outside does nothing.
+- Without a trigger, focus is lost when it closes. Use `onCloseAutoFocus` on `AlertDialogContent` to move it back to the control that opened it.
 - Always include a title and a description. Screen readers read both when it opens.
 
 ## Do and don't

@@ -16,6 +16,7 @@ export function CommandBarHero() {
     <div className="flex w-full flex-col items-center gap-ds-04">
       <CommandBar
         variant="hero"
+        agentName="Devadoot"
         greeting="What do you need?"
         placeholder={['Find late tasks', 'Draft a status update', 'Show this week']}
         state={state}
@@ -31,7 +32,7 @@ export function CommandBarHero() {
 export function CommandBarVariants() {
   return (
     <Block title='variant="inline"'>
-      <CommandBar variant="inline" placeholder="Ask about this project" onSubmit={() => {}} />
+      <CommandBar variant="inline" agentName="Devadoot" placeholder="Ask about this project" onSubmit={() => {}} />
     </Block>
   )
 }

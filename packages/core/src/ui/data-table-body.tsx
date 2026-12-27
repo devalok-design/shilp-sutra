@@ -8,8 +8,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   getColumnMetaClasses,
   getPinnedCellStyle,
+  getRowNameIds,
   INTERACTIVE_SELECTOR,
   isColumnEditable,
+  isDataColumn,
   useDataTableContext,
 } from './data-table-context'
 import { springs } from './lib/motion'
@@ -85,6 +87,8 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
     onCellEdit,
     onRowClick,
     rowClassName,
+    selectable,
+    rowNamePrefix,
   } = useDataTableContext<TData>()
 
   const handleRowClick = useCallback(
@@ -116,6 +120,10 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
   )
 
   const visibleCells = row.getVisibleCells()
+  // Names this row's checkbox (see getRowNameIds)
+  const nameCellId = selectable
+    ? visibleCells.find((cell) => isDataColumn(cell.column.id))?.id
+    : undefined
 
   return (
     <TableRow
@@ -146,6 +154,11 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
         return (
           <TableCell
             key={cell.id}
+            id={
+              cell.id === nameCellId
+                ? getRowNameIds(rowNamePrefix, row.index).cellId
+                : undefined
+            }
             className={cn(
               pinned.className,
               getColumnMetaClasses(

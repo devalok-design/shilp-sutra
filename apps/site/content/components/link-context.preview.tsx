@@ -10,13 +10,15 @@ export function LinkContextHero() {
   const [path, setPath] = useState<string | null>(null)
   // Stands in for your router's link, such as next/link.
   const [RouterLink] = useState(() =>
-    forwardRef<HTMLAnchorElement, RouterLinkProps>(function RouterLink({ href, children, ...props }, ref) {
+    forwardRef<HTMLAnchorElement, RouterLinkProps>(function RouterLink({ href, children, onClick, ...props }, ref) {
       return (
         <a
           ref={ref}
           href={href}
           {...props}
           onClick={(event) => {
+            // Components pass their own handler, for example to close a menu.
+            onClick?.(event)
             event.preventDefault()
             setPath(href)
           }}

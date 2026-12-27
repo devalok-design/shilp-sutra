@@ -32,6 +32,16 @@ function MyBlock() {
 }
 ```
 
+## Accessibility
+- Draws nothing itself. AIConversation puts custom blocks inside a polite live region, so their text is read out when they appear.
+- A custom block has to bring its own names, keyboard support and reduced motion. Build it from components in this library to get most of that.
+
+## Do and don't
+- **Do** give a chart or progress block a text label that states the value, such as "Pages laid out: 45 of 60".
+- **Do** set `agent.name`, since it is the text that marks a message as the assistant's.
+- **Don't** make a custom block for a yes or no question. Use the built-in `confirm` block.
+- **Don't** put `role="alert"` on a custom block that only informs. Use the built-in `info` block.
+
 ## Composability
 - **Configure once** — set `customBlocks`, `onAction`, and `agent` here; `AIConversation` and `BlockRenderer` read them via context. Per-component props still win over the context (prop overrides provider).
 - **`useAICommand()`** — returns the context (`{ customBlocks, onAction, agent }`) or `null` when no provider is mounted. Custom blocks can use it to reach the shared action handler.

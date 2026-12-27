@@ -43,7 +43,12 @@ export function OAuthButtonVariants() {
         </OAuthGroup>
       </Block>
       <Block title="OAuthConnectionRow">
-        <OAuthConnectionRow provider="github" connected accountLabel="asha@example.com" />
+        <OAuthConnectionRow
+          provider="github"
+          connected
+          accountLabel="asha@example.com"
+          actionLabel="Disconnect GitHub"
+        />
         <OAuthConnectionRow provider="slack" connected={false} />
       </Block>
     </div>

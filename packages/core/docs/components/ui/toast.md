@@ -44,6 +44,18 @@ toast.error('Upload failed', { description: 'File too large' })
 toast.undo('Task deleted', { onUndo: () => restoreTask(id) })
 ```
 
+## Accessibility
+- Error toasts use the `alert` role and are read out at once. All others use `status` and wait for a pause.
+- Focus stays where it was when a toast appears. Alt+T moves focus to the toasts, Tab reaches a button inside, and Escape goes back.
+- The countdown stops while the pointer or keyboard focus is on a toast.
+- A toast without a button closes after 5 seconds and can't be read again. Put anything people must see on the page as well.
+
+## Do and don't
+- **Do** use it to confirm something the person just did: "Changes saved".
+- **Do** offer Undo with `toast.undo` instead of asking for confirmation first.
+- **Don't** use it for an error people have to fix. Use Alert, next to the problem.
+- **Don't** put a link or a step people need in a toast.
+
 ## Composability
 - **Imperative API only** — `toast.success(...)`, `toast.error(...)`, etc. NO JSX invocation. This is by design (Sonner-based) — you call from event handlers, not render.
 - **Requires Toaster mounted once** at app root. Without it, `toast.*` calls are no-ops. Render `<Toaster />` in the root layout, not inside route components.

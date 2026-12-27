@@ -6,6 +6,62 @@
 
 A desktop-style row of menus, like File, Edit and View. For a single menu, use DropdownMenu.
 
+## Props
+### Menubar (root)
+    value: string (the open menu, controlled)
+    defaultValue: string
+    onValueChange: (value: string) => void
+    loop: boolean (default: true)
+
+### MenubarMenu
+    value: string (needed only when you control the root)
+
+### MenubarTrigger
+    disabled: boolean (default: false)
+
+### MenubarContent
+    side: "top" | "right" | "bottom" | "left" (default: "bottom")
+    align: "start" | "center" | "end" (default: "start")
+    sideOffset: number (default: 8)
+    alignOffset: number (default: -4)
+    collisionPadding: number | { top, right, bottom, left } (default: 0)
+    loop: boolean (default: false)
+
+### MenubarItem
+    onSelect: (event: Event) => void
+    disabled: boolean (default: false)
+    inset: boolean (lines the text up with items that have an icon)
+    textValue: string (what typing to find the item matches, when its text is not enough)
+    asChild: boolean (default: false)
+
+### MenubarCheckboxItem
+    checked: boolean | "indeterminate" (default: false)
+    onCheckedChange: (checked: boolean) => void
+    onSelect: (event: Event) => void
+    disabled: boolean (default: false)
+
+### MenubarRadioGroup
+    value: string
+    onValueChange: (value: string) => void
+
+### MenubarRadioItem
+    value: string (REQUIRED)
+    disabled: boolean (default: false)
+
+### MenubarLabel
+    inset: boolean
+
+### MenubarSub
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+
+### MenubarSubTrigger
+    disabled: boolean (default: false)
+    inset: boolean
+
+Call `event.preventDefault()` in `onSelect` to keep the menu open after a choice.
+
 ## Compound Components
     Menubar (root)
       MenubarMenu
@@ -36,7 +92,7 @@ A desktop-style row of menus, like File, Edit and View. For a single menu, use D
 - Uses the `menubar`, `menu` and `menuitem` roles.
 - Tab moves to the bar, and Tab again leaves it. Left and Right arrows move between the menu names, and Home and End go to the first and last.
 - Enter, Space or Down arrow opens a menu and moves to its first item. Up and Down arrows move through the items. Escape closes the menu and returns focus to its name.
-- With a menu open, Left and Right arrows close it and move to the next name. Press Down arrow to open that one.
+- With a menu open, Left and Right arrows open the menu before or after it, and wrap at the ends. Press Down arrow to reach its first item.
 - `MenubarShortcut` only shows the keys. Your app has to listen for them.
 
 ## Do and don't

@@ -1178,14 +1178,14 @@ const invoiceColumns: ColumnDef<Invoice>[] = [
   },
 ]
 
-function InvoiceListDemo() {
+function InvoiceListDemo({ mobileView = 'list' }: { mobileView?: 'choose' | 'list' | 'open' | 'slide' }) {
   const [rows, setRows] = useState(invoices)
   return (
     <DataTable
       columns={invoiceColumns}
       data={rows}
       getRowId={(row) => row.id}
-      mobileView="list"
+      mobileView={mobileView}
       sortable
       filterable
       filterableColumns={['client', 'status']}
@@ -1247,4 +1247,31 @@ export const MobileListLoading: Story = {
 export const MobileListEmpty: Story = {
   globals: { viewport: 'mobile' },
   render: () => <DataTable columns={invoiceColumns} data={[]} mobileView="list" sortable globalFilter noResultsText="No invoices yet." />,
+}
+
+/**
+ * `mobileView="slide"`: the whole table. The name stays while the rest slides
+ * sideways. For comparing many figures.
+ */
+export const MobileSlideView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo mobileView="slide" />,
+}
+
+/**
+ * `mobileView="choose"`: the name and one or two columns, with arrows and a menu
+ * to change them. For comparing one figure down the rows.
+ */
+export const MobileChooseView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo mobileView="choose" />,
+}
+
+/**
+ * `mobileView="open"`: the name and the value. A tap opens the rest of the row in
+ * place. For reading a few rows in full.
+ */
+export const MobileOpenView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo mobileView="open" />,
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { IconAdjustmentsHorizontal } from '@tabler/icons-react'
-import { type Table } from '@tanstack/react-table'
+import { type Table, type VisibilityState } from '@tanstack/react-table'
 import * as React from 'react'
 
 import { Button } from './button'
@@ -46,6 +46,7 @@ function SortFilterPanel<TData>({
   onOpenChange,
   title,
   showColumns,
+  columnVisibility,
   onExport,
   onePage,
 }: {
@@ -54,6 +55,7 @@ function SortFilterPanel<TData>({
   onOpenChange: (open: boolean) => void
   title: string
   showColumns: boolean
+  columnVisibility: VisibilityState
   onExport?: () => void
   onePage: boolean
 }) {
@@ -143,7 +145,7 @@ function SortFilterPanel<TData>({
                 <label key={column.id} className="flex min-h-11 cursor-pointer items-center gap-ds-03 text-body-md text-surface-fg">
                   <Checkbox
                     size="sm"
-                    checked={column.getIsVisible()}
+                    checked={columnVisibility[column.id] !== false}
                     onCheckedChange={(value) => column.toggleVisibility(!!value)}
                   />
                   {getColumnLabel(column)}
@@ -194,6 +196,7 @@ export function DataTableMobileBar<TData>({
   globalFilterValue,
   onGlobalFilterChange,
   showColumns,
+  columnVisibility,
   onExport,
   canSelect,
   selecting,
@@ -204,6 +207,8 @@ export function DataTableMobileBar<TData>({
   onGlobalFilterChange: (value: string) => void
   /** Offer the list of columns, as the toolbar does on a wide screen */
   showColumns: boolean
+  /** What the person chose. The table itself also hides what a phone has no room for */
+  columnVisibility: VisibilityState
   onExport?: () => void
   /** Whether rows are picked for actions, which hides the boxes until asked for */
   canSelect: boolean
@@ -304,6 +309,7 @@ export function DataTableMobileBar<TData>({
           onOpenChange={setPanelOpen}
           title={panelTitle}
           showColumns={showColumns}
+          columnVisibility={columnVisibility}
           onExport={onExport}
           onePage={onePage}
         />

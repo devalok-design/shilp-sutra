@@ -4,50 +4,18 @@ import { IconChevronDown, IconPencil } from '@tabler/icons-react'
 import { type Cell, type Column, flexRender, type Row } from '@tanstack/react-table'
 import { type VirtualItem } from '@tanstack/react-virtual'
 import * as React from 'react'
-import { flushSync } from 'react-dom'
 
-import { Button } from './button'
 import { Checkbox } from './checkbox'
 import {
   getColumnLabel,
   getRowNameIds,
-  isColumnEditable,
-  isDataColumn,
   useDataTableContext,
 } from './data-table-context'
+import { getMobileSlots, type MobileSlot } from './data-table-mobile'
 import { IconButton } from './icon-button'
-import { Input } from './input'
-import { Label } from './label'
-import { BottomSheet } from './lib/bottom-sheet'
 import { PICKED_EDGE } from './lib/picked-edge'
 import { cn } from './lib/utils'
 import { Skeleton } from './skeleton'
-
-type MobileSlot = 'title' | 'value' | 'detail' | 'action' | 'hide'
-
-/**
- * Where each column goes in a phone row. `meta.mobile` decides; without it the
- * first column is the title, the first right-aligned one the value, a column
- * without data (buttons) an action, and the rest are details.
- */
-export function getMobileSlots<TData>(columns: Column<TData, unknown>[]): Map<string, MobileSlot> {
-  const slots = new Map<string, MobileSlot>()
-  const open: Column<TData, unknown>[] = []
-  for (const column of columns) {
-    if (!isDataColumn(column.id)) continue
-    const meta = column.columnDef.meta
-    if (meta?.mobile) slots.set(column.id, meta.mobile)
-    else if (meta?.hideBelow) slots.set(column.id, 'hide')
-    else if (!column.accessorFn) slots.set(column.id, 'action')
-    else open.push(column)
-  }
-  const taken = new Set(slots.values())
-  const title = taken.has('title') ? undefined : open.shift()
-  if (title) slots.set(title.id, 'title')
-  const value = taken.has('value') ? undefined : open.find((column) => column.columnDef.meta?.align === 'right')
-  for (const column of open) slots.set(column.id, column === value ? 'value' : 'detail')
-  return slots
-}
 
 /** A bare number says nothing without its column name, so figures show it. */
 function showsLabel<TData>(column: Column<TData, unknown>) {
@@ -61,58 +29,6 @@ function LabelledCell<TData>({ cell, labelled }: { cell: Cell<TData, unknown>; l
       <span className={labelled ? 'text-surface-fg-muted' : 'sr-only'}>{getColumnLabel(cell.column)}</span>{' '}
       {flexRender(cell.column.columnDef.cell, cell.getContext())}
     </>
-  )
-}
-
-/** Fields for the editable columns of one row. A phone has no double click. */
-function EditPanel<TData>({
-  row,
-  onSave,
-  onClose,
-}: {
-  row: Row<TData>
-  onSave: (changes: { columnId: string; value: string }[]) => void
-  onClose: () => void
-}) {
-  const { table, editable } = useDataTableContext<TData>()
-  const id = React.useId()
-  const cells = row
-    .getVisibleCells()
-    .filter((cell) => !!cell.column.accessorFn && isColumnEditable(cell.column.id, editable, table))
-  const [values, setValues] = React.useState<Record<string, string>>({})
-
-  return (
-    <form
-      className="flex flex-col gap-ds-05 pt-ds-03"
-      onSubmit={(e) => {
-        e.preventDefault()
-        const changes = cells.flatMap((cell) => {
-          const value = values[cell.column.id]
-          return value === undefined || value === String(cell.getValue() ?? '') ? [] : [{ columnId: cell.column.id, value }]
-        })
-        onClose()
-        onSave(changes)
-      }}
-    >
-      <h2 className="text-heading-sm text-surface-fg">Edit row</h2>
-      {cells.map((cell) => (
-        <div key={cell.id} className="flex flex-col gap-ds-02">
-          <Label htmlFor={`${id}-${cell.column.id}`}>{getColumnLabel(cell.column)}</Label>
-          <Input
-            id={`${id}-${cell.column.id}`}
-            value={values[cell.column.id] ?? String(cell.getValue() ?? '')}
-            onChange={(e) => {
-              const { value } = e.target
-              setValues((prev) => ({ ...prev, [cell.column.id]: value }))
-            }}
-          />
-        </div>
-      ))}
-      <div className="flex gap-ds-03">
-        <Button type="button" variant="soft" color="neutral" onClick={onClose}>Cancel</Button>
-        <div className="flex-1"><Button type="submit" fullWidth>Save</Button></div>
-      </div>
-    </form>
   )
 }
 
@@ -310,6 +226,7 @@ export function DataTableList<TData>({
   virtualItems,
   totalVirtualSize,
   measureRow,
+  onEdit,
 }: {
   loading?: boolean
   skeletonRowCount: number
@@ -323,26 +240,12 @@ export function DataTableList<TData>({
   virtualItems?: VirtualItem[]
   totalVirtualSize?: number
   measureRow?: (node: Element | null) => void
+  /** Opens the edit panel for a row */
+  onEdit?: (rowId: string) => void
 }) {
-  const { table, editable, onCellEdit } = useDataTableContext<TData>()
-  const [editingId, setEditingId] = React.useState<string | null>(null)
-  const onCellEditRef = React.useRef(onCellEdit)
-  React.useEffect(() => {
-    onCellEditRef.current = onCellEdit
-  })
-  // One edit at a time, each with the handler of the render before it. A handler
-  // that copies the rows it was rendered with would else keep only the last field.
-  const saveEdits = (rowIndex: number, changes: { columnId: string; value: string }[]) => {
-    for (const { columnId, value } of changes) {
-      flushSync(() => onCellEditRef.current?.(rowIndex, columnId, value))
-    }
-  }
+  const { table } = useDataTableContext<TData>()
   const rows = table.getRowModel().rows
   const slots = getMobileSlots(table.getVisibleLeafColumns())
-  const canEdit =
-    editable &&
-    table.getVisibleLeafColumns().some((column) => !!column.accessorFn && isColumnEditable(column.id, editable, table))
-  const editingRow = editingId === null ? undefined : rows.find((row) => row.id === editingId)
 
   if (loading) {
     return (
@@ -375,7 +278,7 @@ export function DataTableList<TData>({
       slots={slots}
       showCheckbox={showCheckboxes}
       selecting={selecting}
-      onEdit={canEdit ? () => setEditingId(item.id) : undefined}
+      onEdit={onEdit && (() => onEdit(item.id))}
       {...(extra && {
         ref: measureRow,
         'data-index': extra.index,
@@ -404,16 +307,6 @@ export function DataTableList<TData>({
         </ul>
       </div>
       {totals && <DataTableListTotals<TData> />}
-      <BottomSheet open={!!editingRow} onOpenChange={(open) => !open && setEditingId(null)} title="Edit row">
-        {editingRow && (
-          <EditPanel
-            key={editingRow.id}
-            row={editingRow}
-            onSave={(changes) => saveEdits(editingRow.index, changes)}
-            onClose={() => setEditingId(null)}
-          />
-        )}
-      </BottomSheet>
     </div>
   )
 }

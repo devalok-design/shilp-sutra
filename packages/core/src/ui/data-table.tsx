@@ -1,7 +1,8 @@
 'use client'
 
-import { IconChevronRight, IconSearch } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight, IconPencil, IconSearch } from '@tabler/icons-react'
 import {
+  type Column,
   type ColumnDef,
   type ColumnFiltersState,
   type ColumnPinningState,
@@ -33,15 +34,24 @@ import {
   DataTableProvider,
   type EditingCell,
   getRowNameIds,
+  isColumnEditable,
   SearchResultsStatus,
 } from './data-table-context'
 import { DataTableFooter } from './data-table-footer'
 import { DataTableHeader } from './data-table-header'
 import { DataTableList, DataTableListTotals } from './data-table-list'
+import {
+  ColumnSwitcher,
+  DataTableEditSheet,
+  getColumnTurns,
+  getMobileSlots,
+  type MobileTable,
+} from './data-table-mobile'
 import { DataTableMobileBar } from './data-table-mobile-bar'
 import { DataTablePagination } from './data-table-pagination'
 import { DataTableToolbar, type Density, runTableExport } from './data-table-toolbar'
 import { Icon } from './icon'
+import { IconButton } from './icon-button'
 import { cn } from './lib/utils'
 import { Table } from './table'
 
@@ -241,11 +251,15 @@ export interface DataTableProps<TData, TValue> {
 
   // --- Mobile view ---
   /**
-   * What the table becomes below the `sm` breakpoint. `list`: one row each, with
-   * sorting and filters in a panel; place columns with `meta.mobile`. `card`: every
-   * field in a box. Default 'table'.
+   * What the table becomes below the `sm` breakpoint. Place columns with `meta.mobile`.
+   * - `list`: one row each. To find, read or pick a row.
+   * - `slide`: the whole table, and the title column stays. To compare many figures.
+   * - `choose`: the title and one or two columns, with a switcher. To compare one figure.
+   * - `open`: the title and the value. A tap opens the rest of the row.
+   * - `card`: every field in a box.
+   * - `table` (default): the wide table, which slides sideways.
    */
-  mobileView?: 'card' | 'list' | 'table'
+  mobileView?: 'card' | 'choose' | 'list' | 'open' | 'slide' | 'table'
 
   // --- Totals ---
   /** Show the columns' `footer` under the rows. Off by default. */
@@ -355,6 +369,11 @@ export function DataTable<TData, TValue>({
   // The checkboxes wait for the Select button when picking exists for actions.
   const [selecting, setSelecting] = useState(false)
   const picksForActions = selectable && !!bulkActions?.length
+  const mobileMode =
+    isBelowSm && (mobileView === 'slide' || mobileView === 'choose' || mobileView === 'open') ? mobileView : undefined
+  const isPhoneForm = showList || !!mobileMode
+  const [editingRowId, setEditingRowId] = useState<string | null>(null)
+  const [turnIndex, setTurnIndex] = useState(0)
 
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -532,11 +551,41 @@ export function DataTable<TData, TValue>({
     enableHiding: false,
   }), [])
 
+  // The last column on a phone: opens the row, or its edit panel.
+  const mobileRowColumn = useMemo<ColumnDef<TData, unknown>>(() => {
+    const opens = mobileMode === 'open'
+    return {
+      id: '_row',
+      header: () => <span className="sr-only">{opens ? 'Details' : 'Edit'}</span>,
+      cell: ({ row }) => {
+        const { cellId } = getRowNameIds(rowNamePrefix, row.index)
+        return (
+          <IconButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            icon={opens ? <IconChevronDown className={cn('transition-transform duration-fast-02', row.getIsExpanded() && 'rotate-180')} /> : <IconPencil />}
+            id={`${cellId}-row`}
+            aria-label={opens ? 'Details' : 'Edit'}
+            aria-labelledby={`${cellId}-row ${cellId}`}
+            aria-expanded={opens ? row.getIsExpanded() : undefined}
+            onClick={() => (opens ? row.toggleExpanded() : setEditingRowId(row.id))}
+            className="-my-1"
+          />
+        )
+      },
+      enableSorting: false,
+      enableColumnFilter: false,
+      enableHiding: false,
+    }
+  }, [mobileMode, rowNamePrefix])
+
   // Assemble all columns in order: select?, expand?, ...user columns
   const allColumns = [
     ...(selectable ? [selectColumn] : []),
-    ...(expandable ? [expandColumn] : []),
+    ...(expandable && mobileMode !== 'open' ? [expandColumn] : []),
     ...columns,
+    ...(mobileMode ? [mobileRowColumn] : []),
   ]
 
   // Determine if using server-side pagination
@@ -555,7 +604,7 @@ export function DataTable<TData, TValue>({
   }
   if (showPagination) tableState.pagination = paginationState
   if (selectable) tableState.rowSelection = rowSelection
-  if (expandable) tableState.expanded = expanded
+  if (expandable || mobileMode === 'open') tableState.expanded = expanded
 
   // Determine server-side sort mode
   const isServerSort = sortable && !!onSort
@@ -597,7 +646,8 @@ export function DataTable<TData, TValue>({
         ? (row: Row<TData>) => selectableFilter(row.original)
         : true,
     }),
-    ...(expandable && {
+    ...((expandable || mobileMode === 'open') && {
+      getRowCanExpand: () => true,
       onExpandedChange: singleExpand ? handleExpandedChange : setExpanded,
       getExpandedRowModel: getExpandedRowModel(),
     }),
@@ -605,6 +655,63 @@ export function DataTable<TData, TValue>({
       getRowId: (row: TData) => getRowIdProp(row),
     }),
   })
+
+  // Get selected rows for bulk actions (derived from rowSelection + data, not table instance)
+  const selectedRows = useMemo(() => {
+    if (!bulkActions || !selectable) return []
+    const selectedRowIds = Object.keys(rowSelection).filter((k) => rowSelection[k])
+    return data.filter((_, i) => {
+      const id = getRowIdProp ? getRowIdProp(data[i]) : String(i)
+      return selectedRowIds.includes(id)
+    })
+  }, [bulkActions, selectable, rowSelection, data, getRowIdProp])
+
+  const hasSelectedRows = selectedRows.length > 0
+  const isSelecting = picksForActions && (selecting || hasSelectedRows)
+
+  // On a phone the same table shows fewer columns, and only the title is pinned.
+  // Laid over the state instead of set in it: the person's own choice of columns
+  // comes back on a wider screen.
+  const canEditRows =
+    isPhoneForm &&
+    editable &&
+    table.getAllLeafColumns().some((column) => !!column.accessorFn && isColumnEditable(column.id, editable, table))
+  let mobile: MobileTable | undefined
+  let turns: Column<TData, unknown>[][] = []
+  let turn = 0
+  let pinning = columnPinningState
+  if (mobileMode) {
+    const available = table.getAllLeafColumns().filter((column) => columnVisibility[column.id] !== false)
+    const slots = getMobileSlots(available)
+    mobile = { mode: mobileMode, slots, onEdit: canEditRows ? setEditingRowId : undefined }
+    if (mobileMode === 'choose') turns = getColumnTurns(available, slots)
+    turn = Math.min(turnIndex, Math.max(0, turns.length - 1))
+    const hasRowColumn =
+      mobileMode === 'open'
+        ? canEditRows || expandable || !!onRowClick || [...slots.values()].some((slot) => slot === 'detail' || slot === 'action')
+        : canEditRows
+    const visibility: VisibilityState = {}
+    for (const { id } of table.getAllLeafColumns()) {
+      const slot = slots.get(id)
+      visibility[id] =
+        id === '_select' ? !picksForActions || isSelecting
+        : id === '_expand' ? expandable
+        : id === '_row' ? hasRowColumn
+        : mobileMode === 'slide' ? !!slot && slot !== 'hide'
+        : slot === 'title' ? true
+        : mobileMode === 'choose' ? slot === 'action' || !!turns[turn]?.some((column) => column.id === id)
+        : slot === 'value'
+    }
+    const title = available.find((column) => slots.get(column.id) === 'title')
+    pinning = {
+      left: mobileMode === 'slide' && title ? [...(visibility._select ? ['_select'] : []), title.id] : [],
+      right: [],
+    }
+    table.setOptions((prev) => ({
+      ...prev,
+      state: { ...prev.state, columnVisibility: visibility, columnPinning: pinning },
+    }))
+  }
 
   // Stable refs to avoid effect re-fires from inline callbacks
   const onSelectionChangeRef = useRef(onSelectionChange)
@@ -656,19 +763,6 @@ export function DataTable<TData, TValue>({
   // Number of skeleton rows for loading state
   const skeletonRowCount = serverPagination?.pageSize ?? initialPageSize ?? 5
 
-  // Get selected rows for bulk actions (derived from rowSelection + data, not table instance)
-  const selectedRows = useMemo(() => {
-    if (!bulkActions || !selectable) return []
-    const selectedRowIds = Object.keys(rowSelection).filter((k) => rowSelection[k])
-    return data.filter((_, i) => {
-      const id = getRowIdProp ? getRowIdProp(data[i]) : String(i)
-      return selectedRowIds.includes(id)
-    })
-  }, [bulkActions, selectable, rowSelection, data, getRowIdProp])
-
-  const hasSelectedRows = selectedRows.length > 0
-  const isSelecting = picksForActions && (selecting || hasSelectedRows)
-
   // Total rows for pagination display
   const totalRowCount = useServerPagination
     ? serverPagination!.total
@@ -682,7 +776,7 @@ export function DataTable<TData, TValue>({
         id: (col as { id?: string }).id,
         header: (col as { header?: unknown }).header,
       })),
-      columnPinningState,
+      columnPinningState: pinning,
       sortable,
       filterable,
       filterableColumns,
@@ -692,6 +786,7 @@ export function DataTable<TData, TValue>({
       selectable,
       rowNamePrefix,
       mobileView,
+      mobile,
       editingCell,
       setEditingCell,
       onCellEdit,
@@ -713,6 +808,7 @@ export function DataTable<TData, TValue>({
       selectable,
       rowNamePrefix,
       mobileView,
+      mobile,
       editingCell,
       onCellEdit,
       renderExpanded,
@@ -729,7 +825,8 @@ export function DataTable<TData, TValue>({
   // Determine if we need a scroll wrapper for virtualization
   const tableContent = (
     <Table
-      density={density}
+      // A tap opens the row, so the row is the target of a finger.
+      density={mobileMode === 'open' ? 'comfortable' : density}
       aria-busy={loading || undefined}
       // Table's own wrapper is the scroll container: a sticky header sticks to
       // its nearest scrollport, and this wrapper always is one (overflow-auto,
@@ -738,11 +835,12 @@ export function DataTable<TData, TValue>({
       containerRef={scrollContainerRef}
       // virtualRows always had a 600px box; stickyHeader is capped only when
       // the caller asks for a height, so no existing table changes size.
-      containerProps={
-        virtualRows || (stickyHeader && maxHeight !== undefined)
-          ? { style: { maxHeight: `${maxHeight ?? 600}px` } }
-          : undefined
-      }
+      containerProps={{
+        className: mobileMode && '@container',
+        ...((virtualRows || (stickyHeader && maxHeight !== undefined)) && {
+          style: { maxHeight: `${maxHeight ?? 600}px` },
+        }),
+      }}
     >
       <DataTableHeader stickyHeader={stickyHeader} />
       <DataTableBody
@@ -762,7 +860,7 @@ export function DataTable<TData, TValue>({
     <DataTableProvider value={contextValue}>
       <div className={cn(className)}>
         {/* Toolbar */}
-        {toolbar && !showList && (
+        {toolbar && !isPhoneForm && (
           <DataTableToolbar
             table={table}
             globalFilter={globalFilter}
@@ -780,7 +878,7 @@ export function DataTable<TData, TValue>({
         )}
 
         {/* Global search input — only show standalone when toolbar is disabled */}
-        {globalFilter && !toolbar && !showList && (
+        {globalFilter && !toolbar && !isPhoneForm && (
           <div className="flex items-center gap-ds-03 pb-ds-04 border-b border-surface-border mb-ds-04">
             <Icon icon={IconSearch} size="sm" className="text-surface-fg-subtle" />
             <input
@@ -805,18 +903,21 @@ export function DataTable<TData, TValue>({
           </div>
         )}
 
-        {showList && (
+        {isPhoneForm && (
           <DataTableMobileBar<TData>
             globalFilter={globalFilter}
             globalFilterValue={globalFilterValue}
             onGlobalFilterChange={setGlobalFilterValue}
             showColumns={toolbar}
-            onExport={toolbar && (enableExport ?? true) ? () => runTableExport(table, onExport) : undefined}
+            columnVisibility={columnVisibility}
+            onExport={toolbar && (enableExport ?? true) ? () => runTableExport(table, onExport, (column) => columnVisibility[column.id] !== false) : undefined}
             canSelect={picksForActions}
             selecting={isSelecting}
             onSelectingChange={setSelecting}
           />
         )}
+
+        {turns.length > 1 && <ColumnSwitcher turns={turns} index={turn} onIndexChange={setTurnIndex} />}
 
         {/* List or cards on small screens, or standard table */}
         {showList ? (
@@ -833,6 +934,7 @@ export function DataTable<TData, TValue>({
             virtualItems={virtualItems}
             totalVirtualSize={totalVirtualSize}
             measureRow={measureRow}
+            onEdit={canEditRows ? setEditingRowId : undefined}
           />
         ) : showCards ? (
           <>
@@ -856,6 +958,10 @@ export function DataTable<TData, TValue>({
             useServerPagination={useServerPagination}
             pageSizeOptions={pageSizeOptions}
           />
+        )}
+
+        {isPhoneForm && editable && (
+          <DataTableEditSheet<TData> rowId={editingRowId} onClose={() => setEditingRowId(null)} />
         )}
 
         {/* Bulk action bar */}

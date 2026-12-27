@@ -3,7 +3,7 @@
 import { flexRender,type Row } from '@tanstack/react-table'
 import { type VirtualItem } from '@tanstack/react-virtual'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   getColumnMetaClasses,
@@ -14,6 +14,7 @@ import {
   isDataColumn,
   useDataTableContext,
 } from './data-table-context'
+import { MobileCell, MobileRowDetails } from './data-table-mobile'
 import { isComposing } from './lib/is-composing'
 import { springs } from './lib/motion'
 import { cn } from './lib/utils'
@@ -87,11 +88,19 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
     editingCell,
     setEditingCell,
     onCellEdit,
-    onRowClick,
+    onRowClick: onRowClickProp,
     rowClassName,
     selectable,
     rowNamePrefix,
+    mobile,
   } = useDataTableContext<TData>()
+  // With `mobileView="open"` a tap opens the row in place, and the row holds a button for `onRowClick`.
+  const opensInPlace = mobile?.mode === 'open'
+  const onRowClick = useMemo(
+    () => (opensInPlace ? () => row.toggleExpanded() : onRowClickProp),
+    [opensInPlace, row, onRowClickProp],
+  )
+  const isTabStop = !!onRowClick && !opensInPlace
 
   const handleRowClick = useCallback(
     (e: React.MouseEvent<HTMLTableRowElement>) => {
@@ -123,7 +132,7 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
 
   const visibleCells = row.getVisibleCells()
   // Names this row's checkbox (see getRowNameIds)
-  const nameCellId = selectable
+  const nameCellId = selectable || mobile
     ? visibleCells.find((cell) => isDataColumn(cell.column.id))?.id
     : undefined
 
@@ -138,8 +147,8 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
         rowClassName?.(row.original),
       )}
       onClick={onRowClick ? handleRowClick : undefined}
-      tabIndex={onRowClick ? 0 : undefined}
-      onKeyDown={onRowClick ? handleRowKeyDown : undefined}
+      tabIndex={isTabStop ? 0 : undefined}
+      onKeyDown={isTabStop ? handleRowKeyDown : undefined}
     >
       {visibleCells.map((cell) => {
         // `cell.column` is what makes the offset cumulative — without it every
@@ -164,13 +173,13 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
             className={cn(
               pinned.className,
               getColumnMetaClasses(
-                cell.column.columnDef.meta as Record<string, unknown>,
+                cell.column.columnDef.meta as Record<string, unknown>, !!mobile,
               ),
             )}
             style={pinned.style}
             data-pinned={pinned['data-pinned']}
             onDoubleClick={() => {
-              if (isColumnEditable(cell.column.id, editable, table)) {
+              if (!mobile && isColumnEditable(cell.column.id, editable, table)) {
                 setEditingCell({
                   rowIndex: row.index,
                   columnId: cell.column.id,
@@ -187,6 +196,10 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
                 }}
                 onCancel={() => setEditingCell(null)}
               />
+            ) : mobile && isDataColumn(cell.column.id) ? (
+              <MobileCell mobile={mobile} columnId={cell.column.id} align={cell.column.columnDef.meta?.align}>
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              </MobileCell>
             ) : (
               flexRender(cell.column.columnDef.cell, cell.getContext())
             )}
@@ -201,15 +214,30 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
 
 /** Render expanded content row below the data row */
 function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
-  const { allColumns, expandable, renderExpanded, virtualRows } =
+  const { allColumns, expandable, renderExpanded, virtualRows, mobile } =
     useDataTableContext<TData>()
   // Self-guarded (StatFlash pattern) — reveal collapses to an instant swap
   // without relying on a consumer MotionProvider.
   const prefersReduced = useReducedMotion()
 
-  if (!expandable || !renderExpanded) return null
+  const opened = mobile?.mode === 'open' ? mobile : undefined
+  if (!opened && (!expandable || !renderExpanded)) return null
 
   const expanded = row.getIsExpanded()
+  const content = opened ? (
+    <>
+      <MobileRowDetails row={row} mobile={opened} />
+      {expandable && renderExpanded && <div className="pt-ds-04">{renderExpanded(row.original)}</div>}
+    </>
+  ) : (
+    renderExpanded?.(row.original)
+  )
+
+  // On a phone the opened part keeps the width of the screen and stays in place
+  // while the table slides under it.
+  const colSpan = mobile ? row.getVisibleCells().length : allColumns.length
+  const cellClass = cn('bg-surface-sunken', mobile && 'first:pl-0 last:pr-0')
+  const frameClass = mobile && 'sticky left-0 w-[100cqi]'
 
   // In virtual mode the reveal is instant: the row group's height is watched by
   // the virtualizer's ResizeObserver, and an animating height would fire a
@@ -218,8 +246,8 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
     if (!expanded) return null
     return (
       <TableRow>
-        <TableCell colSpan={allColumns.length} className="bg-surface-sunken p-ds-05">
-          {renderExpanded(row.original)}
+        <TableCell colSpan={colSpan} className={cn(cellClass, mobile ? 'py-0' : 'p-ds-05')}>
+          {mobile ? <div className={cn(frameClass, 'p-ds-05')}>{content}</div> : content}
         </TableCell>
       </TableRow>
     )
@@ -230,14 +258,14 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
       {expanded && (
         <TableRow>
           <TableCell
-            colSpan={allColumns.length}
+            colSpan={colSpan}
             // A recess, not a raised layer — surface-panel would vanish on a
             // card. Padding moves to the inner div so the collapsed state has
             // zero height.
-            className="bg-surface-sunken p-0"
+            className={cn(cellClass, 'p-0')}
           >
             <motion.div
-              className="overflow-hidden"
+              className={cn('overflow-hidden', frameClass)}
               initial={prefersReduced ? false : { height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={prefersReduced ? undefined : { height: 0, opacity: 0 }}
@@ -245,7 +273,7 @@ function DataTableExpandedRow<TData>({ row }: { row: Row<TData> }) {
                 prefersReduced ? { duration: 0 } : { ...springs.smooth }
               }
             >
-              <div className="p-ds-05">{renderExpanded(row.original)}</div>
+              <div className="p-ds-05">{content}</div>
             </motion.div>
           </TableCell>
         </TableRow>
@@ -261,7 +289,8 @@ function DataTableSkeletonRows({
 }: {
   rowCount: number
 }) {
-  const { allColumns } = useDataTableContext()
+  const { allColumns: everyColumn, table, mobile } = useDataTableContext()
+  const allColumns: { id?: string; header?: unknown }[] = mobile ? table.getVisibleLeafColumns().map(({ id }) => ({ id })) : everyColumn
   const visibleColumnCount = allColumns.length
   const skeletonWidths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-full']
 

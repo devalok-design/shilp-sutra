@@ -26,8 +26,10 @@ import { TableHead, TableHeader, TableRow } from './table'
  * and optional per-column filter inputs. Internal — not exported to consumers.
  */
 function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
-  const { table, sortable, filterable, filterableColumns, columnPinningState } =
+  const { table, sortable, filterable: hasFilters, filterableColumns, columnPinningState, mobile } =
     useDataTableContext()
+  // On a phone the filters are in the panel.
+  const filterable = hasFilters && !mobile
   const headerRef = React.useRef<HTMLTableSectionElement>(null)
   usePinnedOffsets(headerRef, table, columnPinningState)
 
@@ -61,7 +63,7 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                   className={cn(
                     pinned.className,
                     getColumnMetaClasses(
-                      header.column.columnDef.meta as Record<string, unknown>,
+                      header.column.columnDef.meta as Record<string, unknown>, !!mobile,
                     ),
                   )}
                   style={pinned.style}
@@ -176,7 +178,7 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                     'py-ds-01',
                     pinned.className,
                     getColumnMetaClasses(
-                      header.column.columnDef.meta as Record<string, unknown>,
+                      header.column.columnDef.meta as Record<string, unknown>, !!mobile,
                     ),
                   )}
                   style={pinned.style}

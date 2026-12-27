@@ -8,7 +8,7 @@ A compound button that combines a primary action with a dropdown trigger, render
 import { SplitButton } from '@devalok/shilp-sutra'
 ```
 
-## Usage
+## Example
 
 ```tsx
 <SplitButton onClick={handleSave} dropdownContent={<SaveOptions />}>
@@ -17,23 +17,22 @@ import { SplitButton } from '@devalok/shilp-sutra'
 ```
 
 ## Props
+    children: ReactNode (REQUIRED)
+    onClick: (event: MouseEvent) => void (REQUIRED)
+    dropdownContent: ReactNode (what the chevron opens)
+    variant: "solid" | "soft" | "outline" (default: "solid")
+    color: "accent" | "error" | "success" | "warning" | "info" | "neutral" (default: "accent")
+    size: "xs" | "sm" | "md" | "icon-xs" | "icon-sm" | "icon-md" (default: "md")
+    triggerSide: "left" | "right" (default: "right")
+    triggerWidth: number | string (default: "auto")
+    placement: string (default: "top-end")
+    disabled: boolean (default: false)
+    open: boolean (controlled)
+    onOpenChange: (open: boolean) => void
+    dropdownLabel: string (default: "More options")
+    dropdownIcon: ReactNode (replaces the chevron)
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| children | ReactNode | — | Primary action content (left side) |
-| onClick | (e) => void | — | Primary click handler |
-| dropdownContent | ReactNode | — | Content rendered inside floating dropdown |
-| variant | 'solid' \| 'soft' \| 'outline' | 'solid' | Visual style |
-| color | 'accent' \| 'error' \| 'success' \| 'warning' \| 'neutral' | 'accent' | Color scheme |
-| size | 'xs' \| 'sm' \| 'md' \| 'icon-xs' \| 'icon-sm' \| 'icon-md' | 'md' | Size |
-| triggerSide | 'left' \| 'right' | 'right' | Which side the dropdown chevron sits on |
-| triggerWidth | number \| string | auto | Custom width for the trigger half |
-| placement | Placement | 'top-end' | Floating UI placement for dropdown |
-| disabled | boolean | false | Disable both halves |
-| open | boolean | — | Controlled open state |
-| onOpenChange | (open: boolean) => void | — | Open state callback |
-| dropdownLabel | string | 'More options' | aria-label for trigger |
-| dropdownIcon | ReactNode | chevron-down | Custom trigger icon |
+`placement` is a side, or a side with `-start` or `-end`. `disabled` turns off both halves.
 
 ## Accessibility
 - It is two buttons and two Tab stops: the main action, then the arrow.

@@ -179,7 +179,10 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             {/* Without room for one row, the actions move below the count. Close stays
                 outside this box, at the end of the first row. */}
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-ds-04 gap-y-ds-02">
-              <Badge variant="solid" size="sm" className="shrink-0 whitespace-nowrap">{count} selected</Badge>
+              {/* As high as the close button, so the two line up when the actions wrap. */}
+              <span className="flex h-ds-sm shrink-0 items-center">
+                <Badge variant="solid" size="sm" className="whitespace-nowrap">{count} selected</Badge>
+              </span>
 
               {hasSelectAll && (
                 <Button

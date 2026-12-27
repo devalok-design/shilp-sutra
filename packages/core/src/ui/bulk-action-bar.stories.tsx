@@ -141,6 +141,7 @@ export const FewActionsAndNarrowPanel: Story = {
       await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(box.right)
     }
     const close = within(bar).getByRole('button', { name: 'Clear selection' })
-    await expect(close.getBoundingClientRect().top).toBeLessThan(within(bar).getByText('12 selected').getBoundingClientRect().bottom)
+    const middle = (element: Element) => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
+    await expect(Math.abs(middle(close) - middle(within(bar).getByText('12 selected')))).toBeLessThanOrEqual(1)
   },
 }

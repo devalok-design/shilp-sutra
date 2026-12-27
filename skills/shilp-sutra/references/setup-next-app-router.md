@@ -2,8 +2,6 @@
 
 # Install: Next.js (App Router)
 
-> Setup recipe for adding `@devalok/shilp-sutra` to a Next.js 13+ App Router project.
-
 > **Tested cold-install on:** Next 16.2.6 + React 19.2 + Turbopack + pnpm 10.30 + Node 22 + Windows 11 (2026-05-25). Earlier versions of Next 13/14/15 are still supported on this recipe; deltas called out inline.
 
 ## 1. Detect the framework

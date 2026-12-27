@@ -328,7 +328,9 @@ describe('CommandPalette', () => {
       const user = userEvent.setup()
       const onCreate = vi.fn()
       render(<CommandPalette groups={[]} defaultOpen emptyState={<button onClick={onCreate}>Create it</button>} />)
-      screen.getByRole('combobox').focus()
+      // The palette focuses its field one frame after it opens.
+      await new Promise(requestAnimationFrame)
+      expect(screen.getByRole('combobox')).toHaveFocus()
       await user.tab()
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Create it' }))
       await user.keyboard('{Enter}')

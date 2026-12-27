@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, within } from 'storybook/test'
 import * as React from 'react'
 import { Badge } from './badge'
 import { BadgeIndicator } from './badge-indicator'
@@ -628,4 +629,35 @@ export const IndicatorInvisible: Story = {
       </BadgeIndicator>
     </div>
   ),
+}
+
+/** A label wider than its container wraps, and the badge grows with it. One line keeps the exact height. */
+export const LongLabelInNarrowContainer: Story = {
+  name: 'Test: a wrapped label is not cut',
+  render: () => (
+    <div style={{ width: 140, display: 'grid', gap: 8, justifyItems: 'start' }}>
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <React.Fragment key={size}>
+          <Badge size={size} data-testid={`short-${size}`}>Draft</Badge>
+          <Badge size={size} data-testid={`long-${size}`}>Waiting for the client to approve</Badge>
+          <Badge size={size} data-testid={`icon-${size}`} startIcon={<Icon icon={IconCheck} />} role="img" aria-label="Done" />
+          <Badge size={size} data-testid={`dismiss-${size}`} onDismiss={() => {}}>Draft</Badge>
+        </React.Fragment>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const [size, height] of [['xs', 16], ['sm', 20], ['md', 24], ['lg', 28]] as const) {
+      for (const kind of ['short', 'icon', 'dismiss']) {
+        await expect(canvas.getByTestId(`${kind}-${size}`).getBoundingClientRect().height).toBeCloseTo(height, 1)
+      }
+      const long = canvas.getByTestId(`long-${size}`)
+      const text = document.createRange()
+      text.selectNodeContents(long)
+      await expect(text.getClientRects().length).toBeGreaterThan(1)
+      await expect(text.getBoundingClientRect().top).toBeGreaterThanOrEqual(long.getBoundingClientRect().top - 1)
+      await expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(long.getBoundingClientRect().bottom + 1)
+    }
+  },
 }

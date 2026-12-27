@@ -6,6 +6,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
 import { Markdown } from '@/components/markdown'
 import { PageHeader } from '@/components/page-header'
+import { PropsSection } from '@/components/props-section'
 import { PreviewCodeTabs } from '@/components/preview-code-tabs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -77,6 +78,11 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   // The version history runs longer than the reference on many pages, so it
   // sits in a closed <details> at the end instead of the reading flow.
   const [reference, changes] = stripped.split(/^## Changes\s*$/m)
+  const [beforeProps, fromProps] = reference.split(/^## Props\s*$/m)
+  const afterPropsAt = fromProps?.search(/^## /m) ?? -1
+  const props = afterPropsAt < 0 ? fromProps : fromProps.slice(0, afterPropsAt)
+  const afterProps = afterPropsAt < 0 ? '' : fromProps.slice(afterPropsAt)
+  const defaults = reference.match(/^## Defaults\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? ''
 
   const preview = hasPreview(slug) ? getPreview(slug) : null
   const exampleCode = extractExampleCode(raw)
@@ -159,11 +165,10 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
             </section>
           )}
 
-          <section aria-labelledby="reference">
-            <Text as="h2" id="reference" variant="heading-md" className="text-surface-fg mb-ds-04">
-              Reference
-            </Text>
-            <Markdown source={reference} />
+          <section id="reference" aria-label="Reference" className="scroll-mt-24">
+            <Markdown source={beforeProps} />
+            {props && <PropsSection body={props} defaults={defaults} name={item.name} />}
+            <Markdown source={afterProps} />
           </section>
 
           {changes && (

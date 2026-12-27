@@ -3,6 +3,7 @@ import Link from 'next/link'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { MarkdownCodeBlock } from '@/components/markdown-code-block'
+import { slugify } from '@/lib/doc-sections'
 
 /** Recursively collect the raw text of a code node's children into a string. */
 function nodeToText(node: ReactNode): string {
@@ -11,14 +12,6 @@ function nodeToText(node: ReactNode): string {
   if (Array.isArray(node)) return node.map(nodeToText).join('')
   if (isValidElement(node)) return nodeToText((node.props as { children?: ReactNode }).children)
   return ''
-}
-
-/** Heading text to a URL fragment, so every section can be linked to. */
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
 }
 
 /**

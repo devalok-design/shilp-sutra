@@ -148,7 +148,14 @@ export function PresetDetailShell({
         </div>
 
         {tab === 'preview' ? (
-          <div className="h-[30rem] overflow-hidden rounded-control border border-surface-border bg-surface-base">
+          // The demo's nav links point at routes of an imaginary app. Keep clicks
+          // on this page instead of sending the visitor to a 404.
+          <div
+            className="h-[30rem] overflow-hidden rounded-control border border-surface-border bg-surface-base"
+            onClickCapture={(e) => {
+              if ((e.target as HTMLElement).closest('a[href^="/"]')) e.preventDefault()
+            }}
+          >
             {children}
           </div>
         ) : (

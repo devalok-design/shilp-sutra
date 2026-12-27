@@ -106,8 +106,17 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
       onExpand,
     })
 
-    const innerRef = React.useRef<HTMLUListElement>(null)
-    const containerRef = (ref as React.RefObject<HTMLUListElement>) ?? innerRef
+    // Always read from our own ref: a consumer's callback ref has no
+    // `.current`, so reading through it disabled keyboard navigation.
+    const containerRef = React.useRef<HTMLUListElement | null>(null)
+    const mergedRef = React.useCallback(
+      (node: HTMLUListElement | null) => {
+        containerRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) (ref as React.MutableRefObject<HTMLUListElement | null>).current = node
+      },
+      [ref],
+    )
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
       const container = containerRef.current
@@ -186,7 +195,7 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
     return (
       <TreeContext.Provider value={ctxValue}>
         <ul
-          ref={containerRef}
+          ref={mergedRef}
           role="tree"
           aria-multiselectable={multiSelect || undefined}
           onKeyDown={handleKeyDown}

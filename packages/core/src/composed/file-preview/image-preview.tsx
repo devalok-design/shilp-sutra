@@ -40,8 +40,14 @@ export default function ImagePreview({ url, alt, onError }: { url: string; alt?:
     function handleKeyDown(e: KeyboardEvent) {
       const el = containerRef.current
       if (!el) return
+      // Never take a key someone is typing: "f" in a comment box is a letter.
+      const target = e.target as HTMLElement | null
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
       const hasFocus = el.contains(document.activeElement)
-      if (!hasFocus && !hovered) return
+      // Hover alone counts only while nothing else on the page holds focus, so
+      // resting the pointer on the image cannot steal keys from another control.
+      const nothingFocused = !document.activeElement || document.activeElement === document.body
+      if (!hasFocus && !(hovered && nothingFocused)) return
       const ctrl = controlsRef.current
       if (!ctrl) return
 

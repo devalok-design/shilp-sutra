@@ -338,6 +338,9 @@ function MessageEditableBody({
 
   const handleKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      // Keys that drive an IME composition (Enter commits a candidate, Escape
+      // dismisses the list) belong to the IME, not to save/cancel.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault()
         handleSave()

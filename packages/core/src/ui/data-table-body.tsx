@@ -97,6 +97,24 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
     [onRowClick, row.original],
   )
 
+  // Keyboard twin of handleRowClick: Enter or Space on the focused row
+  // activates it once (held-key repeats ignored). Keys typed in an inner
+  // control (checkbox, button, link, cell editor) bubble up here too; those
+  // belong to the control, so they are skipped with the same selector.
+  const handleRowKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTableRowElement>) => {
+      if (!onRowClick) return
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      const target = e.target as HTMLElement
+      if (target !== e.currentTarget && target.closest(INTERACTIVE_SELECTOR)) return
+      // Space would otherwise scroll the page.
+      e.preventDefault()
+      if (e.repeat) return
+      onRowClick(row.original)
+    },
+    [onRowClick, row.original],
+  )
+
   const visibleCells = row.getVisibleCells()
 
   return (
@@ -104,9 +122,14 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
       data-state={row.getIsSelected() && 'selected'}
       className={cn(
         onRowClick && 'cursor-pointer',
+        // Same row-level ring TableRowLink draws (TableRow's has-[row-link] rule).
+        onRowClick &&
+          'focus-visible:outline-2 focus-visible:outline-accent-9 focus-visible:-outline-offset-2',
         rowClassName?.(row.original),
       )}
       onClick={onRowClick ? handleRowClick : undefined}
+      tabIndex={onRowClick ? 0 : undefined}
+      onKeyDown={onRowClick ? handleRowKeyDown : undefined}
     >
       {visibleCells.map((cell) => {
         // `cell.column` is what makes the offset cumulative — without it every

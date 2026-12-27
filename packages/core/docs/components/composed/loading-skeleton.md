@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: composed
 
+Loading placeholders for cards, tables, boards and lists.
+
 Exports: CardSkeleton, TableSkeleton, BoardSkeleton, ListSkeleton
 
 ## Props

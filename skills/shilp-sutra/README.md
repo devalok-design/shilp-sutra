@@ -93,6 +93,6 @@ MIT © Devalok Design & Strategy Studios. See `LICENSE`.
 ## Links
 
 - npm: <https://www.npmjs.com/package/@devalok/shilp-sutra>
-- Storybook: <https://devalok-design.github.io/shilp-sutra/>
+- Component docs: <https://shilp-sutra.devalok.in/components>
 - Repo: <https://github.com/devalok-design/shilp-sutra>
 - Agent Skills spec: <https://agentskills.io/specification>

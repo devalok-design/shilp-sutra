@@ -1,8 +1,10 @@
 # StatFlash
 
-- Import: @devalok/shilp-sutra/ui/stat-flash
+- Import: @devalok/shilp-sutra/ui
 - Server-safe: No
 - Category: ui
+
+A chip that briefly shows a state, such as an up arrow on green, and then settles into the metric's own icon.
 
 ## Props
     icon: ReactNode | ComponentType<{ className?: string }> (REQUIRED — settled identity glyph)

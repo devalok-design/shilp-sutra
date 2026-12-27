@@ -16,6 +16,7 @@ export type FunctionCategoryKey =
   | 'navigation'
   | 'overlays'
   | 'layout'
+  | 'ai'
   | 'other'
 
 export const FUNCTION_CATEGORIES: { key: FunctionCategoryKey; label: string }[] = [
@@ -26,6 +27,7 @@ export const FUNCTION_CATEGORIES: { key: FunctionCategoryKey; label: string }[] 
   { key: 'navigation', label: 'Navigation' },
   { key: 'overlays', label: 'Overlays' },
   { key: 'layout', label: 'Layout & Utilities' },
+  { key: 'ai', label: 'AI' },
   { key: 'other', label: 'Other' },
 ]
 
@@ -78,7 +80,6 @@ const SLUG_CATEGORY: Record<string, FunctionCategoryKey> = {
   'badge': 'feedback',
   'badge-group': 'feedback',
   'badge-indicator': 'feedback',
-  'chip': 'feedback',
   'status-badge': 'feedback',
   'priority-indicator': 'feedback',
   'deadline-indicator': 'feedback',
@@ -92,6 +93,7 @@ const SLUG_CATEGORY: Record<string, FunctionCategoryKey> = {
   'empty-state': 'feedback',
   'error-boundary': 'feedback',
   'confirm-dialog': 'feedback',
+  'consent': 'feedback',
 
   // Data Display
   'table': 'data-display',
@@ -120,6 +122,7 @@ const SLUG_CATEGORY: Record<string, FunctionCategoryKey> = {
   'activity-feed': 'data-display',
   'file-preview': 'data-display',
   'chat': 'data-display',
+  'diff': 'data-display',
 
   // Navigation
   'tabs': 'navigation',
@@ -151,6 +154,7 @@ const SLUG_CATEGORY: Record<string, FunctionCategoryKey> = {
   'notification-preferences': 'overlays',
 
   // Layout & Utilities
+  'app-shell': 'layout',
   'container': 'layout',
   'stack': 'layout',
   'surface': 'layout',
@@ -168,6 +172,13 @@ const SLUG_CATEGORY: Record<string, FunctionCategoryKey> = {
   'visually-hidden': 'layout',
   'inline-edit': 'layout',
   'stepper': 'layout',
+
+  // AI
+  'ai-command-provider': 'ai',
+  'block-renderer': 'ai',
+  'command-bar': 'ai',
+  'conversation': 'ai',
+  'devadoot-icon': 'ai',
 }
 
 export function categoryForSlug(slug: string): FunctionCategoryKey {

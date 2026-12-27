@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Short messages that appear over the page and leave on their own. Call them from anywhere with toast.success() and similar methods.
+
 ## API
     toast('Plain message')                    // no icon, no tint
     toast.message('Same as plain')            // alias for toast()

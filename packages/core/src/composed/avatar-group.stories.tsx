@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AvatarGroup } from './avatar-group'
 import type { AvatarUser } from './avatar-group'
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar'
+import { expect, within } from 'storybook/test'
+import { focusWithRing, overlaps, paintsAbove, ringBox, ringTestStory } from '#.storybook/focus-ring'
 
 const mockUsers: AvatarUser[] = [
   { name: 'Aarav Sharma', image: null },
@@ -454,5 +456,25 @@ export const SizeComparison: Story = {
         story: 'Visual regression check: standalone Avatar and AvatarGroup avatars must be the same size at every size prop value.',
       },
     },
+  },
+}
+
+/** The focused avatar comes in front of the avatars it overlaps, so nothing paints over its ring. */
+export const TestFocusedAvatarOnTop: Story = {
+  ...ringTestStory,
+  name: 'Test: focused avatar on top',
+  args: Default.args,
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement).getByRole('group')
+    const buttons = within(group).getAllByRole('button')
+    for (const el of buttons) {
+      await focusWithRing(el)
+      const ring = ringBox(el)
+      for (const other of buttons) {
+        if (other === el || !overlaps(ring, other.getBoundingClientRect())) continue
+        await expect({ focused: el.getAttribute('aria-label'), over: other.getAttribute('aria-label'), onTop: paintsAbove(el, other) })
+          .toEqual({ focused: el.getAttribute('aria-label'), over: other.getAttribute('aria-label'), onTop: true })
+      }
+    }
   },
 }

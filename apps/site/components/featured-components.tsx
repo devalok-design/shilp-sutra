@@ -30,7 +30,7 @@ export function FeaturedComponents() {
           </h2>
           <p className="text-ds-md text-surface-fg-muted">
             Six primitives that shape a product&apos;s rhythm, rendered live below. Scroll on for
-            the full 119-component browse.
+            the full list.
           </p>
         </header>
 

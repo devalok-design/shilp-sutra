@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A searchable popover for picking one or more people from a list, opened from any trigger you give it.
+
 ## Props
     members: MemberPickerMember[] (REQUIRED) — { id, name, avatar? }
     selectedIds: string[] (REQUIRED)

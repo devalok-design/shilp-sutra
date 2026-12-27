@@ -236,35 +236,38 @@
    inherited variables, so the nearest one wins and server-rendered
    tables follow it too. Without it, or with `icon`, the variables are
    unset and the fallbacks below apply.
+
+   --selected-block and --selected-dot are switches, not colours: empty is on and
+   unset is off. The item itself looks up the colour, so a dark or themed area
+   inside the page gets its own.
    ─────────────────────────────────────────────────────────────────── */
 
 @layer base {
   [data-selected-mark] {
+    --selected-block: initial;
+    --selected-dot: initial;
     --selected-fill: initial;
-    --selected-row-fill: initial;
     --selected-end: initial;
     --selected-end-boxed: initial;
     --selected-end-width: initial;
     --selected-end-height: initial;
-    --selected-end-color: initial;
     --selected-end-radius: initial;
     --selected-end-border: initial;
     --selected-end-turn: initial;
   }
 
   [data-selected-mark='block'] {
-    --selected-fill: var(--selected-block-color, var(--color-surface-panel-active));
-    --selected-row-fill: var(--selected-block-color, var(--color-surface-panel-active));
+    --selected-block: ;
     --selected-end: none;
   }
 
   [data-selected-mark='dot'] {
+    --selected-dot: ;
     --selected-fill: transparent;
     --selected-end: '';
     --selected-end-boxed: '';
     --selected-end-width: var(--selected-dot-size);
     --selected-end-height: var(--selected-dot-size);
-    --selected-end-color: var(--selected-dot-color, var(--color-accent-9));
     --selected-end-radius: var(--radius-pill);
     --selected-end-border: 0;
     --selected-end-turn: 0deg;
@@ -296,10 +299,11 @@
    none is asked for. */
 @utility selected-mark {
   @apply selected-text;
+  --selected-block-fill: var(--selected-block) var(--selected-block-color, var(--color-surface-panel-active));
   color: var(--color-surface-fg);
   background-image: linear-gradient(
-    var(--selected-fill, var(--selected-fill-default, transparent)),
-    var(--selected-fill, var(--selected-fill-default, transparent))
+    var(--selected-block-fill, var(--selected-fill, var(--selected-fill-default, transparent))),
+    var(--selected-block-fill, var(--selected-fill, var(--selected-fill-default, transparent)))
   );
 
   &::after {
@@ -315,7 +319,8 @@
     border: solid currentColor;
     border-width: var(--selected-end-border, var(--selected-line-width) var(--selected-line-width) 0 0);
     border-radius: var(--selected-end-radius, 0);
-    background-color: var(--selected-end-color, transparent);
+    --selected-dot-fill: var(--selected-dot) var(--selected-dot-color, var(--color-accent-9));
+    background-color: var(--selected-dot-fill, transparent);
     rotate: var(--selected-end-turn, var(--selected-arrow-turn, 45deg));
   }
 
@@ -331,8 +336,10 @@
    cell without a checkbox. The mark sits in that cell's end padding, so picking
    a row moves nothing. A row that starts with a checkbox needs no second tick. */
 @utility selected-row {
+  --selected-block-fill: var(--selected-block) var(--selected-block-color, var(--color-surface-panel-active));
+
   & > * {
-    background-image: linear-gradient(var(--selected-row-fill, transparent), var(--selected-row-fill, transparent));
+    background-image: linear-gradient(var(--selected-block-fill, transparent), var(--selected-block-fill, transparent));
   }
 
   &:has(> :first-child [role='checkbox'], > :first-child input[type='checkbox']) {
@@ -354,7 +361,8 @@
       border: solid currentColor;
       border-width: var(--selected-end-border, 0);
       border-radius: var(--selected-end-radius, 0);
-      background-color: var(--selected-end-color, transparent);
+      --selected-dot-fill: var(--selected-dot) var(--selected-dot-color, var(--color-accent-9));
+      background-color: var(--selected-dot-fill, transparent);
       rotate: var(--selected-end-turn, 0deg);
     }
   }

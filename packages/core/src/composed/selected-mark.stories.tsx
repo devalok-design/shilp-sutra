@@ -278,6 +278,35 @@ export const NothingMoves: Story = {
   },
 }
 
+/** The mark is set far above, and a dark area inside still gets its own colours. */
+export const DarkArea: Story = {
+  name: 'Test: a dark area inside a light page',
+  render: () => (
+    <div className="flex">
+      {(['block', 'dot'] as const).map((mark) => (
+        <div key={mark} data-selected-mark={mark} className="flex">
+          {['', 'dark'].map((theme) => (
+            <div key={theme} className={`${theme} bg-surface-base p-ds-06`}>
+              <TreeView aria-label={`${mark} ${theme}`} defaultSelected={['a']} className="w-40">
+                <TreeItem itemId="a" label="Invoices" icon={IconFolder} />
+              </TreeView>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [lightBlock, darkBlock, lightDot, darkDot] = canvasElement.querySelectorAll('[data-tree-item]')
+    await expect(isClear(lightBlock)).toBe(false)
+    await expect(fill(darkBlock)).not.toBe(fill(lightBlock))
+    const dot = (el: Element) => getComputedStyle(el, '::after').backgroundColor
+    const accent = (el: Element) => getComputedStyle(el).getPropertyValue('--color-accent-9')
+    await expect(dot(lightDot)).not.toMatch(CLEAR)
+    await expect(dot(darkDot) === dot(lightDot)).toBe(accent(darkDot) === accent(lightDot))
+  },
+}
+
 /** A second label, an own colour and a second checkbox column keep their own look. */
 export const OwnParts: Story = {
   name: 'Test: parts of a picked item',

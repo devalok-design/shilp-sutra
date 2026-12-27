@@ -31,6 +31,8 @@ import { DataTableCards } from './data-table-card'
 import {
   DataTableProvider,
   type EditingCell,
+  getRowNameIds,
+  SearchResultsStatus,
 } from './data-table-context'
 import { DataTableHeader } from './data-table-header'
 import { DataTablePagination } from './data-table-pagination'
@@ -445,6 +447,8 @@ export function DataTable<TData, TValue>({
     [],
   )
 
+  const rowNamePrefix = React.useId()
+
   // Checkbox column prepended when selectable is enabled.
   // Memoized (like expandColumn below): flexRender mounts a function cell as a
   // component, so a fresh `cell` function each render is a new component type
@@ -460,19 +464,24 @@ export function DataTable<TData, TValue>({
         aria-label="Select all rows"
       />
     ),
-    cell: ({ row }) => (
-      <Checkbox
-        size="sm"
-        checked={row.getIsSelected()}
-        disabled={!row.getCanSelect()}
-        onCheckedChange={(v) => row.toggleSelected(!!v)}
-        aria-label="Select row"
-      />
-    ),
+    cell: ({ row }) => {
+      const { checkboxId, cellId } = getRowNameIds(rowNamePrefix, row.index)
+      return (
+        <Checkbox
+          id={checkboxId}
+          size="sm"
+          checked={row.getIsSelected()}
+          disabled={!row.getCanSelect()}
+          onCheckedChange={(v) => row.toggleSelected(!!v)}
+          aria-label="Select row"
+          aria-labelledby={`${checkboxId} ${cellId}`}
+        />
+      )
+    },
     enableSorting: false,
     enableColumnFilter: false,
     enableHiding: false,
-  }), [])
+  }), [rowNamePrefix])
 
   // Expand toggle column — aria-expanded lives on the BUTTON (not the row),
   // in a dedicated column with a visually-hidden header (Roselli expando spec).
@@ -659,6 +668,7 @@ export function DataTable<TData, TValue>({
       expandable,
       virtualRows,
       selectable,
+      rowNamePrefix,
       mobileView,
       editingCell,
       setEditingCell,
@@ -679,6 +689,7 @@ export function DataTable<TData, TValue>({
       expandable,
       virtualRows,
       selectable,
+      rowNamePrefix,
       mobileView,
       editingCell,
       onCellEdit,
@@ -762,6 +773,10 @@ export function DataTable<TData, TValue>({
                 // Input's focus treatment; invisible at rest (no border, no fill).
                 'focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
               )}
+            />
+            <SearchResultsStatus
+              query={globalFilterValue}
+              rowCount={table.getFilteredRowModel().rows.length}
             />
           </div>
         )}

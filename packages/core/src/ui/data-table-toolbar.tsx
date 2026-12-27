@@ -10,6 +10,7 @@ import { type Table } from '@tanstack/react-table'
 import * as React from 'react'
 
 import { Button } from './button'
+import { SearchResultsStatus } from './data-table-context'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -131,6 +132,10 @@ export function DataTableToolbar<TData>({
               'h-ds-sm',
             )}
           />
+          <SearchResultsStatus
+            query={globalFilterValue}
+            rowCount={table.getFilteredRowModel().rows.length}
+          />
         </div>
       )}
 
@@ -143,7 +148,7 @@ export function DataTableToolbar<TData>({
                 variant="outline"
                 color="neutral"
                 size="sm"
-                aria-label="Toggle column visibility"
+                aria-label="Columns: toggle column visibility"
               >
                 <Icon icon={IconColumns3} size="sm" className={toolbarIconClass} />
                 Columns

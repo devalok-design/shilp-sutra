@@ -306,3 +306,23 @@ describe('DataTableHeader — accessibility', () => {
     expect(results).toHaveNoViolations()
   })
 })
+
+// ============================================================
+// Header cell identity
+// ============================================================
+
+describe('DataTableHeader — column identity', () => {
+  it('keeps each remaining column on its own <th> when an earlier column is hidden', async () => {
+    render(<DataTable columns={columns} data={data} toolbar />)
+    const user = userEvent.setup()
+    const emailCell = screen.getByRole('columnheader', { name: 'Email' })
+
+    await user.click(screen.getByRole('button', { name: /column/i }))
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Name' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('columnheader', { name: 'Name', hidden: true })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('columnheader', { name: 'Email', hidden: true })).toBe(emailCell)
+  })
+})

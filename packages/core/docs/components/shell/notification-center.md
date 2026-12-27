@@ -51,7 +51,7 @@ NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger',
 - Enter or Space opens the list and focus moves into it. Escape closes it and focus goes back to the bell. On a phone the list opens as a Sheet.
 - Tab goes to each notification, then to its dismiss button. Enter or Space on a notification marks it as read and follows its route.
 - The tier and the read state show only as a coloured dot, a background and a bolder title. Neither is in the notification's name.
-- Dismissing a notification or pressing "Mark all read" removes the focused button, and focus drops to the page. The dismiss button is 20px and shows only on hover or keyboard focus.
+- Dismissing a notification or pressing "Mark all read" removes the focused button. Focus drops to the page on desktop, and to the sheet itself on a phone. The dismiss button is 20px and shows only on hover or keyboard focus.
 
 ## Do and don't
 - **Do** say what happened in the title: "The export failed". Don't leave the red dot to say it.

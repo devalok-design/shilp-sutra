@@ -4,7 +4,7 @@
 - Server-safe: No
 - Category: shell
 
-Tells shell components which link component to use, such as the one from Next.js.
+Tells BottomNavbar, StatCard and TableRowLink which link component to use, such as the one from Next.js.
 
 Exports: LinkProvider, useLink
 
@@ -18,14 +18,14 @@ Exports: LinkProvider, useLink
     Returns: LinkComponent
 
 ## Defaults
-    Without LinkProvider, shell components render plain `<a>` tags
+    Without LinkProvider, BottomNavbar, StatCard and TableRowLink render plain `<a>` tags
 
 ## Example
 ```jsx
 import Link from 'next/link'
 
 <LinkProvider component={Link}>
-  <Sidebar ... />
+  <StatCard label="Open tasks" value="12" href="/tasks" />
   <BottomNavbar ... />
 </LinkProvider>
 ```
@@ -41,7 +41,7 @@ import Link from 'next/link'
 - **Don't** mount it around one part of the app. Put it at the root, or a BottomNavbar outside it falls back to a plain `<a>`.
 
 ## Composability
-- **The framework router bridge for all shell components.** Without LinkProvider, BottomNavbar renders plain `<a>` tags — that means full page reloads instead of client-side navigation. TopBar.UserMenu and AppCommandPalette don't use it. They call `onNavigate`.
+- **Three components use it: BottomNavbar, StatCard and TableRowLink.** Without LinkProvider they render plain `<a>` tags, so each click reloads the page. TopBar.UserMenu and AppCommandPalette call `onNavigate` instead. In Sidebar, pass your router's link with `asChild`.
 - **Required setup:**
   ```tsx
   // Next.js
@@ -50,14 +50,14 @@ import Link from 'next/link'
     <App />
   </LinkProvider>
   ```
-- **Place at app root** — above every shell component that renders nav links.
+- **Place at app root** — above every BottomNavbar, StatCard and TableRowLink.
 - **component must be forwardRef** (Next.js Link, Remix Link, react-router Link all qualify). Custom components need to forward ref + forward className + forward all anchor props.
 - **Consumer components use `useLink()`** — returns the registered component or falls back to plain `<a>`. Your own components can consume this hook to integrate with the same router abstraction.
-- **Most ui-category components don't consume LinkProvider** (StatCard and TableRowLink do) — they use `asChild` for router integration (e.g. `<Button asChild><NextLink ...>...</NextLink></Button>`). LinkProvider is shell-specific because shell components embed link arrays (can't use asChild per-item without breaking the data-driven API).
+- **Other components take your router's link with `asChild`**, such as `<Button asChild><NextLink ...>...</NextLink></Button>`. These three build the link themselves from an `href`, so they need LinkProvider.
 
 ## Gotchas
-- Without LinkProvider, shell components render plain `<a>` tags (full page reloads)
-- Place at app root, wrapping all shell components that render navigation links
+- Without LinkProvider, the three components render plain `<a>` tags (full page reloads)
+- Place it at the app root
 - The `component` prop must be a forwardRef component (Next.js Link, Remix Link, etc.)
 
 ## Changes

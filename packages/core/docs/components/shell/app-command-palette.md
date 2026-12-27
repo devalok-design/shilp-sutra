@@ -13,7 +13,7 @@ The command palette wired for a whole app, with registered pages, admin-only com
     onNavigate?: (path: string) => void
     onSearch?: (query: string) => void
     searchResults?: SearchResult[]
-    isSearching?: boolean (shows loading state while search is in progress)
+    isSearching?: boolean (changes the results heading to "Searching..."; shows nothing while there are no results yet)
     onSearchResultSelect?: (result: SearchResult) => void
 
 SearchResult: { id: string, title: string, snippet?: string, entityType: string, projectId?: string | null, metadata?: Record<string, unknown> }
@@ -50,7 +50,7 @@ AppCommandPaletteUser: { name: string, role?: string }
 - **Shell-level wrapper around composed/CommandPalette** — adds opinionated app conventions: user-aware admin command groups, search result integration, navigation dispatch.
 - **Setup:** Place inside `<CommandRegistryProvider>` to list your pages. Without it, the palette shows only search results and `extraGroups`. Typically at app root next to TopBar.
 - **Router integration via onNavigate:** Pass `(path) => router.push(path)` (Next.js) or equivalent for your framework. All page command clicks funnel through this callback.
-- **Server-search integration:** Pass `onSearch` + `searchResults` + `onSearchResultSelect` for async search (API calls). `isSearching` drives a loading state. The palette also filters everything it shows against the typed text, so a server result appears only if its `title` or `snippet` contains that text.
+- **Server-search integration:** Pass `onSearch` + `searchResults` + `onSearchResultSelect` for async search (API calls). `isSearching` only changes the heading above results that are already there. During a first search the palette says "No results found", so pass an `emptyState` that says it is searching while `isSearching` is true. The palette also filters everything it shows against the typed text, so a server result appears only if its `title` or `snippet` contains that text.
 - **Admin gating:** `isAdmin=true` surfaces `adminPages` from CommandRegistry. Takes precedence over `user.role`-based detection so you can force admin mode during testing / impersonation.
 - **For scoped, non-app-wide palettes** (per-page command trees, custom popups), use composed/CommandPalette directly without the Registry layer.
 

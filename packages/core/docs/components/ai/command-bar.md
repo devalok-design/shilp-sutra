@@ -63,7 +63,7 @@ CommandGroup / CommandItem: shared with composed/command-palette (see that doc)
 ## Accessibility
 - The field is a `combobox` named "AI Command Bar", or "Ask" and the agent's name when you set `agentName`. `hero` and `inline` sit inside a `search` landmark. `floating` is a dialog.
 - Enter submits. With `groups`, arrow keys move through the commands, Enter runs the highlighted one, and Ctrl+Enter or Command+Enter submits the text.
-- Without `groups`, Up arrow in an empty field brings back the last question. Escape clears the field after a response, closes `floating`, and otherwise leaves the field.
+- Without `groups`, Up arrow in an empty field brings back the last question. In `floating`, Escape closes the bar. In `hero` and `inline` it clears the field after a response, and otherwise leaves the field.
 - Changing `state` to or from `"processing"` drops focus from the field. Put it back yourself, for example with `ref.current?.querySelector('input')?.focus()`.
 - Nothing is announced while it works or when it finishes. Show the answer in AIConversation, which is a live region, or in an element with `role="status"`.
 

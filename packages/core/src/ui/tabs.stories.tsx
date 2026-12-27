@@ -310,3 +310,102 @@ export const ManyTabs: Story = {
     </Tabs>
   ),
 }
+
+const tabNames = ['Overview', 'Tasks', 'Deliverables', 'Messages', 'Files', 'Settings']
+
+/** More tabs than fit: the list scrolls and the page does not. The focused tab comes into view. */
+export const MoreTabsThanFit: Story = {
+  name: 'Test: the tab list scrolls, not the page',
+  render: () => (
+    <div data-testid="narrow" style={{ width: 280 }}>
+      <Tabs defaultValue="overview">
+        <TabsList>
+          {tabNames.map((name) => (
+            <TabsTrigger key={name} value={name.toLowerCase()}>{name}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const narrow = canvas.getByTestId('narrow')
+    const list = canvas.getByRole('tablist')
+    await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth)
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+    await userEvent.click(canvas.getByRole('tab', { name: 'Overview' }))
+    // Every tab shows in full when the arrow keys reach it, in both directions.
+    const expectInView = (name: string) =>
+      waitFor(() => {
+        const tab = canvas.getByRole('tab', { name })
+        expect(tab).toHaveFocus()
+        const frame = list.getBoundingClientRect()
+        const { left, right } = tab.getBoundingClientRect()
+        expect(left).toBeGreaterThanOrEqual(frame.left - 1)
+        expect(right).toBeLessThanOrEqual(frame.right + 1)
+      })
+    for (const name of tabNames.slice(1)) {
+      await userEvent.keyboard('{ArrowRight}')
+      await expectInView(name)
+    }
+    for (const name of [...tabNames].reverse().slice(1)) {
+      await userEvent.keyboard('{ArrowLeft}')
+      await expectInView(name)
+    }
+  },
+}
+
+/** A page that opens on a later tab shows that tab, not the start of the list. */
+export const OpensOnALaterTab: Story = {
+  name: 'Test: the chosen tab is in view at the start',
+  render: () => (
+    <div style={{ width: 280 }}>
+      <Tabs defaultValue="settings">
+        <TabsList>
+          {tabNames.map((name) => (
+            <TabsTrigger key={name} value={name.toLowerCase()}>{name}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole('tablist')
+    await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
+  },
+}
+
+/** The pill of a contained tab fills the tab, so its focus ring sits outside, and the scrolling list must not clip it. */
+export const ContainedFocusRing: Story = {
+  name: 'Test: the focus ring of a contained tab is not covered or cut',
+  render: () => (
+    <div style={{ width: 260 }}>
+      <Tabs defaultValue="Overview">
+        <TabsList variant="contained">
+          {tabNames.map((name) => (
+            <TabsTrigger key={name} value={name}>{name}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const list = canvas.getByRole('tablist')
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+    await userEvent.tab()
+    for (const [i, name] of tabNames.entries()) {
+      if (i > 0) await userEvent.keyboard('{ArrowRight}')
+      const tab = canvas.getByRole('tab', { name })
+      await waitFor(() => {
+        expect(tab).toHaveFocus()
+        expect(getComputedStyle(tab).getPropertyValue('--tw-ring-inset').trim()).not.toBe('inset')
+        // A 2px ring and its 1px offset, on both sides.
+        const frame = list.getBoundingClientRect()
+        const { left, right } = tab.getBoundingClientRect()
+        expect(left - frame.left).toBeGreaterThanOrEqual(3)
+        expect(frame.right - right).toBeGreaterThanOrEqual(3)
+      })
+    }
+  },
+}

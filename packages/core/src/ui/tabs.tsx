@@ -137,7 +137,8 @@ const tabsListVariants = cva('inline-flex items-center', {
       lg: 'h-12',
     },
     orientation: {
-      horizontal: '',
+      // More tabs than fit: the list scrolls, not the page.
+      horizontal: 'max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]',
       vertical: 'flex-col',
     },
   },
@@ -200,11 +201,35 @@ export interface TabsListProps
   color?: TabsColor
 }
 
+/**
+ * Scrolls a horizontal list until the whole tab shows. On focus a browser does this
+ * only for a tab that is fully out of sight, so a half-hidden one would stay cut.
+ * The 4px leave room for the focus ring around a contained tab.
+ */
+function revealTab(list: HTMLElement | null, tab: Element | null | undefined) {
+  if (!list || !tab || list.scrollWidth <= list.clientWidth) return
+  const frame = list.getBoundingClientRect()
+  const { left, right } = tab.getBoundingClientRect()
+  if (left - 4 < frame.left) list.scrollLeft -= frame.left - left + 4
+  else if (right + 4 > frame.right) list.scrollLeft += Math.ceil(right + 4 - frame.right)
+}
+
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
->(({ className, variant, size, color, ...props }, ref) => {
+>(({ className, variant, size, color, onFocus, onClick, ...props }, ref) => {
   const orientation = React.useContext(TabsOrientationContext)
+  const activeValue = React.useContext(TabsValueContext)
+  const listRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => listRef.current as HTMLDivElement, [])
+
+  // The first tab shown, or one chosen from outside. Not while the mouse is down:
+  // the tab would move away from the pointer and miss its click. onClick does it then.
+  React.useEffect(() => {
+    const list = listRef.current
+    if (list && !list.matches(':active')) revealTab(list, list.querySelector('[role="tab"][data-state="active"]'))
+  }, [activeValue])
+
   const resolvedVariant: TabsVariant = variant ?? 'line'
   const resolvedSize: TabsSize = size ?? 'md'
   const resolvedColor: TabsColor = color ?? 'accent'
@@ -222,7 +247,15 @@ const TabsList = React.forwardRef<
     <TabsListContext.Provider value={contextValue}>
       <LayoutGroup>
         <TabsPrimitive.List
-          ref={ref}
+          ref={listRef}
+          onFocus={(e) => {
+            onFocus?.(e)
+            if (e.target.matches(':focus-visible')) revealTab(e.currentTarget, e.target.closest('[role="tab"]'))
+          }}
+          onClick={(e) => {
+            onClick?.(e)
+            revealTab(e.currentTarget, (e.target as Element).closest('[role="tab"]'))
+          }}
           className={cn(tabsListVariants({ variant: resolvedVariant, size: resolvedSize, orientation }), className)}
           {...props}
         />
@@ -268,7 +301,10 @@ const TabsTrigger = React.forwardRef<
           tabsTriggerVariants({ variant, size }),
           variant === 'line' && lineActiveColorMap[color],
           // Vertical: full width triggers, left margin instead of bottom
-          isVertical && 'w-full justify-start',
+          isVertical ? 'w-full justify-start' : 'shrink-0',
+          // The scrolling list would clip a ring around a line tab, so draw it inside.
+          // A contained list has padding for it, and the pill would cover an inner ring.
+          variant === 'line' && !isVertical && 'focus-visible:ring-inset focus-visible:ring-offset-0',
           variant === 'line' && isVertical && '-ml-px -mb-0',
           className,
         )}

@@ -10,6 +10,7 @@ Styled HTML table parts for simple, static data. Use DataTable when you need sor
     density: "compact" | "standard" (default) | "comfortable" — sets --table-py (4 / 8 / 12px vertical cell padding → rows ≈ 29 / 37 / 45px); header height tracks it
     striped: boolean (opt-in zebra — even body rows get the faintest surface step; hairline separators remain the default row cue)
     selectedMark: "icon" | "block" | "dot" | "tick" (how the selected row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+    selectedColor: "neutral" | "accent" (the colour of its words and icon; default: the nearest `data-selected-color` above it, else "neutral")
     containerProps: HTMLAttributes<HTMLDivElement> — props for the scroll wrapper `<div>` (`relative w-full overflow-auto`); className and style merge in. Give it a max-height to make the table its own vertical scroller with a sticky header
     containerRef: Ref<HTMLDivElement> — ref to that scroll wrapper (e.g. a virtualizer's scroll element)
 
@@ -125,6 +126,7 @@ See the `RichCells` story for all of these live.
 - **Added** `containerProps` and `containerRef` for the scroll wrapper `<div>`, so a Table can be its own vertical scroller and a sticky header sticks.
 - **Changed** A selected row has a heavier name instead of a filled background. Stripes and hover look the same on selected and other rows.
 - **Added** `selectedMark`, to add a grey block, a dot or a tick to selected rows.
+- **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
 
 ### v0.45.0
 - **Added** `TableRowLink` (ui/table-row-link) — real-anchor whole-row navigation with pseudo-element stretch (Safari-safe: anchored to the cell, clipped by the table's `overflow-x-clip`), row-level focus ring, `stretch={false}` title-only mode.

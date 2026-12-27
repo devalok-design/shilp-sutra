@@ -55,7 +55,8 @@ const TableRowLink = React.forwardRef<HTMLAnchorElement, TableRowLinkProps>(
         ref={ref}
         data-slot="row-link"
         className={cn(
-          'font-medium text-surface-fg no-underline',
+          // The row sets this colour while it is selected with `selectedColor="accent"`.
+          'font-medium text-[color:var(--selected-accent-color,var(--color-surface-fg))] no-underline',
           stretch
             ? // row ring comes from TableRow's has-[] rule; suppress the anchor's own
               'focus-visible:outline-hidden after:absolute after:inset-y-0 after:left-0 after:w-[100vw] after:content-[""]'

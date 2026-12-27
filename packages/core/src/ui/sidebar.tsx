@@ -24,7 +24,7 @@ import { Button } from './button'
 import { Icon } from './icon'
 import { Input } from './input'
 import { springs } from './lib/motion'
-import type { SelectedMark } from './lib/selected-mark'
+import type { SelectedColor, SelectedMark } from './lib/selected-mark'
 import { cn } from './lib/utils'
 import { Separator } from './separator'
 import { Sheet, SheetContent } from './sheet'
@@ -239,6 +239,8 @@ const Sidebar = forwardRef<
     collapsible?: 'offcanvas' | 'icon' | 'none'
     /** How the current item is marked. Unset, it follows the nearest `data-selected-mark`. */
     selectedMark?: SelectedMark
+    /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+    selectedColor?: SelectedColor
   }
 >(
   (
@@ -247,6 +249,7 @@ const Sidebar = forwardRef<
       variant = 'sidebar',
       collapsible = 'offcanvas',
       selectedMark,
+      selectedColor,
       className,
       children,
       ...props
@@ -261,6 +264,7 @@ const Sidebar = forwardRef<
           id={sidebarId}
           aria-label="Sidebar"
           data-selected-mark={selectedMark}
+          data-selected-color={selectedColor}
           className={cn(
             'flex h-full w-(--sidebar-width) flex-col bg-surface-base text-surface-fg',
             className,
@@ -289,7 +293,7 @@ const Sidebar = forwardRef<
             responsive={false}
           >
             <SidebarSwipeWrapper side={side} onClose={() => setOpenMobile(false)}>
-              <aside id={sidebarId} aria-label="Sidebar" data-selected-mark={selectedMark} className="flex h-full w-full flex-col">{children}</aside>
+              <aside id={sidebarId} aria-label="Sidebar" data-selected-mark={selectedMark} data-selected-color={selectedColor} className="flex h-full w-full flex-col">{children}</aside>
             </SidebarSwipeWrapper>
           </SheetContent>
         </Sheet>
@@ -337,6 +341,7 @@ const Sidebar = forwardRef<
             aria-label="Sidebar"
             data-sidebar="sidebar"
             data-selected-mark={selectedMark}
+            data-selected-color={selectedColor}
             className="flex h-full w-full flex-col bg-surface-base group-data-[variant=floating]:rounded-surface group-data-[variant=floating]:shadow-raised"
           >
             {children}
@@ -844,7 +849,7 @@ const SidebarMenuSubButton = forwardRef<
 })
 SidebarMenuSubButton.displayName = 'SidebarMenuSubButton'
 
-export type SidebarProps = React.ComponentPropsWithoutRef<'div'> & { side?: 'left' | 'right'; variant?: 'sidebar' | 'floating' | 'inset'; collapsible?: 'offcanvas' | 'icon' | 'none'; selectedMark?: SelectedMark }
+export type SidebarProps = React.ComponentPropsWithoutRef<'div'> & { side?: 'left' | 'right'; variant?: 'sidebar' | 'floating' | 'inset'; collapsible?: 'offcanvas' | 'icon' | 'none'; selectedMark?: SelectedMark; selectedColor?: SelectedColor }
 
 export {
   Sidebar,

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
+import { expect } from 'storybook/test'
 import { BottomNavbar } from './bottom-navbar'
 import { LinkProvider } from './link-context'
 import {
@@ -297,6 +298,25 @@ export const IndicatorTint: Story = {
     primaryItems: filledItems,
     moreItems: [],
     indicator: 'tint',
+  },
+}
+
+/** `data-selected-color="accent"` above the bar gives the current item the theme's accent colour. */
+export const AccentColor: Story = {
+  render: () => (
+    <div className="flex gap-ds-06">
+      {(['neutral', 'accent'] as const).map((color) => (
+        <div key={color} data-selected-color={color}>
+          <BottomNavbar className="static! w-80" currentPath="/messages" primaryItems={filledItems} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const colour = (color: string, link: string) =>
+      getComputedStyle(canvasElement.querySelector(`[data-selected-color=${color}] a${link}`)!).color
+    await expect(colour('accent', '[aria-current=page]')).not.toBe(colour('neutral', '[aria-current=page]'))
+    await expect(colour('accent', '[href="/"]')).toBe(colour('neutral', '[href="/"]'))
   },
 }
 

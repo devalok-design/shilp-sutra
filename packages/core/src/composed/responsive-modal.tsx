@@ -197,6 +197,14 @@ const ResponsiveModalContent = React.forwardRef<
   const [activeSnap, setActiveSnap] = React.useState(initialSnap)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const dragged = React.useRef(false)
+  // The panel keeps its last handlers while it slides out, so they read this and not `open`.
+  const isOpen = React.useRef(open)
+
+  React.useEffect(() => {
+    isOpen.current = open
+    // A finger that still holds the sheet would stop it half-way.
+    if (!open) dragControls.cancel()
+  }, [open, dragControls])
 
   // Reset to the opening snap each time it re-opens.
   React.useEffect(() => {
@@ -214,7 +222,8 @@ const ResponsiveModalContent = React.forwardRef<
 
   const canDrag = isMobile && dismissable && !reduced
   // A sheet that cannot be dragged stands at its tallest stop, or its end would be out of reach.
-  const currentSnap = canDrag ? activeSnap : sortedSnaps.length - 1
+  const tallest = sortedSnaps.length - 1
+  const currentSnap = canDrag ? Math.min(activeSnap, tallest) : tallest
 
   // Where the sheet rests: 0 at the tallest stop, further down at a lower one. In percent of
   // its own height, so it is known before the panel is in the page.
@@ -223,22 +232,22 @@ const ResponsiveModalContent = React.forwardRef<
 
   // `animate` runs only when the stop changes. This also brings back a sheet that stays at its stop.
   const settle = (index: number) => {
-    if (panelRef.current) animate(panelRef.current, { y: restY(index) }, springs.smooth)
+    if (isOpen.current && panelRef.current) animate(panelRef.current, { y: restY(index) }, springs.smooth)
   }
 
   const handleDragEnd = (_e: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
-    const height = panelRef.current?.getBoundingClientRect().height
-    if (!height) return
+    const sheet = panelRef.current?.getBoundingClientRect()
+    if (!sheet?.height || !isOpen.current) return
     if (!hasSnaps) {
       // Content-height sheet: single rest; drag down past threshold dismisses.
       settle(0)
       if (info.offset.y > DRAG_DISMISS_THRESHOLD_PX || info.velocity.y > DRAG_DISMISS_VELOCITY) onClose()
       return
     }
-    // Snapped sheet: project the release point onto the visible-fraction axis.
-    const draggedVisible = sortedSnaps[activeSnap]! - (info.offset.y / height) * maxSnap
+    // Snapped sheet: what shows of it now. Not counted from its stop, as it can be caught on the way there.
+    const draggedVisible = ((window.innerHeight - sheet.top) / sheet.height) * maxSnap
     const belowLowest = sortedSnaps[0]! - draggedVisible
-    if (activeSnap === 0 && (belowLowest > 0.15 || info.velocity.y > DRAG_DISMISS_VELOCITY)) {
+    if (currentSnap === 0 && (belowLowest > 0.15 || info.velocity.y > DRAG_DISMISS_VELOCITY)) {
       // First back to its stop, for an app that does not let it close.
       settle(0)
       onClose()
@@ -260,7 +269,7 @@ const ResponsiveModalContent = React.forwardRef<
     if (!hasSnaps || e.target === e.currentTarget || !e.target.matches(':focus-visible')) return
     const sheet = e.currentTarget.getBoundingClientRect()
     const shown = (sortedSnaps[currentSnap]! / maxSnap) * sheet.height
-    if (e.target.getBoundingClientRect().bottom - sheet.top > shown) setActiveSnap(sortedSnaps.length - 1)
+    if (e.target.getBoundingClientRect().bottom - sheet.top > shown) setActiveSnap(tallest)
   }
 
   // ── Desktop: centered Dialog ──
@@ -338,6 +347,7 @@ const ResponsiveModalContent = React.forwardRef<
                   onPointerDown={
                     canDrag
                       ? (e) => {
+                          if (!isOpen.current) return
                           dragged.current = false
                           dragControls.start(e)
                         }

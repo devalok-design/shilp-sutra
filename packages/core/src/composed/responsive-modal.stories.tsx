@@ -248,6 +248,14 @@ export const SnapPointsOnPhone: Story = {
     await restsAt(sheet, 0.9)
     await dragHandle(sheet, 300)
     await restsAt(sheet, 0.4)
+    // Caught on the way to a stop: what counts is where it is let go.
+    await dragHandle(sheet, -300)
+    await restsAt(sheet, 0.9)
+    await dragHandle(sheet, 300)
+    await wait(30)
+    await dragHandle(sheet, 140)
+    await wait(300)
+    await restsAt(sheet, 0.4)
     // Tab reaches a slot below the screen: the sheet opens up.
     for (let i = 0; i < 10; i++) await user.tab()
     await restsAt(sheet, 0.9)
@@ -257,6 +265,26 @@ export const SnapPointsOnPhone: Story = {
     await restsAt(sheet, 0.4)
     await dragHandle(sheet, 200)
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+  },
+}
+
+/** A touch on the handle does not bring back a sheet that slides out. */
+export const TouchedWhileClosing: Story = {
+  name: 'Test: a sheet touched while it closes still closes',
+  globals: { viewport: 'phone' },
+  parameters: SnapPointsOnPhone.parameters,
+  render: WithSnapPoints.render,
+  play: async ({ canvasElement }) => {
+    const user = userEvent.setup()
+    for (const by of [0, 40]) {
+      await user.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
+      const sheet = await screen.findByRole('dialog', { name: 'Choose a slot' })
+      await restsAt(sheet, 0.4)
+      await user.keyboard('{Escape}')
+      await wait(50)
+      await dragHandle(sheet, by)
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+    }
   },
 }
 

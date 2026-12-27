@@ -43,6 +43,7 @@ import { ContentCardHero, ContentCardVariants } from "@/content/components/conte
 import { ContextMenuHero, ContextMenuVariants } from "@/content/components/context-menu.preview"
 import { ConversationHero } from "@/content/components/conversation.preview"
 import { DataTableHero, DataTableVariants } from "@/content/components/data-table.preview"
+import { DataTableToolbarHero, DataTableToolbarVariants } from "@/content/components/data-table-toolbar.preview"
 import { DatePickerHero, DatePickerVariants } from "@/content/components/date-picker.preview"
 import { DeadlineIndicatorHero, DeadlineIndicatorVariants } from "@/content/components/deadline-indicator.preview"
 import { DevadootIconHero } from "@/content/components/devadoot-icon.preview"
@@ -169,6 +170,7 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "context-menu": { Hero: ContextMenuHero, Variants: ContextMenuVariants },
   conversation: { Hero: ConversationHero },
   "data-table": { Hero: DataTableHero, Variants: DataTableVariants },
+  "data-table-toolbar": { Hero: DataTableToolbarHero, Variants: DataTableToolbarVariants },
   "date-picker": { Hero: DatePickerHero, Variants: DatePickerVariants },
   "deadline-indicator": { Hero: DeadlineIndicatorHero, Variants: DeadlineIndicatorVariants },
   "devadoot-icon": { Hero: DevadootIconHero },

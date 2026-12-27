@@ -25,6 +25,16 @@ Lays out children in a row or column with a consistent gap from the spacing toke
 </Stack>
 ```
 
+## Accessibility
+- Renders a `<div>` with no role. For a real list, set `as="ul"` and make each child an `<li>`.
+- Screen readers and Tab follow the order of the children, so put them in the order they should be read.
+
+## Do and don't
+- **Do** use `gap` for the space between items, not margins on each one.
+- **Do** set `wrap` on a horizontal stack that may run out of room.
+- **Don't** use it for a set of joined buttons. Use ButtonGroup.
+- **Don't** use it to centre a page. Use Container.
+
 ## Composability
 - **Server-safe layout primitive.** Nothing to hydrate — works anywhere.
 - **Pattern:** Stack wraps child elements in a flex container. Swap between vertical/horizontal without rewriting the child layout.

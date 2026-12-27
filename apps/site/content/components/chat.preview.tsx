@@ -50,10 +50,16 @@ export function ChatVariants() {
     <div className="grid grid-cols-1 gap-ds-06 sm:grid-cols-2">
       <Block title='variant="bubble"'>
         <Message variant="bubble">
-          <Message.Content><Message.Body>Are you free at four?</Message.Body></Message.Content>
+          <Message.Content>
+            <Message.Author name="Asha Rao" />
+            <Message.Body>Are you free at four?</Message.Body>
+          </Message.Content>
         </Message>
         <Message variant="bubble" placement="end">
-          <Message.Content><Message.Body>Yes, see you then.</Message.Body></Message.Content>
+          <Message.Content>
+            <Message.Author name="You" />
+            <Message.Body>Yes, see you then.</Message.Body>
+          </Message.Content>
         </Message>
       </Block>
       <Block title="SystemMessage, TypingIndicator">

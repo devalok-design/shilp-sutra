@@ -32,6 +32,17 @@ Wraps a Tabler icon with consistent sizes and strokes, screen reader labels, and
 <Icon icon={IconPlus} state="success" />
 ```
 
+## Accessibility
+- Without `label` the icon is hidden from screen readers. With `label` it is announced as an image with that name.
+- `state` ignores `label`. It is announced as "Loading...", "Complete" or "Error".
+- With reduced motion, `animate` shows a still icon.
+
+## Do and don't
+- **Do** set `label` when the icon stands alone and means something.
+- **Do** leave `label` out when text beside it says the same thing.
+- **Don't** make an icon clickable. Use IconButton, which can be reached with Tab.
+- **Don't** rely on `label` as the only explanation of an unusual icon. It is not shown as visible text.
+
 ## Composability
 - **IconContext consumption** — Icon auto-reads `size` and `stroke` from the nearest IconProvider. Button, IconButton, IconGroup, Input (startSection/endSection), Badge, NumberInput, and more all wrap their children in IconProvider so nested Icons auto-size. Providers nest: what an inner IconProvider leaves unset (e.g. the stroke, when Button sets only the size) is inherited from the one above it, so an app-wide `<IconProvider stroke="light">` reaches icons inside Buttons, SidebarTrigger and RadioGroup too. Explicit props always override context.
 - **Use Tabler icon components** — the `icon` prop expects a ForwardRef SVG component (the shape Tabler React exports). Any icon lib following that shape works, but Tabler is the standard.

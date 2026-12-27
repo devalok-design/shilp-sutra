@@ -19,6 +19,17 @@ Shows code in a monospace font, inline within a sentence or as a block. It does 
 <Code variant="block">{`const x = 1;\nconsole.log(x);`}</Code>
 ```
 
+## Accessibility
+- Renders `<code>`, or `<pre><code>` for a block, so spaces and line breaks are kept in a block.
+- A long line in a block scrolls sideways, but the block sets no Tab stop. Add `tabIndex={0}`, `role="region"` and an `aria-label` so it can be scrolled from the keyboard.
+- There is no copy button.
+
+## Do and don't
+- **Do** use inline code for names people type or look up, such as a prop or a command.
+- **Do** break long lines yourself where the language allows it.
+- **Don't** use it for text you only want to stand out. Use Text with `as="strong"`.
+- **Don't** use it where people edit code. Use Textarea, or RichTextEditor for a code block in a document.
+
 ## Composability
 - **Server-safe.** No context, no cascade.
 - Inline variant composes inside Text, paragraphs, list items, table cells — wherever body text goes.

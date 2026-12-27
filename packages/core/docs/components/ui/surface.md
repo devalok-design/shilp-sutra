@@ -40,6 +40,16 @@ The low-level elevated container primitive. Owns background + shadow + radius + 
 </Surface>
 ```
 
+## Accessibility
+- Surface is a plain `<div>` with no role. With `asChild` it takes the role and keys of your element.
+- It changes the look only. `elevation="overlay"` doesn't move focus or close on Escape.
+
+## Do and don't
+- **Do** use `asChild` with a real link or button when the whole surface can be pressed.
+- **Do** use `bordered` with `elevation="flat"`.
+- **Don't** build a popup from it. Use Popover or Dialog, which handle focus and Escape.
+- **Don't** rebuild a header, body and footer in it. Use Card.
+
 ## Composability
 - Server-safe — renders in RSC trees.
 - The base layer: `Card` = Surface + gap-model padding + color edge + header/content/footer slots. Reach for Card when you want that slot rhythm; reach for Surface for a plain elevated box.

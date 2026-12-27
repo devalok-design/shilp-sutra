@@ -17,7 +17,7 @@ Scrollable container with auto-scroll, load-more, empty state, and "N new" float
     newMessageCount: number — count shown in floating pill (default: 0)
     onScrollToBottom: () => void — called when user clicks the "N new" pill
     onLoadMore: () => void — called when user scrolls near top
-    isLoadingMore: boolean — shows spinner at top (default: false)
+    loadingMore: boolean — shows spinner at top (default: false)
     emptySlot: ReactNode — content when there are no children
     headerSlot: ReactNode — content above the scroll container (e.g. channel name)
     scrollToBottomSlot: ReactNode — reserved slot for custom scroll-to-bottom button
@@ -25,7 +25,7 @@ Scrollable container with auto-scroll, load-more, empty state, and "N new" float
 
 ### Example
 ```jsx
-<MessageList autoScroll onLoadMore={loadMore} isLoadingMore={loading} newMessageCount={3} onScrollToBottom={markRead}>
+<MessageList autoScroll onLoadMore={loadMore} loadingMore={loading} newMessageCount={3} onScrollToBottom={markRead}>
   {messages.map(m => <Message key={m.id}>...</Message>)}
 </MessageList>
 ```
@@ -202,10 +202,23 @@ Animated bouncing dots with a text description of who is typing.
 
 ---
 
+## Accessibility
+- MessageList is a `log`, so new messages are announced without moving focus. TypingIndicator is a `status`, and `SystemMessage variant="alert"` is announced at once.
+- In MessageInput, Enter sends and Shift+Enter adds a line. Focus stays in the field. The field is named by `placeholder`.
+- Pressing Send with the keyboard disables the button, and focus is lost to the page. Move it back to the field in `onSubmit`.
+- `Message.Actions` shows on hover, and when focus is inside the message. On a touch screen it stays hidden until then.
+- `Message.EditableBody` opens with Enter or Space. Enter saves and Escape cancels. Leaving the field also saves.
+
+## Do and don't
+- **Do** say who wrote each message. With `variant="bubble"` or `grouped`, put the name in VisuallyHidden, since the side, the colour and the gap don't reach a screen reader.
+- **Do** write a `placeholder` that works as the field's name: "Message Asha".
+- **Don't** use `SystemMessage variant="alert"` for everyday events, because it interrupts. Use the default `event`.
+- **Don't** use `highlight="internal"` alone to mark a private note. The tint is the one sign, so add a Badge that says "Internal".
+
 ## Composability
 - **Chat is a kit of 7 primitives, not a monolithic ChatWindow.** Compose MessageList (scroll container) + Message/SystemMessage (row variants) + DateSeparator/UnreadSeparator (visual dividers) + MessageInput (composer) + TypingIndicator (presence).
 - **Message is a compound component** — `Message.Avatar`, `Message.Content`, `Message.Author`, `Message.Body`, `Message.Reactions`, `Message.Actions`, `Message.Action`. Arrange them to match your design; most layouts only need Avatar + Content (with Author + Body inside).
-- **Message.Actions reveal on hover** via `group-hover/message` — ONLY works when Actions is nested inside a Message root. If you want a custom action bar, do it differently.
+- **Message.Actions reveal on hover**, and when focus is inside the message — ONLY works when Actions is nested inside a Message root. If you want a custom action bar, do it differently.
 - **MessageList ARIA:** `role="log" + aria-live="polite"` — screen readers announce new messages automatically. Don't manually add aria-live to children.
 - **grouped mode:** For consecutive messages from the same user, set `grouped={true}` to hide the avatar and author (typical chat UI pattern). Logic for "same user as previous" is consumer-side.
 - **MessageInput is specifically for chat** — auto-resizing textarea (up to 160px), Enter-to-send, Shift+Enter-for-newline, streaming support. For richer composition (formatting, attachments), use RichChatInput from composed (built on top of this + TipTap).
@@ -218,7 +231,7 @@ Animated bouncing dots with a text description of who is typing.
 - `grouped` hides avatar and author — use for consecutive messages from the same user
 - MessageInput sends on Enter (Shift+Enter for newline) — textarea auto-resizes up to 160px
 - TypingIndicator renders nothing when `users` is empty
-- Message.Actions toolbar is hidden by default (opacity-0) — it reveals on hover of the parent Message root via `group-hover/message`. Only works when Actions is inside a Message root.
+- Message.Actions toolbar is hidden by default (opacity-0) — it reveals on hover of the parent Message root, or when focus is inside it. Only works when Actions is inside a Message root.
 - Message.Content is the flex column wrapper for Author + Body — required for proper layout in flat variant
 - DateSeparator's default formatter shows "Today", "Yesterday", or "Mon DD" / "Mon DD, YYYY"
 

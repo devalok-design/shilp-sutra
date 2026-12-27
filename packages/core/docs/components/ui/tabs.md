@@ -18,7 +18,7 @@ Switches between panels of related content in the same place, with line and cont
     size: "sm" | "md" | "lg"
     color: "accent" | "neutral" (horizontal lists)
     selectedMark: "icon" | "block" | "dot" | "tick" (how the selected tab of a vertical line list is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
-    selectedColor: "neutral" | "accent" (the colour of its words and icon; default: the nearest `data-selected-color` above it, else "neutral")
+    selectedColor: "neutral" | "accent" (the colour of its words and icon, only with orientation="vertical" and variant="line"; default: the nearest `data-selected-color` above it, else "neutral")
 
 ### TabsTrigger
     value: string (REQUIRED)

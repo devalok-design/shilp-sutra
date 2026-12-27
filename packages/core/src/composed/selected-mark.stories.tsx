@@ -226,6 +226,9 @@ export const AccentElsewhere: Story = {
               </TableRow>
               <TableRow data-state="selected">
                 <TableCell className="text-error-11">Overdue client</TableCell>
+                <TableCell>
+                  <Table><TableBody><TableRow><TableCell className="relative"><TableRowLink data-inner href="#c">INV-1042</TableRowLink></TableCell></TableRow></TableBody></Table>
+                </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="relative"><TableRowLink href="#b">Meru Foods</TableRowLink></TableCell>
@@ -242,13 +245,14 @@ export const AccentElsewhere: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const [neutral, accent] = [...canvasElement.querySelectorAll('tbody')].map((body) => body.parentElement!.closest('[data-selected-color]')!)
+    const [neutral, accent] = canvasElement.querySelectorAll('.grid > [data-selected-color]')
     const look = (root: Element) => {
-      const [picked, other] = [...root.querySelectorAll('[data-slot=row-link]')].map(colour)
+      const [picked, other] = [...root.querySelectorAll('[data-slot=row-link]:not([data-inner])')].map(colour)
       return {
         picked,
         other,
         own: colour(root.querySelectorAll('td')[1]),
+        inner: colour(root.querySelector('[data-inner]')!),
         nested: colour(root.querySelector('[data-tree-item]')!),
       }
     }
@@ -258,6 +262,7 @@ export const AccentElsewhere: Story = {
     await expect(after.picked).not.toBe(before.picked)
     // A row that is not picked, a colour of its own, and an area set to neutral stay as they are.
     await expect(after.other).toBe(before.other)
+    await expect(after.inner).toBe(before.inner)
     await expect(after.own).toBe(before.own)
     await expect(after.nested).toBe(before.nested)
   },

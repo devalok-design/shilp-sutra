@@ -280,7 +280,7 @@ The same components take it as a prop, and `neutral` takes the colour away again
 
 - The colour is `--color-accent-11`, so change step 11 too when you change your accent. The palettes that come with the package have a contrast of at least 4.5:1 on the page, on a panel, under the pointer and on the grey block, in light and dark.
 - With an accent, links have this same colour. Keep `neutral` where the current item stands among links.
-- BottomNavbar, Combobox, MultiSelectPopover and MemberPicker have no prop, but follow the attribute.
+- BottomNavbar, Combobox, MultiSelectPopover and MemberPicker have no prop, but follow the attribute. The lists of the last three open directly inside `<body>`, so they follow it only on `<html>` or `<body>`, not on a part of the page.
 - In a table, only the name takes the colour. A cell with a colour of its own keeps it.
 - In Windows high contrast the setting does nothing.
 

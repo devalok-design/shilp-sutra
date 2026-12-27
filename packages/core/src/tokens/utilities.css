@@ -295,6 +295,11 @@
     --selected-accent: ;
   }
 
+  /* A table inside a picked row: its own rows are not picked. */
+  tr {
+    --selected-accent-color: initial;
+  }
+
   /* High contrast has its own outline, and there the accent is the colour of links. */
   @media (forced-colors: active) {
     [data-selected-color] {

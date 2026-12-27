@@ -241,7 +241,7 @@ export function PatrikaShowcase() {
               <span className="text-ds-xs text-surface-fg-subtle">Patrika · Issue 14 · 23 May 2026</span>
             </div>
 
-            <Text variant="heading-2xl" className="text-surface-fg text-balance">
+            <Text variant="heading-2xl" as="h2" className="text-surface-fg text-balance">
               We forgot what design was for.
             </Text>
 
@@ -349,7 +349,7 @@ export function PatrikaShowcase() {
               </figcaption>
             </figure>
 
-            <Text variant="heading-md" className="text-surface-fg mt-ds-03 max-w-prose text-balance">
+            <Text variant="heading-md" as="h3" className="text-surface-fg mt-ds-03 max-w-prose text-balance">
               What the old question used to do
             </Text>
 
@@ -478,7 +478,7 @@ export function PatrikaShowcase() {
           {/* Also in Issue 14 */}
           <section className="flex flex-col gap-ds-04">
             <div className="flex items-baseline justify-between gap-ds-03">
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text variant="heading-md" as="h2" className="text-surface-fg">
                 Also in Issue 14
               </Text>
               <Text variant="body-xs" className="text-surface-fg-subtle">
@@ -566,7 +566,7 @@ export function PatrikaShowcase() {
 
           {/* Keep reading */}
           <section className="flex flex-col gap-ds-04">
-            <Text variant="heading-md" className="text-surface-fg">
+            <Text variant="heading-md" as="h2" className="text-surface-fg">
               Keep reading
             </Text>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-ds-04">

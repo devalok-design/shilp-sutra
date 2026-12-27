@@ -94,7 +94,7 @@ export function DashboardBlock() {
             <Text variant="label-sm" className="text-surface-fg-subtle">
               Overview
             </Text>
-            <Text variant="heading-md" className="text-surface-fg">
+            <Text variant="heading-md" as="h2" className="text-surface-fg">
               Good morning, Mudit.
             </Text>
           </div>

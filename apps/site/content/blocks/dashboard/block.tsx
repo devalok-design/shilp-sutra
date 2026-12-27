@@ -91,9 +91,6 @@ export function DashboardBlock() {
       <div className="flex flex-col bg-surface-base">
         <header className="flex items-center justify-between px-ds-06 py-ds-04 border-b border-surface-border-subtle">
           <div className="flex flex-col">
-            <Text variant="label-sm" className="text-surface-fg-subtle">
-              Overview
-            </Text>
             <Text variant="heading-md" as="h2" className="text-surface-fg">
               Good morning, Mudit.
             </Text>

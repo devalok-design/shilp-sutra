@@ -21,6 +21,8 @@ export function PageMarkdownActions({ href }: { href: string }) {
       if (typeof ClipboardItem === 'undefined') await navigator.clipboard.writeText(await text)
       else {
         const blob = text.then((t) => new Blob([t], { type: 'text/plain' }))
+        // If the clipboard refuses first, nothing waits for the page any more, and a failed fetch would go uncaught.
+        blob.catch(() => {})
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })])
       }
       setState('copied')

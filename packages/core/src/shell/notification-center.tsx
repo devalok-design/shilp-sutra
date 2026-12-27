@@ -100,20 +100,14 @@ export interface NotificationCenterProps
   /** Called when the user dismisses a notification. Renders an X button per row when provided. */
   onDismiss?: (id: string) => void
   /**
-   * How the list separates read from unread.
+   * How the list separates read from unread. In every style the tier dot (full
+   * strength when unread, faded once read) and the bold title carry the state.
+   * No style puts a colour behind a row.
    *
-   * - `recede` (default) — read rows step back instead of unread stepping
-   *   forward. Unread keeps the plain ground and a bold title; read takes a
-   *   grey wash. The calmest of the four in a busy inbox, and the design the
-   *   studio settled on.
-   * - `tint` — an accent wash on unread plus a bold title. The conventional
-   *   look, and the quietest fill that still reads louder than a hovered
-   *   already-read row in both themes. This was the default before `recede`.
-   * - `strong` — a heavier wash, for inboxes where unread has to carry across
-   *   a long list at a glance.
-   * - `none` — no wash at all. The tier dot (which already fades to 20% once
-   *   read) and the bold title carry the state on their own. The calmest
-   *   option, and the one that scales best down a long list.
+   * - `recede` (default): read rows also take a light grey, so they step back.
+   * - `none`: the dot and the bold title only.
+   * - `tint`, `strong`: draw the same as `none`. They used to fill the unread
+   *   row with an accent wash; the names stay so existing code keeps working.
    *
    * @default 'recede'
    */
@@ -148,69 +142,26 @@ function getDateGroup(dateStr: string): string {
   return 'Earlier'
 }
 
-// The comparison that matters is against a HOVERED READ row, not against the
-// panel. Rows hover to `surface-panel-hover`, so an unread wash has to beat that
-// or a row you have already read looks more urgent than one you have not.
+// State is a small mark, never a coloured row: the tier dot and the bold title
+// say "unread", and hover is the same neutral grey for every row. `recede` also
+// greys READ rows, the design from the Figma `Updated Components` page.
 //
-// Measured on a panel, unread vs hovered-read (1.091:1 light / 1.173:1 dark):
-//
-//   accent-3   1.246 light / 1.042 dark   <- LOSES in dark
-//   accent-4   1.422 light / 1.231 dark
-//   accent-5   1.690 light / 1.458 dark
-//
-// So step 4 is the floor, not step 3 — for the wash-based styles below, where
-// unread is the thing carrying the weight.
-//
-// `recede` inverts that premise and so is not bound by it. Designed on the
-// Figma `Updated Components` page (2026-08/09) and adopted as the default:
-// instead of unread shouting, READ rows step back. Unread keeps the plain
-// ground, read takes a grey, and every row gets a divider. Measured against
-// the overlay the list sits in:
-//
-//   unread rest   surface-base           1.000 light / 1.111 dark
-//   unread hover  accent-3               1.244 light / 1.040 dark
-//   read rest     neutral-2              1.090 light / 1.000 dark
-//   read hover    surface-panel-active   1.230 light / 1.445 dark
-//
-// Two of those are 1.000 — unread is the same white as the panel in light, and
-// read is the same grey as the panel in dark. That is deliberate to the model:
-// the row that matches the panel is the one meant to disappear into it, and in
-// light that is unread-as-clean while in dark it is read-as-absorbed. The
-// dividers carry the row structure in both cases, which is why they are
-// unconditional rather than part of this style.
-// EVERY entry carries its own hover, and the row paints no shared one. That is
-// structural, not stylistic: an ungated `hover:bg-*` is (0,2,0) and a wash is
-// (0,1,0), so a shared hover silently wins and greys out whichever row you
-// point at. Keeping the hover inside the same string as the wash makes the pair
-// impossible to separate later.
+// Each entry carries its own hover. A shared ungated `hover:bg-*` is (0,2,0) and
+// a resting background is (0,1,0), so a shared hover would beat the read grey.
+const PLAIN_ROW = 'hover:bg-surface-panel-hover'
+
 const UNREAD_STYLES: Record<NotificationUnreadStyle, string> = {
-  recede: 'bg-surface-base hover:bg-accent-3',
-  tint: 'bg-accent-4 hover:bg-accent-5',
-  strong: 'bg-accent-5 hover:bg-accent-6',
-  none: 'hover:bg-surface-panel-hover',
+  recede: `bg-surface-base ${PLAIN_ROW}`,
+  tint: PLAIN_ROW,
+  strong: PLAIN_ROW,
+  none: PLAIN_ROW,
 }
 
-/**
- * Read-row treatment. Only `recede` gives a read row a wash of its own; the
- * wash-based styles leave it on the panel ground, which is how they have always
- * worked — but each still owns its hover, for the reason above.
- */
 const READ_STYLES: Record<NotificationUnreadStyle, string> = {
   recede: 'bg-neutral-2 hover:bg-surface-panel-active',
-  tint: 'hover:bg-surface-panel-hover',
-  strong: 'hover:bg-surface-panel-hover',
-  none: 'hover:bg-surface-panel-hover',
-}
-
-/**
- * Body, time and project text on an unread row. `fg-subtle` is tuned for the
- * plain ground and drops below 4.5:1 on an accent wash, more so on its hover.
- */
-const UNREAD_META_TEXT: Record<NotificationUnreadStyle, string> = {
-  recede: 'text-surface-fg-subtle',
-  tint: 'text-surface-fg-muted',
-  strong: 'text-surface-fg',
-  none: 'text-surface-fg-subtle',
+  tint: PLAIN_ROW,
+  strong: PLAIN_ROW,
+  none: PLAIN_ROW,
 }
 
 const TIER_COLORS: Record<string, string> = {
@@ -248,8 +199,6 @@ function NotificationItem({
       onNavigate(route)
     }
   }
-
-  const metaText = notification.isRead ? 'text-surface-fg-subtle' : UNREAD_META_TEXT[unreadStyle]
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -294,20 +243,20 @@ function NotificationItem({
           {notification.title}
         </TruncatedText>
         {notification.body && (
-          <p className={cn('mt-ds-01 line-clamp-2 text-body-sm', metaText)}>
+          <p className="mt-ds-01 line-clamp-2 text-body-sm text-surface-fg-subtle">
             {notification.body}
           </p>
         )}
         <div className="mt-ds-02 flex items-center gap-ds-03">
-          <span className={cn('text-body-sm', metaText)}>
+          <span className="text-body-sm text-surface-fg-subtle">
             {formatRelativeTime(notification.createdAt)}
           </span>
           {notification.project && (
             <>
-              <span className={metaText}>
+              <span className="text-surface-fg-subtle">
                 &middot;
               </span>
-              <TruncatedText className={cn('text-body-sm', metaText)}>
+              <TruncatedText className="text-body-sm text-surface-fg-subtle">
                 {notification.project.title}
               </TruncatedText>
             </>

@@ -3,7 +3,7 @@
 '@devalok/eslint-plugin-shilp-sutra': minor
 ---
 
-Teach the hover lint rule to read lookup tables, and fix NotificationCenter's unread hover
+Teach the hover lint rule to read lookup tables, and stop NotificationCenter colouring whole rows
 
 `no-ungated-hover-over-selection` only ever compared **string literals**. Any
 conditional background resolving through a lookup table was invisible to it —
@@ -38,39 +38,17 @@ negation instead of stacking a second one.
 **Known limit:** the rule judges `flag && '…'` arguments against a hover with no
 condition on it. It does not judge a ternary on the flag itself
 (`isRead ? READ[style] : UNREAD[style]`), or a hover that is gated on something
-other than the flag. NotificationCenter used both, so the rule does not report
-the fault below; its tests do.
+other than the flag. NotificationCenter used both, so its own tests cover it.
 
-## The NotificationCenter fix
+## NotificationCenter no longer colours whole rows
 
-**NotificationCenter's `tint` and `strong` still greyed out unread rows on
-hover.** The previous release fixed only `recede`: the shared
-`hover:bg-surface-panel-hover` was gated with `unreadStyle !== 'recede'`, so for
-the other two styles it still applied over `bg-accent-4` / `bg-accent-5` and
-still won on specificity. The comment above it described the fault it was
-shipping.
+A state is now a small mark, never a coloured row. The tier dot and the bold
+title say "unread", in every `unreadStyle`.
 
-Every entry in both style maps now carries its own hover and the row paints no
-shared one:
-
-| `unreadStyle` | unread | read |
-|---|---|---|
-| `recede` | `bg-surface-base hover:bg-accent-3` | `bg-neutral-2 hover:bg-surface-panel-active` |
-| `tint` | `bg-accent-4 hover:bg-accent-5` | `hover:bg-surface-panel-hover` |
-| `strong` | `bg-accent-5 hover:bg-accent-6` | `hover:bg-surface-panel-hover` |
-| `none` | `hover:bg-surface-panel-hover` | `hover:bg-surface-panel-hover` |
-
-Keeping each hover in the same string as its wash makes the pair impossible to
-separate later, which is what went wrong twice. Unread hover stays above a
-hovered read row in both themes for every style.
-
-Body, time and project text on an unread row is darker in those two styles:
-`text-surface-fg-muted` for `tint`, `text-surface-fg` for `strong`. The lighter
-grey was already under 4.5:1 on both washes, and the deeper hover would have
-taken it to 2.4:1. The lowest reading is now 4.76:1.
-
-The tests cover all four styles. The `tint` and `strong` ones fail against the
-previous code.
+- `recede` (default): an unread row turned pink under the pointer. It now takes
+  the same neutral grey as every other row. Read rows keep their light grey.
+- `tint` and `strong` no longer fill unread rows with an accent wash, and draw
+  the same as `none`. The names stay, so existing code keeps working.
 
 ## Also
 

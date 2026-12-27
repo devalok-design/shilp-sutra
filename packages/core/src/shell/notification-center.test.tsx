@@ -242,10 +242,7 @@ describe('unreadStyle', () => {
     const cls = rowOf('Test notification').className
     // Unread keeps the plain ground and carries its own hover.
     expect(cls).toContain('bg-surface-base')
-    expect(cls).toContain('hover:bg-accent-3')
-    // `recede` must NOT also get the shared grey hover — ungated it would win
-    // on specificity and grey out the row under the cursor.
-    expect(cls).not.toContain('hover:bg-surface-panel-hover')
+    expect(cls).toContain('hover:bg-surface-panel-hover')
   })
 
   it('recede greys the READ row and gives it its own hover', () => {
@@ -277,10 +274,8 @@ describe('unreadStyle', () => {
     expect(first.parentElement!.nextElementSibling).toBe(second.parentElement)
   })
 
-  // The fault this locks in: a shared ungated `hover:bg-*` is (0,2,0) and a
-  // wash is (0,1,0), so a single shared hover greys out whichever row you point
-  // at. It shipped for `tint` and `strong` even after `recede` was fixed,
-  // because nothing asserted their hover.
+  // A shared ungated `hover:bg-*` is (0,2,0) and a resting background is
+  // (0,1,0), so a shared hover would beat the grey of a read row.
   it.each(['recede', 'tint', 'strong', 'none'] as const)(
     '%s: every state owns its own hover, so nothing shares an ungated one',
     (style) => {
@@ -303,91 +298,23 @@ describe('unreadStyle', () => {
     },
   )
 
-  // On the hovered wash in light mode, `fg-subtle` measures 2.98:1 (tint) and
-  // 2.41:1 (strong), and `fg-muted` 3.85:1 on strong. These measure 4.76 and 6.03.
-  it.each([
-    ['tint', 'text-surface-fg-muted'],
-    ['strong', 'text-surface-fg'],
-  ] as const)(
-    '%s: body, time and project use the darker text on the wash, and only when unread',
-    (style, text) => {
-      const item = { body: 'Row body', project: { title: 'Row project' } }
-      const { unmount } = render(
-        <NotificationCenter notifications={[makeNotification(item)]} unreadStyle={style} />,
-      )
-      expect(screen.getByText('Row body')).toHaveClass(text)
-      expect(screen.getByText('Row project')).toHaveClass(text)
-      unmount()
-
-      render(
-        <NotificationCenter
-          notifications={[makeNotification({ ...item, isRead: true })]}
-          unreadStyle={style}
-        />,
-      )
-      expect(screen.getByText('Row body')).toHaveClass('text-surface-fg-subtle')
+  // State is a small mark (dot, bold title), never a coloured row.
+  it.each(['recede', 'tint', 'strong', 'none'] as const)(
+    '%s: no row has a coloured background, at rest or on hover',
+    (style) => {
+      for (const isRead of [false, true]) {
+        const { unmount } = render(
+          <NotificationCenter notifications={[makeNotification({ isRead })]} unreadStyle={style} />,
+        )
+        expect(rowOf('Test notification').className).not.toMatch(
+          /bg-(accent|info|success|warning|error)-/,
+        )
+        unmount()
+      }
     },
   )
 
-  it.each([
-    ['tint', 'bg-accent-4', 'hover:bg-accent-5'],
-    ['strong', 'bg-accent-5', 'hover:bg-accent-6'],
-  ] as const)(
-    '%s deepens its own wash on hover rather than falling to grey',
-    (style, rest, hover) => {
-      render(
-        <NotificationCenter
-          notifications={[makeNotification()]}
-          unreadStyle={style}
-        />,
-      )
-      const cls = rowOf('Test notification').className
-      expect(cls).toContain(rest)
-      expect(cls).toContain(hover)
-      // The grey shared hover must NOT also be present — it would win.
-      expect(cls).not.toContain('hover:bg-surface-panel-hover')
-    },
-  )
-
-  it('tint still uses the step-4 wash that beats a hovered already-read row', () => {
-    render(
-      <NotificationCenter notifications={[makeNotification()]} unreadStyle="tint" />,
-    )
-    // step 4, not 3: rows hover to surface-panel-hover, and accent-3 sits BELOW
-    // that in dark, so an unread row would lose to a row you had already read.
-    expect(rowOf('Test notification').className).toContain('bg-accent-4')
-  })
-
-  it('strong uses the heavier wash', () => {
-    render(
-      <NotificationCenter notifications={[makeNotification()]} unreadStyle="strong" />,
-    )
-    expect(rowOf('Test notification').className).toContain('bg-accent-5')
-  })
-
-  it('none paints no wash at all', () => {
-    render(
-      <NotificationCenter notifications={[makeNotification()]} unreadStyle="none" />,
-    )
-    const cls = rowOf('Test notification').className
-    expect(cls).not.toMatch(/bg-accent-\d/)
-  })
-
-  it('a READ row is never tinted, for any of the wash styles', () => {
-    for (const style of ['tint', 'strong', 'none'] as const) {
-      const { unmount } = render(
-        <NotificationCenter
-          notifications={[makeNotification({ isRead: true, title: `Read ${style}` })]}
-          unreadStyle={style}
-        />,
-      )
-      const cls = rowOf(`Read ${style}`).className
-      expect(cls).not.toMatch(/bg-accent-\d/)
-      unmount()
-    }
-  })
-
-  it('the tier dot still carries the state when the wash is off', () => {
+  it('the tier dot carries the state', () => {
     const { container } = render(
       <NotificationCenter notifications={[makeNotification()]} unreadStyle="none" />,
     )

@@ -42,5 +42,11 @@ export function slotContent(
   if (!asChild) return render(children)
   const child = resolveSlotChild(children)
   if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return child
-  return React.cloneElement(child, undefined, render(child.props.children))
+  const own: unknown = child.props.children
+  // A link that takes a function, such as React Router's NavLink, still gets one.
+  const content =
+    typeof own === 'function'
+      ? (...args: unknown[]) => render((own as (...a: unknown[]) => React.ReactNode)(...args))
+      : render(own as React.ReactNode)
+  return React.cloneElement(child, undefined, content as React.ReactNode)
 }

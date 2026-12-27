@@ -97,7 +97,9 @@ const stepProps = (
   const child = resolveSlotChild(children)
   const hasText =
     React.isValidElement<{ children?: React.ReactNode }>(child) &&
-    React.Children.count(child.props.children) > 0
+    (typeof child.props.children === 'function' ||
+      // toArray leaves out false and null, so `{cond && 'Next'}` counts as empty.
+      React.Children.toArray(child.props.children).some((part) => part !== ''))
   return {
     asChild,
     'aria-label': hasText ? undefined : name,

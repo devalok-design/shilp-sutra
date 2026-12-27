@@ -295,6 +295,8 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
         type="button"
         onClick={(e) => {
           e.stopPropagation()
+          // With `asChild` the badge can be a link, and removing it must not follow it.
+          e.preventDefault()
           onDismiss?.()
         }}
         className={cn(

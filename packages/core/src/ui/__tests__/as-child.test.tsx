@@ -142,6 +142,45 @@ describe('asChild', () => {
     expect(screen.getByRole('link', { name: 'Go to previous page' })).toHaveTextContent('Previous')
   })
 
+  it('a link whose text is switched off gets the default text and name', () => {
+    render(<PaginationNext asChild><a href="?p=3">{false}</a></PaginationNext>)
+    expect(screen.getByRole('link', { name: 'Go to next page' })).toHaveTextContent('Next')
+  })
+
+  it('Badge: the dismiss button does not follow the link', async () => {
+    const onDismiss = vi.fn()
+    render(<Badge asChild onDismiss={onDismiss}><a href="#followed">Tag</a></Badge>)
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+    await act(async () => { screen.getByRole('button').dispatchEvent(event) })
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('TabsTrigger as a link: Space picks the tab and does not scroll the page', async () => {
+    render(
+      <Tabs defaultValue="1" activationMode="manual">
+        <TabsList><TabsTrigger value="1">One</TabsTrigger><TabsTrigger value="2" asChild><a href="#two">Two</a></TabsTrigger></TabsList>
+        <TabsContent value="1">First</TabsContent><TabsContent value="2">Second</TabsContent>
+      </Tabs>,
+    )
+    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    await act(async () => { screen.getByRole('tab', { name: 'Two' }).dispatchEvent(event) })
+    expect(event.defaultPrevented).toBe(true)
+    expect(screen.getByText('Second')).toBeInTheDocument()
+  })
+
+  it('a link that takes a function as children keeps its text', () => {
+    const NavLink = ({ children, ...props }: { children: (state: { isActive: boolean }) => React.ReactNode; href: string }) => (
+      <a {...props}>{children({ isActive: true })}</a>
+    )
+    render(
+      <Tabs defaultValue="1">
+        <TabsList><TabsTrigger value="1" asChild><NavLink href="#one">{({ isActive }) => (isActive ? 'Here' : 'There')}</NavLink></TabsTrigger></TabsList>
+      </Tabs>,
+    )
+    expect(screen.getByRole('tab', { name: 'Here' })).toBeInTheDocument()
+  })
+
   it('without asChild, Previous stays as it was', () => {
     render(<PaginationPrevious />)
     expect(screen.getByRole('button', { name: 'Go to previous page' })).toHaveTextContent('Previous')

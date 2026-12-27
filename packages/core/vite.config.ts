@@ -74,6 +74,8 @@ const explicitEntries: Record<string, string> = {
   'composed/consent/index': resolve(__dirname, 'src/composed/consent/index.ts'),
   'composed/consent/engine': resolve(__dirname, 'src/composed/consent/engine.ts'),
   'composed/lib/string-utils': resolve(__dirname, 'src/composed/lib/string-utils.ts'),
+  // Keeps its own "use client", so PageHeader stays server-safe
+  'composed/lib/page-header-link': resolve(__dirname, 'src/composed/lib/page-header-link.tsx'),
   'motion/index': resolve(__dirname, 'src/motion/index.ts'),
   'motion/primitives-index': resolve(__dirname, 'src/motion/primitives-index.ts'),
   // AI command system

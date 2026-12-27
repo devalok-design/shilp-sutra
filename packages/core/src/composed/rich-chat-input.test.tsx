@@ -498,6 +498,9 @@ describe('RichChatInput', () => {
     it.each([
       ['emoji', 'Hi :zzzqq'],
       ['emoji', 'Thanks :)'],
+      ['emoji', 'Hi :-D'],
+      ['emoji', 'Hi :-P'],
+      ['emoji', 'Hi :-o'],
       ['mention', 'Ask @nobody'],
     ])('Enter sends when the %s list has nothing to offer: "%s"', async (_list, text) => {
       const { onSubmit } = renderInput({ mentions })

@@ -177,7 +177,8 @@ export function createEmojiSuggestion({ minQueryToPick = 0 }: { minQueryToPick?:
           char: ':',
           // Shortcodes are letters, digits, `_`, `+` and `-`. Anything else is a
           // text smiley such as `:)`, which would match names like "Cocos (Keeling) Islands".
-          shouldShow: ({ query }) => /^[\p{L}\p{N}_+-]*$/u.test(query),
+          // A `-` then a letter is a smiley too (`:-D`, `:-P`); `:-1` is a shortcode.
+          shouldShow: ({ query }) => /^(?!-\p{L})[\p{L}\p{N}_+-]*$/u.test(query),
           items: async ({ query }) => {
             const data = await loadEmojiData()
             return searchEmoji(data, query, 8)

@@ -208,7 +208,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
 
           {/* Secondary label */}
           {secondaryLabel && (
-            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted [-webkit-text-stroke-width:0]">
+            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted">
               {secondaryLabel}
             </span>
           )}

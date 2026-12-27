@@ -12,7 +12,9 @@ import {
 import type { CSSProperties } from 'react'
 import { expect, within } from 'storybook/test'
 
+import { Avatar, AvatarFallback } from '../ui/avatar'
 import { Badge } from '../ui/badge'
+import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
 import { DataTable } from '../ui/data-table'
 import type { SelectedColor, SelectedMark } from '../ui/lib/selected-mark'
@@ -354,6 +356,46 @@ export const NothingMoves: Story = {
     canvasElement.querySelectorAll('[role=option]').forEach((row) => row.removeAttribute('data-active'))
     await expect(isHeavier(canvasElement.querySelector('td')!)).toBe(false)
     await expect(boxes()).toEqual(picked)
+  },
+}
+
+/** Only the name gets heavier. A second line, a badge, a button and initials keep their weight. */
+export const OnlyTheName: Story = {
+  name: 'Test: only the name gets heavier',
+  render: () => {
+    const cell = (
+      <span className="flex items-center gap-ds-03">
+        <Avatar size="sm"><AvatarFallback data-keeps>AT</AvatarFallback></Avatar>
+        <span className="flex flex-col">
+          <span data-name>Asha Textiles</span>
+          <span data-keeps className="text-body-sm text-surface-fg-muted">Pune, since 2019</span>
+        </span>
+        <Badge data-keeps>New</Badge>
+        <Button data-keeps size="sm" variant="soft" asChild><span>Open</span></Button>
+      </span>
+    )
+    return (
+      <div className="flex flex-wrap items-start gap-ds-06 p-ds-06">
+        {(['icon', 'dot', 'tick'] as const).map((mark) => (
+          <div key={mark} data-selected-mark={mark}>
+            <Table>
+              <TableBody>
+                <TableRow data-state="selected"><TableCell>{cell}</TableCell><TableCell numeric>₹1,84,500</TableCell></TableRow>
+              </TableBody>
+            </Table>
+            <MasterDetail defaultSelected="a" masterWidth="400px" breakpoint="sm">
+              <MasterDetail.List><MasterDetail.ListItem value="a">{cell}</MasterDetail.ListItem></MasterDetail.List>
+              <MasterDetail.Detail>{null}</MasterDetail.Detail>
+            </MasterDetail>
+          </div>
+        ))}
+      </div>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const all = (selector: string) => [...canvasElement.querySelectorAll(selector)]
+    await expect(all('[data-name]').map(isHeavier)).toEqual(Array(6).fill(true))
+    await expect(all('[data-keeps]').map(isHeavier)).toEqual(Array(24).fill(false))
   },
 }
 

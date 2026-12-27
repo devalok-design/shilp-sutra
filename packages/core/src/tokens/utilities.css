@@ -314,6 +314,17 @@
    below it down. A stroke also works on a name that has its own font weight. */
 @utility selected-text {
   -webkit-text-stroke: var(--selected-text-stroke) currentColor;
+
+  /* Everything inside inherits the stroke, but only the name should get it. */
+  & :where(.text-surface-fg-muted, .text-surface-fg-subtle, input, textarea, select) {
+    -webkit-text-stroke-width: 0;
+  }
+}
+
+/* For a part with its own weight, such as a badge or a button: it stays as it
+   is when it sits in a picked row. */
+@utility keep-text-weight {
+  -webkit-text-stroke-width: 0;
 }
 
 /* For a flex row: a menu link, a list item, a tree row, an upright tab.
@@ -383,7 +394,8 @@
       width: var(--selected-end-width, var(--selected-arrow-size));
       height: var(--selected-end-height, var(--selected-arrow-size));
       margin-block-start: calc((1lh - var(--selected-end-height, var(--selected-arrow-size))) / 2);
-      margin-inline-end: calc(var(--selected-inset) - var(--spacing-ds-04));
+      /* No width of its own, so the column stays as wide as before. */
+      margin-inline: calc(var(--spacing-ds-04) - var(--selected-inset) - var(--selected-end-width, var(--selected-arrow-size))) calc(var(--selected-inset) - var(--spacing-ds-04));
       border: solid currentColor;
       border-width: var(--selected-end-border, 0);
       border-radius: var(--selected-end-radius, 0);

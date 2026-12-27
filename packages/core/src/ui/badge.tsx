@@ -63,7 +63,7 @@ function getColorClasses(variant: 'subtle' | 'solid' | 'outline' | 'soft', color
 }
 
 const badgeVariants = cva(
-  'relative inline-flex h-fit items-center font-sans font-medium overflow-hidden isolate transition-[color,background-color,border-color,padding] duration-fast-02 ease-productive-standard select-none [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2] [&>svg]:-my-ds-03',
+  'keep-text-weight relative inline-flex h-fit items-center font-sans font-medium overflow-hidden isolate transition-[color,background-color,border-color,padding] duration-fast-02 ease-productive-standard select-none [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2] [&>svg]:-my-ds-03',
   {
     variants: {
       variant: {

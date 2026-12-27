@@ -9,14 +9,15 @@ const SRC = resolve(__dirname, '..')
 const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).map((file) => join(SRC, file))
 const read = (file: string) => readFileSync(file, 'utf8')
 // Ours only. Others, such as `--radix-*`, are set while the page runs.
-const TOKEN = /^--(?:color|text|typo|spacing|radius|shadow|font|duration|ease|z)-/
+const TOKEN = /^--(?:color|text|typo|spacing|radius|shadow|font|duration|ease|z|leading|tracking|opacity|size|action|chart|animate)-/
 
 const defined = new Set(
   files.filter((file) => file.endsWith('.css')).flatMap((file) => [...read(file).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!)),
 )
 
 export function unknownVariables(source: string) {
-  return [...source.matchAll(/var\(\s*(--[\w-]+)(?!\$|[\w-])/g)]
+  // `var(--x)`, and the short forms of Tailwind: `bg-(--x)`, `text-(length:--x)`.
+  return [...source.matchAll(/(?:var|-)\(\s*(?:[a-z-]+:)?(--[\w-]+)(?!\$|[\w-])/g)]
     .map((m) => m[1]!)
     .filter((name) => TOKEN.test(name) && !name.endsWith('-') && !defined.has(name))
 }
@@ -25,6 +26,7 @@ describe('CSS variables in the source', () => {
   it('finds a name that no stylesheet sets', () => {
     expect(defined.size).toBeGreaterThan(300)
     expect(unknownVariables("'var(--text-body-sm)' 'var(--typo-body-sm-size)' 'var(--radix-x)'")).toEqual(['--text-body-sm'])
+    expect(unknownVariables("'bg-(--color-nope) text-(length:--text-nope) bg-(--color-accent-9)'")).toEqual(['--color-nope', '--text-nope'])
   })
 
   it('all exist', () => {

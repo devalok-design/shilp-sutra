@@ -324,7 +324,7 @@ export const Offline: Story = {
 /** Without shorter words the text wraps on a phone. It is never cut and never leaves the screen. */
 export const StatusWithLongWords: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
-  decorators: [(Story) => <div className="w-[360px]"><Story /></div>],
+  decorators: [(Story) => <div className="w-full max-w-[360px]"><Story /></div>],
   render: () => (
     <TopBar>
       <TopBar.Left>
@@ -341,6 +341,8 @@ export const StatusWithLongWords: Story = {
   play: async ({ canvas, canvasElement }) => {
     const bar = canvasElement.querySelector('header')!
     await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
+    // As tall as a bar without a status: 36px buttons, 12px above and below, and the line.
+    await expect(bar.offsetHeight).toBe(61)
     const status = canvas.getByRole('status').getBoundingClientRect()
     const avatar = canvas.getAllByRole('button').at(-1)!.getBoundingClientRect()
     await expect(status.right).toBeLessThanOrEqual(avatar.left)
@@ -364,7 +366,7 @@ function NoteForm({ startOffline }: { startOffline: boolean }) {
           <Label>Note for the printer</Label>
           <Textarea defaultValue="Second label, lighter green" rows={3} />
         </FormField>
-        <div className="flex flex-wrap items-center gap-ds-04">
+        <div className="flex flex-wrap items-center gap-ds-04 sm:flex-nowrap">
           <Button type="submit">Save</Button>
           {refused && !online && (
             <Alert color="warning" size="sm" title="Not saved. You are offline.">

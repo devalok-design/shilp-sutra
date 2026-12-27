@@ -280,7 +280,8 @@ const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
       {...props}
       className={
         show
-          ? cn('flex min-w-0 items-center gap-ds-03 text-body-md text-surface-fg', className)
+          ? // Two lines of body-sm are as tall as the buttons, so on a phone the bar does not grow.
+            cn('flex min-w-0 items-center gap-ds-03 text-body-sm text-surface-fg md:text-body-md', className)
           : 'sr-only'
       }
     >

@@ -50,7 +50,7 @@ A searchable popover for picking several items, with sections, a selection limit
 ```
 
 ## Accessibility
-- Opening it moves focus to the search field, which is named "Search" whatever `searchPlaceholder` says. Escape closes it and focus goes back to the trigger.
+- Opening it moves focus to the search field, which is named "Search" whatever `searchPlaceholder` says. Escape closes it and focus goes back to the trigger. On a phone it is a bottom sheet, and focus is lost when it closes.
 - Up and Down arrows move the highlight and wrap around at the ends. Enter selects or clears the highlighted item, and the list stays open. Tab also reaches each item.
 - Selected items are marked with `aria-selected` and a check icon, not by color alone.
 - The panel has no name on wider screens. Pass `aria-label` to MultiSelectPopover to add one. On phones it opens as a bottom sheet titled "Options".

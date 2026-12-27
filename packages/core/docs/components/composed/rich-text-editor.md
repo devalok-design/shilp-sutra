@@ -52,7 +52,7 @@ MentionItem: { id: string; label: string; avatar?: string }
 ## Accessibility
 - The text area has the `textbox` role but no name, and `placeholder` does not give it one. Pass `role="group"` and an `aria-label` to RichTextEditor so the editor is named as a group.
 - The toolbar is named "Text formatting". Each button has a name, shows its pressed state and is its own Tab stop. Arrow keys do not move between them.
-- Inside a list, Tab and Shift+Tab change the indent. Move the cursor out of the list to leave the editor with Tab.
+- Inside a list, Tab and Shift+Tab change the indent. The first item can't be indented, so Tab leaves the editor there. From other items, move the cursor out of the list to leave the editor with Tab.
 - Typing `:` and a few letters lists emoji. Arrow keys move and Enter picks. The Emoji button opens a picker but leaves focus on the button.
 - Toolbar buttons are 28px square, which is small for touch. Use `toolbar` to show fewer.
 

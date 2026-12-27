@@ -97,3 +97,16 @@ export const NavOnPhone: Story = {
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
   },
 }
+
+/** The arrow is inside the button at its full size, and the word does not stick out. */
+export const ArrowsShow: Story = {
+  name: 'Test: Previous and Next show their arrow',
+  render: Default.render,
+  play: async ({ canvas }) => {
+    for (const name of ['Go to previous page', 'Go to next page']) {
+      const button = canvas.getByRole('button', { name })
+      await expect(button.querySelector('svg')!.getBoundingClientRect().width).toBe(16)
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth)
+    }
+  },
+}

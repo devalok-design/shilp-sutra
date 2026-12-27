@@ -319,7 +319,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       const wrapper = wrapperRef.current
       if (!btn || !wrapper || fullWidth || groupStretch || prefersReduced) return
 
-      rafRef.current = requestAnimationFrame(() => {
+      let stopped = false
+      const measure = () => {
         wrapper.style.width = 'auto'
         // Rounded up: `offsetWidth` rounds 100.4 to 100, and a `truncate` label loses
         // its end for the missing part of a pixel. Not affected by a scale animation.
@@ -328,8 +329,18 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           wrapper.getBoundingClientRect()
           wrapper.style.width = `${w}px`
         }
+      }
+      rafRef.current = requestAnimationFrame(() => {
+        measure()
+        // The web font is often still on its way, and its letters have other widths.
+        if (document.fonts?.status === 'loading') {
+          void document.fonts.ready.then(() => { if (!stopped) measure() })
+        }
       })
-      return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }
+      return () => {
+        stopped = true
+        if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      }
     }) // run on every render to catch content changes
 
     // Async state machine: idle → loading → success | error → idle

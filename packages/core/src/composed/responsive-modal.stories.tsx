@@ -196,6 +196,24 @@ export const WithBackground: Story = {
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
+const shownPart = (sheet: HTMLElement) => (window.innerHeight - sheet.getBoundingClientRect().top) / window.innerHeight
+const restsAt = (sheet: HTMLElement, part: number) =>
+  waitFor(() => expect(shownPart(sheet)).toBeCloseTo(part, 2), { timeout: 3000 })
+/** Presses on the handle of the sheet and lets go `by` pixels further down. 0 is a tap. */
+async function dragHandle(sheet: HTMLElement, by: number) {
+  const handle = sheet.firstElementChild!
+  const from = handle.getBoundingClientRect().top + 8
+  const send = (type: string, clientY: number) =>
+    handle.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: 195, clientY }))
+  send('pointerdown', from)
+  for (let i = 1; by && i <= 12; i++) {
+    send('pointermove', from + (by * i) / 12)
+    await wait(20)
+  }
+  await wait(by ? 200 : 60)
+  send('pointerup', from + by)
+}
+
 /** The sheet opens at its first stop, and a drag moves it between the stops. */
 export const SnapPointsOnPhone: Story = {
   name: 'Test: the sheet rests at its snap points',
@@ -208,36 +226,64 @@ export const SnapPointsOnPhone: Story = {
   },
   render: WithSnapPoints.render,
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
+    const user = userEvent.setup()
+    await user.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
     const sheet = await screen.findByRole('dialog', { name: 'Choose a slot' })
-    const shown = () => (window.innerHeight - sheet.getBoundingClientRect().top) / window.innerHeight
-    const restsAt = (part: number) => waitFor(() => expect(shown()).toBeCloseTo(part, 2), { timeout: 3000 })
-    const drag = async (by: number) => {
-      const handle = sheet.firstElementChild!
-      const from = handle.getBoundingClientRect().top + 8
-      const send = (type: string, clientY: number) =>
-        handle.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: 195, clientY }))
-      send('pointerdown', from)
-      for (let i = 1; i <= 12; i++) {
-        send('pointermove', from + (by * i) / 12)
-        await wait(20)
-      }
-      await wait(200)
-      send('pointerup', from + by)
+    // It comes up to its stop and never higher.
+    let highest = 0
+    for (let i = 0; i < 60; i++) {
+      highest = Math.max(highest, shownPart(sheet))
+      await new Promise(requestAnimationFrame)
     }
-
-    await restsAt(0.4)
+    await expect(highest).toBeLessThan(0.43)
+    await restsAt(sheet, 0.4)
     // Too short to reach the next stop: it goes back.
-    await drag(-60)
+    await dragHandle(sheet, -60)
     await wait(300)
-    await restsAt(0.4)
-    await drag(-300)
-    await restsAt(0.9)
-    await drag(300)
-    await restsAt(0.4)
-    await expect(sheet).toBeInTheDocument()
-    await drag(200)
+    await restsAt(sheet, 0.4)
+    await dragHandle(sheet, -300)
+    // A tap while it moves does not hold it there.
+    await wait(60)
+    await dragHandle(sheet, 0)
+    await restsAt(sheet, 0.9)
+    await dragHandle(sheet, 300)
+    await restsAt(sheet, 0.4)
+    // Tab reaches a slot below the screen: the sheet opens up.
+    for (let i = 0; i < 10; i++) await user.tab()
+    await restsAt(sheet, 0.9)
+    const focused = document.activeElement!.getBoundingClientRect()
+    await expect(focused.bottom).toBeLessThanOrEqual(window.innerHeight)
+    await dragHandle(sheet, 300)
+    await restsAt(sheet, 0.4)
+    await dragHandle(sheet, 200)
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+  },
+}
+
+/** An app can keep the sheet open, for example with unsaved changes. */
+export const RefusedClose: Story = {
+  name: 'Test: a sheet that may not close goes back',
+  globals: { viewport: 'phone' },
+  parameters: SnapPointsOnPhone.parameters,
+  render: () => (
+    <ResponsiveModal open onOpenChange={() => {}}>
+      <ResponsiveModalContent>
+        <ResponsiveModalHeader>
+          <ResponsiveModalTitle>Unsaved changes</ResponsiveModalTitle>
+        </ResponsiveModalHeader>
+        <ResponsiveModalBody>
+          <div className="h-ds-13">Save first.</div>
+        </ResponsiveModalBody>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
+  ),
+  play: async () => {
+    const sheet = await screen.findByRole('dialog', { name: 'Unsaved changes' })
+    const gap = () => Math.abs(sheet.getBoundingClientRect().bottom - window.innerHeight)
+    await waitFor(() => expect(gap()).toBeLessThan(1), { timeout: 3000 })
+    await dragHandle(sheet, 180)
+    await expect(gap()).toBeGreaterThan(100)
+    await waitFor(() => expect(gap()).toBeLessThan(1), { timeout: 3000 })
   },
 }
 

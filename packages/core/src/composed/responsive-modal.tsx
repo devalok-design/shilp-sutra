@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from '@primitives/react-dialog'
 import { IconX } from '@tabler/icons-react'
-import { animate, AnimatePresence, motion, useDragControls, useMotionValue, useReducedMotion } from 'framer-motion'
+import { animate, AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
@@ -195,80 +195,73 @@ const ResponsiveModalContent = React.forwardRef<
   }, [sortedSnaps, defaultSnapPoint])
 
   const [activeSnap, setActiveSnap] = React.useState(initialSnap)
-  const [sheetHeight, setSheetHeight] = React.useState(0)
-  // State, not a ref: the panel enters the page after `open` has changed.
-  const [panel, setPanel] = React.useState<HTMLDivElement | null>(null)
-  const y = useMotionValue<number | string>(0)
+  const panelRef = React.useRef<HTMLDivElement | null>(null)
+  const dragged = React.useRef(false)
 
   // Reset to the opening snap each time it re-opens.
   React.useEffect(() => {
     if (open) setActiveSnap(initialSnap)
   }, [open, initialSnap])
 
-  // Measure the laid-out sheet height so snap rest positions can be expressed in px.
-  React.useEffect(() => {
-    if (!isMobile || !panel) return
-    const measure = () => setSheetHeight(panel.getBoundingClientRect().height)
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(panel)
-    return () => ro.disconnect()
-  }, [isMobile, panel])
-
   const composedRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      setPanel(node)
+      panelRef.current = node
       if (typeof ref === 'function') ref(node)
       else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
     },
     [ref],
   )
 
-  // Rest translateY for a snap index: at the tallest snap y=0; smaller snaps push
-  // the sheet down so only that fraction of viewport height shows.
-  const restY = React.useCallback(
-    (index: number) => {
-      if (!sortedSnaps.length || !sheetHeight) return 0
-      const visible = sortedSnaps[index]
-      return ((maxSnap - visible) / maxSnap) * sheetHeight
-    },
-    [sortedSnaps, sheetHeight, maxSnap],
-  )
-
   const canDrag = isMobile && dismissable && !reduced
+  // A sheet that cannot be dragged stands at its tallest stop, or its end would be out of reach.
+  const currentSnap = canDrag ? activeSnap : sortedSnaps.length - 1
 
-  const handleDragEnd = React.useCallback(
-    (
-      _e: unknown,
-      info: { offset: { y: number }; velocity: { y: number } },
-    ) => {
-      if (!sortedSnaps.length) {
-        // Content-height sheet: single rest; drag down past threshold dismisses.
-        if (info.offset.y > DRAG_DISMISS_THRESHOLD_PX || info.velocity.y > DRAG_DISMISS_VELOCITY) {
-          onClose()
-        } else {
-          animate(y, 0, springs.smooth)
-        }
-        return
-      }
-      // Snapped sheet: project the release point onto the visible-fraction axis.
-      const currentY = restY(activeSnap) + info.offset.y
-      const draggedVisible = maxSnap - (currentY / sheetHeight) * maxSnap
-      const belowLowest = sortedSnaps[0] - draggedVisible
-      if (
-        activeSnap === 0 &&
-        (belowLowest > 0.15 || info.velocity.y > DRAG_DISMISS_VELOCITY)
-      ) {
-        onClose()
-        return
-      }
-      const next = nearestSnapIndex(draggedVisible, sortedSnaps)
-      setActiveSnap(next)
-      // The same stop as before changes no state, so the sheet is sent back here.
-      animate(y, restY(next), springs.smooth)
-    },
-    [sortedSnaps, restY, activeSnap, maxSnap, sheetHeight, onClose, y],
-  )
+  // Where the sheet rests: 0 at the tallest stop, further down at a lower one. In percent of
+  // its own height, so it is known before the panel is in the page.
+  const restY = (index: number) =>
+    hasSnaps ? `${((maxSnap - sortedSnaps[index]!) / maxSnap) * 100}%` : 0
+
+  // `animate` runs only when the stop changes. This also brings back a sheet that stays at its stop.
+  const settle = (index: number) => {
+    if (panelRef.current) animate(panelRef.current, { y: restY(index) }, springs.smooth)
+  }
+
+  const handleDragEnd = (_e: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
+    const height = panelRef.current?.getBoundingClientRect().height
+    if (!height) return
+    if (!hasSnaps) {
+      // Content-height sheet: single rest; drag down past threshold dismisses.
+      settle(0)
+      if (info.offset.y > DRAG_DISMISS_THRESHOLD_PX || info.velocity.y > DRAG_DISMISS_VELOCITY) onClose()
+      return
+    }
+    // Snapped sheet: project the release point onto the visible-fraction axis.
+    const draggedVisible = sortedSnaps[activeSnap]! - (info.offset.y / height) * maxSnap
+    const belowLowest = sortedSnaps[0]! - draggedVisible
+    if (activeSnap === 0 && (belowLowest > 0.15 || info.velocity.y > DRAG_DISMISS_VELOCITY)) {
+      // First back to its stop, for an app that does not let it close.
+      settle(0)
+      onClose()
+      return
+    }
+    const next = nearestSnapIndex(draggedVisible, sortedSnaps)
+    setActiveSnap(next)
+    settle(next)
+  }
+
+  // A tap on the handle stops a moving sheet and starts no drag.
+  const handleTapEnd = () =>
+    requestAnimationFrame(() => {
+      if (!dragged.current) settle(currentSnap)
+    })
+
+  // Tab can reach something below the screen. The sheet then opens up to show it.
+  const handleFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!hasSnaps || e.target === e.currentTarget || !e.target.matches(':focus-visible')) return
+    const sheet = e.currentTarget.getBoundingClientRect()
+    const shown = (sortedSnaps[currentSnap]! / maxSnap) * sheet.height
+    if (e.target.getBoundingClientRect().bottom - sheet.top > shown) setActiveSnap(sortedSnaps.length - 1)
+  }
 
   // ── Desktop: centered Dialog ──
   const desktopClasses =
@@ -312,13 +305,16 @@ const ResponsiveModalContent = React.forwardRef<
           >
             <motion.div
               className={cn(isMobile ? mobileClasses : desktopClasses, className)}
-              style={{ y, ...(hasSnaps && { height: `${maxSnap * 100}dvh` }) }}
+              style={
+                hasSnaps
+                  ? { height: `${maxSnap * 100}dvh` }
+                  : undefined
+              }
               initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}
               // Every value in both, so that a phone turned with the modal open leaves none behind.
-              // A sheet that cannot be dragged stands at its tallest stop, or its end would be out of reach.
               animate={
                 isMobile
-                  ? { opacity: 1, scale: 1, x: 0, y: hasSnaps && canDrag ? restY(activeSnap) : 0 }
+                  ? { opacity: 1, scale: 1, x: 0, y: restY(currentSnap) }
                   : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }
               }
               exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}
@@ -328,14 +324,27 @@ const ResponsiveModalContent = React.forwardRef<
               dragControls={dragControls}
               dragConstraints={{ top: 0 }}
               dragElastic={0.15}
+              onDragStart={() => {
+                dragged.current = true
+              }}
               onDragEnd={canDrag ? handleDragEnd : undefined}
+              onFocus={handleFocus}
             >
               {/* Drag handle — the only surface that initiates a drag, so the
                   scroll body below never fights the gesture (useDragControls). */}
               {isMobile && (
                 <div
-                  className={cn('flex shrink-0 justify-center pb-ds-01 pt-ds-03', canDrag && 'cursor-grab touch-none')}
-                  onPointerDown={canDrag ? (e) => dragControls.start(e) : undefined}
+                  className={cn('flex shrink-0 justify-center pb-ds-01 pt-ds-03', canDrag && 'cursor-grab touch-none select-none')}
+                  onPointerDown={
+                    canDrag
+                      ? (e) => {
+                          dragged.current = false
+                          dragControls.start(e)
+                        }
+                      : undefined
+                  }
+                  onPointerUp={canDrag ? handleTapEnd : undefined}
+                  onPointerCancel={canDrag ? handleTapEnd : undefined}
                 >
                   <div className="h-1 w-8 rounded-pill bg-surface-border" />
                 </div>

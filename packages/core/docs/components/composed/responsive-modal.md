@@ -44,7 +44,7 @@ One modal that is a centered dialog on desktop and a bottom sheet you can drag c
 - Has the `dialog` role at both sizes. `ResponsiveModalTitle` names it and `ResponsiveModalDescription` describes it.
 - Opening it moves focus to the first control, which is the "Close" button unless `dismissable` is false. Tab stays inside. Escape closes it and focus goes back to the trigger.
 - Dragging works by touch or mouse only. The Close button and Escape do the same job without a drag, but there is no key to move between snap points.
-- At a lower snap point the footer sits below the screen, and Tab can still move focus to it. Keep key actions near the top, or leave out `snapPoints`.
+- At a lower snap point the footer sits below the screen. When Tab reaches something there, the sheet opens to its tallest snap point. Keep key actions near the top all the same, or leave out `snapPoints`.
 - With reduced motion turned on, the sheet can't be dragged. It still slides in.
 
 ## Do and don't

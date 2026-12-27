@@ -17,7 +17,7 @@ import { motionProps,springs } from './lib/motion'
 import { cn } from './lib/utils'
 
 const alertVariants = cva(
-  'relative flex items-start',
+  'relative flex min-w-0 items-start',
   {
     variants: {
       // Colour is a role; the hue arrives via `data-palette` on the element.
@@ -63,8 +63,8 @@ const ALERT_ICONS: Record<string, React.ForwardRefExoticComponent<any>> = {
   neutral: IconInfoCircleFilled,
 }
 
-/** Ends as a sentence does, so the text can run on after it. `।` ends one in Hindi. */
-const ENDS_A_SENTENCE = /[.!?…।]["'”’)]*\s*$/
+/** Ends as a sentence does, in any script, so the text can run on after it. `।` ends one in Hindi. */
+const ENDS_A_SENTENCE = /[.!?…।॥؟۔。！？]["'”’»)\]」』]*\s*$/
 
 /**
  * Props for Alert — a message beside the thing it is about: a filled, coloured icon, an optional
@@ -144,7 +144,8 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         ? undefined
         : color === 'neutral'
           ? 'text-surface-fg-muted'
-          : 'text-palette-solid'
+          : // High contrast turns step 9 into a fill colour: yellow on white for an error.
+            'text-palette-solid forced-colors:text-[CanvasText]'
 
     return (
       <MotionPreference>
@@ -165,7 +166,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
               <span className={cn('flex h-lh shrink-0 items-center', iconColor)}>
                 <Icon icon={AlertIcon} size={iconSize} />
               </span>
-              <div className="min-w-0 flex-1 wrap-anywhere">
+              <div className="min-w-0 flex-1 wrap-break-word">
                 {title && (
                   <>
                     <span className={cn('font-semibold', !ENDS_A_SENTENCE.test(title) && 'block')}>
@@ -177,6 +178,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
                     muted on solid, where a grey drops below WCAG AA. */}
                 {title && variant !== 'solid' ? (
                   <div className="inline text-surface-fg-muted">{children}</div>
+                ) : variant === 'outline' ? (
+                  // A title may take the colour of the box. The text itself does not.
+                  <div className="text-surface-fg">{children}</div>
                 ) : (
                   children
                 )}

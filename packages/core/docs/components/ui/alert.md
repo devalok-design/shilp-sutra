@@ -49,7 +49,7 @@ Many messages read better as part of the page. Take the first that fits:
 - **Do** say what happened, then what to do next.
 - **Do** write the title as a sentence with a full stop. The text then runs on after it. A title without one, such as "Caution", gets its own line.
 - **Do** put it under what it is about, above the button. **Don't** put it at the top of the page, away from both.
-- **Don't** add a fill, a border or a line at the side.
+- **Don't** add a fill, a border or a line at the side to the default look.
 - **Don't** use it for a message that goes away by itself. Use Toast.
 - **Don't** use it for an error on one field. Use FormHelperText.
 
@@ -65,7 +65,7 @@ Many messages read better as part of the page. Take the first that fits:
 - DO NOT use variant="destructive" — use color="error"
 - Renders role="alert" automatically
 - Icon is auto-selected by color (info=circle, success=check, warning=triangle, error=alert)
-
+- In a flex row, give the column around the Alert `min-w-0`. Without it, a long file name widens the column instead of breaking.
 - `subtle` has no padding and no edge, so it lines up with the text around it. For a box, use `variant="outline"`
 
 ## Changes
@@ -73,6 +73,7 @@ Many messages read better as part of the page. Take the first that fits:
 - **Changed** The default look (`subtle`) has no fill, no border and no padding. The icon is filled and is the only coloured part. Title and text have the same size.
 - **Changed** A title that ends as a sentence is followed by the text on the same line.
 - **Fixed** A long word or file name breaks instead of running out of its container.
+- **Changed** `outline` and `solid`: a filled icon closer to the text, no gap between title and text, and the dismiss button at the top instead of in the middle. A `lg` title is body text, no longer a heading. `outline` text without a title has no colour.
 
 ### v0.38.0
 - **Removed** (BREAKING) `variant="filled"` deprecated alias. Use `variant="solid"`.

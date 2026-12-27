@@ -76,16 +76,23 @@ describe('getPinnedCellStyle', () => {
   describe('the pinned boundary has an edge', () => {
     // Unscrolled, a pinned column was indistinguishable from a normal one;
     // scrolled, content slid under it with no seam.
+    // Collapsed borders belong to the table, so a border on the cell scrolls away.
+    it('does not draw the seam as a border', () => {
+      const pinning = { left: ['a'], right: ['z'] }
+      expect(getPinnedCellStyle('a', pinning, col(0, 0)).className).not.toMatch(/\bborder-/)
+      expect(getPinnedCellStyle('z', pinning, col(0, 0)).className).not.toMatch(/\bborder-/)
+    })
+
     it('puts the seam on the last left-pinned column only', () => {
       const pinning = { left: ['a', 'b'], right: [] }
-      expect(getPinnedCellStyle('a', pinning, col(0, 0)).className).not.toContain('border-e')
-      expect(getPinnedCellStyle('b', pinning, col(120, 0)).className).toContain('border-e')
+      expect(getPinnedCellStyle('a', pinning, col(0, 0)).className).not.toContain('after:end-0')
+      expect(getPinnedCellStyle('b', pinning, col(120, 0)).className).toContain('after:end-0')
     })
 
     it('puts the seam on the first right-pinned column only', () => {
       const pinning = { left: [], right: ['y', 'z'] }
-      expect(getPinnedCellStyle('y', pinning, col(0, 80)).className).toContain('border-s')
-      expect(getPinnedCellStyle('z', pinning, col(0, 0)).className).not.toContain('border-s')
+      expect(getPinnedCellStyle('y', pinning, col(0, 80)).className).toContain('after:start-0')
+      expect(getPinnedCellStyle('z', pinning, col(0, 0)).className).not.toContain('after:start-0')
     })
   })
 

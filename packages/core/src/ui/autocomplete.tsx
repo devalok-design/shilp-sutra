@@ -235,7 +235,8 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
           aria-activedescendant={highlightedOptionId}
           aria-label={ariaLabel ?? (hasFieldName || ariaLabelledBy ? undefined : placeholder)}
           aria-labelledby={ariaLabelledBy}
-          aria-describedby={ariaDescribedBy}
+          // Input spreads its props last, so undefined here would erase FormField's.
+          aria-describedby={ariaDescribedBy ?? fieldCtx.helperTextId}
           endSection={isLoading ? <Spinner size="sm" /> : undefined}
           onChange={(e) => {
             setQuery(e.target.value)

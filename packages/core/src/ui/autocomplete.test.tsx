@@ -5,6 +5,8 @@ import { axe } from 'vitest-axe'
 
 import type { AutocompleteOption } from './autocomplete'
 import { Autocomplete } from './autocomplete'
+import { FormField, FormHelperText } from './form'
+import { Label } from './label'
 
 const cities: AutocompleteOption[] = [
   { value: 'mumbai', label: 'Mumbai' },
@@ -237,5 +239,19 @@ describe('Autocomplete', () => {
   it('still falls back to the placeholder for its name', () => {
     render(<Autocomplete options={cities} placeholder="Search" />)
     expect(screen.getByRole('combobox')).toHaveAccessibleName('Search')
+  })
+
+  // Input takes its description from FormField. An undefined aria-describedby
+  // passed down to it would erase that.
+  it('keeps the description from FormField', () => {
+    render(
+      <FormField state="error">
+        <Label>City</Label>
+        <Autocomplete options={cities} placeholder="Search" />
+        <FormHelperText>Pick a city</FormHelperText>
+      </FormField>,
+    )
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('City')
+    expect(screen.getByRole('combobox')).toHaveAccessibleDescription('Pick a city')
   })
 })

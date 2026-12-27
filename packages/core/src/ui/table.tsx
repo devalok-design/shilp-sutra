@@ -34,11 +34,24 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
    * for very wide/dense tables; hairline separators are the default row cue.
    */
   striped?: boolean
+  /**
+   * Props for the wrapper `<div>` that owns the table's scrolling
+   * (`relative w-full overflow-auto`); `className` and `style` merge in. Give it a
+   * max-height to make the table its own vertical scroller — a `sticky` header
+   * can only stick to its nearest scroll container, and this wrapper always is one.
+   */
+  containerProps?: React.HTMLAttributes<HTMLDivElement>
+  /** Ref to the scroll wrapper `<div>` (e.g. a virtualizer's scroll element). */
+  containerRef?: React.Ref<HTMLDivElement>
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, density = 'standard', striped, ...props }, ref) => (
-    <div className="relative w-full overflow-auto">
+  ({ className, density = 'standard', striped, containerProps, containerRef, ...props }, ref) => (
+    <div
+      ref={containerRef}
+      {...containerProps}
+      className={cn("relative w-full overflow-auto", containerProps?.className)}
+    >
       <table
         ref={ref}
         className={cn(

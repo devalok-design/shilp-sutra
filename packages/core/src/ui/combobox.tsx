@@ -367,6 +367,11 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
               !filteredOptions[highlightedIndex].disabled
             ) {
               handleSelect(filteredOptions[highlightedIndex].value)
+            } else if (search) {
+              // Nothing highlighted, but the search has narrowed the list to a
+              // single selectable option: Enter picks it.
+              const enabled = filteredOptions.filter((o) => !o.disabled)
+              if (enabled.length === 1) handleSelect(enabled[0].value)
             }
             break
           }
@@ -379,7 +384,7 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
           }
         }
       },
-      [highlightedIndex, filteredOptions, findNextEnabledIndex, handleSelect],
+      [highlightedIndex, filteredOptions, findNextEnabledIndex, handleSelect, search],
     )
 
     // Scroll highlighted option into view

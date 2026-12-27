@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: shell
 
+Tells shell components which link component to use, such as the one from Next.js.
+
 Exports: LinkProvider, useLink
 
 ## Props

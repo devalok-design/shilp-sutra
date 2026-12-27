@@ -119,7 +119,11 @@ var MenubarMenu = (props) => {
           ...menuScope,
           open,
           onOpenChange: (open2) => {
-            if (!open2) context.onMenuClose();
+            // shilp-sutra: only the open menu may close the menubar. A menu that
+            // is already closed but still mounted for its exit animation would
+            // otherwise dismiss on focus-outside when the next menu takes focus
+            // (ArrowRight/ArrowLeft), closing the menu that just opened.
+            if (!open2 && open) context.onMenuClose();
           },
           modal: false,
           dir: context.dir,

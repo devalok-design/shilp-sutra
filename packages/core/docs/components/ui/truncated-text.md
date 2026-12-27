@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+Cuts long text at the end, in the middle or after a set number of lines, and keeps the full text available.
+
 ## Props
     children: string (REQUIRED — the full text; always the accessible name, even when shortened)
     mode: "end" | "clamp" | "middle" (end [default] = single-line ellipsis; clamp = multi-line; middle = keep both ends)

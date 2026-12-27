@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { format } from 'date-fns'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -140,7 +141,7 @@ describe('DatePicker', () => {
     await user.click(screen.getByRole('button'))
     // Click the month/year header to switch to month view
     await user.click(
-      screen.getByRole('button', { name: 'Switch to month/year view' }),
+      screen.getByRole('button', { name: 'March 2026, switch to month/year view' }),
     )
     // Should show month picker with short month labels
     expect(screen.getByText('Jan')).toBeInTheDocument()
@@ -604,15 +605,15 @@ describe('CalendarGrid', () => {
     expect(screen.getByRole('gridcell', { name: 'Tuesday, March 10, 2026' })).toHaveFocus()
   })
 
-  it('Home moves focus to the first day of the month, End to the last', async () => {
+  it('Home moves focus to the start of the week, End to the end of the week', async () => {
     const user = userEvent.setup()
     render(<CalendarGrid {...baseProps} />)
-    const day10 = screen.getByRole('gridcell', { name: 'Tuesday, March 10, 2026' })
-    day10.focus()
+    const day11 = screen.getByRole('gridcell', { name: 'Wednesday, March 11, 2026' })
+    day11.focus()
     await user.keyboard('{Home}')
-    expect(screen.getByRole('gridcell', { name: 'Sunday, March 1, 2026' })).toHaveFocus()
+    expect(screen.getByRole('gridcell', { name: 'Sunday, March 8, 2026' })).toHaveFocus()
     await user.keyboard('{End}')
-    expect(screen.getByRole('gridcell', { name: 'Tuesday, March 31, 2026' })).toHaveFocus()
+    expect(screen.getByRole('gridcell', { name: 'Saturday, March 14, 2026' })).toHaveFocus()
   })
 
   it('Enter selects the focused day', async () => {
@@ -689,6 +690,195 @@ describe('CalendarGrid', () => {
       />,
     )
     expect(container.querySelectorAll('[data-event-dot]').length).toBe(3)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// CalendarGrid keyboard + screen-reader structure (WAI-ARIA date grid)
+// ---------------------------------------------------------------------------
+
+/** CalendarGrid with its month held in state, the way the pickers use it. */
+function ControlledGrid(
+  props: Partial<React.ComponentProps<typeof CalendarGrid>> & { initialMonth?: Date },
+) {
+  const { initialMonth = new Date(2026, 2, 1), ...rest } = props
+  const [month, setMonth] = useState(initialMonth)
+  return <CalendarGrid currentMonth={month} onMonthChange={setMonth} onSelect={vi.fn()} {...rest} />
+}
+
+const day = (name: string) => screen.getByRole('gridcell', { name })
+const tabStops = (root: ParentNode = document) =>
+  Array.from(root.querySelectorAll('[role="grid"] [data-date]')).filter(
+    (el) => (el as HTMLElement).tabIndex === 0,
+  )
+
+describe('CalendarGrid keyboard model', () => {
+  it('groups days into week rows, with the weekday headers in a row of their own', () => {
+    render(<ControlledGrid />)
+    const grid = screen.getByRole('grid', { name: 'Calendar' })
+    const rows = within(grid).getAllByRole('row')
+    // March 2026: header row + 5 weeks (Sun Mar 1 .. Sat Apr 4)
+    expect(rows).toHaveLength(6)
+    expect(within(rows[0]).getAllByRole('columnheader')).toHaveLength(7)
+    // No gridcell or columnheader sits directly in the grid
+    for (const child of Array.from(grid.children)) {
+      expect(child).toHaveAttribute('role', 'row')
+    }
+    expect(within(rows[1]).getAllByRole('gridcell', { hidden: true })).toHaveLength(7)
+  })
+
+  it('has no axe violations, including aria-required-children/-parent', async () => {
+    const { container } = render(<ControlledGrid selected={new Date(2026, 2, 15)} />)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('puts exactly one day in the Tab order: the selected day', () => {
+    render(<ControlledGrid selected={new Date(2026, 2, 15)} />)
+    expect(tabStops()).toEqual([day('Sunday, March 15, 2026')])
+  })
+
+  it('without a selection, the Tab stop is today', () => {
+    const today = new Date()
+    render(<ControlledGrid initialMonth={today} />)
+    expect(tabStops()).toEqual([day(format(today, 'EEEE, MMMM d, yyyy'))])
+  })
+
+  it('the Tab stop follows the focused day', async () => {
+    const user = userEvent.setup()
+    render(<ControlledGrid selected={new Date(2026, 2, 15)} />)
+    day('Sunday, March 15, 2026').focus()
+    await user.keyboard('{ArrowRight}')
+    expect(tabStops()).toEqual([day('Monday, March 16, 2026')])
+  })
+
+  it('arrows cross month edges and keep focus', async () => {
+    const user = userEvent.setup()
+    render(<ControlledGrid />)
+    day('Tuesday, March 31, 2026').focus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByText('April 2026')).toBeInTheDocument()
+    expect(day('Wednesday, April 1, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowLeft}')
+    expect(day('Tuesday, March 31, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(day('Tuesday, April 7, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowUp}')
+    expect(day('Tuesday, March 31, 2026')).toHaveFocus()
+  })
+
+  it('PageDown/PageUp move by month, Shift+PageDown/PageUp by year', async () => {
+    const user = userEvent.setup()
+    render(<ControlledGrid />)
+    day('Tuesday, March 10, 2026').focus()
+    await user.keyboard('{PageDown}')
+    expect(day('Friday, April 10, 2026')).toHaveFocus()
+    await user.keyboard('{PageUp}')
+    expect(day('Tuesday, March 10, 2026')).toHaveFocus()
+    await user.keyboard('{Shift>}{PageDown}{/Shift}')
+    expect(screen.getByText('March 2027')).toBeInTheDocument()
+    expect(day('Wednesday, March 10, 2027')).toHaveFocus()
+    await user.keyboard('{Shift>}{PageUp}{/Shift}')
+    expect(day('Tuesday, March 10, 2026')).toHaveFocus()
+  })
+
+  it('skips disabled days instead of stopping on them', async () => {
+    const user = userEvent.setup()
+    const weekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6
+    render(<ControlledGrid disabledDates={weekend} />)
+    day('Friday, March 13, 2026').focus()
+    await user.keyboard('{ArrowRight}')
+    expect(day('Monday, March 16, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowLeft}')
+    expect(day('Friday, March 13, 2026')).toHaveFocus()
+    // Home lands on the first available day of the week (Sunday is disabled)
+    await user.keyboard('{Home}')
+    expect(day('Monday, March 9, 2026')).toHaveFocus()
+  })
+
+  it('stays put when every day in that direction is unavailable', async () => {
+    const user = userEvent.setup()
+    render(<ControlledGrid minDate={new Date(2026, 2, 5)} />)
+    day('Thursday, March 5, 2026').focus()
+    await user.keyboard('{ArrowLeft}')
+    expect(day('Thursday, March 5, 2026')).toHaveFocus()
+    expect(screen.getByText('March 2026')).toBeInTheDocument()
+  })
+
+  it('Enter selects a day reached by keyboard in another month', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(<ControlledGrid onSelect={onSelect} />)
+    day('Tuesday, March 31, 2026').focus()
+    await user.keyboard('{ArrowRight}{Enter}')
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(format(onSelect.mock.calls[0][0], 'yyyy-MM-dd')).toBe('2026-04-01')
+  })
+
+  it('the month title says which month it is', () => {
+    render(<ControlledGrid onHeaderClick={vi.fn()} />)
+    expect(
+      screen.getByRole('button', { name: 'March 2026, switch to month/year view' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('Pickers open onto the calendar', () => {
+  it('DatePicker: focus lands on the selected day and the open picker is axe-clean', async () => {
+    const user = userEvent.setup()
+    render(<DatePicker value={new Date(2026, 2, 15)} />)
+    await user.click(screen.getByRole('button'))
+    expect(day('Sunday, March 15, 2026')).toHaveFocus()
+    expect(tabStops()).toHaveLength(1)
+    expect(await axe(document.body)).toHaveNoViolations()
+  })
+
+  it('DatePicker: keyboard only, open, move a week, pick', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<DatePicker value={new Date(2026, 2, 15)} onChange={onChange} />)
+    screen.getByRole('button').focus()
+    await user.keyboard('{Enter}')
+    expect(day('Sunday, March 15, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(format(onChange.mock.calls[0][0], 'yyyy-MM-dd')).toBe('2026-04-05')
+  })
+
+  it('DateRangePicker: opens on the range start and picks a range by keyboard', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <DateRangePicker
+        startDate={new Date(2026, 2, 2)}
+        endDate={new Date(2026, 2, 6)}
+        onChange={onChange}
+      />,
+    )
+    await user.click(screen.getByRole('button'))
+    expect(day('Monday, March 2, 2026')).toHaveFocus()
+    expect(await axe(document.body)).toHaveNoViolations()
+    await user.keyboard('{Enter}{ArrowRight}{ArrowRight}{Enter}')
+    expect(onChange).toHaveBeenCalledOnce()
+    const range = onChange.mock.calls[0][0]
+    expect(format(range.start, 'yyyy-MM-dd')).toBe('2026-03-02')
+    expect(format(range.end, 'yyyy-MM-dd')).toBe('2026-03-04')
+  })
+
+  it('DateRangePicker with two months: one Tab stop per month grid', async () => {
+    const user = userEvent.setup()
+    render(<DateRangePicker numberOfMonths={2} startDate={new Date(2026, 2, 2)} />)
+    await user.click(screen.getByRole('button'))
+    const grids = screen.getAllByRole('grid', { name: 'Calendar' })
+    expect(tabStops(grids[0])).toHaveLength(1)
+    expect(tabStops(grids[1])).toHaveLength(1)
+  })
+
+  it('DateTimePicker: focus lands on the selected day', async () => {
+    const user = userEvent.setup()
+    render(<DateTimePicker value={new Date(2026, 2, 15, 10, 30)} />)
+    await user.click(screen.getByRole('button'))
+    expect(day('Sunday, March 15, 2026')).toHaveFocus()
+    expect(await axe(document.body)).toHaveNoViolations()
   })
 })
 

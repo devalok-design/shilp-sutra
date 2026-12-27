@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A tooltip in one component: wrap the trigger, pass the content, and skip the provider setup.
+
 ## Props
     content: ReactNode (REQUIRED — tooltip content)
     side: "top" | "right" | "bottom" | "left" (default: "top")

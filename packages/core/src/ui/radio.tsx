@@ -7,7 +7,9 @@ import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
 import { useFormField } from './form'
+import { type IconSize, useIconContext } from './icon-context'
 import { type FieldState, resolveFieldState } from './lib/field-state'
+import { ICON_STROKE_WIDTH } from './lib/icon-stroke'
 import { springs } from './lib/motion'
 import { cn } from './lib/utils'
 
@@ -34,11 +36,15 @@ const RadioGroup = React.forwardRef<
   const state = resolveFieldState(stateProp, fieldCtx.state)
   const ariaDescribedBy = props['aria-describedby'] ?? fieldCtx.helperTextId
   const ariaRequired = props['aria-required'] ?? fieldCtx.required
+  // The group is a <div>, so `<Label htmlFor>` cannot name it: point at the
+  // field label instead, unless the caller named the group.
+  const ariaLabelledBy = props['aria-label'] ? undefined : fieldCtx.labelId
 
   return (
     <RadioStateContext.Provider value={state}>
       <RadioGroupPrimitive.Root
         className={cn('grid gap-ds-03', className)}
+        aria-labelledby={ariaLabelledBy}
         aria-invalid={state === 'error' || undefined}
         aria-describedby={ariaDescribedBy}
         aria-required={ariaRequired || undefined}
@@ -71,11 +77,22 @@ const radioIndicatorClasses = {
   lg: 'h-ds-05b w-ds-05b',
 } as const
 
+// Icon size tier nearest each dial (12 / 16 / 20px), used to read the
+// stroke an ancestor `IconProvider` asks for.
+const radioIndicatorIconTier: Record<'sm' | 'md' | 'lg', IconSize> = {
+  sm: 'xs',
+  md: 'sm',
+  lg: 'lg',
+}
+
 const RadioGroupItem = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   RadioGroupItemProps
 >(({ className, size = 'md', ...props }, ref) => {
   const state = React.useContext(RadioStateContext)
+  // Follow an ancestor IconProvider's stroke; without one, keep Tabler's 2.
+  const iconStroke = useIconContext().stroke
+  const indicatorStroke = iconStroke ? ICON_STROKE_WIDTH[iconStroke][radioIndicatorIconTier[size]] : undefined
   return (
     <MotionPreference>
       <RadioGroupPrimitive.Item
@@ -105,7 +122,7 @@ const RadioGroupItem = React.forwardRef<
             animate={{ scale: 1 }}
             transition={springs.snappy}
           >
-            <IconCircle className={cn(radioIndicatorClasses[size], 'fill-accent-9 text-accent-11')} />
+            <IconCircle stroke={indicatorStroke} className={cn(radioIndicatorClasses[size], 'fill-accent-9 text-accent-11')} />
           </motion.span>
         </RadioGroupPrimitive.Indicator>
       </RadioGroupPrimitive.Item>

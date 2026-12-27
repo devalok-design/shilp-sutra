@@ -642,6 +642,11 @@ export const LongLabelInNarrowContainer: Story = {
           <Badge size={size} data-testid={`long-${size}`}>Waiting for the client to approve</Badge>
           <Badge size={size} data-testid={`icon-${size}`} startIcon={<Icon icon={IconCheck} />} role="img" aria-label="Done" />
           <Badge size={size} data-testid={`dismiss-${size}`} onDismiss={() => {}}>Draft</Badge>
+          <Badge size={size} data-testid={`empty-${size}`} startIcon={<Icon icon={IconCheck} />} role="img" aria-label="None">{false}</Badge>
+          <Badge size={size} data-testid={`svg-${size}`} role="img" aria-label="Tall icon"><svg width="24" height="24" /></Badge>
+          <div style={{ display: 'flex', height: 60 }}>
+            <Badge size={size} data-testid={`row-${size}`}>Draft</Badge>
+          </div>
         </React.Fragment>
       ))}
     </div>
@@ -649,7 +654,7 @@ export const LongLabelInNarrowContainer: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     for (const [size, height] of [['xs', 16], ['sm', 20], ['md', 24], ['lg', 28]] as const) {
-      for (const kind of ['short', 'icon', 'dismiss']) {
+      for (const kind of ['short', 'icon', 'dismiss', 'empty', 'svg', 'row']) {
         await expect(canvas.getByTestId(`${kind}-${size}`).getBoundingClientRect().height).toBeCloseTo(height, 1)
       }
       const long = canvas.getByTestId(`long-${size}`)

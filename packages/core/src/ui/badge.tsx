@@ -62,7 +62,7 @@ function getColorClasses(variant: 'subtle' | 'solid' | 'outline' | 'soft', color
 }
 
 const badgeVariants = cva(
-  'relative inline-flex items-center font-sans font-medium overflow-hidden isolate transition-[color,background-color,border-color,padding] duration-fast-02 ease-productive-standard select-none [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2]',
+  'relative inline-flex h-fit items-center font-sans font-medium overflow-hidden isolate transition-[color,background-color,border-color,padding] duration-fast-02 ease-productive-standard select-none [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2] [&>svg]:-my-ds-03',
   {
     variants: {
       variant: {
@@ -72,14 +72,15 @@ const badgeVariants = cva(
         soft: 'border border-transparent',
       },
       size: {
+        // `min-h-*` is for a badge without text.
         // One line is exactly 16, 20, 24 or 28px high: the padding fills what the
         // line and the border leave. A label that wraps makes the badge taller
         // instead of being cut, and the corners keep the radius of one line.
         // xs has no room for the normal line, so its line is 14px.
-        xs: 'rounded-[0.5rem] px-ds-02b text-body-xs leading-[0.875rem] gap-ds-02',
-        sm: 'py-[calc((1.25rem-1lh)/2-1px)] rounded-[0.625rem] px-ds-03 text-body-xs gap-ds-02',
-        md: 'py-[calc((1.5rem-1lh)/2-1px)] rounded-[0.75rem] px-2.5 text-body-xs gap-ds-02b', /* px-2.5=10px — no exact DS token */
-        lg: 'py-[calc((1.75rem-1lh)/2-1px)] rounded-[0.875rem] px-ds-04 text-body-sm gap-ds-02b',
+        xs: 'min-h-4 rounded-[0.5rem] px-ds-02b text-body-xs leading-[0.875rem] gap-ds-02',
+        sm: 'min-h-5 py-[calc((1.25rem-1lh)/2-1px)] rounded-[0.625rem] px-ds-03 text-body-xs gap-ds-02',
+        md: 'min-h-6 py-[calc((1.5rem-1lh)/2-1px)] rounded-[0.75rem] px-2.5 text-body-xs gap-ds-02b', /* px-2.5=10px — no exact DS token */
+        lg: 'min-h-7 py-[calc((1.75rem-1lh)/2-1px)] rounded-[0.875rem] px-ds-04 text-body-sm gap-ds-02b',
       },
     },
     defaultVariants: {
@@ -89,7 +90,7 @@ const badgeVariants = cva(
   },
 )
 
-/** For a badge whose height cannot come from its text: a circle, or only an icon. */
+/** A circle does not grow. */
 const oneLineHeight: Record<string, string> = { xs: 'h-4', sm: 'h-5', md: 'h-6', lg: 'h-7' }
 
 /** Icon sizing per badge size */
@@ -313,7 +314,7 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
             split && 'has-[>button:first-of-type:focus-visible]:ring-2 has-[>button:first-of-type:focus-visible]:ring-accent-9 has-[>button:first-of-type:focus-visible]:ring-offset-1',
             selected && 'ring-1 ring-current/20 transition-shadow duration-fast-02',
             disabled && 'opacity-action-disabled pointer-events-none saturate-[0.3]',
-            (circle || children == null) && oneLineHeight[resolvedSize],
+            circle && oneLineHeight[resolvedSize],
             circle && 'justify-center rounded-pill p-0 aspect-square',
             className,
           )}

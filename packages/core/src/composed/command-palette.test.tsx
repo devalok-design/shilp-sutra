@@ -270,4 +270,69 @@ describe('CommandPalette', () => {
     const kbds = within(dialog).getAllByText(/^[GH]$/)
     expect(kbds.length).toBe(2)
   })
+
+  // -- Focus stays in the search field --
+
+  describe('focus and Enter', () => {
+    function renderOpen() {
+      const first = vi.fn()
+      const second = vi.fn()
+      render(
+        <CommandPalette
+          defaultOpen
+          groups={[
+            {
+              label: 'Pages',
+              items: [
+                { id: 'first', label: 'First', onSelect: first },
+                { id: 'second', label: 'Second', onSelect: second },
+              ],
+            },
+          ]}
+        />,
+      )
+      return { first, second, input: screen.getByRole('combobox') }
+    }
+
+    it('Tab leaves focus in the field, so Enter runs the highlighted result', async () => {
+      const user = userEvent.setup()
+      const { first, second, input } = renderOpen()
+      input.focus()
+      await user.keyboard('{ArrowDown}')
+      await user.tab()
+      expect(document.activeElement).toBe(input)
+      await user.tab({ shift: true })
+      expect(document.activeElement).toBe(input)
+      expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Second' }).id)
+      await user.keyboard('{Enter}')
+      expect(second).toHaveBeenCalledTimes(1)
+      expect(first).not.toHaveBeenCalled()
+    })
+
+    it('pressing the mouse on a result leaves focus in the field', async () => {
+      const user = userEvent.setup()
+      const { input } = renderOpen()
+      input.focus()
+      await user.pointer({ keys: '[MouseLeft>]', target: screen.getByRole('option', { name: 'Second' }) })
+      expect(document.activeElement).toBe(input)
+    })
+
+    it('clicking a result still runs it', async () => {
+      const user = userEvent.setup()
+      const { second } = renderOpen()
+      await user.click(screen.getByRole('option', { name: 'Second' }))
+      expect(second).toHaveBeenCalledTimes(1)
+    })
+
+    it('Enter presses a focused button in a custom empty state', async () => {
+      const user = userEvent.setup()
+      const onCreate = vi.fn()
+      render(<CommandPalette groups={[]} defaultOpen emptyState={<button onClick={onCreate}>Create it</button>} />)
+      screen.getByRole('combobox').focus()
+      await user.tab()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Create it' }))
+      await user.keyboard('{Enter}')
+      expect(onCreate).toHaveBeenCalledTimes(1)
+    })
+  })
 })

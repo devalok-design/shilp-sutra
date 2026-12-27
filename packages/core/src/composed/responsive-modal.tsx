@@ -265,7 +265,18 @@ const ResponsiveModalContent = React.forwardRef<
   }
 
   // A tap on the handle stops a moving sheet and starts no drag, so `handleDragEnd` does not run.
-  const handleRelease = () => requestAnimationFrame(() => settle(snapRef.current))
+  // Heard on the window: a sheet that lags behind the pointer no longer has its handle under it.
+  const startDrag = (e: React.PointerEvent) => {
+    if (!isOpen.current) return
+    dragControls.start(e)
+    const listening = new AbortController()
+    const release = () => {
+      listening.abort()
+      requestAnimationFrame(() => settle(snapRef.current))
+    }
+    window.addEventListener('pointerup', release, { signal: listening.signal })
+    window.addEventListener('pointercancel', release, { signal: listening.signal })
+  }
 
   // Tab can reach something below the screen. The sheet then opens up to show it.
   const handleFocus = (e: React.FocusEvent<HTMLDivElement>) => {
@@ -344,17 +355,9 @@ const ResponsiveModalContent = React.forwardRef<
               {isMobile && (
                 <div
                   className={cn('flex shrink-0 justify-center pb-ds-01 pt-ds-03', canDrag && 'cursor-grab touch-none select-none')}
-                  onPointerDown={
-                    canDrag
-                      ? (e) => {
-                          if (isOpen.current) dragControls.start(e)
-                        }
-                      : undefined
-                  }
+                  onPointerDown={canDrag ? startDrag : undefined}
                   // Or the browser selects the title, and the next drag moves that text and not the sheet.
                   onMouseDown={canDrag ? (e) => e.preventDefault() : undefined}
-                  onPointerUp={canDrag ? handleRelease : undefined}
-                  onPointerCancel={canDrag ? handleRelease : undefined}
                 >
                   <div className="h-1 w-8 rounded-pill bg-surface-border" />
                 </div>

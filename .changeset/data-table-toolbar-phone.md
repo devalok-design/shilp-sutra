@@ -2,7 +2,7 @@
 "@devalok/shilp-sutra": patch
 ---
 
-`DataTable` toolbar: it fits a phone screen. The toolbar never wrapped, so with search it was about 610 px wide and pushed a 390 px page sideways, with Export off the screen.
+`DataTable` toolbar: it fits a phone screen. The toolbar never wrapped, so with search it needed 584 to 605 px and pushed a 390 px page sideways, with Export off the screen.
 
 - With `globalFilter`, the Columns, density and Export buttons move below the search field when both do not fit on one line. The field then gets the full width.
 - In a container narrower than the three buttons, the buttons wrap too.

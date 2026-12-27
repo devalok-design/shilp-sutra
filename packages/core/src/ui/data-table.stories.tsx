@@ -1413,7 +1413,7 @@ export const MobileOpenNarrow: Story = {
   globals: { viewport: 'mobile' },
   parameters: MobileChooseNarrow.parameters,
   render: () => (
-    <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="open" selectable />
+    <DataTable columns={invoiceColumns} data={invoices.map((row) => ({ ...row, amount: 12345678 }))} getRowId={(row) => row.id} mobileView="open" selectable />
   ),
   play: async ({ canvasElement }) => {
     const arrow = await within(canvasElement).findByRole('button', { name: 'Details Asha Textiles' })

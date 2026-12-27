@@ -8,6 +8,7 @@ import { CategorySidebar, type CategorySidebarGroup } from '@/components/categor
 import { Markdown } from '@/components/markdown'
 import { OnThisPage, OnThisPageMenu } from '@/components/on-this-page'
 import { PageHeader } from '@/components/page-header'
+import { PageMarkdownActions } from '@/components/page-markdown-actions'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { sectionsOf } from '@/lib/doc-sections'
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/docs/${slug}`,
     title: meta.searchTitle,
     description: meta.description,
+    markdown: true,
   })
 }
 
@@ -78,9 +80,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
               title={doc.title}
               subtitle={doc.description}
               meta={
-                <span className="text-ds-sm text-surface-fg-muted">
-                  {getCategoryLabel(doc.category)}
-                </span>
+                <PageMarkdownActions href={`/docs/${slug}.md`} />
               }
             />
             <OnThisPageMenu sections={sections} />

@@ -28,17 +28,20 @@ export function pageMetadata({
   path,
   title,
   description: fullDescription,
+  markdown,
 }: {
   path: string
   title: string
   description: string
+  /** The page's markdown is at `path` plus .md. */
+  markdown?: boolean
 }): Metadata {
   const description = fitDescription(fullDescription)
   const fullTitle = `${title} · Shilp Sutra`
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(markdown && { types: { 'text/markdown': `${path}.md` } }) },
     openGraph: {
       title: fullTitle,
       description,

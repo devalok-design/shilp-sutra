@@ -7,6 +7,7 @@ import { CategorySidebar, type CategorySidebarGroup } from '@/components/categor
 import { Markdown } from '@/components/markdown'
 import { OnThisPage, OnThisPageMenu } from '@/components/on-this-page'
 import { PageHeader } from '@/components/page-header'
+import { PageMarkdownActions } from '@/components/page-markdown-actions'
 import { PropsSection } from '@/components/props-section'
 import { PreviewCodeTabs } from '@/components/preview-code-tabs'
 import { SiteFooter } from '@/components/site-footer'
@@ -59,6 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/components/${slug}`,
     title: item.name,
     description: metaDescription(item.summary),
+    markdown: true,
   })
 }
 
@@ -130,6 +132,7 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
             title={item.name}
             subtitle={item.summary}
             meta={
+              <div className="flex flex-col gap-ds-04">
               <div className="flex flex-wrap items-center gap-ds-04">
                 <span className="inline-flex flex-wrap items-center gap-ds-02 text-ds-sm text-surface-fg-muted">
                   <span>
@@ -142,6 +145,8 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
                   )}
                 </span>
                 <code className="text-ds-sm font-mono text-surface-fg-muted">{item.importPath}</code>
+              </div>
+              <PageMarkdownActions href={`/components/${slug}.md`} />
               </div>
             }
           />

@@ -9,7 +9,7 @@
  *   typography-semantic    → --typo-* composites referencing @theme --text-ds-* etc.
  *   base                   → @property --border-angle + iOS font-size fix
  *   animations             → @keyframes referenced by component animations
- *   utilities              → @utility text-heading-*, touch-target, focus-ring*, *-safe
+ *   utilities              → @utility text-heading-*, touch-target, focus-ring*, selected-*, *-safe
  *   variants               → @custom-variant dark
  *
  * In 0.37.0 this file remains for back-compat. The TW4-native consumer

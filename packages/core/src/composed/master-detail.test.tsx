@@ -62,7 +62,7 @@ describe('MasterDetail', () => {
 
   // A picked row has a thin edge and no fill. The edge is a background image,
   // so the grey hover cannot hide it.
-  it('marks the active item with an edge, not a fill', () => {
+  it('marks the active item with the shared mark, not a fill', () => {
     render(
       <MasterDetail selected="1">
         <MasterDetail.List>
@@ -75,10 +75,10 @@ describe('MasterDetail', () => {
     const active = screen.getByRole('option', { name: 'Active item' })
     const idle = screen.getByRole('option', { name: 'Idle item' })
 
-    expect(active.className).toContain('bg-[linear-gradient(var(--color-accent-9)')
-    expect(active.className).toContain('font-medium')
+    expect(active).toHaveClass('data-[active=true]:selected-mark')
+    expect(active).toHaveAttribute('data-active', 'true')
     expect(active.className).not.toMatch(/(^|[\s:])bg-accent-\d/)
-    expect(idle.className).not.toContain('bg-[linear-gradient')
+    expect(idle).not.toHaveAttribute('data-active')
 
     // Both rows answer the pointer the same way.
     expect(active.className).toContain('hover:bg-surface-panel-hover')

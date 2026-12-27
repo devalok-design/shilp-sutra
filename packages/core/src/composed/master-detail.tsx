@@ -7,7 +7,7 @@ import * as React from 'react'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { springs } from '../ui/lib/motion'
-import { PICKED_EDGE } from '../ui/lib/picked-edge'
+import type { SelectedMark } from '../ui/lib/selected-mark'
 import { cn } from '../ui/lib/utils'
 
 /**
@@ -40,6 +40,8 @@ export interface MasterDetailProps
   emptyState?: React.ReactNode
   /** Called when the user presses ArrowUp/ArrowDown while the list has focus. */
   onNavigate?: (direction: 'up' | 'down') => void
+  /** How the open item is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
 }
 
 interface MasterDetailListProps extends React.HTMLAttributes<HTMLDivElement> {}
@@ -216,7 +218,7 @@ const MasterDetailListItem = React.forwardRef<HTMLButtonElement, MasterDetailLis
           'transition-colors duration-fast-01 ease-productive-standard',
           'hover:bg-surface-panel-hover',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-7 focus-visible:ring-inset',
-          isActive && [PICKED_EDGE.full, 'font-medium text-accent-11'],
+          isActive && "data-[active=true]:selected-mark gap-ds-03 [--selected-arrow:''] rtl:[--selected-arrow-turn:-135deg]",
           className,
         )}
         {...props}
@@ -237,6 +239,7 @@ function MasterDetailRoot({
   breakpoint = 'md',
   emptyState,
   onNavigate,
+  selectedMark,
   children,
   className,
   style,
@@ -268,6 +271,7 @@ function MasterDetailRoot({
       value={{ selected: resolvedSelected, onSelect: handleSelect, label, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
     >
       <div
+        data-selected-mark={selectedMark}
         className={cn('flex h-full', !isMobile && 'grid', className)}
         style={{ ...style, ...(isMobile ? {} : { gridTemplateColumns: `${masterWidth} 1fr` }) }}
         {...props}

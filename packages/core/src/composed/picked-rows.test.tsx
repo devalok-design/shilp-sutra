@@ -6,9 +6,9 @@ import { Autocomplete } from '../ui/autocomplete'
 import { Combobox } from '../ui/combobox'
 import { SidebarMenuButton, SidebarMenuSubButton, SidebarProvider } from '../ui/sidebar'
 import { TreeItem, TreeView } from '../ui/tree-view'
+import { MemberPicker } from './member-picker'
 import { MultiSelectPopover } from './multi-select-popover'
 
-const EDGE = 'bg-[linear-gradient(var(--color-accent-9),var(--color-accent-9))]'
 /** An accent step used as a whole-row fill, with or without a state prefix. */
 const FILL = /(^|[\s:])bg-accent-\d/
 
@@ -18,21 +18,26 @@ const OPTIONS = [
 ]
 
 describe('picked rows have no colour fill', () => {
-  it('TreeView marks the picked row with an edge', () => {
+  it('TreeView marks the picked row, and swaps in its filled icon', () => {
     render(
-      <TreeView defaultSelected={['a']}>
-        <TreeItem itemId="a" label="Contracts" />
-        <TreeItem itemId="b" label="Invoices" />
+      <TreeView defaultSelected={['a']} selectedMark="tick">
+        <TreeItem itemId="a" label="Contracts" icon={<i data-testid="line" />} selectedIcon={<i data-testid="filled" />} />
+        <TreeItem itemId="b" label="Invoices" icon={<i data-testid="other" />} selectedIcon={<i data-testid="unused" />} />
       </TreeView>,
     )
     const picked = document.querySelector('[data-tree-item="a"]')!
-    expect(picked.className).toContain(EDGE)
+    expect(picked).toHaveClass('selected-mark')
     expect(picked.className).not.toMatch(FILL)
-    expect(screen.getByText('Contracts')).toHaveClass('font-medium')
-    expect(document.querySelector('[data-tree-item="b"]')!.className).not.toContain(EDGE)
+    expect(screen.getByRole('tree')).toHaveAttribute('data-selected-mark', 'tick')
+    expect(screen.getByText('Contracts')).toHaveClass('font-semibold')
+    expect(document.querySelector('[data-tree-item="b"]')).not.toHaveClass('selected-mark')
+    expect(screen.getByTestId('filled')).toBeInTheDocument()
+    expect(screen.queryByTestId('line')).toBeNull()
+    expect(screen.getByTestId('other')).toBeInTheDocument()
+    expect(screen.queryByTestId('unused')).toBeNull()
   })
 
-  it('Sidebar marks the current page once, with or without asChild', () => {
+  it('Sidebar marks and announces the current page, with or without asChild', () => {
     render(
       <SidebarProvider>
         <SidebarMenuButton isActive>Own button</SidebarMenuButton>
@@ -42,17 +47,32 @@ describe('picked rows have no colour fill', () => {
         <SidebarMenuSubButton isActive href="/late">
           Sub link
         </SidebarMenuSubButton>
+        <SidebarMenuButton>Other</SidebarMenuButton>
       </SidebarProvider>,
     )
-    const own = screen.getByRole('button', { name: 'Own button' })
-    // The moving bar is the mark here, so the background edge is off.
-    expect(own.className).toContain('data-[active=true]:bg-none')
-    expect(own.querySelectorAll('.bg-accent-9')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Own button' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('button', { name: 'Other' })).not.toHaveAttribute('aria-current')
     for (const name of ['Link', 'Sub link']) {
       const link = screen.getByRole('link', { name })
-      expect(link.className).toContain(`data-[active=true]:${EDGE}`)
+      expect(link).toHaveAttribute('aria-current', 'page')
+      expect(link).toHaveClass('data-[active=true]:selected-mark')
       expect(link.className).not.toMatch(FILL)
     }
+  })
+
+  it('MemberPicker makes a picked name heavier', async () => {
+    render(
+      <MemberPicker
+        members={[{ id: 'a', name: 'Asha' }, { id: 'b', name: 'Ishan' }]}
+        selectedIds={['a']}
+        onSelect={() => {}}
+      >
+        <button type="button">People</button>
+      </MemberPicker>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'People' }))
+    expect(await screen.findByText('Asha')).toHaveClass('font-semibold')
+    expect(screen.getByText('Ishan')).not.toHaveClass('font-semibold')
   })
 
   it('MultiSelectPopover shows a tick', async () => {
@@ -68,8 +88,8 @@ describe('picked rows have no colour fill', () => {
     await userEvent.click(screen.getByRole('button', { name: 'People' }))
     const picked = await screen.findByRole('option', { name: 'Asha' })
     expect(picked.querySelector('svg')).not.toBeNull()
-    expect(screen.getByText('Asha')).toHaveClass('font-medium')
-    expect(screen.getByText('Ishan')).not.toHaveClass('font-medium')
+    expect(screen.getByText('Asha')).toHaveClass('font-semibold')
+    expect(screen.getByText('Ishan')).not.toHaveClass('font-semibold')
     expect(picked.className).not.toMatch(FILL)
   })
 

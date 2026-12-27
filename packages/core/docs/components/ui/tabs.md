@@ -16,7 +16,8 @@ Switches between panels of related content in the same place, with line and cont
 ### TabsList
     variant: "line" | "contained"
     size: "sm" | "md" | "lg"
-    color: "accent" | "neutral"
+    color: "accent" | "neutral" (horizontal lists)
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the selected tab of a vertical line list is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
 
 ### TabsTrigger
     value: string (REQUIRED)
@@ -72,6 +73,9 @@ Switches between panels of related content in the same place, with line and cont
 - Normally omit `variant` on TabsTrigger — it inherits from TabsList via context. You CAN set it per-trigger to override.
 
 ## Changes
+### Unreleased
+- **Changed** A vertical line list has no line down its side. The selected tab has heavier words, and `selectedMark` can add a grey block, a dot or a tick.
+
 ### v0.31.0
 - **Added** `size` prop on TabsList: `sm | md | lg`. Scales height and trigger padding.
 - **Added** `color` prop on TabsList: `accent | neutral`. Affects line variant indicator.

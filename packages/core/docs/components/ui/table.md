@@ -9,6 +9,7 @@ Styled HTML table parts for simple, static data. Use DataTable when you need sor
 ## Props
     density: "compact" | "standard" (default) | "comfortable" — sets --table-py (4 / 8 / 12px vertical cell padding → rows ≈ 29 / 37 / 45px); header height tracks it
     striped: boolean (opt-in zebra — even body rows get the faintest surface step; hairline separators remain the default row cue)
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the selected row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
     containerProps: HTMLAttributes<HTMLDivElement> — props for the scroll wrapper `<div>` (`relative w-full overflow-auto`); className and style merge in. Give it a max-height to make the table its own vertical scroller with a sticky header
     containerRef: Ref<HTMLDivElement> — ref to that scroll wrapper (e.g. a virtualizer's scroll element)
 
@@ -116,13 +117,14 @@ See the `RichCells` story for all of these live.
 - For anything beyond trivial display, prefer DataTable — don't rebuild sorting/pagination/selection on top of bare Table
 - Inside a Card, first/last cells inherit `--card-spacing` so edge columns align with the card's slots; standalone tables fall back to 12px edges
 - Numeric columns: add `text-right tabular-nums` (DataTable does this via column meta `align: 'right'`)
-- `<TableRow data-state="selected">` marks a selected row with a thin accent edge on its first cell. The row keeps its own background. Show a ticked checkbox in the row too, because the edge is not announced
+- `<TableRow data-state="selected">` makes the name in a selected row heavier, and adds the `selectedMark`. The name is the first cell without a checkbox, or the cell with `data-row-name`. Show a ticked checkbox in the row too, because the mark is not announced
 - A `sticky top-0` header sticks to its NEAREST scroll container, and Table's wrapper always is one (`overflow-auto`, for horizontal scroll). A height on an outer div therefore never makes the header stick: put the height on the wrapper with `containerProps={{ style: { maxHeight: 400 } }}`
 
 ## Changes
 ### Unreleased
 - **Added** `containerProps` and `containerRef` for the scroll wrapper `<div>`, so a Table can be its own vertical scroller and a sticky header sticks.
-- **Changed** A selected row has a thin accent edge instead of a filled background. Stripes and hover look the same on selected and other rows.
+- **Changed** A selected row has a heavier name instead of a filled background. Stripes and hover look the same on selected and other rows.
+- **Added** `selectedMark`, to add a grey block, a dot or a tick to selected rows.
 
 ### v0.45.0
 - **Added** `TableRowLink` (ui/table-row-link) — real-anchor whole-row navigation with pseudo-element stretch (Safari-safe: anchored to the cell, clipped by the table's `overflow-x-clip`), row-level focus ring, `stretch={false}` title-only mode.

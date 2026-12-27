@@ -26,7 +26,7 @@ Short messages that appear over the page and leave on their own. Call them from 
     action?: { label: string, onClick: () => void }
     cancel?: { label: string, onClick: () => void }
     duration?: number (ms, default 5000)
-    showAccent?: boolean (default false) — opt in to the legacy colored left rail; off by default (status = icon + timer bar)
+    showAccent?: boolean — deprecated, draws nothing. The bar at the left edge is gone
 
 ## Types
     UploadFile: { id, name, size (bytes), progress? (0-100), status: 'pending' | 'uploading' | 'processing' | 'complete' | 'error', error?, previewUrl? }
@@ -73,6 +73,9 @@ toast.undo('Task deleted', { onUndo: () => restoreTask(id) })
 - Upload toast replaces the old UploadProgress composed component
 
 ## Changes
+### Unreleased
+- **Removed** The coloured bar at the left edge. `showAccent` is still accepted and draws nothing.
+
 ### v0.44.2
 - **Changed** Colored left accent rail is now **off by default** (removed the AI-tell; status is carried by the typed icon + status-colored timer bar). Error toasts gain a faint `bg-error-2` surface tint. Opt back in with `showAccent: true`.
 

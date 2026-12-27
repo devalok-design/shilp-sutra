@@ -8,7 +8,6 @@ import { Icon } from '../icon'
 import { IconProvider } from '../icon-context'
 import type { IconInput } from '../lib/icon-input'
 import { normalizeIcon } from '../lib/normalize-icon'
-import { PICKED_EDGE } from '../lib/picked-edge'
 import { cn } from '../lib/utils'
 import { getKeyboardRow } from './tab-stop'
 import { useTreeContext } from './tree-view'
@@ -20,6 +19,8 @@ export interface TreeItemProps {
   label: React.ReactNode
   /** Optional icon rendered before the label. Accepts any `IconInput`. */
   icon?: IconInput
+  /** Shown in place of `icon` while the item is chosen, such as a filled folder. */
+  selectedIcon?: IconInput
   /** Secondary label rendered after the primary label */
   secondaryLabel?: React.ReactNode
   /** Action buttons rendered at the end of the row */
@@ -43,6 +44,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
       itemId,
       label,
       icon,
+      selectedIcon,
       secondaryLabel,
       actions,
       disabled = false,
@@ -143,7 +145,13 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
             // Inset: nested rows live inside the collapse wrapper's `overflow-hidden`,
             // which cut an outside ring on three sides.
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-9',
-            isSelected && [PICKED_EDGE.short, 'text-accent-11'],
+            isSelected && [
+              'selected-mark',
+              // The checkbox is the tick already.
+              ctx.checkboxes && '[--selected-end:var(--selected-end-boxed,none)]',
+              // These push themselves to the end; the mark then follows them.
+              (secondaryLabel || actions) && 'after:ms-0',
+            ],
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',
             className,
           )}
@@ -190,17 +198,17 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
 
           {/* Icon */}
           {icon && (
-            <span className="flex shrink-0 items-center text-surface-fg-subtle">
-              <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
+            <span className={cn('flex shrink-0 items-center', !isSelected && 'text-surface-fg-subtle')}>
+              <IconProvider size="sm">{normalizeIcon(isSelected && selectedIcon ? selectedIcon : icon)}</IconProvider>
             </span>
           )}
 
           {/* Label */}
-          <span id={labelId} className={cn('min-w-0 truncate text-body-sm', isSelected && 'font-medium')}>{label}</span>
+          <span id={labelId} className={cn('min-w-0 truncate text-body-sm', isSelected && 'font-semibold')}>{label}</span>
 
           {/* Secondary label */}
           {secondaryLabel && (
-            <span className="ml-auto truncate text-caption text-surface-fg-muted">
+            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted">
               {secondaryLabel}
             </span>
           )}

@@ -93,9 +93,9 @@ describe('Table', () => {
     expect(row).toHaveClass('border-b', 'border-surface-border-subtle', 'hover:bg-surface-panel-hover')
   })
 
-  it('a selected row has an edge on its first cell and no fill', () => {
+  it('a selected row gets the shared mark, and the table can choose which', () => {
     render(
-      <Table>
+      <Table selectedMark="dot">
         <TableBody>
           <TableRow data-state="selected">
             <TableCell>Cell</TableCell>
@@ -104,7 +104,8 @@ describe('Table', () => {
       </Table>,
     )
     const row = screen.getAllByRole('row')[0]
-    expect(row).toHaveClass('data-[state=selected]:[&>:first-child]:bg-[length:3px_100%]')
+    expect(row).toHaveClass('data-[state=selected]:selected-row')
+    expect(row.closest('[data-selected-mark]')).toHaveAttribute('data-selected-mark', 'dot')
     expect(row.className).not.toMatch(/state=selected\]:(hover:)?bg-/)
   })
 

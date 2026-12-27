@@ -55,7 +55,7 @@ const TableRowLink = React.forwardRef<HTMLAnchorElement, TableRowLinkProps>(
         ref={ref}
         data-slot="row-link"
         className={cn(
-          'font-medium text-surface-fg no-underline',
+          'font-medium text-surface-fg no-underline group-data-[state=selected]/row:font-semibold',
           stretch
             ? // row ring comes from TableRow's has-[] rule; suppress the anchor's own
               'focus-visible:outline-hidden after:absolute after:inset-y-0 after:left-0 after:w-[100vw] after:content-[""]'

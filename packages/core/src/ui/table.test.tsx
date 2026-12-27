@@ -93,7 +93,7 @@ describe('Table', () => {
     expect(row).toHaveClass('border-b', 'border-surface-border-subtle', 'hover:bg-surface-panel-hover')
   })
 
-  it('selected rows have an explicit selected+hover step (accent-4)', () => {
+  it('a selected row has an edge on its first cell and no fill', () => {
     render(
       <Table>
         <TableBody>
@@ -104,7 +104,8 @@ describe('Table', () => {
       </Table>,
     )
     const row = screen.getAllByRole('row')[0]
-    expect(row).toHaveClass('data-[state=selected]:bg-accent-4', 'data-[state=selected]:hover:bg-accent-5')
+    expect(row).toHaveClass('data-[state=selected]:[&>:first-child]:bg-[length:3px_100%]')
+    expect(row.className).not.toMatch(/state=selected\]:(hover:)?bg-/)
   })
 
   it('footer is a surface-base band, not a translucent raised wash', () => {
@@ -156,29 +157,14 @@ describe('Table', () => {
     expect(screen.getByRole('cell')).toHaveClass('first:pl-(--table-edge)', 'last:pr-(--table-edge)')
   })
 
-  const STRIPE_ROWS = '[&_tbody_tr:nth-child(even):not([data-state=selected])]:bg-surface-panel-hover'
-  const STRIPE_PINNED = '[&_tbody_tr:nth-child(even):not([data-state=selected])_[data-pinned]]:bg-surface-panel-hover'
+  const STRIPE_ROWS = '[&_tbody_tr:nth-child(even)]:bg-surface-panel-hover'
+  const STRIPE_PINNED = '[&_tbody_tr:nth-child(even)_[data-pinned]]:bg-surface-panel-hover'
 
   it('striped is opt-in — zebra class only when set', () => {
     const { rerender } = render(<Table><TableBody><TableRow><TableCell>C</TableCell></TableRow></TableBody></Table>)
     expect(screen.getByRole('table')).not.toHaveClass(STRIPE_ROWS)
     rerender(<Table striped><TableBody><TableRow><TableCell>C</TableCell></TableRow></TableBody></Table>)
     expect(screen.getByRole('table')).toHaveClass(STRIPE_ROWS)
-  })
-
-  // The `:not([data-state=selected])` is the whole fix, so assert it rather
-  // than the class as a blob. The stripe selector compiles to (0,2,2) and
-  // TableRow's `data-[state=selected]:bg-accent-4` to (0,2,0) — the stripe won,
-  // and a selected even row rendered grey. Selection was invisible on half the
-  // rows and only appeared on hover, where (0,3,0) took over.
-  it('striping never competes with selection', () => {
-    render(<Table striped><TableBody><TableRow><TableCell>C</TableCell></TableRow></TableBody></Table>)
-    const cls = screen.getByRole('table').className
-    const stripeRules = cls.split(/\s+/).filter((c) => c.includes('nth-child(even)'))
-    expect(stripeRules.length).toBeGreaterThan(0)
-    for (const rule of stripeRules) {
-      expect(rule).toContain(':not([data-state=selected])')
-    }
   })
 
   // A pinned cell is opaque by necessity, so the row's stripe cannot show

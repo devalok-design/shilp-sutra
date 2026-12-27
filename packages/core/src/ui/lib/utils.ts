@@ -71,3 +71,8 @@ const twMerge = extendTailwindMerge<'leading-ds'>({
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+/** True when a caller's `className` sets a height, so a component must not add its own minimum. */
+export function setsHeight(className: string | undefined): boolean {
+  return /(^|\s)(h|min-h|size)-/.test(className ?? '')
+}

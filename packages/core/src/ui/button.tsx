@@ -15,6 +15,7 @@ import { IconProvider } from './icon-context'
 import type { IconInput } from './lib/icon-input'
 import { motionProps,springs, tweens } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
+import { resolveSlotChild } from './lib/slot-content'
 import { cn } from './lib/utils'
 import { Spinner } from './spinner'
 
@@ -390,7 +391,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       } as React.ComponentPropsWithRef<typeof Slot>
       return (
         <Slot {...slotProps}>
-          <Slottable>{children}</Slottable>
+          <Slottable>{resolveSlotChild(children)}</Slottable>
         </Slot>
       )
     }

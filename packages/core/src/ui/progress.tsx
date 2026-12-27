@@ -239,7 +239,7 @@ const ProgressLabel = React.forwardRef<HTMLSpanElement, ProgressLabelProps>(
     return (
       <span
         ref={ref}
-        className={cn('shrink-0 text-body-sm font-medium text-surface-fg', className)}
+        className={cn('shrink-0 break-words text-body-sm font-medium text-surface-fg', className)}
         {...props}
       />
     )
@@ -341,7 +341,8 @@ const ProgressBase = React.forwardRef<HTMLDivElement, ProgressProps>(
     if (!hasLabel && !ariaLabel && !ariaLabelledby) warnOnMissingAccessibleName()
     return (
       <ProgressRoot ref={ref} value={value} max={max} size={size ?? 'md'} className={className} {...props}>
-        {hasLabel && <ProgressLabel id={labelId}>{label}</ProgressLabel>}
+        {/* At most three fifths, so a long label wraps and leaves room for the bar. */}
+        {hasLabel && <ProgressLabel id={labelId} className="max-w-3/5">{label}</ProgressLabel>}
         <ProgressTrack
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby ?? (hasLabel ? labelId : undefined)}

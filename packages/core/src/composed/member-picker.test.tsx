@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MemberPicker, type MemberPickerMember } from './member-picker'
 
@@ -67,5 +67,28 @@ describe('MemberPicker', () => {
     await user.click(screen.getByRole('button', { name: 'Assign member' }))
     // getInitials('Alice Johnson') -> 'AJ'
     expect(screen.getByText('AJ')).toBeInTheDocument()
+  })
+})
+
+describe('MemberPicker below 768px', () => {
+  const originalWidth = window.innerWidth
+
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 375 })
+  })
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: originalWidth })
+  })
+
+  it('returns focus to the trigger when the bottom sheet closes', async () => {
+    const user = userEvent.setup()
+    renderPicker()
+    await user.tab()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Assign member' })).toHaveFocus())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

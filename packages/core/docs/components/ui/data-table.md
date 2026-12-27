@@ -127,6 +127,7 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 
 ## Changes
 ### Unreleased
+- **Changed** A selected row has a thin accent edge instead of a filled background, on pinned columns too. The ticked box still shows the selection.
 - **Fixed** Rows with `onRowClick` were mouse-only. They are now Tab stops with a row-level focus ring, and Enter/Space activates them once (ignoring keys from inner checkboxes, buttons, links, inputs).
 - **Fixed** The global search input (toolbar and standalone) had no visible focus. It now shows Input's `focus-visible` ring; its rest look is unchanged.
 - **Fixed** `stickyHeader` did not stick: Table's `overflow-auto` wrapper was the header's scrollport and never scrolled vertically. That wrapper is now the single scroll box, capped by `maxHeight`; with `virtualRows` it replaces the old outer scroll div at the same height (600px default).

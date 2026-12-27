@@ -266,10 +266,22 @@ export function MiraShowcase() {
           {/* Product details */}
           <div className="flex flex-col gap-ds-05">
             <header className="flex flex-col gap-ds-02">
+              <Text variant="heading-xl" className="text-surface-fg text-balance">
+                The khadi shirt, in{' '}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={activeColour.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                    className="inline-block text-accent-11"
+                  >
+                    {activeColour.name}.
+                  </motion.span>
+                </AnimatePresence>
+              </Text>
               <div className="flex items-center gap-ds-02">
-                {/* Mixed case, not tracked caps. This row sits directly above the product's H1,
-                    which is exactly the eyebrow shape the house bans; dropping the caps leaves it
-                    reading as the meta line it actually is. */}
                 <Text variant="label-plain-sm" className="text-surface-fg-subtle">
                   Mira-001 · The everyday kurta
                 </Text>
@@ -290,21 +302,6 @@ export function MiraShowcase() {
                   <TooltipContent>Fair Trade certified weavers</TooltipContent>
                 </Tooltip>
               </div>
-              <Text variant="heading-xl" className="text-surface-fg text-balance">
-                The khadi shirt, in{' '}
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={activeColour.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="inline-block text-accent-11"
-                  >
-                    {activeColour.name}.
-                  </motion.span>
-                </AnimatePresence>
-              </Text>
               <div className="flex items-center flex-wrap gap-ds-03 mt-ds-01">
                 <Text variant="heading-md" as="p" className="text-surface-fg tabular-nums">
                   {formatInr(activeBlend.priceInr)}

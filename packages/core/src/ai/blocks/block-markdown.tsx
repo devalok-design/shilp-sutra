@@ -12,7 +12,7 @@ import { cn } from '../../ui/lib/utils'
 // syntax highlighter, neither of which belongs in a chat block.
 const MARKDOWN_STYLES = cn(
   // max-w-prose: a chat reply on a wide screen keeps a readable line length.
-  'max-w-prose text-body-md [&>*]:mb-ds-03 [&>*:last-child]:mb-0',
+  'max-w-prose text-body-md break-words [&>*]:mb-ds-03 [&>*:last-child]:mb-0',
   '[&_p]:leading-ds-relaxed [&_strong]:font-semibold',
   '[&_h1]:text-heading-xs [&_h1]:font-semibold [&_h1]:mt-ds-05',
   '[&_h2]:font-semibold [&_h2]:mt-ds-04 [&_h3]:font-semibold [&_h3]:mt-ds-03',

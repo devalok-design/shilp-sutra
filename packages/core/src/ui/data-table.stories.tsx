@@ -264,6 +264,125 @@ export const WithColumnPinning: Story = {
   ),
 }
 
+/** A picked row has a thin edge and a ticked box, also over a pinned column. It has no fill. */
+export const PickedRows: Story = {
+  name: 'Test: picked rows have an edge and no fill',
+  render: () => (
+    <div style={{ display: 'grid', gap: 32 }}>
+      {([undefined, 'rtl'] as const).map((dir) => (
+        <div key={dir ?? 'ltr'} dir={dir} style={{ maxWidth: 500 }}>
+          <DataTable
+            columns={columns}
+            data={filterData.slice(0, 4)}
+            getRowId={(row) => row.id}
+            selectable
+            selectedIds={new Set([filterData[1]!.id, filterData[2]!.id])}
+            columnPinning={{ left: ['select', 'id'] }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = [...canvasElement.querySelectorAll<HTMLElement>('tbody tr')]
+    await expect(rows.length).toBe(8)
+    for (const [index, row] of rows.entries()) {
+      const picked = index % 4 === 1 || index % 4 === 2
+      const first = getComputedStyle(row.firstElementChild!)
+      await expect(row.dataset.state === 'selected').toBe(picked)
+      await expect(first.backgroundImage.startsWith('linear-gradient') && first.backgroundSize === '3px 100%' && first.backgroundPositionX === (index < 4 ? '0%' : '100%')).toBe(picked)
+      // The same background as the row two above or below it, picked or not.
+      const twin = rows[index % 4 < 2 ? index + 2 : index - 2]!
+      await expect(getComputedStyle(row).backgroundColor).toBe(getComputedStyle(twin).backgroundColor)
+      await expect(first.backgroundColor).toBe(getComputedStyle(twin.firstElementChild!).backgroundColor)
+    }
+  },
+}
+
+/** Two pinned columns on a side stand next to each other, whatever their real widths are. */
+export const TwoPinnedColumns: Story = {
+  name: 'Test: pinned columns do not leave a gap or overlap',
+  render: () => (
+    <div style={{ display: 'grid', gap: 32 }}>
+      {([undefined, 'rtl'] as const).map((dir) => (
+        <div key={dir ?? 'ltr'} dir={dir} style={{ width: 280 }}>
+          <DataTable
+            columns={columns}
+            data={filterData.slice(0, 4)}
+            getRowId={(row) => row.id}
+            selectable
+            filterable
+            columnPinning={{ left: ['_select', 'id'], right: ['status', 'priority'] }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const x = (el: Element) => el.getBoundingClientRect()
+    for (const table of canvasElement.querySelectorAll<HTMLElement>('table')) {
+      const box = table.parentElement!
+      await expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
+      const rtl = getComputedStyle(table).direction === 'rtl'
+      for (const scroll of [0, 40, 1000]) {
+        box.scrollLeft = rtl ? -scroll : scroll
+        await waitFor(() => {
+          for (const row of table.querySelectorAll('tr')) {
+            const pinned = [...row.querySelectorAll('[data-pinned]')].map(x)
+            const [a, b, c, d] = rtl ? pinned.reverse() : pinned
+            // Each pair touches, and stays at its side of the box.
+            expect(Math.abs(a!.left - x(box).left)).toBeLessThan(1)
+            expect(Math.abs(b!.left - a!.right)).toBeLessThan(1)
+            expect(Math.abs(d!.left - c!.right)).toBeLessThan(1)
+            expect(Math.abs(d!.right - x(box).right)).toBeLessThan(1)
+          }
+        })
+      }
+    }
+  },
+}
+
+/** Another column pinned in the same position: its own width counts, not the old one's. */
+export const PinnedColumnSwapped: Story = {
+  name: 'Test: pinning another column measures again',
+  render: () => (
+    <div style={{ width: 280 }}>
+      <DataTable
+        columns={[
+          { accessorKey: 'id', header: 'ID' },
+          { accessorKey: 'title', header: 'Title' },
+          {
+            accessorKey: 'status',
+            header: ({ table }) => (
+              <button type="button" onClick={() => table.setColumnPinning({ left: ['priority', 'id'], right: [] })}>
+                Pin priority
+              </button>
+            ),
+          },
+          { accessorKey: 'priority', header: 'P' },
+        ]}
+        data={filterData.slice(0, 4)}
+        getRowId={(row) => row.id}
+        columnPinning={{ left: ['title', 'id'] }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const touching = (name: string) =>
+      waitFor(() => {
+        const [first, second] = [...canvasElement.querySelectorAll('thead [data-pinned=left]')]
+        expect(first).toHaveTextContent(name)
+        expect(Math.abs(second!.getBoundingClientRect().left - first!.getBoundingClientRect().right)).toBeLessThan(1)
+      })
+    const box = canvasElement.querySelector('table')!.parentElement!
+    box.scrollLeft = 1000
+    await touching('Title')
+    // The button may sit under the pinned columns, so not a pointer click.
+    within(canvasElement).getByRole('button', { name: 'Pin priority' }).click()
+    await touching('P')
+  },
+}
+
 // --- Cell Editing ---
 
 /** Editable columns — ID is not editable, rest are */

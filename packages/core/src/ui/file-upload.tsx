@@ -398,6 +398,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
               <div className="w-full max-w-xs">
                 <div
                   role="progressbar"
+                  aria-label="Upload progress"
                   aria-valuenow={progress}
                   aria-valuemin={0}
                   aria-valuemax={100}

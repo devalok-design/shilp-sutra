@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import type * as React from 'react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import { Autocomplete } from './autocomplete'
@@ -9,6 +9,7 @@ import { ColorInput } from './color-input'
 import { Combobox } from './combobox'
 import { FormField } from './form'
 import { Input } from './input'
+import { InputOTP, InputOTPGroup, InputOTPSlot } from './input-otp'
 import { Label } from './label'
 import { NumberInput } from './number-input'
 import { RadioGroup, RadioGroupItem } from './radio'
@@ -248,6 +249,41 @@ describe('RadioGroup is named by the FormField label', () => {
       </>,
     )
     expect(screen.getByRole('radiogroup', { name: 'Billing plan' })).toBeInTheDocument()
+  })
+})
+
+describe('InputOTP adopts the FormField inputId', () => {
+  // input-otp uses document.elementFromPoint internally (not available in jsdom)
+  beforeAll(() => {
+    if (!document.elementFromPoint) document.elementFromPoint = () => null
+  })
+
+  const field = (props: { id?: string; 'aria-label'?: string } = {}, htmlFor?: string) => (
+    <FormField>
+      <Label htmlFor={htmlFor}>Code</Label>
+      <InputOTP maxLength={2} {...props}>
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+        </InputOTPGroup>
+      </InputOTP>
+    </FormField>
+  )
+
+  it('takes the field label as its accessible name, with no axe violations', async () => {
+    const { container } = render(field())
+    expect(screen.getByRole('textbox')).toHaveAccessibleName('Code')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('keeps an explicit id', () => {
+    render(field({ id: 'my-code' }, 'my-code'))
+    expect(screen.getByLabelText('Code')).toHaveAttribute('id', 'my-code')
+  })
+
+  it('keeps an explicit aria-label', () => {
+    render(field({ 'aria-label': 'Sign-in code' }))
+    expect(screen.getByRole('textbox')).toHaveAccessibleName('Sign-in code')
   })
 })
 

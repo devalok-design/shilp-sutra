@@ -48,6 +48,8 @@ const InputOTP = React.forwardRef<
         )}
         className={cn('disabled:cursor-not-allowed', className)}
         {...props}
+        // Explicit id wins; otherwise adopt FormField's inputId so <Label htmlFor> resolves.
+        id={props.id ?? formField?.inputId}
       />
     </InputOTPSizeContext.Provider>
   )

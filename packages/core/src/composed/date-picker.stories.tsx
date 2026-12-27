@@ -3,6 +3,8 @@ import { format } from 'date-fns'
 import { useState } from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
+import { FormField, FormHelperText } from '../ui/form'
+import { Label } from '../ui/label'
 import { CalendarGrid, DatePicker, DateRangePicker, DateTimePicker, TimePicker } from './date-picker'
 
 // --- DatePicker ---
@@ -456,5 +458,57 @@ export const DueDateInline: DatePickerStory = {
     await waitFor(() => expect(body.getByRole('toolbar', { name: 'Quick dates' })).toBeVisible())
     await waitFor(() => expect(document.activeElement).toHaveAttribute('data-date', '2026-07-24'))
     expect(body.getAllByRole('columnheader')[0]).toHaveAccessibleName('Monday')
+  },
+}
+
+// --- In a FormField ---
+
+/**
+ * Each trigger is named by the field's `Label` plus its own value, and picks up
+ * the helper text, error and required state.
+ */
+export const InFormField: DatePickerStory = {
+  render: () => {
+    const value = new Date(2026, 6, 24, 14, 30)
+    return (
+      <div className="flex flex-col items-start gap-ds-06">
+        <FormField>
+          <Label>Due date</Label>
+          <DatePicker value={value} />
+          <FormHelperText>The client sees this date.</FormHelperText>
+        </FormField>
+        <FormField state="error" required>
+          <Label>Start date</Label>
+          <DatePicker />
+          <FormHelperText>Choose a start date.</FormHelperText>
+        </FormField>
+        <FormField>
+          <Label>Sprint</Label>
+          <DateRangePicker startDate={value} endDate={new Date(2026, 6, 28)} />
+        </FormField>
+        <FormField>
+          <Label>Kick-off</Label>
+          <DateTimePicker value={value} />
+        </FormField>
+        <FormField state="error" required>
+          <Label>Reminder</Label>
+          <TimePicker value={value} />
+          <FormHelperText>Pick a time in office hours.</FormHelperText>
+        </FormField>
+      </div>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const triggers = within(canvasElement).getAllByRole('button')
+    const names = [
+      'Due date Jul 24, 2026',
+      'Start date Pick a date',
+      'Sprint Jul 24, 2026 - Jul 28, 2026',
+      'Kick-off Jul 24, 2026 2:30 PM',
+      'Reminder 2:30 PM',
+    ]
+    await expect(triggers).toHaveLength(names.length)
+    for (const [i, name] of names.entries()) await expect(triggers[i]).toHaveAccessibleName(name)
+    await expect(triggers[1]).toHaveAccessibleDescription('Choose a start date. Required')
   },
 }

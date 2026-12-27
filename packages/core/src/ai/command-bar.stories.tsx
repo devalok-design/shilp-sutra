@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
+import { expect, within } from 'storybook/test'
 import {
   IconLayoutDashboard,
   IconLayoutKanban,
@@ -763,5 +764,29 @@ export const FullDashboard: Story = {
         </div>
       </div>
     )
+  },
+}
+
+/** On a phone a rotating hint longer than the field ends in an ellipsis inside it. */
+export const LongHintOnPhone: Story = {
+  name: 'Test: a long hint stays inside the field',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  args: {
+    variant: 'hero',
+    placeholder: ['Show me every pending correction from the last two weeks', 'Who is on leave?'],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const field = canvas.getByRole('combobox').parentElement!.getBoundingClientRect()
+    const hint = canvas.getByText(/Show me every/).getBoundingClientRect()
+    await expect(hint.right).toBeLessThanOrEqual(field.right + 1)
+    await expect(hint.top).toBeGreaterThanOrEqual(field.top)
+    await expect(hint.bottom).toBeLessThanOrEqual(field.bottom)
+    await expect(field.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
 }

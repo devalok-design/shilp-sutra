@@ -197,7 +197,7 @@ function RotatingPlaceholder({
 
   if (reducedMotion) {
     return (
-      <span className="pointer-events-none absolute text-surface-fg-subtle">
+      <span className="pointer-events-none absolute inset-x-0 truncate text-surface-fg-subtle">
         {placeholders[currentIndex]}
       </span>
     )
@@ -211,7 +211,7 @@ function RotatingPlaceholder({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 4 }}
         transition={tweens.fade}
-        className="pointer-events-none absolute text-surface-fg-subtle"
+        className="pointer-events-none absolute inset-x-0 truncate text-surface-fg-subtle"
       >
         {placeholders[currentIndex]}
       </motion.span>
@@ -506,7 +506,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
         />
 
         {/* Input wrapper */}
-        <div className="relative flex flex-1 items-center">
+        <div className="relative flex min-w-0 flex-1 items-center">
           {!query && !isFocused && placeholders.length > 1 && (
             <RotatingPlaceholder
               placeholders={placeholders}
@@ -537,7 +537,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
             aria-autocomplete={hasGroups ? 'list' : undefined}
             aria-label={agentName ? `Ask ${agentName}` : 'AI Command Bar'}
             className={cn(
-              'flex-1 bg-transparent text-surface-fg outline-hidden',
+              'min-w-0 flex-1 bg-transparent text-surface-fg outline-hidden placeholder:text-ellipsis',
               'placeholder:text-surface-fg-subtle',
               isCompact ? 'h-9 text-body-sm' : 'h-12 text-body-lg',
               isProcessing && 'cursor-wait',

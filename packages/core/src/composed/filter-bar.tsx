@@ -117,8 +117,11 @@ function FilterSelect({
 
   return (
     <Select value={value} onValueChange={onValueChange}>
+      {/* role="combobox" takes no name from its text, which shows the chosen
+          value ("All"), so name it with the filter's label. */}
       <SelectTrigger
         size={size}
+        aria-label={label}
         className={cn('w-40', isFiltered && 'border-accent-7', className)}
       >
         <SelectValue placeholder={label} />

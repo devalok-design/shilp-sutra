@@ -3,7 +3,6 @@
 Devalok Design System -- tokens, components, and patterns for React & Next.js.
 
 [![npm](https://img.shields.io/npm/v/@devalok/shilp-sutra)](https://www.npmjs.com/package/@devalok/shilp-sutra)
-[![Storybook](https://img.shields.io/badge/Storybook-ff4785?logo=storybook&logoColor=white)](https://devalok-design.github.io/shilp-sutra/)
 [![Themer](https://img.shields.io/badge/Themer-shilp--sutra.devalok.in%2Fthemer-d946a6)](https://shilp-sutra.devalok.in/themer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
@@ -99,7 +98,7 @@ Install only what you use:
 
 ## Links
 
-- [Storybook](https://devalok-design.github.io/shilp-sutra/) -- interactive component docs
+- [Component docs](https://shilp-sutra.devalok.in/components) -- props and live examples
 - [Monorepo README](https://github.com/devalok-design/shilp-sutra#readme) -- full docs, architecture, component list
 - [Changelog](https://github.com/devalok-design/shilp-sutra/blob/main/CHANGELOG.md)
 - [Migration Guide](https://github.com/devalok-design/shilp-sutra/blob/main/MIGRATION.md)

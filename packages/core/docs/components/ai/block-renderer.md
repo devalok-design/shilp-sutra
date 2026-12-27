@@ -56,4 +56,4 @@ function ChartBlock({ data }) {
 
 ## Changes
 ### v0.49.0
-- **Added** Component + block-system documentation (the AI layer is now covered by the docs gate + hosted MCP).
+- **Added** Component + block-system documentation (the AI layer is now covered by the docs gate).

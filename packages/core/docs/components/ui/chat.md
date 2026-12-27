@@ -212,6 +212,7 @@ Animated bouncing dots with a text description of who is typing.
 - **TypingIndicator** accepts multiple users — handles pluralization of the "is/are typing" label automatically.
 
 ## Gotchas
+- Give every direct child of `MessageList` its own `key`, including a lone `DateSeparator` or `SystemMessage`. The list animates its children, and React warns about duplicate keys without them.
 - MessageList uses `role="log"` with `aria-live="polite"` — screen readers announce new messages
 - Message entrance animations use Framer Motion springs — AnimatePresence wraps children in MessageList
 - `grouped` hides avatar and author — use for consecutive messages from the same user

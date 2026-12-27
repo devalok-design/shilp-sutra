@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Centers page content and limits its width to the layout or body measure. It works in React Server Components.
+
 ## Props
     maxWidth: "default" | "body" | "full"
     as: ElementType (default: "div")

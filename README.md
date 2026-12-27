@@ -11,7 +11,6 @@ The Devalok Design System -- tokens, components, and patterns for React & Next.j
 [![bundle size](https://img.shields.io/bundlephobia/minzip/@devalok/shilp-sutra?label=minzip)](https://bundlephobia.com/package/@devalok/shilp-sutra)
 [![license MIT](https://img.shields.io/npm/l/@devalok/shilp-sutra?color=blue)](./LICENSE)
 [![provenance](https://img.shields.io/badge/provenance-sigstore-success?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
-[![Storybook](https://img.shields.io/badge/Storybook-ff4785?logo=storybook&logoColor=white)](https://devalok-design.github.io/shilp-sutra/)
 [![AI agents ready](https://img.shields.io/badge/AI%20agents-AGENTS.md-7c3aed)](./AGENTS.md)
 [![Themer](https://img.shields.io/badge/Themer-shilp--sutra.devalok.in%2Fthemer-d946a6)](https://shilp-sutra.devalok.in/themer)
 [![Figma Make kit](https://img.shields.io/badge/Figma_Make-kit_ready-a259ff)](https://shilp-sutra.devalok.in/figma-make)
@@ -332,7 +331,7 @@ All other components require client-side React and include `"use client"`.
 | `@devalok/shilp-sutra/shell` | 8 app shell components |
 | `@devalok/shilp-sutra/shell/<name>` | Per-component exports (e.g. `./shell/top-bar`) |
 | `@devalok/shilp-sutra/hooks` | `useToast`, `useColorMode`, `useIsMobile` |
-| `@devalok/shilp-sutra/fonts/*` | Inter and Ranade variable font files (WOFF2) |
+| `@devalok/shilp-sutra/fonts/*` | Inter, Manrope and Ranade variable font files (WOFF2), with their licences in `fonts/LICENSES.md` |
 
 > Devalok/Karm first-party brand logos live in a separate `@devalok/shilp-sutra-brand` package — internal to Devalok apps and not required to use the design system.
 
@@ -402,7 +401,7 @@ pnpm format             # Prettier
 - class-variance-authority (CVA)
 - Vite 8 (Rolldown bundler, library mode)
 - Storybook 10 (development + documentation)
-- Inter + Ranade variable fonts (WOFF2)
+- Inter, Manrope and Ranade variable fonts (WOFF2)
 
 ## Credits
 
@@ -411,7 +410,8 @@ pnpm format             # Prettier
 - [Tailwind CSS](https://tailwindcss.com) -- Utility-first CSS framework
 - [class-variance-authority](https://cva.style) -- Variant management
 - [Inter](https://rsms.me/inter/) -- Typography (SIL Open Font License)
-- [Ranade by Indian Type Foundry](https://www.fontshare.com/fonts/ranade) -- Display typography
+- [Manrope](https://github.com/sharanda/manrope) -- Display typography (SIL Open Font License)
+- [Ranade by Indian Type Foundry](https://www.fontshare.com/fonts/ranade) -- Accent typography (Indian Type Foundry licence, [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl))
 - [Storybook](https://storybook.js.org) -- Component documentation
 - Sapta Varna -- Cultural color system heritage
 

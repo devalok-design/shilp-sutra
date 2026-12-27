@@ -38,7 +38,7 @@ EmojiPicker, EmojiPickerPopover
 ```
 
 ## Accessibility
-- `EmojiPickerPopover` opens with focus in the search field. Escape or picking an emoji closes it, and focus goes back to the trigger. On a phone it is a bottom sheet, and focus is lost when it closes.
+- `EmojiPickerPopover` opens with focus in the search field. Escape or picking an emoji closes it, and focus goes back to the trigger. On a phone it is a bottom sheet, and focus goes back the same way.
 - Arrow keys move through the grid while focus stays in the search field. Enter picks the highlighted emoji. Tab also moves focus to the grid, named "Emoji", where the same keys work.
 - The highlighted emoji's name shows in the footer and is announced as you move.
 - The search field is named by its placeholder. The popover has no name of its own, and on phones it opens as a bottom sheet titled "Options".

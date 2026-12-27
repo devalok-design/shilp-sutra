@@ -37,7 +37,7 @@ AppCommandPaletteUser: { name: string, role?: string }
 - Opens as a dialog named "Command Palette", with focus in the search field. The field is a `combobox` and the results are a `listbox`.
 - Up and Down arrows move through the results and wrap at the ends, while focus stays in the field. Enter runs the highlighted one and closes the palette. Escape closes it.
 - Ctrl+K (Command+K on a Mac) opens and closes it, unless you change `keybinding` or pass `false`.
-- When it closes, focus does not return to the button that opened it. Move focus back to that button yourself once the palette has closed.
+- When it closes, focus goes back to where it was, such as the button that opened it.
 - The "No results found" message and the "Searching..." heading are plain text, so a screen reader is not told when they appear.
 
 ## Do and don't

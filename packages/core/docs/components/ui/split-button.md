@@ -37,7 +37,7 @@ import { SplitButton } from '@devalok/shilp-sutra'
 ## Accessibility
 - It is two buttons and two Tab stops: the main action, then the arrow.
 - The arrow button is announced as "More options". Pass `dropdownLabel` to be specific, such as "More ways to save".
-- Opening the panel moves focus to the first item in it. Tab moves through the items, and Escape closes the panel and returns focus to the arrow. On a phone it is a bottom sheet, and focus is lost when it closes. Arrow keys do nothing unless your content adds them.
+- Opening the panel moves focus to the first item in it. Tab moves through the items, and Escape closes the panel and returns focus to the arrow. On a phone it is a bottom sheet, and focus goes back the same way. Arrow keys do nothing unless your content adds them.
 - `aria-label` replaces the main button's text for screen readers. Leave it out when the button already has text.
 
 ## Do and don't

@@ -59,7 +59,7 @@ A modal window over the page that traps focus and closes on Escape. Use it for a
 ## Accessibility
 - Has the `dialog` role. `DialogTitle` gives it its name and `DialogDescription` its description.
 - Opening it moves focus to the first control inside. Tab stays within the dialog.
-- Escape closes it, and focus goes back to the `DialogTrigger`. Without one, focus is lost when the dialog closes: use `onCloseAutoFocus` on `DialogContent` to move it back to the control that opened it.
+- Escape closes it, and focus goes back to the `DialogTrigger`. Without one, it goes back to the control that had focus when the dialog opened. If that control is gone or disabled by then, focus is lost: move it with `onCloseAutoFocus` on `DialogContent`.
 - The close button in the corner is announced as "Close".
 - `DialogTitle` is required. Wrap it in VisuallyHidden if the design has no visible title.
 
@@ -80,7 +80,8 @@ A modal window over the page that traps focus and closes on Escape. Use it for a
 ## Gotchas
 - DialogTitle is required for accessibility — screen readers announce it when the dialog opens
 - If your layout suppresses the title visually, use `<VisuallyHidden>` around DialogTitle — don't omit it
-- Focus returns to the trigger on close — if the trigger is conditionally unmounted, focus lands on body; handle manually if that matters
+- If the control that opened the dialog is removed while it is open, focus lands on the page body. Move it yourself with `onCloseAutoFocus`.
+- A dialog that opens because a field gained focus does not send focus back to that field, since that would open it again.
 
 ## Changes
 ### v0.19.1

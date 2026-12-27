@@ -46,7 +46,7 @@ Below 768px, with `responsive` on, only `className` and `children` reach the bot
 
 ## Accessibility
 - The panel has the `dialog` role but no name. Pass `aria-label` or `aria-labelledby` to `PopoverContent`.
-- Opening it moves focus into the panel. Escape closes it and focus goes back to the trigger. On a phone it is a bottom sheet, and focus is lost when it closes.
+- Opening it moves focus into the panel. Escape closes it and focus goes back to the trigger. On a phone it is a bottom sheet, and focus goes back the same way. `onCloseAutoFocus` does not run there.
 - The trigger is announced as expanded or collapsed.
 - On phones it opens as a bottom sheet titled "Options".
 

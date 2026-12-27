@@ -103,7 +103,7 @@ if (choice.analytics) { /* … */ }
 - The banner is a region named "Cookie choices". Its text is announced when it appears. It does not take focus, and it comes at the end of the provider's content in the Tab order.
 - "Reject all" and "Accept all" are the same size and style, 40px high, with Reject first.
 - The preferences open in a dialog. Tab stays inside it, and Escape closes it without saving.
-- Focus drops to the page body after a choice in the banner and after the dialog closes. If you open the dialog from your own button, move focus back to it.
+- When the dialog closes, focus goes back to the control that opened it. After a choice in the banner, focus drops to the page body.
 - Saved choices are announced. With `ui={false}` there is no live region, so add your own `role="status"` message.
 
 ## Do and don't

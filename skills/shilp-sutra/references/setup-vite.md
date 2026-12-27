@@ -2,8 +2,6 @@
 
 # Install: Vite + React
 
-> Setup recipe for adding `@devalok/shilp-sutra` to a Vite + React SPA.
-
 ## 1. Detect
 
 You are in this recipe if:

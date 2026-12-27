@@ -1,7 +1,5 @@
 # Install: Next.js (Pages Router)
 
-> Setup recipe for adding `@devalok/shilp-sutra` to a Next.js project that uses the Pages Router (`pages/_app.tsx` as the entry).
-
 ## 1. Detect
 
 You are in this recipe if:

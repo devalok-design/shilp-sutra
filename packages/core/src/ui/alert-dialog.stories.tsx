@@ -138,6 +138,34 @@ export const ShortQuestionOnPhone: Story = {
   },
 }
 
+/** Stacked buttons fill the row, a wrapped Button as much as a plain one. */
+export const StackedButtonsFillTheRow: Story = {
+  name: 'Test: stacked buttons fill the row',
+  parameters: phone390,
+  render: () => (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="solid">Open Alert</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogTitle>Delete this task?</AlertDialogTitle>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction asChild>
+            <Button color="error">Delete task</Button>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = within(await openSettled(canvasElement))
+    const width = (name: string) => dialog.getByRole('button', { name }).getBoundingClientRect().width
+    await expect(width('Cancel')).toBe(342)
+    await expect(width('Delete task')).toBe(342)
+  },
+}
+
 /** A long one stops at 85% of the screen and scrolls, so every line and button can be reached. */
 export const LongQuestionOnPhone: Story = {
   name: 'Test: a long question on a phone',

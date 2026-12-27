@@ -155,6 +155,8 @@ const AlertDialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
       className={cn(
         'flex flex-col-reverse gap-ds-03 sm:flex-row sm:justify-end',
         footerButtonsWrap,
+        // Button sits in a wrapper of its own; stacked, both fill the row like a plain button.
+        'max-sm:[&>span>button]:w-full',
         className,
       )}
       {...props}

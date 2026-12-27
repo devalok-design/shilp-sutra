@@ -79,9 +79,9 @@ export function ChartsVariants() {
         <GaugeChart value={72} label="Storage used" valueLabel={(v) => `${Math.round(v)}%`} height={180} />
       </Block>
       <Block title="Sparkline">
-        <Sparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} showLastDot />
-        <Sparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} variant="area" />
-        <Sparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} variant="bar" />
+        <Sparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} showLastDot aria-label="Weekly signups, rising from 4 to 15" />
+        <Sparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} variant="area" aria-label="Weekly signups as an area" />
+        <Sparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} variant="bar" aria-label="Weekly signups as bars" />
       </Block>
     </div>
   )

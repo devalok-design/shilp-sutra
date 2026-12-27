@@ -19,7 +19,7 @@ const ROWS = [
 export function TableHero() {
   return (
     <div className="w-full rounded-surface border border-surface-border-subtle bg-surface-panel">
-      <Table>
+      <Table aria-label="Projects">
         <TableHeader>
           <TableRow>
             <TableHead>Project</TableHead>

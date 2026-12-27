@@ -147,6 +147,19 @@ const hours = [
 <PieChart variant="donut" data={[{ label: 'Design', value: 260 }, { label: 'Build', value: 190 }]} />
 ```
 
+## Accessibility
+- Each chart is an image named by `ariaLabel`. The numbers are not part of that name. GaugeChart is a `meter` named by `label`.
+- In BarChart, Tab stops on every bar. In LineChart, it stops on every point along the x axis. Focus shows the tooltip, and each stop has a name such as "Jan, Design: 120". `showTooltip={false}` removes these stops.
+- AreaChart, PieChart and RadarChart show exact values on hover only. Put the numbers in a Table nearby.
+- GaugeChart reports the plain number, not your `valueLabel`. Pass `aria-valuetext` when the unit matters.
+- Series and slices are told apart by colour alone, in the legend too.
+
+## Do and don't
+- **Do** say what the chart shows in `ariaLabel`: "Hours on design and build, January to May".
+- **Do** give a Sparkline its own `aria-label`, or `aria-hidden` when the figure is already in text beside it.
+- **Don't** plot many series in one chart. Use a few, or one small chart for each.
+- **Don't** depend on `onAxisClick` in RadarChart. The axis labels take focus, but Enter does nothing. Add a Button for the same action.
+
 ## Composability
 - **Charts size themselves.** Each fills the width of its parent and takes `height` in pixels. Use `ChartContainer` only to draw a chart of your own: it measures the width and passes the inner size to a render function.
 - **Legends.** Set `showLegend` on a chart. Use `Legend` on its own for a chart you draw yourself.

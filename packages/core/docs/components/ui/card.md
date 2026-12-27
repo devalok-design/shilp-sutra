@@ -36,14 +36,26 @@ A container for related content, with header, media, content and footer slots an
 
 ## Example
 ```jsx
-<Card variant="elevated" interactive onClick={() => navigate(url)}>
+<Card variant="elevated" interactive tabIndex={-1}>
   <CardHeader>
-    <CardTitle>Project</CardTitle>
+    <CardTitle><Link href={url} className="after:absolute after:inset-0">Project</Link></CardTitle>
     <CardDescription>Last updated 2h ago</CardDescription>
   </CardHeader>
   <CardContent><p>Content here</p></CardContent>
 </Card>
 ```
+
+## Accessibility
+- Card is a plain `<div>` and so is `CardTitle`. Put a heading inside when the card needs one: `<CardTitle><h3>Project</h3></CardTitle>`.
+- An `interactive` card takes a Tab stop but has no role, and Enter and Space do nothing. An `onClick` on it works for mouse and touch only.
+- To make the whole card open something, put a Link in the title and stretch it with `className="after:absolute after:inset-0"`. Set `tabIndex={-1}` on the `interactive` card, so the link is the one Tab stop.
+- `color` tints the border only and is not announced.
+
+## Do and don't
+- **Do** give each card one main action.
+- **Do** say the status in words, with a Badge, when `color` carries meaning.
+- **Don't** put `onClick` on the card as the only way to open it. Use a stretched Link.
+- **Don't** put a card inside a card. Use Separator to divide the content.
 
 ## Composability
 - **Size is one CSS variable** — Card's `size` prop assigns `--card-spacing`/`--card-gap`; slots, CardAction corners, and CardBleed negations all read the same pair (no React context). Retune a card with a single override: `className="[--card-spacing:var(--spacing-ds-07)]"`. Never add `p-*` classes to Card or a slot.
@@ -53,7 +65,7 @@ A container for related content, with header, media, content and footer slots an
 - **Not a compound state machine** — Card, CardHeader, CardTitle, etc. are purely structural. No open/close state.
 - **Corner slots via `CardAction`:** Pin a badge, icon button, or menu to any corner (`placement`), inset to match the card's content padding. `tuck` pulls an icon button so its glyph (not its padding box) aligns to the content edge. Replaces the removed `accent` decorative bar — composition, not a bespoke prop. Card is `relative` to anchor it.
 - **`color` paints the border, never a stacked rail:** `color` tints the 1px edge (semantic accent/error/success/…). The DS never stacks a border + drop shadow or a colored rail on top (make-kit rule #6 — that reads as an AI tell).
-- **Interactive cards:** Set `interactive={true}` + `onClick` for clickable cards (entire surface becomes the button). Add `aria-label` on the Card root when there's no visible heading. For complex multi-action cards, prefer standard Card with explicit buttons inside.
+- **Interactive cards:** `interactive` adds the hover, press and pointer styles only. The card doesn't become a button, so put a stretched Link in the title (see the example) to make it work from the keyboard. For cards with several actions, use a standard Card with buttons inside.
 - **Composes:** content-card (alternative-to) — ContentCard (composed) is deprecated; compose `Card` + `CardHeader`/`CardContent`/`CardAction` directly instead.
 - **Composes:** stat-card (specializes) — StatCard builds ON Card's surface model; the same applies to any metric/widget card you write — specialize Card, never re-roll its border/padding/shadow surface.
 

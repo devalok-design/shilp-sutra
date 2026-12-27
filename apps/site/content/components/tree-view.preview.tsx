@@ -33,7 +33,7 @@ const ITEMS = [
 export function TreeViewHero() {
   return (
     <div className="w-full max-w-sm rounded-surface border border-surface-border-subtle bg-surface-panel p-ds-03">
-      <TreeView items={ITEMS} defaultExpanded={['src', 'components']} />
+      <TreeView aria-label="Project files" items={ITEMS} defaultExpanded={['src', 'components']} />
     </div>
   )
 }
@@ -42,11 +42,11 @@ export function TreeViewVariants() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-ds-06">
       <Block title="collapsed by default">
-        <TreeView items={ITEMS} />
+        <TreeView aria-label="Collapsed files" items={ITEMS} />
       </Block>
 
       <Block title="checkboxes + multiSelect">
-        <TreeView items={ITEMS} defaultExpanded={['src']} checkboxes multiSelect />
+        <TreeView aria-label="Files with checkboxes" items={ITEMS} defaultExpanded={['src']} checkboxes multiSelect />
       </Block>
     </div>
   )

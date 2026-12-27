@@ -84,6 +84,19 @@ Sign-in buttons for Google, Apple, GitHub, Microsoft and other providers, plus S
 />
 ```
 
+## Accessibility
+- It is a button, named by its label. With `iconOnly` or `compact` it is still announced in full, such as "Continue with Google".
+- `lastUsed` adds "(last used)" to the announced name.
+- If you pass your own `children` with `iconOnly`, `compact` or `lastUsed`, the announced name stays in English. Pass a matching `aria-label` as well.
+- `helperText` is not linked to the button. Put anything people must know before pressing it above the buttons.
+- In `OAuthConnectionRow` a connected account's button is announced as "Disconnect" only. Pass `actionLabel="Disconnect GitHub"` when there are several rows.
+
+## Do and don't
+- **Do** use the same `intent` for every button in a group.
+- **Do** set `reorderLastUsedFirst` on OAuthGroup so the provider someone used last comes first.
+- **Don't** use `iconOnly` when there is room for the name.
+- **Don't** use it for anything other than signing in or linking an account. Use Button.
+
 ## Composability
 - **Built on Button.** Async state machine, loading/processing, sizes, and `fullWidth` are inherited. `variant` works as it does on Button. `color` is not accepted.
 - **Tabler peer dep.** Default glyphs come from `@tabler/icons-react`. To match a provider's official multicolour mark, pass `icon={<YourSvg />}`.

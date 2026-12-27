@@ -30,6 +30,16 @@ import { IconProvider, useIconContext } from '@devalok/shilp-sutra/ui'
 const { size, stroke } = useIconContext()
 ```
 
+## Accessibility
+- `IconProvider` adds no element to the page, so there is nothing to announce or focus.
+- It passes down size and stroke only. Set `label` on each Icon that needs one.
+
+## Do and don't
+- **Do** set it once around an area whose icons should match.
+- **Do** fall back to a default size in custom components, since there may be no provider.
+- **Don't** wrap icons inside Button or IconButton to size them. Use the button's own `size`.
+- **Don't** use it to space icons out. Use IconGroup.
+
 ## Composability
 - **Low-level context primitive** — rarely used directly. Most consumers want IconGroup (which wraps IconProvider + layout) or just nest Icons inside Button/Input/Badge (which provide their own IconProvider).
 - **When to reach for IconProvider manually:** Building a custom container that hosts many Icons (a dashboard tile row, a custom toolbar, a nav rail) and you want consistent icon sizing without repeating props. IconProvider is the escape hatch for that.

@@ -26,6 +26,17 @@ Makes a whole table row clickable with a real link, so opening in a new tab stil
 </TableRow>
 ```
 
+## Accessibility
+- It is a real link, named by its text, and gives each row one Tab stop. Enter follows it. Space does not.
+- Keyboard focus draws a ring around the whole row. With `stretch={false}` the ring is around the link only.
+- With `stretch`, a click on the link's cell or any cell to its right follows the link. Put it in the first cell to cover the whole row.
+
+## Do and don't
+- **Do** use the row's own name as the link text: "Orbit redesign", not "View".
+- **Do** put `className="relative"` on the cell that holds it, and `relative z-[1]` on any other control in the row.
+- **Don't** put two of them in one row. Use a plain Link for the second place to go.
+- **Don't** use it for an action, such as opening a menu. Use an IconButton in `TableRowActions`.
+
 ## Composability
 - **A real anchor, not a click handler** — cmd/ctrl+click, middle-click, right-click "open in new tab", and screen-reader link announcement all work. Never put `onClick` on a `<tr>` and never add `role="grid"` just for clickable rows.
 - **Placement contract:** lives inside the row's *primary* cell, which must be `className="relative"` — the stretch pseudo-element is anchored to the cell (Safari ignores `position: relative` on `<tr>`) and spans `100vw`; the Table root's `overflow-x-clip` contains it.

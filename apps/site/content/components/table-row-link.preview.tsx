@@ -20,7 +20,7 @@ const ROWS = [
 export function TableRowLinkHero() {
   return (
     <div className="w-full rounded-surface border border-surface-border-subtle bg-surface-panel">
-      <Table>
+      <Table aria-label="Projects">
         <TableHeader>
           <TableRow>
             <TableHead>Project</TableHead>
@@ -51,7 +51,7 @@ export function TableRowLinkVariants() {
     <div className="grid grid-cols-1 gap-ds-06">
       <Block title="stretch (default — whole row is the click target)">
         <div className="w-full rounded-surface border border-surface-border-subtle bg-surface-panel">
-          <Table>
+          <Table aria-label="Projects, whole row is a link">
             <TableBody>
               {ROWS.map((row) => (
                 <TableRow key={row.id}>
@@ -68,7 +68,7 @@ export function TableRowLinkVariants() {
 
       <Block title="stretch={false} (title-only, text stays selectable)">
         <div className="w-full rounded-surface border border-surface-border-subtle bg-surface-panel">
-          <Table>
+          <Table aria-label="Projects, title is a link">
             <TableBody>
               {ROWS.map((row) => (
                 <TableRow key={row.id}>

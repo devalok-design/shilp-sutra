@@ -35,6 +35,17 @@ Cuts long text at the end, in the middle or after a set number of lines, and kee
 </div>
 ```
 
+## Accessibility
+- With `end` and `clamp` the full text stays in the page, so screen readers can read all of it.
+- With `middle` the page holds the shortened text and the full string is in `aria-label`. ARIA doesn't support that on a plain `<span>`, so some screen readers may read the short version.
+- The tooltip opens on hover. The text is not a Tab stop, so keyboard users can't open it.
+
+## Do and don't
+- **Do** show the full text somewhere people can reach without a mouse, such as the detail page.
+- **Do** use `mode="middle"` for filenames and emails, where the end matters.
+- **Don't** cut off error messages, prices or other numbers. Let them wrap.
+- **Don't** rely on the tooltip for something people must read. Use `mode="clamp"` with more `lines`, or plain Text.
+
 ## Composability
 - **Truncates AND recovers in one place:** `end`/`clamp` are pure CSS (full text stays in the DOM → screen-reader safe). `middle` measures the element and JS-shortens the visible string but keeps the full string as the accessible name. A tooltip appears only when `scrollWidth`/`scrollHeight` actually exceeds the box (measured via ResizeObserver) — no tooltip noise on text that fits.
 - **`mode="middle"` for identifiers:** filenames (extension), emails (domain), paths, hashes — end-ellipsis destroys the meaningful tail; middle keeps both ends. Middle is not native CSS, so it's measured + recomputed on resize.

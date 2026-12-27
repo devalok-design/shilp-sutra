@@ -289,7 +289,7 @@ const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
           show
             ? // Two lines of body-sm are as tall as the buttons. The words give way before the
               // page title does, down to their longest word.
-              cn('me-ds-03 flex shrink-[99] items-center gap-ds-03 text-body-sm text-surface-fg lg:text-body-md', className)
+              cn('flex shrink-[99] items-center gap-ds-03 text-body-sm text-surface-fg md:me-ds-03 lg:text-body-md', className)
             : 'sr-only'
         }
       >

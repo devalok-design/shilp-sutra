@@ -21,17 +21,22 @@ interface EmojiListRef {
 
 interface EmojiListProps {
   items: ResolvedEmoji[]
+  /** The lookup for the current query has not answered yet. */
+  loading?: boolean
   command: (item: ResolvedEmoji) => void
 }
 
 const EmojiList = React.forwardRef<EmojiListRef, EmojiListProps>(
-  ({ items, command }, ref) => {
+  ({ items, loading, command }, ref) => {
     const [selectedIndex, setSelectedIndex] = React.useState(0)
 
     React.useEffect(() => setSelectedIndex(0), [items])
 
     React.useImperativeHandle(ref, () => ({
       onKeyDown: ({ event }: SuggestionKeyDownProps) => {
+        // Nothing to pick: the key belongs to the editor. While the lookup is
+        // still running, hold Enter so it cannot act on a half-typed query.
+        if (!items.length) return !!loading && event.key === 'Enter'
         if (event.key === 'ArrowUp') {
           setSelectedIndex((i) => (i + items.length - 1) % items.length)
           return true
@@ -96,6 +101,7 @@ function createEmojiSuggestionRenderer() {
           <EmojiList
             ref={(r) => { componentRef = r }}
             items={props.items as ResolvedEmoji[]}
+            loading={props.loading}
             command={(item) => props.command(item)}
           />,
         )
@@ -112,6 +118,7 @@ function createEmojiSuggestionRenderer() {
           <EmojiList
             ref={(r) => { componentRef = r }}
             items={props.items as ResolvedEmoji[]}
+            loading={props.loading}
             command={(item) => props.command(item)}
           />,
         )
@@ -153,6 +160,9 @@ export function createEmojiSuggestion() {
           pluginKey: new PluginKey('emojiSuggestion'),
           editor: this.editor,
           char: ':',
+          // Shortcodes are letters, digits, `_`, `+` and `-`. Anything else is a
+          // text smiley such as `:)`, which would match names like "Cocos (Keeling) Islands".
+          shouldShow: ({ query }) => /^[\p{L}\p{N}_+-]*$/u.test(query),
           items: async ({ query }) => {
             const data = await loadEmojiData()
             return searchEmoji(data, query, 8)

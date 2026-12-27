@@ -1,7 +1,7 @@
 'use client'
 
 import * as DialogPrimitive from '@primitives/react-dialog'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { springs, tweens } from './motion'
@@ -14,10 +14,14 @@ export interface BottomSheetProps {
   className?: string
   /** Show drag handle bar at top. @default true */
   dragHandle?: boolean
-  /** Allow swipe-to-dismiss. @default true */
+  /** Allow swipe-to-dismiss, from the drag handle. @default true */
   swipeable?: boolean
-  /** Title for accessibility (sets aria-label on the dialog). */
+  /** The name of the dialog, for a screen reader. */
   title?: string
+  /** Show the title as a heading above the content too. @default false */
+  showTitle?: boolean
+  /** Runs when the focus is about to go back. Call `preventDefault()` to send it somewhere else. */
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 export function BottomSheet({
@@ -28,9 +32,13 @@ export function BottomSheet({
   dragHandle = true,
   swipeable = true,
   title,
+  showTitle = false,
+  onCloseAutoFocus,
 }: BottomSheetProps) {
   const isReduced = useReducedMotion()
   const sheetRef = React.useRef<HTMLDivElement>(null)
+  const dragControls = useDragControls()
+  const canDrag = swipeable && !isReduced
 
   const handleDragEnd = React.useCallback(
     (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
@@ -61,6 +69,8 @@ export function BottomSheet({
               forceMount
               asChild
               aria-label={title}
+              aria-describedby={undefined}
+              onCloseAutoFocus={onCloseAutoFocus}
             >
               <motion.div
                 ref={sheetRef}
@@ -72,17 +82,29 @@ export function BottomSheet({
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
                 transition={isReduced ? { duration: 0 } : springs.smooth}
-                drag={swipeable && !isReduced ? 'y' : false}
+                drag={canDrag ? 'y' : false}
+                // From the handle only. A drag that starts anywhere takes the
+                // finger that wants to scroll the content.
+                dragListener={false}
+                dragControls={dragControls}
                 dragConstraints={{ top: 0 }}
                 dragElastic={0.2}
                 onDragEnd={handleDragEnd}
               >
                 {dragHandle && (
-                  <div className="flex justify-center pt-ds-03 pb-ds-02">
+                  <div
+                    className={cn('flex justify-center py-ds-04', canDrag && 'cursor-grab touch-none')}
+                    onPointerDown={canDrag ? (e) => dragControls.start(e) : undefined}
+                  >
                     <div className="h-1 w-8 rounded-pill bg-surface-border" />
                   </div>
                 )}
                 <div className="px-ds-05 pb-ds-06">
+                  {title && (
+                    <DialogPrimitive.Title className={showTitle ? 'text-heading-sm text-surface-fg' : 'sr-only'}>
+                      {title}
+                    </DialogPrimitive.Title>
+                  )}
                   {children}
                 </div>
               </motion.div>

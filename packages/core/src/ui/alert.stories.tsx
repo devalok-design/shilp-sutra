@@ -92,11 +92,11 @@ export const BesideWhatItIsAbout: Story = {
   render: () => (
     <div className="flex max-w-lg flex-col gap-ds-05">
       <div className="grid gap-ds-04 sm:grid-cols-2">
-        <div className="grid gap-ds-02">
+        <div className="grid min-w-0 gap-ds-02">
           <Label htmlFor="leave-from">From</Label>
           <Input id="leave-from" defaultValue="12 Jan 2027" />
         </div>
-        <div className="grid gap-ds-02">
+        <div className="grid min-w-0 gap-ds-02">
           <Label htmlFor="leave-to">To</Label>
           <Input id="leave-to" defaultValue="15 Jan 2027" />
         </div>

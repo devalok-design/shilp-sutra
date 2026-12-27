@@ -1321,6 +1321,8 @@ export const MobileListMarks: Story = {
     for (const list of canvasElement.querySelectorAll('[data-selected-mark]')) {
       const mark = list.getAttribute('data-selected-mark')
       const rows = [...list.querySelectorAll('li:has([data-row-name])')]
+      // The mark stands at the end of this box, so the box ends with a short name, not at the amount.
+      await expect(rows[0]!.querySelector('[data-row-name]')!.getBoundingClientRect().width).toBeLessThan(110)
       await expect(rows).toHaveLength(4)
       const [notPicked, picked] = rows.map((row) => getComputedStyle(row.querySelector('[data-row-name]')!).color)
       await expect(picked === notPicked).toBe(mark !== 'dot')
@@ -1402,6 +1404,52 @@ export const MobileChooseNarrow: Story = {
     const edit = await within(canvasElement).findByRole('button', { name: 'Edit Asha Textiles' })
     const box = canvasElement.querySelector('table')!.parentElement!
     await expect(edit.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().right)
+  },
+}
+
+/** Also with a checkbox, a menu and the arrow beside the name. */
+export const MobileOpenNarrow: Story = {
+  name: 'Test: open keeps the arrow on a small screen',
+  globals: { viewport: 'mobile' },
+  parameters: MobileChooseNarrow.parameters,
+  render: () => (
+    <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="open" selectable />
+  ),
+  play: async ({ canvasElement }) => {
+    const arrow = await within(canvasElement).findByRole('button', { name: 'Details Asha Textiles' })
+    const box = canvasElement.querySelector('table')!.parentElement!
+    await expect(box.scrollWidth).toBe(box.clientWidth)
+    await expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().right)
+  },
+}
+
+/** Scrolled down, every heading is still in front of the rows. */
+export const MobileSlideStickyHeader: Story = {
+  name: 'Test: the pinned heading stays in front of the rows',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => (
+    <div className="grid gap-ds-06">
+      <DataTable columns={invoiceColumns} data={manyInvoices.slice(0, 40)} getRowId={(row) => row.id} mobileView="slide" selectable stickyHeader maxHeight={260} />
+      <DataTable columns={invoiceColumns} data={manyInvoices} getRowId={(row) => row.id} mobileView="slide" selectable totals stickyHeader virtualRows maxHeight={260} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const table of canvasElement.querySelectorAll('table')) {
+      const box = table.parentElement!
+      box.scrollTop = 500
+      await waitFor(() => expect(box.scrollTop).toBe(500))
+      box.scrollIntoView({ block: 'nearest' })
+      await waitFor(async () => {
+        const heads = [...table.querySelectorAll('thead th')].slice(0, 3)
+        await expect(heads).toHaveLength(3)
+        for (const head of heads) {
+          const { left, top, width, height } = head.getBoundingClientRect()
+          const front = document.elementFromPoint(left + Math.min(width, 60) / 2, top + height / 2)
+          await expect(head.contains(front), head.textContent ?? '').toBe(true)
+        }
+      })
+    }
   },
 }
 

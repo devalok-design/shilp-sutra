@@ -125,7 +125,8 @@ function ListRow<TData>({
               isSelected && showCheckbox && '[--selected-end:var(--selected-end-boxed,none)]',
             )}
           >
-            <div data-row-name className={cn('min-w-32 flex-1 text-body-md font-medium', isSelected ? 'selected-color' : 'text-surface-fg')}>
+            {/* No wider than its text, so the dot of a picked row stands by the name and not by the amount. */}
+            <div data-row-name className={cn('min-w-0 max-w-max grow basis-32 text-body-md font-medium', isSelected ? 'selected-color' : 'text-surface-fg')}>
               <div id={cellId} className="line-clamp-2 wrap-anywhere">
                 {title.map((cell) => (
                   <React.Fragment key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</React.Fragment>

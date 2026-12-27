@@ -103,7 +103,7 @@ Below the `sm` breakpoint (640px of screen width, not of the container) `mobileV
 
 If you are not sure, start with `list`.
 
-**Places of the columns.** Without `meta.mobile` the first column is the `title`, the first column with `meta.align: 'right'` is the `value`, a column without data (`id` and `cell` only) is an `action`, a column with `meta.hideBelow` is left out, and the others are `detail`. Set `meta.mobile` where that guess is wrong. It also wins over `hideBelow`. `choose` and `open` put the title first, wherever it is in `columns`. If no column is a title, the first one that shows takes its place, because the title names the row. A column inside a group is named after both: "Q1, Actual".
+**Places of the columns.** Without `meta.mobile` the first column is the `title`, the first column with `meta.align: 'right'` is the `value`, a column without data (`id` and `cell` only) is an `action`, a column with `meta.hideBelow` is left out, and the others are `detail`. Set `meta.mobile` where that guess is wrong. It also wins over `hideBelow`. `choose` and `open` put the title first, wherever it is in `columns`. If no column is a title, the first one that shows takes its place, because the title names the row. Make one column the title: `list` writes two titles together without a space. A column inside a group is named after both: "Q1, Actual".
 
 ```jsx
 <DataTable
@@ -123,7 +123,7 @@ If you are not sure, start with `list`.
 **What moves on a phone** with `list`, `slide`, `choose` and `open`:
 - Sorting, filters, the Columns list and Export CSV open in a panel from one button. The Columns list leaves out columns that never show on a phone (`meta.mobile: 'hide'` or `hideBelow`). The CSV has every column that the person did not hide, also the ones the phone form has no room for.
 - `selectable` with `bulkActions` shows a Select button. The checkboxes appear after a tap on it and stay until Done. Until then a tap on a row picks it and does not run `onRowClick`. Without `bulkActions` the checkboxes always show.
-- `editable` adds an Edit button to each row, with one panel for all fields of the row. `onCellEdit` runs once for each changed field. If your handler sorts `data` or removes rows, pass `getRowId`: the table then finds the row again before each call, and stops if it is gone. Without `getRowId` a row is known only by its place, so keep the order of `data` the same inside the handler and while the panel is open. If the handler throws, the fields after that one are not reported.
+- `editable` adds an Edit button to each row, with one panel for all fields of the row. `onCellEdit` runs once for each changed field. If your handler sorts `data` or removes rows, pass `getRowId`: the table then finds the row again before each call, and stops if it is gone. Without `getRowId` a row is known only by its place, so keep the order of `data` the same inside the handler and while the panel is open. If the handler throws, the fields after that one are not reported. If the phone is turned and its screen is then 640px wide or more, the panel closes and what was typed is lost.
 - `renderExpanded` keeps working. With `open` it follows the fields.
 - `onRowClick` runs on a tap. With `open` the tap opens the row, and an "Open" button in the row runs `onRowClick`. A row with nothing more to show does not open.
 - `columnPinning` is not used. `slide` pins the title.

@@ -256,8 +256,8 @@ export function MobileCell({
 }) {
   const isTitle = mobile.slots.get(columnId) === 'title'
   if (isTitle && mobile.mode !== 'slide') {
-    // `choose` can have a checkbox and buttons beside it, so there it gives way sooner.
-    return <div className={cn('wrap-anywhere', mobile.mode === 'choose' ? 'min-w-16' : 'min-w-24')}>{children}</div>
+    // A checkbox and buttons can stand beside it, so it gives way.
+    return <div className="min-w-16 wrap-anywhere">{children}</div>
   }
   return (
     <div
@@ -278,7 +278,7 @@ export function getMobileCellClass(mobile: MobileTable | undefined, columnId: st
   // Room for the focus ring of the checkbox, which the pinned title beside it would cover.
   if (mobile?.mode === 'slide' && columnId === '_select') return '[&:has([role=checkbox])]:pr-ds-02'
   // Buttons bring their own space, and the title needs it more.
-  if (mobile?.mode === 'choose' && (columnId === '_row' || mobile.slots.get(columnId) === 'action')) return 'ps-0'
+  if (mobile && mobile.mode !== 'slide' && (columnId === '_row' || mobile.slots.get(columnId) === 'action')) return 'ps-0'
   return undefined
 }
 

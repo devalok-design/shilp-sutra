@@ -89,6 +89,8 @@ export function BottomSheet({
                 dragControls={dragControls}
                 dragConstraints={{ top: 0 }}
                 dragElastic={0.2}
+                // Let go too early to close it, and it goes back up.
+                dragSnapToOrigin
                 onDragEnd={handleDragEnd}
               >
                 {dragHandle && (

@@ -978,7 +978,7 @@ export function DataTable<TData, TValue>({
             />
             {totals && !loading && rows.length > 0 && <DataTableListTotals />}
           </>
-        ) : mobileMode === 'slide' || mobileMode === 'choose' ? (
+        ) : mobileMode ? (
           <SlideFrame scrollRef={scrollContainerRef}>{tableContent}</SlideFrame>
         ) : (
           tableContent

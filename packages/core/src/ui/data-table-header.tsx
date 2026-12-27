@@ -40,7 +40,8 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
       className={cn(
         // surface-panel, not base — the table lives on a card; a base-colored
         // sticky bar would read as a grey stripe over the white surface.
-        stickyHeader && 'sticky top-0 z-10 bg-surface-panel',
+        // Pinned cells are on the same layer and come later, so the rows are kept together below it.
+        stickyHeader && 'sticky top-0 z-raised bg-surface-panel [&~*]:isolate',
       )}
     >
       {table.getHeaderGroups().map((headerGroup) => (

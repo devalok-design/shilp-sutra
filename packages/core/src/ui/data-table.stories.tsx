@@ -307,6 +307,47 @@ export const TwoPinnedColumns: Story = {
   },
 }
 
+/** Another column pinned in the same position: its own width counts, not the old one's. */
+export const PinnedColumnSwapped: Story = {
+  name: 'Test: pinning another column measures again',
+  render: () => (
+    <div style={{ width: 280 }}>
+      <DataTable
+        columns={[
+          { accessorKey: 'id', header: 'ID' },
+          { accessorKey: 'title', header: 'Title' },
+          {
+            accessorKey: 'status',
+            header: ({ table }) => (
+              <button type="button" onClick={() => table.setColumnPinning({ left: ['priority', 'id'], right: [] })}>
+                Pin priority
+              </button>
+            ),
+          },
+          { accessorKey: 'priority', header: 'P' },
+        ]}
+        data={filterData.slice(0, 4)}
+        getRowId={(row) => row.id}
+        columnPinning={{ left: ['title', 'id'] }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const touching = (name: string) =>
+      waitFor(() => {
+        const [first, second] = [...canvasElement.querySelectorAll('thead [data-pinned=left]')]
+        expect(first).toHaveTextContent(name)
+        expect(Math.abs(second!.getBoundingClientRect().left - first!.getBoundingClientRect().right)).toBeLessThan(1)
+      })
+    const box = canvasElement.querySelector('table')!.parentElement!
+    box.scrollLeft = 1000
+    await touching('Title')
+    // The button may sit under the pinned columns, so not a pointer click.
+    within(canvasElement).getByRole('button', { name: 'Pin priority' }).click()
+    await touching('P')
+  },
+}
+
 // --- Cell Editing ---
 
 /** Editable columns — ID is not editable, rest are */

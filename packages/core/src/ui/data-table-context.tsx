@@ -110,8 +110,12 @@ export function usePinnedOffsets<TData>(
   table: Table<TData>,
   { left = [], right = [] }: ColumnPinningState,
 ) {
-  const leftKey = table.getLeftVisibleLeafColumns().map((c) => left.indexOf(c.id)).join()
-  const rightKey = table.getRightVisibleLeafColumns().map((c) => right.indexOf(c.id)).join()
+  const leftColumns = table.getLeftVisibleLeafColumns()
+  const rightColumns = table.getRightVisibleLeafColumns()
+  const leftKey = leftColumns.map((c) => left.indexOf(c.id)).join()
+  const rightKey = rightColumns.map((c) => right.indexOf(c.id)).join()
+  // Another column in the same position has another header cell to measure.
+  const columnIds = [...leftColumns, ...rightColumns].map((c) => c.id).join()
   // The row with one cell per column: above it are group headings, below it filters.
   const leafRow = table.getHeaderGroups().length
 
@@ -152,7 +156,7 @@ export function usePinnedOffsets<TData>(
       observer.disconnect()
       for (const name of names) tableElement.style.removeProperty(name)
     }
-  }, [headerRef, leftKey, rightKey, leafRow])
+  }, [headerRef, leftKey, rightKey, columnIds, leafRow])
 }
 
 /**

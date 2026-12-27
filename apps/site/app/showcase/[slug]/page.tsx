@@ -7,6 +7,7 @@ import { Button } from '@devalok/shilp-sutra/ui/button'
 import { PageHeader } from '@/components/page-header'
 import { ShowcaseCanvas } from '@/components/showcase-canvas'
 import { ShowcasePicker } from '@/components/showcase-picker'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { generateRamp } from '@/lib/ramp-generator'
@@ -24,7 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({
     path: `/showcase/${slug}`,
     title: `${entry.product} · ${entry.industry}`,
-    description: `${entry.tagline} ${entry.premise}`,
+    description: `${
+      slug === 'devalok' ? 'The Devalok studio page' : `${entry.product}, a sample ${entry.industry.split(' · ')[0]} brand`
+    } built with Shilp Sutra. ${entry.tagline} Uses: ${entry.uses.slice(0, 3).join(', ')}.`,
   })
 }
 
@@ -48,6 +51,7 @@ export default async function ShowcaseDetailPage({ params }: { params: Promise<{
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Showcase', href: '/showcase' }, { label: entry.product, href: `/showcase/${slug}` }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

@@ -20,6 +20,7 @@ import { SHILP_SUTRA_VERSION } from '@/lib/version'
 import { CodeBlock } from '@/components/code-block'
 import { MakeKitPaster } from '@/components/make-kit-paster'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { concatGroup, fileCount, getGuidelineGroups } from '@/lib/make-kit-content'
@@ -29,7 +30,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/figma-make',
   title: 'Figma Make kit',
   description:
-    'Generate apps in Figma Make against the production shilp-sutra design system. Register the npm package as a Make kit, paste twenty-six guideline files, and ship prototypes that match the same conventions as production code.',
+    'Figma Make kit for Shilp Sutra. Register the npm package as a Make kit, paste the guideline files, and Figma Make builds with the real React components.',
 })
 
 const KIT_VERSION = SHILP_SUTRA_VERSION
@@ -114,6 +115,7 @@ export default function FigmaMakePage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Figma Make kit', href: '/figma-make' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-5xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

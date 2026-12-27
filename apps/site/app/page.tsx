@@ -20,7 +20,8 @@ const SOURCE_CODE_LD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareSourceCode',
   '@id': 'https://shilp-sutra.devalok.in/#source',
-  name: 'shilp-sutra',
+  name: 'Shilp Sutra',
+  alternateName: ['shilp-sutra', 'ShilpSutra'],
   description:
     'Devalok Design System — accessible React components, OKLCH design tokens, and Tailwind 4 CSS-first setup. Ships with AI-agent setup recipes.',
   url: 'https://shilp-sutra.devalok.in/',
@@ -36,6 +37,17 @@ const SOURCE_CODE_LD = {
     name: 'Devalok',
     url: 'https://devalok.in',
   },
+}
+
+// The name Google shows above the result. Without it, it guesses from the domain.
+const WEBSITE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': 'https://shilp-sutra.devalok.in/#website',
+  name: 'Shilp Sutra',
+  alternateName: ['shilp-sutra', 'ShilpSutra'],
+  url: 'https://shilp-sutra.devalok.in/',
+  publisher: { '@id': 'https://devalok.in/#organization' },
 }
 
 /**
@@ -61,7 +73,7 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         // `<` escaped so no string value can close the script element.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(SOURCE_CODE_LD).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([WEBSITE_LD, SOURCE_CODE_LD]).replace(/</g, '\\u003c') }}
       />
       <SiteHeader />
       <main id="main" className="flex-1">

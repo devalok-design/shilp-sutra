@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BlockDetailShell } from '@/components/block-detail-shell'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getBlock, getBlockSlugs, getBlockSource } from '@/lib/blocks-registry'
@@ -29,6 +30,7 @@ export default async function BlockDetailPage({ params }: { params: Promise<{ sl
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Showcase', href: '/showcase' }, { label: block.title, href: `/blocks/${slug}` }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

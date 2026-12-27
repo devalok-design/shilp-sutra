@@ -61,6 +61,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full commit history, without old file contents: the sitemap reads
+          # each page's last commit date (apps/site/lib/last-modified.ts).
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4

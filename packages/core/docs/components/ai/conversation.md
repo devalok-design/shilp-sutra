@@ -4,9 +4,9 @@
 - Server-safe: No
 - Category: ai
 
-A scrollable AI conversation thread: user + assistant turns, streaming processing
-steps, an agent header, and structured content blocks (rendered via BlockRenderer)
-with confirm/cancel/undo action support.
+A scrollable AI conversation thread: user and assistant turns, streaming processing
+steps, an agent header and structured content blocks. The blocks render through
+BlockRenderer, with confirm, cancel and undo actions.
 
 ## Props
     messages: ConversationMessage[] (required) — ordered user + assistant turns

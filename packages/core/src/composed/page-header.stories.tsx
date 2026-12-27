@@ -197,3 +197,23 @@ export const LongWordOnPhone: Story = {
     }
   },
 }
+
+/** What is always true about the page. It is not a warning, so it has no icon and no colour. */
+export const WithNote: Story = {
+  args: {
+    title: 'Studio facts',
+    note: (
+      <>
+        <strong>Rows marked personal hold a real person’s details.</strong> Do not clear the mark to make a row
+        easier to share. Other tools read this page, so a change here shows up there at once.
+      </>
+    ),
+    actions: <button type="button" className="text-body-md">Add a row</button>,
+  },
+  play: async ({ canvas }) => {
+    const note = canvas.getByText(/Do not clear the mark/)
+    await expect(note.scrollHeight).toBeLessThanOrEqual(note.clientHeight + 1)
+    const button = canvas.getByRole('button', { name: 'Add a row' })
+    await expect(button.getBoundingClientRect().top).toBeLessThan(note.getBoundingClientRect().top)
+  },
+}

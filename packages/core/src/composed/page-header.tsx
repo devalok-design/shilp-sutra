@@ -19,6 +19,11 @@ export interface Breadcrumb {
 export interface PageHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string
   subtitle?: string
+  /**
+   * What is always true about this page, in a sentence or two under the title. It is never cut.
+   * Put the part that matters in `<strong>`. No icon and no colour: it is not a warning.
+   */
+  note?: React.ReactNode
   actions?: React.ReactNode
   breadcrumbs?: Breadcrumb[]
   titleClassName?: string
@@ -26,7 +31,7 @@ export interface PageHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
   (
-    { title, subtitle, actions, breadcrumbs, titleClassName, className, ...props },
+    { title, subtitle, note, actions, breadcrumbs, titleClassName, className, ...props },
     ref,
   ) => {
     const resolvedTitle =
@@ -63,28 +68,35 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
           </BreadcrumbNav>
         )}
 
-        {(resolvedTitle || subtitle || actions) && (
-          <div className="flex flex-wrap items-start justify-between gap-ds-05">
-            <div className="flex min-w-0 flex-col gap-ds-02b">
-              {resolvedTitle && (
-                <h1
-                  className={cn(
-                    'text-heading-md font-semibold break-words text-surface-fg',
-                    titleClassName,
-                  )}
-                >
-                  {resolvedTitle}
-                </h1>
-              )}
-              {subtitle && (
-                <p className="text-body-md text-surface-fg-subtle line-clamp-2 break-words">
-                  {subtitle}
-                </p>
+        {(resolvedTitle || subtitle || note || actions) && (
+          <div className="flex flex-col gap-ds-02b">
+            <div className="flex flex-wrap items-start justify-between gap-ds-05">
+              <div className="flex min-w-0 flex-col gap-ds-02b">
+                {resolvedTitle && (
+                  <h1
+                    className={cn(
+                      'text-heading-md font-semibold break-words text-surface-fg',
+                      titleClassName,
+                    )}
+                  >
+                    {resolvedTitle}
+                  </h1>
+                )}
+                {subtitle && (
+                  <p className="text-body-md text-surface-fg-subtle line-clamp-2 break-words">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+
+              {actions && (
+                <div className="flex flex-wrap items-center gap-ds-03">{actions}</div>
               )}
             </div>
-
-            {actions && (
-              <div className="flex flex-wrap items-center gap-ds-03">{actions}</div>
+            {note && (
+              <p className="max-w-prose text-body-md text-surface-fg-muted wrap-anywhere [&_strong]:font-semibold [&_strong]:text-surface-fg">
+                {note}
+              </p>
             )}
           </div>
         )}

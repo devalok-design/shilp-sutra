@@ -9,6 +9,7 @@ The top of a page: title, subtitle, breadcrumbs and actions. It works in React S
 ## Props
     title: string (falls back to last breadcrumb label if omitted)
     subtitle: string
+    note: ReactNode (what is always true about the page; never cut)
     actions: ReactNode (action buttons)
     breadcrumbs: Breadcrumb[] — { label: string, href?: string }
     titleClassName: string
@@ -30,6 +31,14 @@ The top of a page: title, subtitle, breadcrumbs and actions. It works in React S
 />
 ```
 
+With something people must know on this page:
+```jsx
+<PageHeader
+  title="Studio facts"
+  note={<><strong>Rows marked personal hold a real person’s details.</strong> Do not clear the mark to make a row easier to share.</>}
+/>
+```
+
 ## Accessibility
 - The title is the page's `h1`. The level can't be changed.
 - Breadcrumbs sit in a navigation landmark named "breadcrumb". The last item is marked as the current page and isn't a link.
@@ -39,6 +48,7 @@ The top of a page: title, subtitle, breadcrumbs and actions. It works in React S
 ## Do and don't
 - **Do** use it once per page, so there is one `h1`.
 - **Do** keep the subtitle to one short sentence.
+- **Do** use `note` for what is always true about the page. **Don't** use a warning Alert for it: a warning that never goes away is soon not read.
 - **Don't** use it for a section inside a page. Use Text with `as="h2"`.
 - **Don't** put tabs in `actions`. Place Tabs below the header.
 
@@ -55,6 +65,9 @@ The top of a page: title, subtitle, breadcrumbs and actions. It works in React S
 - The last breadcrumb should not have an `href` (it represents the current page)
 
 ## Changes
+### Unreleased
+- **Added** `note`, plain words under the title that are never cut
+
 ### v0.2.0
 - **Added** Identified as server-safe component
 

@@ -1,4 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import * as React from 'react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach,describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -99,5 +102,64 @@ describe('DeadlineIndicator', () => {
       <DeadlineIndicator deadline={new Date('2026-03-24T12:00:00Z')} />,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  // The server and the browser read the clock at different moments, so a page
+  // built earlier hydrated with other text: React error 418.
+  describe('server-rendered', () => {
+    const built = new Date('2026-03-17T12:00:00Z').getTime()
+
+    async function hydrateAt(ui: React.ReactElement, now: number) {
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(built)
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      host.innerHTML = renderToString(ui)
+      const serverText = host.textContent
+      clock.mockReturnValue(now)
+      const errors: unknown[] = []
+      const consoleError = vi.spyOn(console, 'error').mockImplementation((...a) => void errors.push(a[0]))
+      let root!: ReturnType<typeof hydrateRoot>
+      await act(async () => {
+        root = hydrateRoot(host, ui, { onRecoverableError: (e) => void errors.push(e) })
+      })
+      consoleError.mockRestore()
+      return {
+        host,
+        serverText,
+        errors,
+        cleanup: () => {
+          act(() => root.unmount())
+          host.remove()
+        },
+      }
+    }
+
+    it.each([
+      ['a day later', '7d left', '6d left', 24 * 60],
+      ['once the deadline is critical', '7d left', '3h left', 7 * 24 * 60 - 180],
+      ['once it is overdue', '7d left', 'Overdue by 1d', 8 * 24 * 60],
+    ])('hydrates without an error %s, then shows the current time', async (_, server, client, minutes) => {
+      const r = await hydrateAt(
+        <DeadlineIndicator deadline="2026-03-24T12:00:00Z" showIcon />,
+        built + minutes * 60_000,
+      )
+      expect(r.serverText).toBe(server)
+      expect(r.errors).toEqual([])
+      expect(r.host.textContent).toBe(client)
+      const root = r.host.firstElementChild!
+      expect(root.className).toContain(client === '6d left' ? 'text-success-11' : 'text-error-11')
+      expect(root.className).not.toMatch(client === '6d left' ? /text-error-11/ : /text-success-11/)
+      r.cleanup()
+    })
+
+    it('hydrates format="absolute" without an error when the colour has changed', async () => {
+      const r = await hydrateAt(
+        <DeadlineIndicator deadline="2026-03-24T12:00:00Z" format="absolute" />,
+        built + 8 * 24 * 60 * 60_000,
+      )
+      expect(r.errors).toEqual([])
+      expect(r.host.firstElementChild!.className).toContain('text-error-11')
+      r.cleanup()
+    })
   })
 })

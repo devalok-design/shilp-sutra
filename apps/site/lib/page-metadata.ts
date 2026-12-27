@@ -1,5 +1,19 @@
 import type { Metadata } from 'next'
 
+const MAX_DESCRIPTION = 160
+
+/** Search results cut long descriptions mid-word, so keep the whole sentences that fit. */
+function fitDescription(text: string): string {
+  if (text.length <= MAX_DESCRIPTION) return text
+  let kept = ''
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const next = kept ? `${kept} ${sentence}` : sentence
+    if (next.length > MAX_DESCRIPTION) break
+    kept = next
+  }
+  return kept || text
+}
+
 /**
  * Per-page metadata: canonical, Open Graph and Twitter from one call.
  *
@@ -13,13 +27,14 @@ import type { Metadata } from 'next'
 export function pageMetadata({
   path,
   title,
-  description,
+  description: fullDescription,
 }: {
   path: string
   title: string
   description: string
 }): Metadata {
-  const fullTitle = `${title} · shilp-sutra`
+  const description = fitDescription(fullDescription)
+  const fullTitle = `${title} · Shilp Sutra`
   return {
     title,
     description,
@@ -28,7 +43,7 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: path,
-      siteName: 'shilp-sutra',
+      siteName: 'Shilp Sutra',
       locale: 'en_US',
       type: 'website',
       images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'shilp-sutra. Your brand. Every component. Out of the box.' }],

@@ -3,6 +3,7 @@ import { CategorySidebar, type CategorySidebarGroup } from '@/components/categor
 import { ComponentGrid } from '@/components/component-grid'
 import { FeaturedComponents } from '@/components/featured-components'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { FUNCTION_CATEGORIES } from '@/lib/component-categories'
@@ -33,6 +34,7 @@ export default async function ComponentsPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Components', href: '/components' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

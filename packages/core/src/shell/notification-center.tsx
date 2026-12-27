@@ -14,7 +14,7 @@ import { useCallback,useRef } from 'react'
 import { useIsMobile } from '../hooks/use-mobile'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
-import { formatRelativeTime } from '../ui/lib/date-utils'
+import { addDays, formatRelativeTime, todayIn } from '../ui/lib/date-utils'
 import { durations } from '../ui/lib/motion'
 import { cn } from '../ui/lib/utils'
 import {
@@ -112,6 +112,11 @@ export interface NotificationCenterProps
    * @default 'recede'
    */
   unreadStyle?: NotificationUnreadStyle
+  /**
+   * Time zone for the printed days and the Today, Yesterday and Earlier groups:
+   * an IANA name such as `'Asia/Kolkata'`. Without it, the device's own.
+   */
+  timeZone?: string
   /** Additional className for the popover content container */
   popoverClassName?: string
   /** Additional className */
@@ -123,22 +128,14 @@ export interface NotificationCenterProps
 // -----------------------------------------------------------------------
 
 
-function isSameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  )
-}
-
-function getDateGroup(dateStr: string): string {
+function getDateGroup(dateStr: string, timeZone?: string): string {
   const date = new Date(dateStr)
-  const today = new Date()
-  const yesterday = new Date()
-  yesterday.setDate(today.getDate() - 1)
+  if (Number.isNaN(date.getTime())) return 'Earlier'
+  const day = todayIn(timeZone, date)
+  const today = todayIn(timeZone)
 
-  if (isSameDay(date, today)) return 'Today'
-  if (isSameDay(date, yesterday)) return 'Yesterday'
+  if (day === today) return 'Today'
+  if (day === addDays(today, -1)) return 'Yesterday'
   return 'Earlier'
 }
 
@@ -181,6 +178,7 @@ function NotificationItem({
   getRoute,
   onDismiss,
   unreadStyle,
+  timeZone,
 }: {
   notification: Notification
   onRead: (id: string) => void
@@ -188,6 +186,7 @@ function NotificationItem({
   getRoute: (notification: Notification) => string | null
   onDismiss?: (id: string) => void
   unreadStyle: NotificationUnreadStyle
+  timeZone?: string
 }) {
   const route = getRoute(notification)
 
@@ -249,7 +248,7 @@ function NotificationItem({
         )}
         <div className="mt-ds-02 flex items-center gap-ds-03">
           <span className="text-body-sm text-surface-fg-subtle">
-            {formatRelativeTime(notification.createdAt)}
+            {formatRelativeTime(notification.createdAt, { timeZone })}
           </span>
           {notification.project && (
             <>
@@ -314,6 +313,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
       notifications = [],
       unreadCount: unreadCountProp,
       unreadStyle = 'recede',
+      timeZone,
       open,
       onOpenChange,
       isLoading = false,
@@ -368,7 +368,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
   // Group notifications by date
   const grouped = notifications.reduce<Record<string, Notification[]>>(
     (acc, n) => {
-      const group = getDateGroup(n.createdAt)
+      const group = getDateGroup(n.createdAt, timeZone)
       if (!acc[group]) acc[group] = []
       acc[group].push(n)
       return acc
@@ -457,6 +457,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
                       getRoute={getRoute}
                       onDismiss={onDismiss}
                       unreadStyle={unreadStyle}
+                      timeZone={timeZone}
                     />
                   </motion.div>
                 ))}

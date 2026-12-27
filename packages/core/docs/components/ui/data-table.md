@@ -130,6 +130,9 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 ### Unreleased
 - **Changed** A selected row has a heavier name instead of a filled background. The ticked box still shows the selection.
 - **Added** `selectedMark`, to add a grey block, a dot or a tick to selected rows.
+- **Fixed** The line beside a pinned column stays visible while the table scrolls sideways.
+- **Fixed** A grouped header spans its columns. With `filterable` a group no longer gets a filter field of its own.
+- **Fixed** A column hidden with `meta.hideBelow` also hides its filter field.
 - **Fixed** Rows with `onRowClick` were mouse-only. They are now Tab stops with a row-level focus ring, and Enter/Space activates them once (ignoring keys from inner checkboxes, buttons, links, inputs).
 - **Fixed** The global search input (toolbar and standalone) had no visible focus. It now shows Input's `focus-visible` ring; its rest look is unchanged.
 - **Fixed** `stickyHeader` did not stick: Table's `overflow-auto` wrapper was the header's scrollport and never scrolled vertically. That wrapper is now the single scroll box, capped by `maxHeight`; with `virtualRows` it replaces the old outer scroll div at the same height (600px default).

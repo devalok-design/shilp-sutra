@@ -56,6 +56,11 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
             return (
               <MotionPreference key={header.id}>
                 <TableHead
+                  // Spread, so a plain heading keeps TableHead's own scope="col".
+                  {...(header.colSpan > 1 && {
+                    colSpan: header.colSpan,
+                    scope: 'colgroup',
+                  })}
                   className={cn(
                     pinned.className,
                     getColumnMetaClasses(
@@ -152,9 +157,9 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
         </TableRow>
       ))}
 
-      {/* Column filter row */}
+      {/* Column filter row: one, under the row that has a cell per column */}
       {filterable &&
-        table.getHeaderGroups().map((headerGroup) => (
+        table.getHeaderGroups().slice(-1).map((headerGroup) => (
           <TableRow key={`${headerGroup.id}-filters`}>
             {headerGroup.headers.map((header) => {
               // When filterableColumns is set, only render inputs for listed IDs.
@@ -170,7 +175,13 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
               return (
                 <TableHead
                   key={`${header.id}-filter`}
-                  className={cn('py-ds-01', pinned.className)}
+                  className={cn(
+                    'py-ds-01',
+                    pinned.className,
+                    getColumnMetaClasses(
+                      header.column.columnDef.meta as Record<string, unknown>,
+                    ),
+                  )}
                   style={pinned.style}
                   data-pinned={pinned['data-pinned']}
                 >

@@ -16,6 +16,7 @@ A vertical timeline of events with actors, timestamps and colored dots. Supports
     maxInitialItems: number — truncate with a one-way "Show all (N)" button
     groupBy?: 'time' | 'none' — group items by time buckets (today, yesterday, this week, older)
     groupLabels?: GroupLabels — custom labels for time groups: { today?, yesterday?, thisWeek?, older? }
+    timeZone?: string — IANA name such as 'Asia/Kolkata' for the printed days and the time groups; without it, the device's own
     renderItem?: (item: ActivityItem, index: number) => ReactNode | undefined — custom renderer per item; return undefined to fall back to default ActivityEntry
 
 ## Defaults
@@ -35,7 +36,7 @@ A vertical timeline of events with actors, timestamps and colored dots. Supports
 ```
 
 ## Exported Utilities
-    groupItemsByTime(items: ActivityItem[], labels?: GroupLabels) — pure function that buckets items into time groups; returns { label: string, items: ActivityItem[] }[]
+    groupItemsByTime(items: ActivityItem[], labels?: GroupLabels, options?: { timeZone?: string }) — pure function that buckets items into time groups; returns { label: string, items: ActivityItem[] }[]
 
 ## Accessibility
 - Entries are plain text in reading order, with no list role. Each time is a `<time>` element.
@@ -58,6 +59,7 @@ A vertical timeline of events with actors, timestamps and colored dots. Supports
 
 ## Gotchas
 - `items` is required — passing an empty array renders the `emptyState` content
+- On a server-rendered page, set `timeZone`. A server on UTC and a reader in India can print different days for the same moment, and React then reports a hydration error (418)
 - `color` on each item controls the timeline dot color
 - `actor.image` is optional — falls back to initials from `actor.name`
 - `maxInitialItems` truncates with a "Show all (N)" button; there is no "show less"

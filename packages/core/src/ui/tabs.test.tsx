@@ -1,8 +1,11 @@
+import { IconBell } from '@tabler/icons-react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as React from 'react'
 import { describe, expect,it } from 'vitest'
 import { axe } from 'vitest-axe'
 
+import { Icon } from './icon'
 import { Tabs, TabsContent,TabsList, TabsTrigger } from './tabs'
 
 function renderTabs(defaultValue = 'tab1') {
@@ -41,6 +44,49 @@ describe('Tabs', () => {
     renderTabs()
     expect(screen.getByRole('tab', { name: 'Tab One' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Tab Two' })).toHaveAttribute('aria-selected', 'false')
+  })
+
+  describe('startIcon', () => {
+    const renderIcons = (icon: React.ReactNode, size?: 'sm' | 'md' | 'lg') =>
+      render(
+        <Tabs defaultValue="bell">
+          <TabsList size={size}>
+            <TabsTrigger value="bell" startIcon={icon as React.ReactElement}>Notifications</TabsTrigger>
+          </TabsList>
+        </Tabs>,
+      )
+
+    it('sits beside the label, outside the part that is cut when it is too long', () => {
+      renderIcons(<Icon icon={IconBell} />)
+      const label = screen.getByText('Notifications')
+      const icon = screen.getByRole('tab').querySelector('svg')!
+      expect(label).toHaveClass('truncate')
+      expect(label).not.toContainElement(icon as unknown as HTMLElement)
+      expect(label.previousElementSibling).toContainElement(icon as unknown as HTMLElement)
+    })
+
+    it.each([['sm', '14'], ['md', '16'], ['lg', '18']] as const)('follows the list size: %s is %s px', (size, px) => {
+      renderIcons(<Icon icon={IconBell} />, size)
+      expect(screen.getByRole('tab').querySelector('svg')).toHaveAttribute('width', px)
+    })
+
+    it('does not change the name of the tab', () => {
+      renderIcons(<Icon icon={IconBell} label="Bell" />)
+      expect(screen.getByRole('tab', { name: 'Notifications' })).toBeInTheDocument()
+    })
+
+    it('goes inside the link when the tab is one', () => {
+      render(
+        <Tabs defaultValue="a">
+          <TabsList>
+            <TabsTrigger value="a" asChild startIcon={IconBell}><a href="/a">Alerts</a></TabsTrigger>
+          </TabsList>
+        </Tabs>,
+      )
+      const tab = screen.getByRole('tab', { name: 'Alerts' })
+      expect(tab.tagName).toBe('A')
+      expect(tab.querySelector('svg')).toBeInTheDocument()
+    })
   })
 
   describe('size', () => {

@@ -1,3 +1,4 @@
+import { expect, within } from 'storybook/test'
 import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Progress } from './progress'
@@ -282,5 +283,24 @@ export const Compound: Story = {
   ),
   parameters: {
     docs: { description: { story: 'The compound API (Ark UI / Chakra structure) — arrange Label, Track, Indicator and Value however you need. `Progress.Value` accepts a custom `format`.' } },
+  },
+}
+
+/** A long label wraps and leaves room for the bar. */
+export const LongLabelOnPhone: Story = {
+  name: 'Test: a long label leaves room for the bar',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  render: () => (
+    <Progress label="Devalok_Brand_Guidelines_Final_v3_approved_by_client_2026.pdf" value={64} showValue />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('progressbar').getBoundingClientRect().width).toBeGreaterThanOrEqual(40)
+    await expect(canvas.getByText('64%').getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
 }

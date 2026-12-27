@@ -239,7 +239,7 @@ const ProgressLabel = React.forwardRef<HTMLSpanElement, ProgressLabelProps>(
     return (
       <span
         ref={ref}
-        className={cn('shrink-0 text-body-sm font-medium text-surface-fg', className)}
+        className={cn('max-w-3/5 shrink-0 break-words text-body-sm font-medium text-surface-fg', className)}
         {...props}
       />
     )

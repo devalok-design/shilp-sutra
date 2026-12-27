@@ -44,8 +44,11 @@ export function PageMarkdownActions({ href }: { href: string }) {
       >
         {state === 'copied' ? 'Copied' : state === 'failed' ? "Couldn't copy" : 'Copy page'}
       </Button>
-      <Button asChild variant="ghost" color="neutral" size="sm" startIcon={<IconMarkdown size={16} />}>
-        <a href={href}>View as Markdown</a>
+      <Button asChild variant="ghost" color="neutral" size="sm">
+        <a href={href}>
+          <IconMarkdown size={16} aria-hidden />
+          View as Markdown
+        </a>
       </Button>
       <span role="status" className="sr-only">
         {state === 'copied' ? 'Page copied as Markdown' : state === 'failed' ? "The page couldn't be copied" : ''}

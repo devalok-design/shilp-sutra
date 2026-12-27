@@ -57,9 +57,14 @@ function PropsTable({ label, rows }: { label: string; rows: PropRow[] }) {
               </td>
               <td className={`${cell} hidden sm:table-cell`}>
                 {row.default === undefined ? (
-                  <span className="text-surface-fg-subtle">None</span>
+                  // The docs give no default. That is not the same as "there is none".
+                  <>
+                    <span aria-hidden className="text-surface-fg-subtle">–</span>
+                    <span className="sr-only">Not given</span>
+                  </>
                 ) : (
-                  <code className="font-mono text-surface-fg wrap-anywhere">{row.default}</code>
+                  // Not wrap-anywhere: the column would shrink and split "semibold" in two.
+                  <code className="font-mono text-surface-fg wrap-break-word">{row.default}</code>
                 )}
               </td>
             </tr>

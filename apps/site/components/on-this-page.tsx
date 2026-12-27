@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react'
 import { IconChevronDown } from '@tabler/icons-react'
 import type { Section } from '@/lib/doc-sections'
 
-/** The last section whose heading has passed under the header, or the first one. */
+/** Where a followed link puts its heading: `scroll-padding-top` plus `scroll-mt-24`, and a little more. */
+const HEADING_TOP = 200
+
+/** The last section whose heading has reached that line, or the first one. */
 function useCurrentSection(sections: Section[]) {
   const [current, setCurrent] = useState(sections[0]?.id)
   useEffect(() => {
@@ -14,7 +17,7 @@ function useCurrentSection(sections: Section[]) {
       let id = sections[0]?.id
       for (const s of sections) {
         const el = document.getElementById(s.id)
-        if (el && el.getBoundingClientRect().top <= 120) id = s.id
+        if (el && el.getBoundingClientRect().top <= HEADING_TOP) id = s.id
       }
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
       setCurrent(atEnd ? sections[sections.length - 1]?.id : id)
@@ -69,7 +72,7 @@ export function OnThisPageMenu({ sections }: { sections: Section[] }) {
     <details
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="group xl:hidden mb-ds-08 rounded-control border border-surface-border bg-surface-panel"
+      className="group xl:hidden -mt-ds-05 mb-ds-08 rounded-control border border-surface-border bg-surface-panel"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-ds-03 rounded-control px-ds-04 text-ds-md font-medium text-surface-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 [&::-webkit-details-marker]:hidden">
         On this page

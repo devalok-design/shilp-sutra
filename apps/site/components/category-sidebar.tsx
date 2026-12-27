@@ -67,7 +67,7 @@ export function CategorySidebar({
       </button>
       <div
         id="category-lists"
-        className={`flex-col gap-ds-04 px-ds-02 pb-ds-04 lg:flex lg:gap-ds-06 lg:p-0 ${listOpen ? 'flex' : 'hidden'}`}
+        className={`flex-col gap-ds-04 px-ds-02 pt-ds-02 pb-ds-04 lg:flex lg:gap-ds-06 lg:p-0 ${listOpen ? 'flex' : 'hidden'}`}
       >
       {groups.map((group) => {
         if (group.items.length === 0) return null

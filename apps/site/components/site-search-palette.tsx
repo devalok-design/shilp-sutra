@@ -65,6 +65,10 @@ export function SearchPalette({
 
   return (
     <CommandPalette
+      // Its built-in name and description are "Command Palette" and a list of an app's things.
+      aria-label="Search this site"
+      aria-labelledby={undefined}
+      aria-describedby={undefined}
       open={open}
       onOpenChange={onOpenChange}
       keybinding={false}

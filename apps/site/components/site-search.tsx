@@ -43,10 +43,21 @@ export function SiteSearch() {
         size="icon-sm"
         aria-label="Search"
         aria-keyshortcuts="/ Control+K Meta+K"
-        className="text-surface-fg-muted hover:text-surface-fg"
+        className="lg:hidden text-surface-fg-muted hover:text-surface-fg"
         onClick={() => show('button')}
       >
         <IconSearch size={16} />
+      </Button>
+      <Button
+        variant="soft"
+        color="neutral"
+        size="sm"
+        aria-keyshortcuts="/ Control+K Meta+K"
+        className="hidden lg:inline-flex"
+        startIcon={<IconSearch size={16} />}
+        onClick={() => show('button')}
+      >
+        Search
       </Button>
       {used && <SearchPalette open={open} onOpenChange={setOpen} onPick={(href) => router.push(href)} />}
     </>

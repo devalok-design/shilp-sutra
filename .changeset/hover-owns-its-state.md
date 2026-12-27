@@ -3,15 +3,14 @@
 '@devalok/eslint-plugin-shilp-sutra': minor
 ---
 
-Close the lint rule's blind spot, and fix the bug it was still hiding
+Teach the hover lint rule to read lookup tables, and fix NotificationCenter's unread hover
 
 `no-ungated-hover-over-selection` only ever compared **string literals**. Any
 conditional background resolving through a lookup table was invisible to it —
 and `Record<Variant, string>` style tables are how dozens of components in this
-library spell their variants. That is how the NotificationCenter fault got past
-it in the first place.
+library spell their variants.
 
-**Three gaps had to close for the rule to catch the bug it missed:**
+**Three gaps are closed:**
 
 1. **Lookup tables now resolve.** `MAP[key]` is checked against *every* string
    value in `MAP`, when `MAP` is a module-scoped object of string literals.
@@ -36,12 +35,13 @@ it in the first place.
 The reported message no longer suggests `!!isRead`; it flips an existing
 negation instead of stacking a second one.
 
-**Verified against a known-bad input in a real linted file**, not just the rule
-tester — a rule that loads but never fires is indistinguishable from a clean
-codebase. Across the whole library it now reports **zero**, which means the
-blind spot was hiding exactly one instance.
+**Known limit:** the rule judges `flag && '…'` arguments against a hover with no
+condition on it. It does not judge a ternary on the flag itself
+(`isRead ? READ[style] : UNREAD[style]`), or a hover that is gated on something
+other than the flag. NotificationCenter used both, so the rule does not report
+the fault below; its tests do.
 
-## The instance it was hiding
+## The NotificationCenter fix
 
 **NotificationCenter's `tint` and `strong` still greyed out unread rows on
 hover.** The previous release fixed only `recede`: the shared
@@ -64,8 +64,8 @@ Keeping each hover in the same string as its wash makes the pair impossible to
 separate later, which is what went wrong twice. Unread hover stays above a
 hovered read row in both themes for every style.
 
-Six tests lock it in, and they were confirmed to **fail against the previous
-code** — the original bug had no test at all, which is why it survived a fix.
+The tests cover all four styles. The `tint` and `strong` ones fail against the
+previous code.
 
 ## Also
 

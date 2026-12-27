@@ -33,7 +33,7 @@ const SystemMessage = React.forwardRef<HTMLDivElement, SystemMessageProps>(
           className={cn('flex justify-center', className)}
           {...props}
         >
-          <div className="flex items-center gap-ds-03 rounded-surface bg-error-3 px-ds-04 py-ds-03">
+          <div className="flex items-center gap-ds-03 rounded-surface border border-error-7 bg-surface-panel px-ds-04 py-ds-03">
             <IconProvider size="sm">{normalizeIcon(icon) ?? <Icon icon={IconAlertCircle} />}</IconProvider>
             <span className="text-body-sm text-error-11">{children}</span>
             {timestamp && (

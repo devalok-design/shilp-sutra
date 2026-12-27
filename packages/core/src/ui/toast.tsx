@@ -193,8 +193,8 @@ function ToastContent({
         aria-atomic="true"
         className={cn(
           'group relative flex w-full overflow-hidden rounded-overlay-sm border border-neutral-2 bg-surface-overlay shadow-floating',
-          // Faint surface tint on error only — the one you must not miss.
-          type === 'error' && 'bg-error-2',
+          // A red outline on error only — the one you must not miss.
+          type === 'error' && 'border-error-7',
         )}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -545,8 +545,8 @@ function UploadToastContent({
         aria-label="File uploads"
         className={cn(
           'group relative flex w-full overflow-hidden rounded-overlay-sm border border-neutral-2 bg-surface-overlay shadow-floating',
-          // Faint surface tint when the batch ended with failures.
-          uploadUrgent && 'bg-error-2',
+          // A red outline when the batch ended with failures.
+          uploadUrgent && 'border-error-7',
         )}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}

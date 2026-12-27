@@ -10,7 +10,7 @@ Short messages that appear over the page and leave on their own. Call them from 
     toast('Plain message')                    // no icon, no tint
     toast.message('Same as plain')            // alias for toast()
     toast.success('Saved!')                   // green check icon + green timer bar
-    toast.error('Failed', { description })    // red X icon + faint error surface tint + red timer bar
+    toast.error('Failed', { description })    // red X icon + red outline + red timer bar
     toast.warning('Disk low')                 // amber triangle icon + amber timer bar
     toast.info('New version')                 // blue info icon + blue timer bar
     toast.loading('Saving...')                // spinner, no timer bar, duration: Infinity

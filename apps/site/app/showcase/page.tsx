@@ -8,13 +8,14 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { UnifiedCanvas } from '@/components/unified-canvas'
 import { getAllBlocks, getBlockSource } from '@/lib/blocks-registry'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/showcase' },
+export const metadata: Metadata = pageMetadata({
+  path: '/showcase',
   title: 'Showcase',
   description:
     'Full pages you can copy and ship, plus the same shilp-sutra library shown across six different industry brands: SaaS, fintech, D2C, healthcare, editorial, and studio.',
-}
+})
 
 export default async function ShowcaseIndexPage() {
   const blocks = await Promise.all(

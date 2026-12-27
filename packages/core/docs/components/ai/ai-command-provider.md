@@ -43,4 +43,4 @@ function MyBlock() {
 
 ## Changes
 ### v0.49.0
-- **Added** Component documentation (the AI layer is now covered by the docs gate + hosted MCP).
+- **Added** Component documentation (the AI layer is now covered by the docs gate).

@@ -235,7 +235,9 @@ function mockVirtualLayout({ viewport = 400, rowGroup = 48 } = {}) {
       configurable: true,
       get(this: HTMLElement) {
         if (this.tagName === 'TBODY') return rowGroup
-        if (this.style?.overflowY === 'auto') return viewport
+        // The scroll viewport is Table's own wrapper, the one element given an
+        // inline max-height (its overflow comes from the `overflow-auto` class).
+        if (this.style?.maxHeight) return viewport
         return 0
       },
     })

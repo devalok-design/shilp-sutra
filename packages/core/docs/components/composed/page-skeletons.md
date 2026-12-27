@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: composed
 
+Full-page loading placeholders for a dashboard, a project list and a task detail page.
+
 Exports: DashboardSkeleton, ProjectListSkeleton, TaskDetailSkeleton
 
 ## Props

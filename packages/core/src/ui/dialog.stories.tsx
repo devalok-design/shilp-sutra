@@ -12,6 +12,7 @@ import {
   DialogClose,
 } from './dialog'
 import { Button } from './button'
+import { focusWithRing, overlaps, ringBox, ringTestStory } from '#.storybook/focus-ring'
 import { Input } from './input'
 import { Label } from './label'
 
@@ -164,5 +165,27 @@ export const MobileFullScreen: Story = {
         </DialogContent>
       </Dialog>
     )
+  },
+}
+
+/**
+ * Below 640px the footer stacks its buttons. The focused button's ring must
+ * not run into the button next to it (they used to touch, with no gap).
+ */
+export const TestFooterFocusRing: Story = {
+  ...ringTestStory,
+  name: 'Test: stacked footer focus ring',
+  // MINIMAL_VIEWPORTS 'mobile2' = 414x896: Vitest resizes the browser to it.
+  parameters: { ...ringTestStory.parameters, viewport: { defaultViewport: 'mobile2' } },
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open Dialog' }))
+    const body = within(document.body)
+    const focused = await body.findByRole('button', { name: 'Cancel' })
+    const other = body.getByRole('button', { name: 'Save changes' })
+    await focusWithRing(focused)
+    // Precondition: the phone layout, buttons stacked with the other one above.
+    await expect(other.getBoundingClientRect().bottom).toBeLessThanOrEqual(focused.getBoundingClientRect().top + 0.5)
+    await waitFor(() => expect(overlaps(ringBox(focused), other.getBoundingClientRect())).toBe(false), { timeout: 2000 })
   },
 }

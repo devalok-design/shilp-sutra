@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A thin progress bar fixed to the top of the window while a page or request is loading.
+
 ## Props
     isLoading: boolean (REQUIRED)
 

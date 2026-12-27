@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+
 import {
   Menubar,
   MenubarContent,
@@ -77,4 +79,47 @@ export const Default: Story = {
       </MenubarMenu>
     </Menubar>
   ),
+}
+
+/**
+ * WAI-ARIA menubar keyboard pattern: with a menu open, ArrowRight / ArrowLeft
+ * close it and open the neighbouring menu, wrapping at the ends. The menu that
+ * closes keeps its exit animation; it must not close the menu that replaces it.
+ */
+export const KeyboardNavigation: Story = {
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const doc = canvasElement.ownerDocument
+    const openMenus = () => doc.querySelectorAll('[role="menu"][data-state="open"]')
+    const expectOpen = async (name: string) => {
+      const trigger = canvas.getByRole('menuitem', { name })
+      await waitFor(() => {
+        expect(trigger).toHaveAttribute('aria-expanded', 'true')
+        expect(openMenus()).toHaveLength(1)
+        expect(openMenus()[0]).toHaveAttribute('aria-labelledby', trigger.id)
+        expect(openMenus()[0].contains(doc.activeElement)).toBe(true)
+      })
+      // Outlast the closing menu's exit animation: the new menu must stay open.
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      expect(openMenus()).toHaveLength(1)
+    }
+
+    canvas.getByRole('menuitem', { name: 'File' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await expectOpen('File')
+
+    await userEvent.keyboard('{ArrowRight}')
+    await expectOpen('Edit')
+    await userEvent.keyboard('{ArrowRight}')
+    await expectOpen('View')
+    await userEvent.keyboard('{ArrowRight}')
+    await expectOpen('File')
+
+    await userEvent.keyboard('{ArrowLeft}')
+    await expectOpen('View')
+    await userEvent.keyboard('{ArrowLeft}')
+    await expectOpen('Edit')
+  },
 }

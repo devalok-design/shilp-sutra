@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect,it } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
 import { MultiProgressRing,ProgressRing } from './progress-ring'
@@ -75,5 +76,38 @@ describe('MultiProgressRing', () => {
     // 2 rings × 2 circles each (track + value) = 4 circles
     const circles = container.querySelectorAll('circle')
     expect(circles.length).toBe(4)
+  })
+
+  it('exposes each ring as a named progressbar with its value', () => {
+    render(
+      <MultiProgressRing
+        rings={[
+          { value: 80, color: 'error', label: 'Move' },
+          { value: 3, max: 12, color: 'success', label: 'Exercise' },
+          { value: 40 },
+        ]}
+      />,
+    )
+    const bars = screen.getAllByRole('progressbar')
+    expect(bars).toHaveLength(3)
+    expect(screen.getByRole('progressbar', { name: 'Move' })).toHaveAttribute('aria-valuenow', '80')
+    const exercise = screen.getByRole('progressbar', { name: 'Exercise' })
+    expect(exercise).toHaveAttribute('aria-valuenow', '3')
+    expect(exercise).toHaveAttribute('aria-valuemax', '12')
+    expect(exercise).toHaveAttribute('aria-valuemin', '0')
+    // Unlabelled ring falls back to the same name a single ProgressRing uses.
+    expect(screen.getByRole('progressbar', { name: '40% progress' })).toBeInTheDocument()
+  })
+
+  it('has no axe violations', async () => {
+    const { container } = render(
+      <MultiProgressRing
+        rings={[
+          { value: 80, label: 'Move' },
+          { value: 60, label: 'Exercise' },
+        ]}
+      />,
+    )
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

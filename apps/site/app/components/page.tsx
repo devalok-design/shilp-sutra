@@ -9,16 +9,17 @@ import { FUNCTION_CATEGORIES } from '@/lib/component-categories'
 import { getRegistry, groupByFunction } from '@/lib/component-registry'
 import { getPreviewSlugs } from '@/lib/preview-registry'
 import { SHILP_SUTRA_MINOR } from '@/lib/version'
+import { pageMetadata } from '@/lib/page-metadata'
 
 // The count comes from the registry, the same array the H1 counts. It was a
 // hand-typed "125" here while the H1 read 128 (SEO estate audit 2026-12-03).
 export async function generateMetadata(): Promise<Metadata> {
   const count = (await getRegistry()).length
-  return {
-    alternates: { canonical: '/components' },
+  return pageMetadata({
+    path: '/components',
     title: 'Components',
     description: `${count} accessible React components from shilp-sutra. UI primitives, composed patterns, app shell. Builder-ready, brand-aware, RSC-safe per import.`,
-  }
+  })
 }
 
 export default async function ComponentsPage() {

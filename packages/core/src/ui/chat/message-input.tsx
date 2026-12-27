@@ -68,6 +68,9 @@ const MessageInput = React.forwardRef<HTMLDivElement, MessageInputProps>(
 
     const handleKeyDown = React.useCallback(
       (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        // The Enter that commits an IME candidate (Hindi, Japanese, ...) is not
+        // a send. Chrome/Firefox flag it isComposing; Safari reports keyCode 229.
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault()
           if (!isStreaming) {
@@ -89,7 +92,15 @@ const MessageInput = React.forwardRef<HTMLDivElement, MessageInputProps>(
         )}
         {...props}
       >
-        <div className="flex items-end gap-ds-02 rounded-overlay-lg border border-surface-border-interactive bg-surface-panel-hover p-ds-03">
+        <div
+          className={cn(
+            'flex items-end gap-ds-02 rounded-overlay-lg border border-surface-border-interactive bg-surface-panel-hover p-ds-03',
+            // The textarea strips its own outline, so the field shows focus on
+            // the wrapper, as Input does. Keyed on the textarea only, so tabbing
+            // to Send does not ring the whole box as well as the button.
+            'has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-accent-9 has-[textarea:focus-visible]:ring-offset-2 has-[textarea:focus-visible]:border-accent-7',
+          )}
+        >
           {leadingSlot}
           <textarea
             ref={textareaRef}

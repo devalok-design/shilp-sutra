@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+Shows a task's priority as an icon, a color and a label, so the level never depends on color alone.
+
 ## Props
     priority: Priority
     iconOnly?: boolean (icon-only chip, no visible text)

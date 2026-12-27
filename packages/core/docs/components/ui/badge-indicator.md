@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A count or dot pinned to the corner of an icon, avatar or button to show that something is new.
+
 ## Props
     count: number — Numeric value to display
     max: number (default: 99) — Cap display at this value, shows "99+" when exceeded

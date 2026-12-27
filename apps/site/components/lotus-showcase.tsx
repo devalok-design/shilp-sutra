@@ -89,10 +89,7 @@ export function LotusShowcase() {
       {/* Centred copy. z-10 above the lotuses; drop-shadow keeps it
           readable when a lotus drifts behind. */}
       <div className="relative z-10 flex h-full flex-col items-center justify-center gap-ds-03 px-ds-08 text-center">
-        <Text variant="label-md" className="text-surface-fg-subtle drop-shadow-sm">
-          A field of lotuses
-        </Text>
-        <h2 className="font-display text-[length:var(--typo-heading-2xl-size)] font-[number:var(--typo-heading-2xl-weight)] leading-[var(--typo-heading-2xl-leading)] text-surface-fg max-w-2xl text-balance drop-shadow-md">
+        <h2 className="text-heading-2xl text-surface-fg max-w-2xl text-balance drop-shadow-md">
           Pink at the tip,
           <br />
           <span className="text-accent-11">white at the base.</span>

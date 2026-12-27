@@ -46,7 +46,7 @@ export function BadgeIndicatorVariants() {
 }
 
 function Tile() {
-  return <span className="block size-ds-md rounded-ds-md bg-surface-raised-hover" />
+  return <span className="block size-ds-md rounded-ds-md bg-surface-panel-hover" />
 }
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {

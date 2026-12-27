@@ -36,10 +36,7 @@ export default function ThemingPage() {
             <section className="border-t border-surface-border-subtle pt-ds-08">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-ds-06">
                 <div className="flex flex-col gap-ds-02">
-                  <Text variant="label-sm" className="text-surface-fg-subtle">
-                    Going deeper
-                  </Text>
-                  <Text variant="heading-sm" className="text-surface-fg">
+                  <Text as="h2" variant="heading-sm" className="text-surface-fg">
                     Radius, fonts, spacing.
                   </Text>
                   <Text variant="body-sm" className="text-surface-fg-muted">
@@ -54,13 +51,11 @@ export default function ThemingPage() {
                   </Link>
                 </div>
                 <div className="flex flex-col gap-ds-02">
-                  <Text variant="label-sm" className="text-surface-fg-subtle">
+                  <Text as="h2" variant="heading-sm" className="text-surface-fg">
                     Why OKLCH
                   </Text>
-                  <Text variant="heading-sm" className="text-surface-fg">
-                    Perceptually uniform.
-                  </Text>
                   <Text variant="body-sm" className="text-surface-fg-muted">
+                    Perceptually uniform.
                     Equal lightness numbers read as equal lightness to the eye. A step-9 pink and
                     a step-9 indigo are the same perceived weight; rgb() and hsl() cannot promise
                     that.
@@ -70,8 +65,7 @@ export default function ThemingPage() {
             </section>
 
             <section className="border-t border-surface-border-subtle pt-ds-08 flex flex-col gap-ds-03 max-w-2xl">
-              <span className="text-ds-xs text-surface-fg-subtle">Under the hood</span>
-              <Text variant="heading-sm" className="text-surface-fg">
+              <Text as="h2" variant="heading-sm" className="text-surface-fg">
                 CSS variables. No JS theme provider.
               </Text>
               <Text variant="body-sm" className="text-surface-fg-muted leading-relaxed">

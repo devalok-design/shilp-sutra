@@ -1,6 +1,6 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 import { SegmentedControl } from '@devalok/shilp-sutra/ui/segmented-control'
 import { Switch } from '@devalok/shilp-sutra/ui/switch'
 import type { TryField, TryValue, TryValues } from '@/lib/try-fields'
@@ -39,17 +39,21 @@ export function Settings({
   values,
   onChange,
   columns = false,
+  ref,
 }: {
   fields: TryField[]
   values: TryValues
   onChange: (key: string, value: TryValue) => void
   columns?: boolean
+  ref?: Ref<HTMLDivElement>
 }) {
   return (
     <div
+      ref={ref}
+      tabIndex={-1}
       role="group"
       aria-label="Settings of the example"
-      className={columns ? 'grid grid-cols-1 gap-x-ds-07 gap-y-ds-01 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-ds-01'}
+      className={`rounded-control focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 ${columns ? 'grid grid-cols-1 gap-x-ds-07 gap-y-ds-01 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-ds-01'}`}
     >
       {fields
         .filter((f) => f.when?.(values) ?? true)

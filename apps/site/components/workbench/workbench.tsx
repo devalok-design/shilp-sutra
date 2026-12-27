@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useState, type ComponentType, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { IconExternalLink } from '@tabler/icons-react'
 import { Button } from '@devalok/shilp-sutra/ui/button'
 import { SegmentedControl } from '@devalok/shilp-sutra/ui/segmented-control'
@@ -83,6 +83,7 @@ export function Workbench({
   const report = useCallback<Report>((event) => {
     setEvents((list) => [{ id: (list[0]?.id ?? 0) + 1, event }, ...list].slice(0, MAX_EVENTS))
   }, [])
+  const settingsRef = useRef<HTMLDivElement>(null)
   const codeId = useId()
   const hearsId = useId()
 
@@ -99,7 +100,7 @@ export function Workbench({
       )}
     </div>
   )
-  const settings = <Settings fields={fields} values={values} onChange={onChange} columns={wide} />
+  const settings = <Settings ref={settingsRef} fields={fields} values={values} onChange={onChange} columns={wide} />
   const log = (
     <section aria-labelledby={hearsId} className="flex flex-col gap-ds-03">
       <h3 id={hearsId} className="text-ds-lg font-semibold text-surface-fg">
@@ -127,7 +128,15 @@ export function Workbench({
         />
         <div className="flex flex-wrap items-center gap-ds-03 md:ml-auto">
           {changed && (
-            <Button variant="soft" size="sm" onClick={onReset}>
+            <Button
+              variant="soft"
+              size="sm"
+              onClick={() => {
+                onReset()
+                // The button goes away, so the focus moves to what it changed.
+                settingsRef.current?.focus({ preventScroll: true })
+              }}
+            >
               Reset
             </Button>
           )}

@@ -139,6 +139,12 @@ jobs:
         if: steps.scope.outputs.mcp_only != 'true'
         run: node scripts/build-skill.mjs --check
 
+      # The docs link to each other as files, and the site turns those into page
+      # addresses. A link without a target is a 404 there.
+      - name: Doc links lead somewhere
+        if: steps.scope.outputs.mcp_only != 'true'
+        run: node scripts/check-doc-links.mjs
+
       - name: Test
         if: steps.scope.outputs.mcp_only != 'true'
         run: pnpm test

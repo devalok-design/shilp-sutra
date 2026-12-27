@@ -53,4 +53,4 @@ Don't want to write CSS variables by hand? Use **[shilp-sutra.devalok.in/themer]
 
 - Database/auth/state-management setup — out of scope. Shilp Sutra is presentation-only.
 - IDE configuration — your call.
-- Testing setup — see [packages/core/CONTRIBUTING.md](../../CONTRIBUTING.md) if contributing to the design system itself.
+- Testing setup — see [CONTRIBUTING.md](https://github.com/devalok-design/shilp-sutra/blob/main/CONTRIBUTING.md) if contributing to the design system itself.

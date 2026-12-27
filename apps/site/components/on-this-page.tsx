@@ -20,7 +20,14 @@ function useCurrentSection(sections: Section[]) {
         if (el && el.getBoundingClientRect().top <= HEADING_TOP) id = s.id
       }
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-      setCurrent(atEnd ? sections[sections.length - 1]?.id : id)
+      if (atEnd) {
+        // The page cannot scroll far enough to bring a short section near the end up to
+        // the line, so there the followed link decides, as long as its heading is on screen.
+        const followed = sections.find((s) => `#${s.id}` === window.location.hash)
+        const top = (followed && document.getElementById(followed.id)?.getBoundingClientRect().top) ?? 0
+        id = followed && top > 0 ? followed.id : sections[sections.length - 1]?.id
+      }
+      setCurrent(id)
     }
     const onScroll = () => {
       frame ||= requestAnimationFrame(update)
@@ -28,10 +35,12 @@ function useCurrentSection(sections: Section[]) {
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('hashchange', onScroll)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('hashchange', onScroll)
     }
   }, [sections])
   return current

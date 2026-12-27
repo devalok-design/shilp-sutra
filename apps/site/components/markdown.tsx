@@ -1,4 +1,4 @@
-import { isValidElement, type ReactNode } from 'react'
+import { isValidElement, type ComponentProps, type ReactNode } from 'react'
 import Link from 'next/link'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -22,6 +22,24 @@ function domProps<T extends { node?: unknown }>(props: T): Omit<T, 'node'> {
   const rest = { ...props }
   delete rest.node
   return rest
+}
+
+/** A link in the docs: another site opens in a new tab. */
+export function DocLink({ href, children, ...rest }: ComponentProps<'a'>) {
+  if (!href) return <span {...rest}>{children}</span>
+  const className = 'underline underline-offset-2 text-surface-fg hover:text-accent-11'
+  if (href.startsWith('http')) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={className} {...rest}>
+        {children}
+      </a>
+    )
+  }
+  return (
+    <Link href={href} className={className} {...rest}>
+      {children}
+    </Link>
+  )
 }
 
 const components: Components = {
@@ -70,28 +88,7 @@ const components: Components = {
   ),
   strong: (props) => <strong className="font-semibold text-surface-fg" {...domProps(props)} />,
   em: (props) => <em className="italic" {...domProps(props)} />,
-  a: ({ href, children, ...rest }) => {
-    if (!href) return <span {...domProps(rest)}>{children}</span>
-    const isExternal = href.startsWith('http')
-    if (isExternal) {
-      return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="underline underline-offset-2 text-surface-fg hover:text-accent-11"
-          {...domProps(rest)}
-        >
-          {children}
-        </a>
-      )
-    }
-    return (
-      <Link href={href} className="underline underline-offset-2 text-surface-fg hover:text-accent-11" {...domProps(rest)}>
-        {children}
-      </Link>
-    )
-  },
+  a: (props) => <DocLink {...domProps(props)} />,
   code: ({ children, className, ...rest }) => {
     const text = nodeToText(children)
     // Only block code ends in a newline. Indented blocks (the Props lists) and bare

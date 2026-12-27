@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { Markdown } from '@/components/markdown'
+import { DocLink, Markdown } from '@/components/markdown'
 import { splitProps, type PropRow } from '@/lib/doc-sections'
 
 /** Lets a long camelCase name wrap between its words on a phone. */
@@ -12,17 +12,21 @@ function breakable(name: string) {
   ))
 }
 
-/** Plain text with `code` in it. */
-function inlineCode(text: string) {
-  return text.split('`').map((piece, i) =>
-    i % 2 === 1 ? (
-      <code key={i} className="font-mono text-surface-fg">
-        {piece}
-      </code>
+/** Plain text with `code` and [links](/docs/customize-brand) in it. */
+function inlineMarkdown(text: string) {
+  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).map((piece, i) => {
+    if (i % 2 === 0) return piece
+    const link = piece.match(/^\[(.+)\]\((.+)\)$/)
+    return link ? (
+      <DocLink key={i} href={link[2]}>
+        {link[1]}
+      </DocLink>
     ) : (
-      piece
-    ),
-  )
+      <code key={i} className="font-mono text-surface-fg">
+        {piece.slice(1, -1)}
+      </code>
+    )
+  })
 }
 
 function PropsTable({ label, rows }: { label: string; rows: PropRow[] }) {
@@ -48,7 +52,7 @@ function PropsTable({ label, rows }: { label: string; rows: PropRow[] }) {
               </th>
               <td className={`${cell} text-surface-fg-muted`}>
                 <code className="font-mono text-surface-fg wrap-anywhere">{row.type}</code>
-                {row.note && <p className="mt-ds-02">{inlineCode(row.note)}</p>}
+                {row.note && <p className="mt-ds-02">{inlineMarkdown(row.note)}</p>}
                 {row.default !== undefined && (
                   <p className="mt-ds-02 sm:hidden">
                     Default: <code className="font-mono text-surface-fg wrap-anywhere">{row.default}</code>

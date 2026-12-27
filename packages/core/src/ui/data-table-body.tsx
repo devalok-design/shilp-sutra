@@ -122,16 +122,16 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
   )
 
   const visibleCells = row.getVisibleCells()
-  // Names this row's checkbox (see getRowNameIds)
-  const nameCellId = selectable
-    ? visibleCells.find((cell) => isDataColumn(cell.column.id))?.id
-    : undefined
+  // The row's name: it names the checkbox (see getRowNameIds) and takes the selected mark.
+  const nameCellId = visibleCells.find((cell) => isDataColumn(cell.column.id))?.id
 
   return (
     <TableRow
       data-state={row.getIsSelected() && 'selected'}
       className={cn(
         onRowClick && 'cursor-pointer',
+        // The ticked checkbox is the tick already, wherever its column is.
+        selectable && '[--selected-end:var(--selected-end-boxed,none)]',
         // Same row-level ring TableRowLink draws (TableRow's has-[row-link] rule).
         onRowClick &&
           'focus-visible:outline-2 focus-visible:outline-accent-9 focus-visible:-outline-offset-2',
@@ -157,10 +157,11 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
           <TableCell
             key={cell.id}
             id={
-              cell.id === nameCellId
+              selectable && cell.id === nameCellId
                 ? getRowNameIds(rowNamePrefix, row.index).cellId
                 : undefined
             }
+            data-row-name={cell.id === nameCellId || undefined}
             className={cn(
               pinned.className,
               getColumnMetaClasses(

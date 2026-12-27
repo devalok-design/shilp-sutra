@@ -50,7 +50,7 @@ describe('Toast — rendering', () => {
     }, { timeout: 3000 })
   })
 
-  it('renders an error toast — no accent rail by default, faint error tint + icon', async () => {
+  it('renders an error toast — a red outline and an icon', async () => {
     render(<TestWrapper />)
     act(() => {
       toast.error('Failed to save')
@@ -64,14 +64,11 @@ describe('Toast — rendering', () => {
     )
     expect(alert).toBeDefined()
     expect(alert).toHaveAttribute('aria-live', 'assertive')
-    // The accent rail is off by default (the AI-tell we removed). The rail is the
-    // only element with rounded-l-overlay-sm; the timer bar keeps its error color.
-    expect(alert!.querySelector('.rounded-l-overlay-sm')).toBeNull()
-    // Status is carried by the faint error surface tint instead.
-    expect(alert).toHaveClass('bg-error-2')
+    // A red outline carries the status. The surface has no tint.
+    expect(alert).toHaveClass('border-error-9', 'bg-surface-overlay')
   })
 
-  it('renders the accent rail only when showAccent is opted in', async () => {
+  it('draws no bar at the edge, even with the old showAccent', async () => {
     render(<TestWrapper />)
     act(() => {
       toast.error('Failed to save', { showAccent: true })
@@ -82,9 +79,7 @@ describe('Toast — rendering', () => {
     const alert = screen.getAllByRole('alert').find((el) =>
       el.textContent?.includes('Failed to save'),
     )
-    const rail = alert!.querySelector('.rounded-l-overlay-sm')
-    expect(rail).toBeInTheDocument()
-    expect(rail).toHaveClass('bg-error-9')
+    expect(alert!.querySelector('.rounded-l-overlay-sm')).toBeNull()
   })
 
   it('renders a warning toast', async () => {
@@ -121,7 +116,6 @@ describe('Toast — rendering', () => {
       el.textContent?.includes('Something happened'),
     )
     expect(status).toBeDefined()
-    // Message type has no accent bar (accentClass is empty string)
     const accentBar = status!.querySelector(
       '.bg-success-9, .bg-error-9, .bg-warning-9, .bg-info-9, .bg-accent-9',
     )

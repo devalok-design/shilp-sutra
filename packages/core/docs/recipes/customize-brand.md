@@ -241,6 +241,38 @@ Most consumers should not touch this. The DS scale is tuned for the typography r
 
 Available shadows: `--shadow-raised`, `--shadow-overlay`, `--shadow-floating`, `--shadow-brand`. Each is a multi-layer composite — overriding one without considering its layers usually produces flat-looking shadows.
 
+## Choose how the current item is marked
+
+Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier, and they take no more room than before, so nothing moves. One setting adds more:
+
+| Value | What people see | Use it when | Weak side |
+|---|---|---|---|
+| `icon` (default) | Heavier words, plus the filled icon you pass | Most apps. It is the calmest | An item without an icon has only its heavier words |
+| `block` | A grey block | People must find their place at a glance, or the menu has no icons | Pointing at another item also turns that item grey |
+| `dot` | A small dot at the end, in your accent colour | Quiet screens with short names | A dot often means unread, or a status. Don't use it where items also show those |
+| `tick` | A tick at the end | People pick things: options, files, rows | In a menu or beside a task, it can read as done |
+
+Set it once for the whole app, on `<html>`:
+
+```html
+<html data-selected-mark="block">
+```
+
+Or for one part of a page, on any element. The nearest one counts. `Sidebar`, `MasterDetail`, `TreeView`, `TabsList`, `Table` and `DataTable` also take it as a prop:
+
+```jsx
+<TreeView selectedMark="tick" items={files} />
+```
+
+- Filled icons are yours to pass. TreeView has `selectedIcon` and BottomNavbar has `activeIcon`. In a `SidebarMenuButton`, choose the icon yourself: `<Icon icon={isActive ? IconHomeFilled : IconHome} />`.
+- With `icon`, the open row in a `MasterDetail` list also ends in a small arrow. The other marks replace it.
+- A table row that starts with a checkbox gets no second tick.
+- In a table, the mark is on the name: the first column of your data. Don't hide that column on small screens.
+- In a sidebar collapsed to icons, `icon` shows only the filled icon. With an outline icon there would be nothing to see, so that item gets the grey block. This works with Tabler's filled icons. Icons from another set always get the block.
+- Its colours and sizes are tokens, such as `--selected-dot-color` and `--selected-block-color`. Set them in your own CSS to change every mark at once.
+- With Windows high contrast on, every mark also has an outline.
+- The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
+
 ## Light + dark in lockstep
 
 Every override should consider both modes. Pattern:

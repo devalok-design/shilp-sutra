@@ -11,7 +11,7 @@ A tab bar fixed to the bottom of mobile screens, with a "More" sheet for the ite
     user?: BottomNavbarUser | null (drives per-item role gating, optional)
     primaryItems?: BottomNavItem[] (max 4 recommended, optional)
     moreItems?: BottomNavItem[] (overflow items in "More" sheet, optional)
-    indicator?: 'pill' | 'underline' | 'tint' | 'none' (active-item indicator; default 'pill')
+    indicator?: 'pill' | 'underline' | 'tint' | 'none' (a shape for the active item; default 'none')
     labelVisibility?: 'always' | 'selected'
     className?: string
 
@@ -23,7 +23,7 @@ BottomNavbarUser: { name: string, role?: string }
     user: null
     primaryItems: []
     moreItems: []
-    indicator: 'pill'
+    indicator: 'none'
     labelVisibility: 'always'
 
 ## Example
@@ -62,7 +62,7 @@ BottomNavbarUser: { name: string, role?: string }
 - **Badge numbers** cap at 99+ (composes the `Badge` primitive).
 - **Role gating:** each item may declare `roles: string[]` (shown only when `user.role` matches) or a `canView(user)` predicate for arbitrary logic (`canView` wins). Items with neither are always visible. Gating applies to both `primaryItems` and `moreItems`.
 - **Overflow sheet:** the "More" surface is the DS `Sheet` (`side="bottom"`) — it inherits focus trap, scroll lock, return-focus, and `aria-modal`; the trigger is wired with `aria-haspopup`/`aria-controls` automatically.
-- **Indicator (animated):** the active indicator slides to the selected item (shared-element `layoutId`) and fades in on first appearance. Modes: `pill` (default, Material-3 tonal pill behind the icon), `underline` (top accent bar), `tint` (subtle bg on the whole active cell), `none` (no shape — pair with `activeIcon` for the iOS filled-icon look). `labelVisibility="selected"` shows labels only for the active item.
+- **Indicator (animated):** the active indicator slides to the selected item (shared-element `layoutId`) and fades in on first appearance. Modes: `none` (default: the filled `activeIcon` and heavier words, and the other items step back), `pill` (grey pill behind the icon), `underline` (top accent bar), `tint` (grey block over the whole active cell). `labelVisibility="selected"` shows labels only for the active item.
 - **Filled-when-active:** set `activeIcon` on an item (e.g. a Tabler `*Filled` variant) to swap the icon for a filled version while it's the active route; falls back to `icon`.
 - **Not for desktop:** The viewport-fixed positioning + touch-optimized sizing don't translate well to desktop. It already hides itself from the `md` breakpoint up.
 
@@ -73,6 +73,9 @@ BottomNavbarUser: { name: string, role?: string }
 - Requires LinkProvider for framework-specific link components (e.g., Next.js Link)
 
 ## Changes
+### Unreleased
+- **Changed** The active item has no pink pill by default. It has the filled `activeIcon` and heavier words. `indicator="pill"` and `"tint"` are grey.
+
 ### v0.53.0
 - **Changed** Overflow "More" menu re-founded on the DS `Sheet` primitive — inherits focus trap, scroll lock, return-focus, `aria-modal`, and trigger↔panel ARIA wiring (was a hand-rolled `role="dialog"` with none of these). Composes `Badge` for notification counts and the Sheet's built-in close (≥ touch target).
 - **Added** Per-item role gating: `roles?: string[]` and `canView?: (user) => boolean` on `BottomNavItem`. The previously-inert `user` prop now drives it.

@@ -638,6 +638,19 @@
   --border-focus-width:  2px;
   --border-focus-offset: 2px;
 
+  /* Selection: the look of a current or picked item (`selected-mark` and
+     `selected-row` in utilities.css). Change these to restyle it everywhere.
+     Its two colours, --selected-block-color and --selected-dot-color, have no
+     value here: utilities.css falls back to the grey and the accent of the
+     nearest theme, which a value set on `:root` would not follow. */
+  --selected-text-stroke: 0.035em; /* as thick as semibold, but no wider than the text's own weight */
+  --selected-dot-size:    var(--spacing-ds-02b);
+  --selected-arrow-size:  var(--spacing-ds-02b);
+  --selected-tick-width:  var(--spacing-ds-02);
+  --selected-tick-height: var(--spacing-ds-03);
+  --selected-line-width:  1.5px;   /* the tick and the arrow; the stroke of a small icon */
+  --selected-inset:       var(--spacing-ds-02); /* from the mark to the item's end */
+
   /* Layout */
   --max-width:      1280px;
   --max-width-body: 960px;

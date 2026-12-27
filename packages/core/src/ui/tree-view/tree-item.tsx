@@ -19,6 +19,8 @@ export interface TreeItemProps {
   label: React.ReactNode
   /** Optional icon rendered before the label. Accepts any `IconInput`. */
   icon?: IconInput
+  /** Shown in place of `icon` while the item is chosen, such as a filled folder. */
+  selectedIcon?: IconInput
   /** Secondary label rendered after the primary label */
   secondaryLabel?: React.ReactNode
   /** Action buttons rendered at the end of the row */
@@ -42,6 +44,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
       itemId,
       label,
       icon,
+      selectedIcon,
       secondaryLabel,
       actions,
       disabled = false,
@@ -138,17 +141,17 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
           style={{ paddingLeft: `calc(${depth} * var(--spacing-ds-05b) + var(--spacing-ds-03))` }}
           className={cn(
             'flex items-center gap-ds-02 py-ds-02 px-ds-02 rounded-control cursor-pointer transition-colors duration-fast-01',
-            // Hover only applies when NOT selected. `hover:bg-…` is specificity
-            // (0,2,0) while the conditional `bg-accent-4` below compiles to a
-            // plain (0,1,0) class, so an unqualified hover won every time and
-            // pointing at a selected row visibly deselected it. Table solves the
-            // same problem with `data-[state=selected]:hover:…`.
-            !isSelected && 'hover:bg-surface-panel-hover',
+            'hover:bg-surface-panel-hover',
             // Inset: nested rows live inside the collapse wrapper's `overflow-hidden`,
             // which cut an outside ring on three sides.
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-9',
-            isSelected &&
-              'bg-accent-4 text-accent-11 hover:bg-accent-5',
+            isSelected && [
+              'selected-mark',
+              // The checkbox is the tick already.
+              ctx.checkboxes && '[--selected-end:var(--selected-end-boxed,none)]',
+              // These push themselves to the end; the mark then follows them.
+              (secondaryLabel || actions) && '[--selected-end-gap:var(--spacing-ds-02)]',
+            ],
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',
             className,
           )}
@@ -195,17 +198,17 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
 
           {/* Icon */}
           {icon && (
-            <span className="flex shrink-0 items-center text-surface-fg-subtle">
-              <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
+            <span className={cn('flex shrink-0 items-center', !isSelected && 'text-surface-fg-subtle')}>
+              <IconProvider size="sm">{normalizeIcon(isSelected && selectedIcon ? selectedIcon : icon)}</IconProvider>
             </span>
           )}
 
           {/* Label */}
-          <span id={labelId} className="min-w-0 truncate text-body-sm">{label}</span>
+          <span id={labelId} className={'min-w-0 truncate text-body-sm'}>{label}</span>
 
           {/* Secondary label */}
           {secondaryLabel && (
-            <span className="ml-auto truncate text-caption text-surface-fg-muted">
+            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted">
               {secondaryLabel}
             </span>
           )}

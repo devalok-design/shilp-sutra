@@ -43,8 +43,8 @@ export interface ToastUploadOptions {
   onRetry?: (fileId: string) => void
   onRemove?: (fileId: string) => void
   /**
-   * Render the colored left accent bar. Off by default — status is carried by
-   * the icon and the status-colored timer bar. Opt in for the legacy rail look.
+   * @deprecated Draws nothing. The coloured bar at the left edge is gone; the icon
+   * and the timer bar show the status.
    */
   showAccent?: boolean
 }
@@ -57,8 +57,8 @@ export interface ToastOptions {
   cancel?: ToastActionOptions
   duration?: number
   /**
-   * Render the colored left accent bar. Off by default — status is carried by
-   * the icon and the status-colored timer bar. Opt in for the legacy rail look.
+   * @deprecated Draws nothing. The coloured bar at the left edge is gone; the icon
+   * and the timer bar show the status.
    */
   showAccent?: boolean
 }

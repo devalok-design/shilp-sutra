@@ -7,10 +7,13 @@
 An app sidebar that collapses, with menu groups, active states and tooltips for its collapsed form.
 
 ## Props
+### Sidebar
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the current page is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+
 ### SidebarMenuButton
     variant: "default" | "outline"
     size: "sm" | "md" | "lg"
-    isActive: boolean (highlights as current nav item)
+    isActive: boolean (marks the current page and sets `aria-current`; pass a filled icon while it is true)
     tooltip: ReactNode | string (shown when sidebar is collapsed)
     asChild: boolean (render as Slot — common with next/link)
 
@@ -97,6 +100,11 @@ The whole Sidebar ecosystem is driven by `SidebarContext` — the Provider owns 
 - Cookie-based state persistence means the sidebar defaults to its prior state on page reload — use `defaultOpen` to override if needed
 
 ## Changes
+### Unreleased
+- **Changed** The current page has heavier words. Collapsed to icons, it shows the filled icon you pass, or a grey block behind an outline icon. It has no line at its edge and no fill. Other items in a `SidebarGroup` are a step quieter.
+- **Added** `selectedMark`, to mark the current page with a grey block, a dot or a tick.
+- **Added** `aria-current` on the current item: "page" on a link, "true" on a plain button.
+
 ### v0.18.0
 - **Fixed** `bg-interactive-subtle` changed to `bg-accent-2` (OKLCH migration)
 - **Added** `SidebarProps` type export

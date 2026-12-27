@@ -22,15 +22,19 @@ const Label = React.forwardRef<
   // aria-labelledby at this label. Explicit id wins.
   const resolvedId = id ?? fieldCtx.labelId
   const resolvedRequired = required ?? fieldCtx.required
+  const classes = cn(
+    'font-sans text-body-md font-medium text-surface-fg leading-snug transition-opacity duration-fast-01 ease-productive-standard peer-disabled:opacity-action-disabled',
+    className,
+  )
   return (
     <LabelPrimitive.Root
       ref={ref}
       id={resolvedId}
       htmlFor={resolvedHtmlFor}
-      className={cn(
-        'font-sans text-body-md font-medium text-surface-fg leading-none transition-opacity duration-fast-01 ease-productive-standard peer-disabled:opacity-action-disabled',
-        className,
-      )}
+      // leading-snug keeps wrapped lines apart (Hindi above all). The margins take
+      // back what it adds, so one line still takes one font size of space. A text
+      // size or line height in `className` replaces it, and then nothing is added.
+      className={cn(classes.split(' ').includes('leading-snug') && '-my-[0.1875em]', classes)}
       {...props}
     >
       {children}

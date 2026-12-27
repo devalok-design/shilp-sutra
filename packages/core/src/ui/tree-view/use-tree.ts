@@ -42,10 +42,10 @@ export function useTree(options: UseTreeOptions = {}) {
   )
 
   const select = useCallback(
-    (id: string, event?: React.MouseEvent) => {
+    (id: string, event?: { ctrlKey?: boolean; metaKey?: boolean }) => {
       setSelected((prev) => {
         let next: Set<string>
-        if (multiSelect && event?.ctrlKey) {
+        if (multiSelect && (event?.ctrlKey || event?.metaKey)) {
           next = new Set(prev)
           if (next.has(id)) next.delete(id)
           else next.add(id)

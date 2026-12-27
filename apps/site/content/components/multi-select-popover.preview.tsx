@@ -18,6 +18,7 @@ export function MultiSelectPopoverHero() {
           items: [
             { id: 'draft', label: 'Draft' },
             { id: 'review', label: 'In review' },
+            { id: 'archived', label: 'Archived', disabled: true },
           ],
         },
       ]}

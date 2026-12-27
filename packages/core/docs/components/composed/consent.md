@@ -113,7 +113,7 @@ if (choice.analytics) { /* … */ }
 - **Don't** set `ui={false}` just to change the wording. Use `copy`.
 
 ## Composability
-- **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy).
+- **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy; uses your router's link when ConsentProvider sits inside LinkProvider).
 - **Context:** `useConsent()` and `useConsentPreferences()` read the provider. `ConsentBanner` and `ConsentPreferences` are exported for custom placement with `ui={false}`.
 - **Part:** `createConsentEngine` is plain TypeScript — no React, no DOM access until `start()`. Import it from `@devalok/shilp-sutra/composed/consent/engine` on a site without React.
 - **Cookie format is devalok.in's:** `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, Max-Age 15552000 (180 days), Path=/, SameSite=Lax, Secure on https. **Host-only — one choice per site.** There is no Domain attribute and no option to add one: a shared cookie would let an Accept on one site turn on tools another site runs and never disclosed, so the consent would not be informed. Same name and format as devalok.in's gate, so the two are interchangeable on one host.

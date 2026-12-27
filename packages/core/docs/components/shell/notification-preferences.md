@@ -43,7 +43,7 @@ NotificationProject: { id: string, title: string }
 
 ## Do and don't
 - **Do** confirm a save, a delete or a failure with a Toast.
-- **Do** let the row scroll sideways or give it the full width on small screens.
+- **Do** give it the full width on small screens. The tier picker, switch and delete button move below the channel name there.
 - **Don't** delete a rule at once if it is hard to set up again. Ask first with ConfirmDialog.
 - **Don't** use it for a single on or off setting. Use Switch with a Label.
 

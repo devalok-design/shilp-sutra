@@ -16,7 +16,7 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   icon?: IconInput
   title: string
-  /** The text. It sits in a paragraph, so pass words, `<strong>` or a link, not blocks. */
+  /** The text. It sits in a paragraph, so pass words, `<strong>` or a `Link`, not blocks. A plain `<a>` looks like the words around it. */
   description?: React.ReactNode
   action?: React.ReactNode
   compact?: boolean
@@ -31,6 +31,9 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Level of the title in the page's headings. `1` when it is the page's own title. @default 3 */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
 }
+
+/** `0` is text. Nothing, `''` and `false` are not, and would leave an empty paragraph. */
+const hasText = (node: React.ReactNode) => node != null && node !== '' && typeof node !== 'boolean'
 
 const ICON_SIZE_TO_TOKEN: Record<'sm' | 'md' | 'lg', IconSize> = {
   sm: 'md',
@@ -98,7 +101,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           <div
             className={cn(
               'flex items-center justify-center text-surface-fg-subtle',
-              // Centred, the icon sits in a square. At the start, its own edge lines up.
+              // Centred, the icon sits in a square. At the start it is only as wide as itself.
               !start && (compact ? 'h-ds-md w-ds-md' : 'h-ds-lg w-ds-lg'),
             )}
           >
@@ -109,7 +112,8 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         <motion.div
           className={cn(
             'flex flex-col gap-ds-02',
-            start ? 'max-w-prose wrap-anywhere' : 'max-w-[280px]',
+            'wrap-anywhere',
+            start ? 'max-w-prose' : 'max-w-[280px]',
           )}
           initial={false}
           animate={{ opacity: 1 }}
@@ -125,7 +129,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           >
             {title}
           </Heading>
-          {description && (
+          {hasText(description) && (
             <p
               className={cn(
                 start
@@ -139,7 +143,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           )}
         </motion.div>
 
-        {action && <div className={cn('mt-ds-02', start && 'w-full')}>{action}</div>}
+        {action && <div className={cn('mt-ds-02', start && 'w-full max-w-prose')}>{action}</div>}
       </div>
     )
   },

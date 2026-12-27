@@ -142,4 +142,10 @@ describe('PageHeader', () => {
     expect(note.className).not.toContain('line-clamp')
     expect(screen.getByText('Personal.').tagName).toBe('STRONG')
   })
+
+  it('without a note the title row stands on its own', () => {
+    const { container } = render(<PageHeader title="Studio facts" note="" />)
+    expect(container.querySelector('h1')?.parentElement?.parentElement?.parentElement).toBe(container.firstElementChild)
+    expect(container.querySelector('p')).toBeNull()
+  })
 })

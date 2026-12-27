@@ -9,7 +9,7 @@ The top of a page: title, subtitle, breadcrumbs and actions. It works in React S
 ## Props
     title: string (falls back to last breadcrumb label if omitted)
     subtitle: string
-    note: ReactNode (what is always true about the page; never cut)
+    note: ReactNode (what is always true about the page; never cut; sits in a paragraph: words, <strong> or a Link, not blocks)
     actions: ReactNode (action buttons)
     breadcrumbs: Breadcrumb[] — { label: string, href?: string }
     titleClassName: string
@@ -66,7 +66,7 @@ With something people must know on this page:
 
 ## Changes
 ### Unreleased
-- **Added** `note`, plain words under the title that are never cut
+- **Added** `note`, plain words under the title and buttons that are never cut
 
 ### v0.2.0
 - **Added** Identified as server-safe component

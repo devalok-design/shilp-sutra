@@ -153,4 +153,18 @@ describe('EmptyState', () => {
       expect(screen.getByText('asha@example.com').tagName).toBe('STRONG')
     })
   })
+
+  it('puts a 0 in the paragraph, and leaves no paragraph without text', () => {
+    const { container, rerender } = render(<EmptyState title="Letters" description={0} />)
+    expect(container.querySelector('p')).toHaveTextContent('0')
+    for (const nothing of ['', null, false]) {
+      rerender(<EmptyState title="Letters" description={nothing} />)
+      expect(container.querySelector('p')).toBeNull()
+    }
+  })
+
+  it('a full-width action at the start is no wider than the text', () => {
+    render(<EmptyState align="start" title="Gone" action={<button>Try again</button>} />)
+    expect(screen.getByRole('button').parentElement).toHaveClass('w-full', 'max-w-prose')
+  })
 })

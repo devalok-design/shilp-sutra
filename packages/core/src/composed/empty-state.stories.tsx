@@ -230,7 +230,7 @@ export const InPlaceOfAList: Story = {
   render: () => (
     <div>
       <h2 className="mb-ds-04 text-heading-sm">Letters</h2>
-      <Input startIcon={<IconSearch />} placeholder="Search ref, person, type or title" aria-label="Search letters" />
+      <Input startSection={<IconSearch />} placeholder="Search ref, person, type or title" aria-label="Search letters" />
       <EmptyState
         align="start"
         role="alert"

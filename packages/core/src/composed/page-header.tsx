@@ -20,8 +20,9 @@ export interface PageHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string
   subtitle?: string
   /**
-   * What is always true about this page, in a sentence or two under the title. It is never cut.
+   * What is always true about this page, in a sentence or two under the title and buttons. It is never cut.
    * Put the part that matters in `<strong>`. No icon and no colour: it is not a warning.
+   * It sits in a paragraph, so pass words, `<strong>` or a `Link`, not blocks.
    */
   note?: React.ReactNode
   actions?: React.ReactNode
@@ -36,6 +37,33 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
   ) => {
     const resolvedTitle =
       title ?? breadcrumbs?.[breadcrumbs.length - 1]?.label ?? ''
+    const hasNote = note != null && note !== '' && typeof note !== 'boolean'
+
+    const titleRow = (resolvedTitle || subtitle || actions) && (
+      <div className="flex flex-wrap items-start justify-between gap-ds-05">
+        <div className="flex min-w-0 flex-col gap-ds-02b">
+          {resolvedTitle && (
+            <h1
+              className={cn(
+                'text-heading-md font-semibold break-words text-surface-fg',
+                titleClassName,
+              )}
+            >
+              {resolvedTitle}
+            </h1>
+          )}
+          {subtitle && (
+            <p className="text-body-md text-surface-fg-subtle line-clamp-2 break-words">
+              {subtitle}
+            </p>
+          )}
+        </div>
+
+        {actions && (
+          <div className="flex flex-wrap items-center gap-ds-03">{actions}</div>
+        )}
+      </div>
+    )
 
     return (
       <div
@@ -68,38 +96,16 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
           </BreadcrumbNav>
         )}
 
-        {(resolvedTitle || subtitle || note || actions) && (
-          <div className="flex flex-col gap-ds-02b">
-            <div className="flex flex-wrap items-start justify-between gap-ds-05">
-              <div className="flex min-w-0 flex-col gap-ds-02b">
-                {resolvedTitle && (
-                  <h1
-                    className={cn(
-                      'text-heading-md font-semibold break-words text-surface-fg',
-                      titleClassName,
-                    )}
-                  >
-                    {resolvedTitle}
-                  </h1>
-                )}
-                {subtitle && (
-                  <p className="text-body-md text-surface-fg-subtle line-clamp-2 break-words">
-                    {subtitle}
-                  </p>
-                )}
-              </div>
-
-              {actions && (
-                <div className="flex flex-wrap items-center gap-ds-03">{actions}</div>
-              )}
-            </div>
-            {note && (
-              <p className="max-w-prose text-body-md text-surface-fg-muted wrap-anywhere [&_strong]:font-semibold [&_strong]:text-surface-fg">
-                {note}
-              </p>
-            )}
+        {hasNote ? (
+          // More room when there are buttons: they can wrap to a line of their own,
+          // and the note must not read as a caption of the last one.
+          <div className={cn('flex flex-col', actions ? 'gap-ds-04' : 'gap-ds-02b')}>
+            {titleRow}
+            <p className="max-w-prose text-body-md text-surface-fg-muted wrap-anywhere [&_strong]:font-semibold [&_strong]:text-surface-fg">
+              {note}
+            </p>
           </div>
-        )}
+        ) : titleRow}
       </div>
     )
   },

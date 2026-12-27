@@ -10,7 +10,7 @@ Note: EmptyState was server-safe prior to v0.18.0 but is NO LONGER server-safe d
 
 ## Props
     title: string (REQUIRED)
-    description: ReactNode (sits in a paragraph: words, <strong> or a link, not blocks)
+    description: ReactNode (sits in a paragraph: words, <strong> or a Link, not blocks; a plain <a> looks like the words around it)
     icon: ReactNode | ComponentType<{ className?: string }> (default: Devalok chakra icon; no icon with align="start")
     action: ReactNode (e.g. a Button)
     compact: boolean (smaller layout)
@@ -56,7 +56,7 @@ When the page is the message, such as a sign-in with the wrong account:
 ```
 
 ## Accessibility
-- The title is a heading, level 3 unless you set `headingLevel`. Use the level that follows the heading above it, and 1 when it is the page's own title.
+- The title is a heading, level 3 unless you set `headingLevel`. Use the level that follows the heading above it, and 1 when it is the page's own title. The level does not change the size of the title, except for level 1 with `align="start"`.
 - The icon is decoration, so the title and description have to make sense without it.
 - It is not announced when it appears. After a search or filter, put it in an element with `role="status"`. When a load fails, pass `role="alert"`.
 
@@ -65,7 +65,7 @@ When the page is the message, such as a sign-in with the wrong account:
 - **Do** offer one action, such as "Create project".
 - **Do** use `align="start"` when something did not load, and say whether the data is safe.
 - **Don't** show "nothing found" for a list that did not load. It is not true.
-- **Don't** use it for a problem with one field or one row. Use Alert beside it.
+- **Don't** use it for a problem with one field or one row. Use FormHelperText for the field, and Alert beside the row.
 - **Don't** use the same words for "nothing yet" and "no results". The next step is different.
 
 ## Composability
@@ -85,7 +85,7 @@ When the page is the message, such as a sign-in with the wrong account:
 ### Unreleased
 - **Added** `align="start"`, for a message where the content would be
 - **Added** `headingLevel`
-- **Changed** `description` takes bold words and links, not only a string
+- **Changed** `description` takes bold words and a `Link`, not only a string. Long words such as email addresses wrap
 
 ### v0.18.0
 - **Changed** No longer server-safe due to Framer Motion dependency

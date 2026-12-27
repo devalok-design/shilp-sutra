@@ -34,19 +34,19 @@ A table for real datasets, built on TanStack Table: sorting, filters, pagination
     noResultsText: string (default "No results.")
     stickyHeader: boolean — header sticks to the top of the table's own scroll box; pair it with maxHeight (virtualRows already has a 600px box). Without a height the table grows to its content and the header scrolls away with the page
     onRowClick: (row: TData) => void — row click handler (excludes interactive element clicks). Rows become Tab stops and fire it on Enter/Space
-    rowClassName: (row: TData) => string | undefined — conditional per-row class (the <tr> in table mode, the Card in card mode)
+    rowClassName: (row: TData) => string | undefined — conditional per-row class (the <tr> of a table, the <li> with mobileView="list", the Card with mobileView="card")
     bulkActions: BulkAction<TData>[] — floating action bar on selection — { label, onClick, icon?: IconInput, color?: 'accent'|'error', disabled? }
     bulkActionsPosition: 'bottom' | 'top' | 'inline' — where the bulk-actions bar renders (default 'bottom')
     toolbar: boolean — show DataTableToolbar (column visibility, density, CSV export)
     enableExport: boolean — show the toolbar's Export CSV button (default true)
     onExport: (visibleRows: TData[]) => void — replace the built-in CSV export
     editable: boolean — enable double-click cell editing
-    onCellEdit: (rowIndex: number, columnId: string, value: unknown) => void — fired on cell edit commit
+    onCellEdit: (rowIndex: number, columnId: string, value: unknown) => void — fired on cell edit commit. rowIndex is the row's place in `data`
     virtualRows: boolean — virtualize rows for large datasets
     virtualRowHeight: number — ESTIMATED row height in px (default 48); real heights are measured after mount
     maxHeight: number — max height of the table's scroll box in px. Default 600 with virtualRows; with stickyHeader alone there is no cap unless you pass one
     mobileView: 'table' | 'list' | 'slide' | 'choose' | 'open' | 'card' — what the table becomes below the sm breakpoint (default 'table'). See "On a phone"
-    totals: boolean — a last row with each column's `footer` (default false)
+    totals: boolean — a last row with each column's `footer` (default false). With mobileView="choose" and "open" it has only the columns in view, and the word "Total" shows only if it is the `footer` of the title column
     columns[].meta.mobile: 'title' | 'value' | 'detail' | 'action' | 'hide' — the place of a column on a phone
     columns[].meta.mobileLabel: boolean — with mobileView="list", put the column's header before its value ("Due date 4 Dec")
     columnPinning: { left?: string[], right?: string[] }
@@ -103,7 +103,7 @@ Below the `sm` breakpoint (640px of screen width, not of the container) `mobileV
 
 If you are not sure, start with `list`.
 
-**Places of the columns.** Without `meta.mobile` the first column is the `title`, the first column with `meta.align: 'right'` is the `value`, a column without data (`id` and `cell` only) is an `action`, a column with `meta.hideBelow` is left out, and the others are `detail`. Set `meta.mobile` where that guess is wrong. It also wins over `hideBelow`.
+**Places of the columns.** Without `meta.mobile` the first column is the `title`, the first column with `meta.align: 'right'` is the `value`, a column without data (`id` and `cell` only) is an `action`, a column with `meta.hideBelow` is left out, and the others are `detail`. Set `meta.mobile` where that guess is wrong. It also wins over `hideBelow`. `choose` and `open` put the title first, wherever it is in `columns`. If no column is a title, the first one that shows takes its place, because the title names the row. A column inside a group is named after both: "Q1, Actual".
 
 ```jsx
 <DataTable
@@ -121,11 +121,11 @@ If you are not sure, start with `list`.
 ```
 
 **What moves on a phone** with `list`, `slide`, `choose` and `open`:
-- Sorting, filters, the Columns list and Export CSV open in a panel from one button. The CSV has every column that the person did not hide, also the ones the phone form has no room for.
-- `selectable` with `bulkActions` shows a Select button. The checkboxes appear after a tap on it. Without `bulkActions` they always show.
-- `editable` adds an Edit button to each row, with one panel for all fields of the row. `onCellEdit` runs once for each changed field.
+- Sorting, filters, the Columns list and Export CSV open in a panel from one button. The Columns list leaves out columns that never show on a phone (`meta.mobile: 'hide'` or `hideBelow`). The CSV has every column that the person did not hide, also the ones the phone form has no room for.
+- `selectable` with `bulkActions` shows a Select button. The checkboxes appear after a tap on it and stay until Done. Until then a tap on a row picks it and does not run `onRowClick`. Without `bulkActions` the checkboxes always show.
+- `editable` adds an Edit button to each row, with one panel for all fields of the row. `onCellEdit` runs once for each changed field. If your handler sorts `data` or removes rows, pass `getRowId`: the table then finds the row again before each call, and stops if it is gone. Without `getRowId` a row is known only by its place, so keep the order of `data` the same inside the handler.
 - `renderExpanded` keeps working. With `open` it follows the fields.
-- `onRowClick` runs on a tap. With `open` the tap opens the row, and an "Open" button in the row runs `onRowClick`.
+- `onRowClick` runs on a tap. With `open` the tap opens the row, and an "Open" button in the row runs `onRowClick`. A row with nothing more to show does not open.
 - `columnPinning` is not used. `slide` pins the title.
 - `density` has no effect with `list` and `open`, where a row is a target for a finger.
 

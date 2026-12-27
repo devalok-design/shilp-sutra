@@ -1384,3 +1384,43 @@ export const MobileOpenView: Story = {
   globals: { viewport: 'mobile' },
   render: () => <InvoiceListDemo mobileView="open" />,
 }
+
+/** On a small phone the name gives way first, so the Edit button stays on the screen. */
+export const MobileChooseNarrow: Story = {
+  name: 'Test: choose keeps Edit on a small screen',
+  globals: { viewport: 'mobile' },
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '568px' } } },
+    },
+  },
+  render: () => (
+    <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="choose" selectable editable onCellEdit={() => {}} />
+  ),
+  play: async ({ canvasElement }) => {
+    const edit = await within(canvasElement).findByRole('button', { name: 'Edit Asha Textiles' })
+    const box = canvasElement.querySelector('table')!.parentElement!
+    await expect(edit.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().right)
+  },
+}
+
+/** The pinned cells cover the ring of the row, so they draw their own part of it. */
+export const MobileSlideFocusRing: Story = {
+  name: 'Test: the focus ring of a sliding row goes around the pinned name',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => (
+    <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="slide" selectable onRowClick={() => {}} />
+  ),
+  play: async ({ canvasElement }) => {
+    const row = (await within(canvasElement).findByText('Asha Textiles')).closest('tr')!
+    const rings = () => [...row.querySelectorAll('[data-pinned] > [aria-hidden]')].map((ring) => getComputedStyle(ring).display)
+    await expect(rings()).toEqual(['none', 'none'])
+    // The box in the header, then the row.
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(row).toHaveFocus()
+    await expect(rings()).toEqual(['block', 'block'])
+  },
+}

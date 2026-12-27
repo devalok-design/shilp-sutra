@@ -1045,7 +1045,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
               transition={{ duration: durations.moderate01 }}
-              className="min-w-0"
+              // The span is Button's own wrapper, which takes the width of the label.
+              className="min-w-0 [&>span]:max-w-full"
             >
               <Button
                 className="max-w-full"

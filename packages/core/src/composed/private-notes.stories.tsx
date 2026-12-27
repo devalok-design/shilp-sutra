@@ -296,6 +296,9 @@ export const TestUndoWhileWriting: Story = {
   },
 }
 
+const undoKey = () =>
+  userEvent.keyboard(/Mac/.test(navigator.platform) ? '{Meta>}z{/Meta}' : '{Control>}z{/Control}')
+
 export const TestCtrlZAfterSending: Story = {
   name: 'Test: Ctrl+Z does not bring a sent team note back into the box',
   args: { onSend: fn() },
@@ -305,15 +308,15 @@ export const TestCtrlZAfterSending: Story = {
     await expect(args.onSend).toHaveBeenCalledOnce()
     await userEvent.click(canvas.getByRole('radio', { name: 'Asha' }))
     await userEvent.click(editor)
-    for (const key of ['Control', 'Meta']) await userEvent.keyboard(`{${key}>}z{/${key}}`)
-    await expect(editor).toHaveTextContent('')
+    await undoKey()
+    await expect(editor.textContent).toBe('')
     await userEvent.keyboard('{Enter}')
     await expect(args.onSend).toHaveBeenCalledOnce()
 
     // Undo still works on the words of the next message.
     await userEvent.type(editor, 'Hello')
-    for (const key of ['Control', 'Meta']) await userEvent.keyboard(`{${key}>}z{/${key}}`)
-    await expect(editor).toHaveTextContent('')
+    await undoKey()
+    await expect(editor.textContent).toBe('')
   },
 }
 

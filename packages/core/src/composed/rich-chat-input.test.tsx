@@ -850,7 +850,7 @@ describe('RichChatInput', () => {
     act(() => { finished = recorder.finish!() })
     await userEvent.click(screen.getAllByRole('button', { name: 'Cancel recording' })[0]!)
     await act(async () => { arrive(transcript); await finished })
-    expect(editor).toHaveTextContent('')
+    expect(editor.textContent).toBe('')
     expect(screen.queryByRole('button', { name: 'Discard voice note' })).toBeNull()
   })
 

@@ -10,6 +10,7 @@ import {
   IconItalic,
   IconMicrophone,
   IconMoodSmile,
+  IconPaperclip,
   IconPlus,
   IconSend,
   IconSquare,
@@ -36,6 +37,7 @@ import { Icon } from '../ui/icon'
 import { MENTION_TOKEN_CLASS } from '../ui/lib/mention'
 import { durations } from '../ui/lib/motion'
 import { cn } from '../ui/lib/utils'
+import { SegmentedControl } from '../ui/segmented-control'
 import { SplitButton } from '../ui/split-button'
 import type { EmojiData, EmojiSet } from './emoji-picker'
 import { EmojiNode } from './extensions/emoji-node'
@@ -82,6 +84,30 @@ export interface RichChatInputMessage {
   plainText: string
   attachments?: Array<{ url: string; name: string; size: number; type: string }>
   voiceNote?: { blob: Blob; duration: number }
+  /** `value` of the reader this message is for. Set when `readers` is passed. It covers the words and the files. */
+  reader?: string
+}
+
+/** One group of people a message can go to. Every text is required, so the reader is always named in words. */
+export interface ChatReader {
+  value: string
+  /** Short name on the switch: "Asha", "Team only". */
+  label: string
+  /** One line beside the switch: "Asha will read this". */
+  hint: string
+  /** Prompt inside the box, and its accessible name: "Write to Asha". */
+  placeholder: string
+  /** Words on the send button: "Send to Asha". */
+  sendLabel: string
+  /** Someone outside the team. The composer never starts on this reader and never stays on it after a message. */
+  outside?: boolean
+}
+
+/** An unsent message together with the reader it was written for. */
+export interface RichChatInputDraft {
+  html: string
+  reader?: string
+  attachments?: Array<{ url: string; name: string; size: number; type: string }>
 }
 
 export interface RichChatInputProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'content'> {
@@ -98,6 +124,22 @@ export interface RichChatInputProps extends Omit<React.HTMLAttributes<HTMLDivEle
   disabled?: boolean
   /** Initial HTML content (not reactive — use for message editing). */
   content?: string
+  /**
+   * Who a message can go to. Shows a switch above the box; the prompt, the line
+   * beside the switch and the send button all name the chosen reader.
+   *
+   * An empty composer starts on the first reader without `outside`, and goes
+   * back to it after every message.
+   */
+  readers?: ChatReader[]
+  /** Accessible name of the switch. @default 'Who reads this' */
+  readersLabel?: string
+  /** Runs when the reader changes: by the switch, or by the return to the team after a message. */
+  onReaderChange?: (reader: string) => void
+  /** Unsent message to start with (not reactive — give each conversation its own `key`). Wins over `content`. */
+  draft?: RichChatInputDraft
+  /** Runs while a message is written, with its reader. `null` when the box is empty or the message is sent. */
+  onDraftChange?: (draft: RichChatInputDraft | null) => void
   variant?: 'compact' | 'expanded' | 'minimal' | 'inline'
   enterBehavior?: 'send' | 'newline'
   maxLength?: number
@@ -163,6 +205,15 @@ const CHAT_PROSE = [
   '[&_mark]:rounded-xs [&_mark]:bg-warning-3 [&_mark]:px-[2px]',
   '[&_a]:text-accent-11 [&_a]:underline',
   MENTION_TOKEN_CLASS,
+].join(' ')
+
+// ── Reader switch ───────────────────────────────────────────────
+// The chosen reader is the page's own text colour turned round, so it reads
+// without hue; high contrast drops fills, so it gets an outline there.
+const READER_SWITCH = [
+  '[--color-segment-thumb:var(--color-surface-fg)]',
+  '[&_[aria-checked=true]]:text-surface-base',
+  'forced-colors:[&_[aria-checked=true]]:outline-2 forced-colors:[&_[aria-checked=true]]:outline-solid',
 ].join(' ')
 
 // ── Split Send Dropdown (chevron next to send — schedule send, etc.) ──
@@ -339,9 +390,14 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
   function RichChatInput(
     {
       onSubmit,
-      placeholder = 'Type a message...',
+      placeholder: placeholderProp = 'Type a message...',
       disabled = false,
       content = '',
+      readers,
+      readersLabel = 'Who reads this',
+      onReaderChange,
+      draft,
+      onDraftChange,
       variant = 'compact',
       enterBehavior = 'send',
       maxLength,
@@ -375,6 +431,26 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     },
     ref,
   ) {
+    // ── Reader ─────────────────────────────────────────────────
+    // `home` is the team: the composer starts there and returns there. The
+    // reader of a draft counts only together with its words or files, so an
+    // empty box can never open on someone outside.
+    const home = readers?.find((r) => !r.outside) ?? readers?.[0]
+    const [readerValue, setReaderValue] = React.useState(() =>
+      draft && (draft.html || draft.attachments?.length) ? draft.reader : undefined,
+    )
+    const reader = readers?.find((r) => r.value === readerValue) ?? home
+    const readerHintId = React.useId()
+    const placeholder = reader?.placeholder ?? placeholderProp
+
+    const changeReader = React.useCallback(
+      (value: string | undefined) => {
+        setReaderValue(value)
+        if (value !== undefined && value !== reader?.value) onReaderChange?.(value)
+      },
+      [reader?.value, onReaderChange],
+    )
+
     // ── State ──────────────────────────────────────────────────
     const [state, setState] = React.useState<InputState>('idle')
     const [toolbarExpanded, setToolbarExpanded] = React.useState(false)
@@ -410,7 +486,16 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         window.removeEventListener('resize', update)
       }
     }, [showEmojiPicker])
-    const [attachments, setAttachments] = React.useState<Attachment[]>([])
+    const [attachments, setAttachments] = React.useState<Attachment[]>(() =>
+      (draft?.attachments ?? []).map((a, i) => ({
+        id: `draft-${i}`,
+        url: a.url,
+        name: a.name,
+        size: a.size,
+        type: a.type === 'image' ? 'image' : 'file',
+        uploading: false,
+      })),
+    )
     const [voiceNote, setVoiceNote] = React.useState<{ blob: Blob; duration: number; waveformData: number[] } | null>(null)
     const [isDragging, setIsDragging] = React.useState(false)
     // editorHeight state removed — was causing re-renders during ProseMirror DOM changes
@@ -434,6 +519,11 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     mentionsRef.current = mentions
     const onMentionSearchRef = React.useRef(onMentionSearch)
     onMentionSearchRef.current = onMentionSearch
+
+    // Read by the Placeholder extension on every redraw, so the prompt can change
+    // (another reader, for one) without a new editor.
+    const placeholderRef = React.useRef(placeholder)
+    placeholderRef.current = placeholder
 
     const isMobile = useIsMobile()
     const config = variantConfig[variant]
@@ -489,7 +579,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
             HTMLAttributes: { class: 'text-accent-11 underline' },
           },
         }),
-        Placeholder.configure({ placeholder }),
+        Placeholder.configure({ placeholder: () => placeholderRef.current }),
         Highlight.configure({ multicolor: false }),
         Image,
         CharacterCount.configure({ limit: maxLength || undefined }),
@@ -559,13 +649,13 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
 
       return exts
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [placeholder, maxLength, emojiSet, !!mentions, !!onMentionSearch, !!slashCommands])
+    }, [maxLength, emojiSet, !!mentions, !!onMentionSearch, !!slashCommands])
 
     // ── Editor ────────────────────────────────────────────────
     const editor = useEditor({
       immediatelyRender: false, // SSR-safe — prevents hydration mismatch in Next.js
       extensions,
-      content: content || undefined,
+      content: draft?.html || content || undefined,
       editable: !disabled,
       editorProps: {
         attributes: {
@@ -573,6 +663,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
           // Tiptap 3.34 keeps role="textbox" on the editor, which needs an
           // accessible name; the placeholder is the visible prompt.
           'aria-label': placeholder,
+          ...(reader && { 'aria-describedby': readerHintId }),
         },
         handlePaste: (_view, event) => {
           const files = Array.from(event.clipboardData?.files ?? [])
@@ -611,6 +702,8 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
         message.voiceNote = { blob: voiceNote.blob, duration: voiceNote.duration }
       }
 
+      if (reader) message.reader = reader.value
+
       if (scheduledDate && onSchedule) {
         onSchedule(message, scheduledDate)
       } else {
@@ -623,7 +716,11 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       setVoiceNote(null)
       setScheduledDate(null)
       setState('idle')
-    }, [editor, attachments, voiceNote, isStreaming, onSubmit, onSchedule, scheduledDate])
+      changeReader(home?.value)
+      // The named button turns off once the box is empty, and a disabled button
+      // drops focus to the page.
+      if (reader) editor.commands.focus()
+    }, [editor, attachments, voiceNote, isStreaming, onSubmit, onSchedule, scheduledDate, reader, home?.value, changeReader])
 
     // Wire submit ref (for enter-to-send extension)
     submitRef.current = handleSubmit
@@ -663,6 +760,35 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
       handleUpdate()
       return () => { editor.off('update', handleUpdate) }
     }, [editor, onEmpty])
+
+    // ── Draft ─────────────────────────────────────────────────
+    const onDraftChangeRef = React.useRef(onDraftChange)
+    onDraftChangeRef.current = onDraftChange
+    const hasDraftListener = !!onDraftChange
+    const readerId = reader?.value
+    const draftStarted = React.useRef(false)
+    React.useEffect(() => {
+      if (!editor || !hasDraftListener) return
+      const report = () => {
+        const files = attachments
+          .filter((a) => !a.uploading && a.url)
+          .map((a) => ({ url: a.url!, name: a.name, size: a.size, type: a.type }))
+        if (editor.isEmpty && files.length === 0) {
+          onDraftChangeRef.current?.(null)
+          return
+        }
+        onDraftChangeRef.current?.({
+          html: editor.isEmpty ? '' : editor.getHTML(),
+          ...(readerId !== undefined && { reader: readerId }),
+          ...(files.length > 0 && { attachments: files }),
+        })
+      }
+      // A new reader or file is a change too; the first run is not.
+      if (draftStarted.current) report()
+      draftStarted.current = true
+      editor.on('update', report)
+      return () => { editor.off('update', report) }
+    }, [editor, hasDraftListener, attachments, readerId])
 
     // ── File Handling ─────────────────────────────────────────
     const processFile = React.useCallback(async (file: File) => {
@@ -749,8 +875,155 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
     const hasContent = !editorIsEmpty || attachments.length > 0 || !!voiceNote
     const isInline = variant === 'inline'
     const showToolbar = toolbarExpanded || state === 'review' || variant === 'expanded'
-    const btnSize = 'icon-md' as const
-    const iconSize = 'md' as const
+    const btnSize = reader ? 'icon-sm' : 'icon-md'
+    const iconSize = reader ? 'sm' : 'md'
+
+    // Beside the box, or in its bottom row when the composer names a reader:
+    // "Send to Asha" needs room that a phone does not have beside the box.
+    const actionSlot = actionButton !== false && (
+      actionButton ?? (
+        (onFileUpload || onImageUpload) ? (
+          <Button
+            variant={reader ? 'ghost' : 'solid'}
+            color={reader ? 'neutral' : undefined}
+            size={btnSize}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={reader ? disabled : undefined}
+            title="Attach"
+            aria-label="Attach file"
+            className="shrink-0"
+          >
+            <Icon icon={reader ? IconPaperclip : IconPlus} size={iconSize} />
+          </Button>
+        ) : null
+      )
+    )
+
+    // Send/mic/recording buttons — animated transitions between states
+    const sendSlot = (
+      <div className="flex items-center gap-ds-02 shrink-0">
+        {sendOptions && sendOptions.length > 0 && state !== 'recording' && (
+          <SplitSendDropdown options={sendOptions} />
+        )}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {state === 'recording' && (
+            <motion.div
+              key="recording"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+              className="flex items-center gap-ds-02"
+            >
+              <Button variant="soft" size={btnSize} onClick={handleCancelRecording} aria-label="Cancel recording" title="Cancel recording" className="text-surface-fg-subtle hover:text-error-11">
+                <Icon icon={IconTrash} size={iconSize} />
+              </Button>
+              <Button variant="solid" size={btnSize} color="error" onClick={handleStopRecording} aria-label="Stop recording" title="Stop recording">
+                <Icon icon={IconSquare} size={iconSize} />
+              </Button>
+            </motion.div>
+          )}
+          {isStreaming && state !== 'recording' && (
+            <motion.div
+              key="streaming"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+            >
+              <Button variant="solid" size={btnSize} color="error" onClick={onCancel} aria-label="Stop" title="Stop">
+                <Icon icon={IconSquare} size={iconSize} />
+              </Button>
+            </motion.div>
+          )}
+          {!isStreaming && state !== 'recording' && hasContent && onSchedule && (
+            <motion.div
+              key="split-send"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+            >
+              <SplitButton
+                onClick={handleSubmit}
+                disabled={disabled}
+                aria-label={reader ? undefined : scheduledDate ? 'Schedule send' : 'Send'}
+                size={reader ? 'sm' : btnSize}
+                dropdownContent={
+                  <ScheduleDropdownContent
+                    onSchedule={(date) => setScheduledDate(date)}
+                    onClose={() => {}}
+                    onOpenDialog={() => setScheduleDialogOpen(true)}
+                  />
+                }
+              >
+                {(!reader || scheduledDate) && <Icon icon={scheduledDate ? IconClock : IconSend} size={iconSize} />}
+                {reader?.sendLabel}
+              </SplitButton>
+            </motion.div>
+          )}
+          {/* One button for both states, so naming the reader never blinks. */}
+          {reader && !isStreaming && state !== 'recording' && (hasContent ? !onSchedule : !onVoiceRecord) && (
+            <motion.div
+              key="reader-send"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+            >
+              <Button
+                variant={hasContent ? 'solid' : 'soft'}
+                color={hasContent ? 'accent' : 'neutral'}
+                size="sm"
+                onClick={handleSubmit}
+                disabled={disabled || !hasContent}
+              >
+                {reader.sendLabel}
+              </Button>
+            </motion.div>
+          )}
+          {!reader && !isStreaming && state !== 'recording' && hasContent && !onSchedule && (
+            <motion.div
+              key="send"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+            >
+              <Button variant="solid" size={btnSize} onClick={handleSubmit} disabled={disabled} aria-label="Send" title="Send">
+                <Icon icon={IconSend} size={iconSize} />
+              </Button>
+            </motion.div>
+          )}
+          {!isStreaming && state !== 'recording' && !hasContent && onVoiceRecord && (
+            <motion.div
+              key="mic"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+            >
+              <Button variant="soft" size={btnSize} onClick={handleStartRecording} aria-label="Record voice message" title="Record voice message">
+                <Icon icon={IconMicrophone} size={iconSize} />
+              </Button>
+            </motion.div>
+          )}
+          {!reader && !isStreaming && state !== 'recording' && !hasContent && !onVoiceRecord && (
+            <motion.div
+              key="send-disabled"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: durations.moderate01 }}
+            >
+              <Button variant="solid" size={btnSize} disabled aria-label="Send" title="Send">
+                <Icon icon={IconSend} size={iconSize} />
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    )
 
     return (
       <MotionPreference>
@@ -758,27 +1031,31 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
           ref={ref}
           className={cn(
             'border-t border-surface-border-subtle px-ds-05 py-ds-04',
-            'flex items-center gap-ds-03',
+            reader ? 'flex flex-col gap-ds-03' : 'flex items-center gap-ds-03',
             className,
           )}
           {...props}
         >
-          {/* Action button outside the input on the left */}
-          {actionButton !== false && (
-            actionButton ?? (
-              (onFileUpload || onImageUpload) ? (
-                <Button
-                  variant="solid"
-                  size="icon-md"
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Attach"
-                  aria-label="Attach file"
-                  className="shrink-0"
-                >
-                  <Icon icon={IconPlus} size="md" />
-                </Button>
-              ) : null
-            )
+          {reader && readers ? (
+            <div className="flex flex-wrap items-center gap-x-ds-04 gap-y-ds-02">
+              {readers.length > 1 && (
+                <SegmentedControl
+                  size="sm"
+                  aria-label={readersLabel}
+                  options={readers.map((r) => ({ id: r.value, text: r.label }))}
+                  value={reader.value}
+                  onValueChange={changeReader}
+                  disabled={disabled}
+                  className={READER_SWITCH}
+                />
+              )}
+              {/* Announced on every change, the return to the team included. */}
+              <p id={readerHintId} role="status" className="text-body-sm text-surface-fg-muted">
+                {reader.hint}
+              </p>
+            </div>
+          ) : (
+            actionSlot
           )}
 
           {/* Container */}
@@ -1017,6 +1294,13 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
               )
             })()}
 
+            {reader && (
+              <div className="flex items-center justify-between gap-ds-03 px-ds-03 pb-ds-03">
+                <div>{actionSlot}</div>
+                {sendSlot}
+              </div>
+            )}
+
             {/* Trailing slot */}
             {trailingSlot}
 
@@ -1030,108 +1314,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
             />
           </div>
 
-          {/* Send/mic/recording buttons — animated transitions between states */}
-          <div className="flex items-center gap-ds-02 shrink-0">
-            {sendOptions && sendOptions.length > 0 && state !== 'recording' && (
-              <SplitSendDropdown options={sendOptions} />
-            )}
-            <AnimatePresence mode="popLayout" initial={false}>
-              {state === 'recording' && (
-                <motion.div
-                  key="recording"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ duration: durations.moderate01 }}
-                  className="flex items-center gap-ds-02"
-                >
-                  <Button variant="soft" size={btnSize} onClick={handleCancelRecording} aria-label="Cancel recording" title="Cancel recording" className="text-surface-fg-subtle hover:text-error-11">
-                    <Icon icon={IconTrash} size={iconSize} />
-                  </Button>
-                  <Button variant="solid" size={btnSize} color="error" onClick={handleStopRecording} aria-label="Stop recording" title="Stop recording">
-                    <Icon icon={IconSquare} size={iconSize} />
-                  </Button>
-                </motion.div>
-              )}
-              {isStreaming && state !== 'recording' && (
-                <motion.div
-                  key="streaming"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ duration: durations.moderate01 }}
-                >
-                  <Button variant="solid" size={btnSize} color="error" onClick={onCancel} aria-label="Stop" title="Stop">
-                    <Icon icon={IconSquare} size={iconSize} />
-                  </Button>
-                </motion.div>
-              )}
-              {!isStreaming && state !== 'recording' && hasContent && onSchedule && (
-                <motion.div
-                  key="split-send"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ duration: durations.moderate01 }}
-                >
-                  <SplitButton
-                    onClick={handleSubmit}
-                    disabled={disabled}
-                    aria-label={scheduledDate ? 'Schedule send' : 'Send'}
-                    size={btnSize}
-                    dropdownContent={
-                      <ScheduleDropdownContent
-                        onSchedule={(date) => setScheduledDate(date)}
-                        onClose={() => {}}
-                        onOpenDialog={() => setScheduleDialogOpen(true)}
-                      />
-                    }
-                  >
-                    <Icon icon={scheduledDate ? IconClock : IconSend} size={iconSize} />
-                  </SplitButton>
-                </motion.div>
-              )}
-              {!isStreaming && state !== 'recording' && hasContent && !onSchedule && (
-                <motion.div
-                  key="send"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ duration: durations.moderate01 }}
-                >
-                  <Button variant="solid" size={btnSize} onClick={handleSubmit} disabled={disabled} aria-label="Send" title="Send">
-                    <Icon icon={IconSend} size={iconSize} />
-                  </Button>
-                </motion.div>
-              )}
-              {!isStreaming && state !== 'recording' && !hasContent && onVoiceRecord && (
-                <motion.div
-                  key="mic"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ duration: durations.moderate01 }}
-                >
-                  <Button variant="soft" size={btnSize} onClick={handleStartRecording} aria-label="Record voice message" title="Record voice message">
-                    <Icon icon={IconMicrophone} size={iconSize} />
-                  </Button>
-                </motion.div>
-              )}
-              {!isStreaming && state !== 'recording' && !hasContent && !onVoiceRecord && (
-                <motion.div
-                  key="send-disabled"
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ duration: durations.moderate01 }}
-                >
-                  <Button variant="solid" size={btnSize} disabled aria-label="Send" title="Send">
-                    <Icon icon={IconSend} size={iconSize} />
-                  </Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          {!reader && sendSlot}
 
           {/* Disclaimer */}
           {disclaimer && (

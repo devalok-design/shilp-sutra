@@ -6,6 +6,7 @@ import * as React from 'react'
 
 import { MotionPreference } from '../../motion/motion-preference'
 import { Avatar, AvatarFallback,AvatarImage } from '../avatar'
+import { Button } from '../button'
 import { Icon } from '../icon'
 import { IconProvider } from '../icon-context'
 import type { IconInput } from '../lib/icon-input'
@@ -34,6 +35,10 @@ const MessageContext = React.createContext<MessageContextValue>({
 function useMessageContext() {
   return React.useContext(MessageContext)
 }
+
+// A note for the team sits inside the conversation: set in from both sides and
+// smaller. No fill; `Message.Author` says who reads it.
+const INTERNAL_NOTE = 'mx-ds-06b sm:mx-ds-11'
 
 // ── Root ─────────────────────────────────────────────────────────────────
 
@@ -88,7 +93,8 @@ const MessageRoot = React.forwardRef<HTMLDivElement, MessageProps>(
       )
     }
 
-    if (variant === 'bubble') {
+    // A bubble is what the client sees, so a note for the team never gets one.
+    if (variant === 'bubble' && highlight !== 'internal') {
       return (
         <MotionPreference>
           <MessageContext.Provider value={ctx}>
@@ -103,7 +109,6 @@ const MessageRoot = React.forwardRef<HTMLDivElement, MessageProps>(
                 placement === 'end' ? 'justify-end' : 'justify-start',
                 // mention is carried by the styled in-content @token (see MENTION_TOKEN_CLASS), not a row tint/rail
                 MENTION_TOKEN_CLASS,
-                highlight === 'internal' && 'bg-warning-2/50 rounded-control-inner',
                 className,
               )}
               {...motionProps(props)}
@@ -139,7 +144,7 @@ const MessageRoot = React.forwardRef<HTMLDivElement, MessageProps>(
               grouped && '-mt-ds-01',
               // mention is carried by the styled in-content @token (see MENTION_TOKEN_CLASS), not a row rail/tint
               MENTION_TOKEN_CLASS,
-              highlight === 'internal' && 'bg-warning-2/50 rounded-control-inner',
+              highlight === 'internal' && INTERNAL_NOTE,
               className,
             )}
             {...motionProps(props)}
@@ -167,10 +172,11 @@ function MessageAvatar({
   src,
   fallback,
   icon,
-  size = 'md',
+  size: sizeProp,
   children,
 }: MessageAvatarProps) {
-  const { grouped } = useMessageContext()
+  const { grouped, highlight } = useMessageContext()
+  const size = sizeProp ?? (highlight === 'internal' ? 'sm' : 'md')
 
   const sizeClass = size === 'sm' ? 'w-5' : 'w-6'
   const heightClass = size === 'sm' ? 'h-5' : 'h-6'
@@ -232,6 +238,11 @@ MessageContent.displayName = 'Message.Content'
 export interface MessageAuthorProps {
   name: string
   badge?: React.ReactNode
+  /**
+   * Who reads the message, after the name: "Dev to the team". A message with
+   * `highlight="internal"` says "to the team" by itself; pass `null` to leave it out.
+   */
+  audience?: string | null
   timestamp?: Date
   formattedTimestamp?: string
   timestampFormat?: (date: Date) => string
@@ -244,20 +255,28 @@ function defaultTimestampFormat(date: Date): string {
 function MessageAuthor({
   name,
   badge,
+  audience: audienceProp,
   timestamp,
   formattedTimestamp,
   timestampFormat = defaultTimestampFormat,
 }: MessageAuthorProps) {
-  const { grouped } = useMessageContext()
+  const { grouped, highlight } = useMessageContext()
+  const internal = highlight === 'internal'
+  const audience = audienceProp === undefined && internal ? 'to the team' : audienceProp
 
-  if (grouped) return null
+  // The name is hidden in a run of messages, but a private note still says so.
+  if (grouped) {
+    return internal && audience ? <span className="sr-only">{`${name} ${audience}`}</span> : null
+  }
 
   const timeStr = formattedTimestamp
     ?? (timestamp ? timestampFormat(timestamp) : undefined)
 
   return (
     <div className="flex items-baseline gap-ds-02">
-      <span className="font-semibold text-body-md text-surface-fg">{name}</span>
+      <span className={cn('font-semibold text-surface-fg', internal ? 'text-body-sm' : 'text-body-md')}>
+        {audience ? `${name} ${audience}` : name}
+      </span>
       {badge}
       {timeStr && (
         <span className="text-body-sm text-surface-fg-subtle">{timeStr}</span>
@@ -274,10 +293,13 @@ export interface MessageBodyProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 function MessageBody({ children, className, ...props }: MessageBodyProps) {
+  const { highlight } = useMessageContext()
+
   return (
     <div
       className={cn(
-        'text-body-md leading-relaxed text-surface-fg whitespace-pre-wrap',
+        'leading-relaxed whitespace-pre-wrap',
+        highlight === 'internal' ? 'text-body-sm text-surface-fg-muted' : 'text-body-md text-surface-fg',
         className,
       )}
       {...props}
@@ -398,6 +420,84 @@ function MessageEditableBody({
 }
 MessageEditableBody.displayName = 'Message.EditableBody'
 
+// ── Undo ─────────────────────────────────────────────────────────────────
+
+export interface MessageUndoProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** Who the message goes to: "Asha". */
+  to: string
+  /** When the message really goes. The server holds it until then; this only shows the wait. */
+  sendsAt: Date
+  onUndo: () => void
+  /** @default 'Undo' */
+  undoLabel?: string
+  /** @default (to, seconds) => `Goes to ${to} in ${seconds} seconds` */
+  formatWait?: (to: string, seconds: number) => string
+}
+
+function defaultFormatWait(to: string, seconds: number): string {
+  return `Goes to ${to} in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
+}
+
+function secondsUntil(date: Date): number {
+  return Math.max(0, Math.ceil((date.getTime() - Date.now()) / 1000))
+}
+
+function MessageUndo({
+  to,
+  sendsAt,
+  onUndo,
+  undoLabel = 'Undo',
+  formatWait = defaultFormatWait,
+  className,
+  ...props
+}: MessageUndoProps) {
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const buttonRef = React.useRef<HTMLButtonElement>(null)
+  const sendsAtMs = sendsAt.getTime()
+  const [seconds, setSeconds] = React.useState(() => secondsUntil(sendsAt))
+  const [firstSeconds] = React.useState(seconds)
+
+  React.useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const tick = () => {
+      const msLeft = sendsAtMs - Date.now()
+      // Someone who stood on Undo when the time ran out stays at this message.
+      if (msLeft <= 0 && buttonRef.current && buttonRef.current === document.activeElement) {
+        rootRef.current?.focus()
+      }
+      setSeconds(Math.max(0, Math.ceil(msLeft / 1000)))
+      if (msLeft > 0) timer = setTimeout(tick, msLeft % 1000 || 1000)
+    }
+    tick()
+    return () => clearTimeout(timer)
+  }, [sendsAtMs])
+
+  return (
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      className={cn(
+        'outline-hidden',
+        seconds > 0 && 'flex items-center justify-end gap-ds-03 text-body-sm text-surface-fg',
+        className,
+      )}
+      {...props}
+    >
+      {seconds > 0 && (
+        <>
+          {/* Said once. The number that counts down stays out of the live region. */}
+          <span className="sr-only">{formatWait(to, firstSeconds)}</span>
+          <span aria-hidden="true" className="tabular-nums">{formatWait(to, seconds)}</span>
+          <Button ref={buttonRef} size="sm" variant="soft" color="neutral" onClick={onUndo}>
+            {undoLabel}
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}
+MessageUndo.displayName = 'Message.Undo'
+
 // ── Reactions ────────────────────────────────────────────────────────────
 
 export interface MessageReactionsProps {
@@ -506,6 +606,7 @@ export const Message = Object.assign(MessageRoot, {
   Body: MessageBody,
   EditableBody: MessageEditableBody,
   Reactions: MessageReactions,
+  Undo: MessageUndo,
   Actions: MessageActions,
   Action: MessageAction,
 })

@@ -5,6 +5,7 @@ import { Text } from '@devalok/shilp-sutra/ui/text'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
 import { Markdown } from '@/components/markdown'
+import { OnThisPage, OnThisPageMenu } from '@/components/on-this-page'
 import { PageHeader } from '@/components/page-header'
 import { PropsSection } from '@/components/props-section'
 import { PreviewCodeTabs } from '@/components/preview-code-tabs'
@@ -20,6 +21,7 @@ import {
   groupByFunction,
   type Layer,
 } from '@/lib/component-registry'
+import { sectionsOf, type Section } from '@/lib/doc-sections'
 import { getPreview, hasPreview } from '@/lib/preview-registry'
 import { pageMetadata } from '@/lib/page-metadata'
 
@@ -87,6 +89,13 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   const preview = hasPreview(slug) ? getPreview(slug) : null
   const exampleCode = extractExampleCode(raw)
 
+  const sections: Section[] = [
+    ...(preview ? [{ id: 'preview', label: 'Preview' }] : []),
+    ...(preview?.Variants ? [{ id: 'variants', label: 'Variants' }] : []),
+    ...sectionsOf(reference),
+    ...(changes ? [{ id: 'changes', label: 'Changes by version' }] : []),
+  ]
+
   const grouped = groupByFunction(items)
   const sidebarGroups: CategorySidebarGroup[] = FUNCTION_CATEGORIES.map(({ key, label }) => ({
     key,
@@ -98,7 +107,7 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
     <>
       <SiteHeader />
       <main id="main" className="flex-1">
-        <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09 grid grid-cols-1 lg:grid-cols-[14rem_1fr] gap-ds-06 lg:gap-ds-09">
+        <div className="mx-auto max-w-6xl xl:max-w-7xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09 grid grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_11rem] gap-ds-06 lg:gap-ds-09">
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <CategorySidebar
               basePath="/components"
@@ -137,17 +146,19 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
             }
           />
 
+          <OnThisPageMenu sections={sections} />
+
           {preview ? (
             <>
               <section aria-labelledby="preview" className="mb-ds-09">
-                <Text as="h2" id="preview" variant="heading-md" className="text-surface-fg mb-ds-04">
+                <Text as="h2" id="preview" variant="heading-md" className="scroll-mt-24 text-surface-fg mb-ds-04">
                   Preview
                 </Text>
                 <PreviewCodeTabs preview={<preview.Hero />} code={exampleCode} />
               </section>
               {preview.Variants && (
                 <section aria-labelledby="variants" className="mb-ds-09">
-                  <Text as="h2" id="variants" variant="heading-md" className="text-surface-fg mb-ds-04">
+                  <Text as="h2" id="variants" variant="heading-md" className="scroll-mt-24 text-surface-fg mb-ds-04">
                     Variants
                   </Text>
                   <preview.Variants />
@@ -172,12 +183,13 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
           </section>
 
           {changes && (
-            <details className="mt-ds-09 rounded-control border border-surface-border-subtle px-ds-05 py-ds-04">
+            <details id="changes" className="scroll-mt-24 mt-ds-09 rounded-control border border-surface-border-subtle px-ds-05 py-ds-04">
               <summary className="cursor-pointer text-ds-md font-semibold text-surface-fg">Changes by version</summary>
               <Markdown source={changes} />
             </details>
           )}
           </div>
+          <OnThisPage sections={sections} />
         </div>
       </main>
       <SiteFooter />

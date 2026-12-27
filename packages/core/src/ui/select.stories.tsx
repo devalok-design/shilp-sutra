@@ -468,6 +468,7 @@ export const LongOptionsOnPhone: Story = {
       <SelectContent>
         <SelectItem value="a">Annual report and accounts for the year ending March 2027</SelectItem>
         <SelectItem value="b">Website</SelectItem>
+        <SelectItem value="c">Annual_report_and_accounts_2026-27_final_approved.pdf</SelectItem>
       </SelectContent>
     </Select>
   ),
@@ -483,5 +484,8 @@ export const LongOptionsOnPhone: Story = {
     })
     const text = within(option).getByText(/Annual report/)
     await expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight + 1)
+    // One long word breaks too.
+    const word = within(doc.body).getByRole('option', { name: /Annual_report/ })
+    await expect(word.scrollWidth).toBeLessThanOrEqual(word.clientWidth)
   },
 }

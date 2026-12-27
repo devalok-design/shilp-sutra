@@ -68,6 +68,7 @@ Switches between panels of related content in the same place, with line and cont
 
 ## Gotchas
 - `variant`, `size` and `color` go on TabsList. `orientation` goes on Tabs, and does nothing on TabsList
+- When there are more tabs than fit, the tab row scrolls sideways and the page does not. The selected tab is scrolled into view
 - Normally omit `variant` on TabsTrigger — it inherits from TabsList via context. You CAN set it per-trigger to override.
 
 ## Changes

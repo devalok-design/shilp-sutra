@@ -23,22 +23,28 @@ interface EmojiListProps {
   items: ResolvedEmoji[]
   /** The lookup for the current query has not answered yet. */
   loading?: boolean
+  /**
+   * Highlight the first item, so Enter picks it. When false, nothing is
+   * highlighted and Enter belongs to the editor until an arrow key is used.
+   */
+  autoHighlight: boolean
   command: (item: ResolvedEmoji) => void
 }
 
 const EmojiList = React.forwardRef<EmojiListRef, EmojiListProps>(
-  ({ items, loading, command }, ref) => {
-    const [selectedIndex, setSelectedIndex] = React.useState(0)
+  ({ items, loading, autoHighlight, command }, ref) => {
+    const firstIndex = autoHighlight ? 0 : -1
+    const [selectedIndex, setSelectedIndex] = React.useState(firstIndex)
 
-    React.useEffect(() => setSelectedIndex(0), [items])
+    React.useEffect(() => setSelectedIndex(firstIndex), [items, firstIndex])
 
     React.useImperativeHandle(ref, () => ({
       onKeyDown: ({ event }: SuggestionKeyDownProps) => {
         // Nothing to pick: the key belongs to the editor. While the lookup is
         // still running, hold Enter so it cannot act on a half-typed query.
-        if (!items.length) return !!loading && event.key === 'Enter'
+        if (!items.length) return !!loading && autoHighlight && event.key === 'Enter'
         if (event.key === 'ArrowUp') {
-          setSelectedIndex((i) => (i + items.length - 1) % items.length)
+          setSelectedIndex((i) => (i <= 0 ? items.length : i) - 1)
           return true
         }
         if (event.key === 'ArrowDown') {
@@ -46,7 +52,8 @@ const EmojiList = React.forwardRef<EmojiListRef, EmojiListProps>(
           return true
         }
         if (event.key === 'Enter') {
-          if (items[selectedIndex]) command(items[selectedIndex])
+          if (!items[selectedIndex]) return false
+          command(items[selectedIndex])
           return true
         }
         return false
@@ -79,7 +86,7 @@ const EmojiList = React.forwardRef<EmojiListRef, EmojiListProps>(
 )
 EmojiList.displayName = 'EmojiList'
 
-function createEmojiSuggestionRenderer() {
+function createEmojiSuggestionRenderer(minQueryToPick: number) {
   return () => {
     let root: Root | null = null
     let container: HTMLDivElement | null = null
@@ -102,6 +109,7 @@ function createEmojiSuggestionRenderer() {
             ref={(r) => { componentRef = r }}
             items={props.items as ResolvedEmoji[]}
             loading={props.loading}
+            autoHighlight={props.query.length >= minQueryToPick}
             command={(item) => props.command(item)}
           />,
         )
@@ -119,6 +127,7 @@ function createEmojiSuggestionRenderer() {
             ref={(r) => { componentRef = r }}
             items={props.items as ResolvedEmoji[]}
             loading={props.loading}
+            autoHighlight={props.query.length >= minQueryToPick}
             command={(item) => props.command(item)}
           />,
         )
@@ -149,8 +158,14 @@ function createEmojiSuggestionRenderer() {
   }
 }
 
-/** Factory: returns the configured `:shortcode:` emoji suggestion extension. */
-export function createEmojiSuggestion() {
+/**
+ * Factory: returns the configured `:shortcode:` emoji suggestion extension.
+ *
+ * `minQueryToPick` is how many characters after `:` it takes before Enter picks
+ * the first match. A chat box where Enter sends passes 2, so `:D` and `:p` are
+ * sent as typed; an arrow key still selects from the list at any length.
+ */
+export function createEmojiSuggestion({ minQueryToPick = 0 }: { minQueryToPick?: number } = {}) {
   return Extension.create({
     name: 'emojiSuggestion',
 
@@ -179,7 +194,7 @@ export function createEmojiSuggestion() {
               })
               .run()
           },
-          render: createEmojiSuggestionRenderer(),
+          render: createEmojiSuggestionRenderer(minQueryToPick),
         }),
       ]
     },

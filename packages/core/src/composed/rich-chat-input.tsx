@@ -513,7 +513,7 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
             }
           },
         }),
-        createEmojiSuggestion(),
+        createEmojiSuggestion({ minQueryToPick: 2 }),
         // After the emoji list on purpose: these work while it is open.
         Extension.create({
           name: 'chatEnterShortcuts',

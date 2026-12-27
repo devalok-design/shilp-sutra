@@ -511,6 +511,29 @@ describe('RichChatInput', () => {
       expect(onSubmit.mock.calls[0][0].plainText).toBe(text)
     })
 
+    it.each(['Thanks :D', 'Ha :p'])('Enter sends a one-letter smiley as typed: "%s"', async (text) => {
+      const { onSubmit } = renderInput()
+      const { user } = await typeInEditor(text)
+      const options = await screen.findAllByRole('option')
+      options.forEach(o => expect(o).toHaveAttribute('aria-selected', 'false'))
+
+      await user.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledOnce()
+      expect(onSubmit.mock.calls[0][0].plainText).toBe(text)
+    })
+
+    it('ArrowDown then Enter picks from the list after one letter', async () => {
+      const { onSubmit } = renderInput()
+      const { editor, user } = await typeInEditor('Thanks :D')
+      await screen.findAllByRole('option')
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true')
+      await user.keyboard('{Enter}')
+      expect(onSubmit).not.toHaveBeenCalled()
+      await waitFor(() => expect(editor.textContent).not.toContain(':D'))
+    })
+
     it('Enter does not send a half-typed mention while the search is still running', async () => {
       const onMentionSearch = vi.fn(() => new Promise<typeof mentions>(() => {}))
       const { onSubmit } = renderInput({ onMentionSearch })

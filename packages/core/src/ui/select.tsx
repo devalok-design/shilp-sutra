@@ -56,11 +56,11 @@ export const selectTriggerVariants = cva(
         // 0.97 and that turns off under reduced motion.
         // `chip`: plain, the value (e.g. a dot and a word) on no fill; grey on hover.
         chip:
-          'w-auto justify-start gap-ds-02 rounded-pill border border-transparent bg-transparent text-surface-fg hover:bg-surface-panel-hover active:scale-[0.97] transition-[background-color,transform] duration-fast-02 ease-productive-standard motion-reduce:transition-none motion-reduce:active:scale-100',
+          'w-fit max-w-full justify-start gap-ds-02 rounded-pill border border-transparent bg-transparent text-surface-fg enabled:hover:bg-surface-panel-hover enabled:active:scale-[0.97] transition-[background-color,scale] duration-fast-02 ease-productive-standard motion-reduce:transition-none motion-reduce:enabled:active:scale-100',
         // `chip-soft`: filled with the soft step of the palette set by
         // `data-palette` on the trigger or any ancestor (default accent).
         'chip-soft':
-          'w-auto justify-start gap-ds-02 rounded-pill border border-transparent bg-palette-soft text-palette-text hover:bg-palette-soft-hover active:bg-palette-soft-active active:scale-[0.97] transition-[background-color,transform] duration-fast-02 ease-productive-standard motion-reduce:transition-none motion-reduce:active:scale-100',
+          'w-fit max-w-full justify-start gap-ds-02 rounded-pill border border-transparent bg-palette-soft text-palette-text enabled:hover:bg-palette-soft-hover enabled:active:bg-palette-soft-active enabled:active:scale-[0.97] transition-[background-color,scale] duration-fast-02 ease-productive-standard motion-reduce:transition-none motion-reduce:enabled:active:scale-100',
       },
       state: {
         default: '',

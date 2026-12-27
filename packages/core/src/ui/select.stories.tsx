@@ -424,3 +424,29 @@ export const ChipA11yScan: Story = {
     }
   },
 }
+
+/**
+ * Test-only: a chip hugs its value inside a grid cell and a flex column (where
+ * `width: auto` would stretch), and a long value stays inside its parent.
+ */
+export const PropertyChipSizing: Story = {
+  tags: ['!autodocs'],
+  render: () => (
+    <div className="flex w-[360px] flex-col gap-ds-04">
+      <StatusChip look="chip-soft" />
+      <div className="grid grid-cols-[100px_1fr]">
+        <span>Status</span>
+        <StatusChip look="chip" />
+      </div>
+      <div data-testid="narrow" className="flex w-[60px]">
+        <StatusChip look="chip-soft" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [column, grid, narrow] = within(canvasElement).getAllByRole('combobox')
+    await expect(column!.offsetWidth).toBeLessThan(160)
+    await expect(grid!.offsetWidth).toBeLessThan(160)
+    await expect(narrow!.offsetWidth).toBeLessThanOrEqual(60)
+  },
+}

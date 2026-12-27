@@ -306,20 +306,20 @@ describe('Select', () => {
     it('chip: plain pill that sizes to its value', () => {
       renderChip('chip')
       const trigger = screen.getByRole('combobox', { name: 'Status' })
-      expect(trigger).toHaveClass('rounded-pill', 'w-auto', 'bg-transparent', 'px-ds-03', '[&>span]:flex')
+      expect(trigger).toHaveClass('rounded-pill', 'w-fit', 'max-w-full', 'bg-transparent', 'px-ds-03', '[&>span]:flex')
       expect(trigger).not.toHaveClass('w-full', 'px-ds-04', 'bg-field')
     })
 
     it('chip-soft: filled from data-palette', () => {
       renderChip('chip-soft')
       const trigger = screen.getByRole('combobox', { name: 'Status' })
-      expect(trigger).toHaveClass('rounded-pill', 'w-auto', 'bg-palette-soft', 'text-palette-text')
+      expect(trigger).toHaveClass('rounded-pill', 'w-fit', 'max-w-full', 'bg-palette-soft', 'text-palette-text')
       expect(trigger).toHaveAttribute('data-palette', 'accent')
     })
 
     it('press scale is off under reduced motion', () => {
       renderChip('chip-soft')
-      expect(screen.getByRole('combobox')).toHaveClass('active:scale-[0.97]', 'motion-reduce:active:scale-100')
+      expect(screen.getByRole('combobox')).toHaveClass('enabled:active:scale-[0.97]', 'motion-reduce:enabled:active:scale-100')
     })
 
     it.each(['chip', 'chip-soft'] as const)('%s: no axe violations, closed', async (variant) => {

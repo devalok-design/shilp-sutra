@@ -30,8 +30,8 @@ Pages count from 1. PaginationPrevious and PaginationNext always show their own 
       PaginationContent (ul)
         PaginationItem (li)
           PaginationLink (isActive: boolean, asChild: boolean)
-          PaginationPrevious
-          PaginationNext
+          PaginationPrevious (asChild: boolean)
+          PaginationNext (asChild: boolean)
           PaginationEllipsis
     PaginationNav (convenience wrapper)
 
@@ -76,12 +76,12 @@ Pages count from 1. PaginationPrevious and PaginationNext always show their own 
   - High-level `PaginationNav` — pass `totalPages` + `currentPage` + `onPageChange` and it renders the whole thing using `generatePagination`
 - **Use PaginationNav for 95% of cases.** Reach for the compound API when you need custom page-button rendering (e.g. pagination with input "jump to page" or custom ellipsis handling).
 - **generatePagination** utility — pass `current`, `total`, `siblingCount` to get the `[1, ..., 5, 6, 7, ..., 20]` structure. Use it standalone if rendering pagination elsewhere (e.g. in a DataTable's footer).
-- **Router integration:** Each PaginationLink accepts `asChild` — wrap with NextLink/react-router Link for URL-based pagination.
+- **Router integration:** PaginationLink, PaginationPrevious and PaginationNext accept `asChild`. Put your router's link inside for pages with their own URL: `<PaginationNext asChild><Link href="?page=3">Next</Link></PaginationNext>`. The arrow is added for you.
 - **DataTable already has built-in pagination** — don't add Pagination separately; use DataTable's `pagination` prop.
 
 ## Gotchas
 - Root component is PaginationRoot (NOT Pagination)
-- `asChild` works on PaginationLink only. PaginationPrevious and PaginationNext accept it in their types, but it throws an error. For a previous or next link with a router, use `<PaginationLink asChild>` with your own label
+- With `asChild`, PaginationPrevious and PaginationNext show the text of your link and are announced by it, so you can translate it. A link without text keeps "Go to previous page" or "Go to next page".
 - PaginationNav is the convenience wrapper — prefer it unless you need custom rendering
 
 ## Changes

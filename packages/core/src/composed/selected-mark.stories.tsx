@@ -12,10 +12,11 @@ import {
 import type { CSSProperties } from 'react'
 import { expect, within } from 'storybook/test'
 
+import { BottomNavbar } from '../shell/bottom-navbar'
 import { Badge } from '../ui/badge'
 import { Checkbox } from '../ui/checkbox'
 import { DataTable } from '../ui/data-table'
-import type { SelectedMark } from '../ui/lib/selected-mark'
+import type { SelectedColor, SelectedMark } from '../ui/lib/selected-mark'
 import {
   Sidebar,
   SidebarContent,
@@ -30,6 +31,7 @@ import {
   SidebarProvider,
 } from '../ui/sidebar'
 import { Table, TableBody, TableCell, TableRow } from '../ui/table'
+import { TableRowLink } from '../ui/table-row-link'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 import { TreeItem, TreeView } from '../ui/tree-view'
 import { MasterDetail } from './master-detail'
@@ -80,9 +82,9 @@ function SideMenu() {
   )
 }
 
-function Everywhere({ mark }: { mark?: SelectedMark }) {
+function Everywhere({ mark, color }: { mark?: SelectedMark; color?: SelectedColor }) {
   return (
-    <div data-selected-mark={mark} className="grid grid-cols-[210px_270px_220px_150px_360px] items-start gap-ds-07 p-ds-06">
+    <div data-selected-mark={mark} data-selected-color={color} className="grid grid-cols-[210px_270px_220px_150px_360px] items-start gap-ds-07 p-ds-06">
       <SideMenu />
       <MasterDetail defaultSelected="c" masterWidth="270px" breakpoint="sm" className="overflow-hidden">
         <MasterDetail.List>
@@ -132,12 +134,18 @@ function Everywhere({ mark }: { mark?: SelectedMark }) {
  * - `block` is the easiest to spot. But pointing at a row also turns it grey.
  * - `dot` is small and clear. But a dot often means unread, or a status.
  * - `tick` is right for picking. In a menu, or beside a task, it can read as done.
+ *
+ * `data-selected-color="accent"`, or `selectedColor`, also gives the words and the
+ * icon the accent colour of the theme. It works with each mark.
  */
 const meta: Meta<typeof Everywhere> = {
   title: 'Patterns/Selected mark',
   component: Everywhere,
   parameters: { layout: 'fullscreen' },
-  argTypes: { mark: { control: 'inline-radio', options: ['icon', 'block', 'dot', 'tick'] } },
+  argTypes: {
+    mark: { control: 'inline-radio', options: ['icon', 'block', 'dot', 'tick'] },
+    color: { control: 'inline-radio', options: ['neutral', 'accent'] },
+  },
 }
 export default meta
 type Story = StoryObj<typeof Everywhere>
@@ -182,6 +190,86 @@ export const Icon: Story = { args: { mark: 'icon' }, play: checkMark('icon') }
 export const Block: Story = { args: { mark: 'block' }, play: checkMark('block') }
 export const Dot: Story = { args: { mark: 'dot' }, play: checkMark('dot') }
 export const Tick: Story = { args: { mark: 'tick' }, play: checkMark('tick') }
+
+const colour = (el: Element) => getComputedStyle(el).color
+
+/** Heavier words, and the words and icon in the accent colour of the theme. */
+export const Accent: Story = {
+  args: { color: 'accent' },
+  play: async ({ canvasElement }) => {
+    const items = marked(canvasElement)
+    const accent = colour(items.tab)
+    await expect(accent).not.toBe(colour(within(canvasElement).getByRole('tab', { name: 'Pay' })))
+    for (const [name, el] of Object.entries(items)) await expect(colour(el), name).toBe(accent)
+    for (const el of [items.menu, items.tree]) await expect(colour(el.querySelector('svg')!)).toBe(accent)
+    const rows = canvasElement.querySelectorAll('tbody tr')
+    const cells = [...rows].map((row) => colour(row.querySelector('[data-row-name]')!) === accent)
+    await expect(cells).toEqual([false, true, true, false])
+    await expect(colour(rows[1].querySelector('td:last-child')!)).not.toBe(accent)
+  },
+}
+
+/** Picking options and the bottom bar on a phone follow the same setting. */
+export const AccentElsewhere: Story = {
+  name: 'Test: the accent on links, options and the bottom bar',
+  render: () => (
+    <div className="grid gap-ds-07 p-ds-06">
+      {(['neutral', 'accent'] as const).map((color) => (
+        <div key={color} data-selected-color={color} className="flex items-start gap-ds-07">
+          <Table className="w-60">
+            <TableBody>
+              <TableRow data-state="selected">
+                <TableCell className="relative"><TableRowLink href="#a">Asha Textiles</TableRowLink></TableCell>
+              </TableRow>
+              <TableRow data-state="selected">
+                <TableCell className="text-error-11">Overdue client</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell className="relative"><TableRowLink href="#b">Meru Foods</TableRowLink></TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+          <div data-selected-color="neutral">
+            <TreeView aria-label={`${color} outside`} defaultSelected={['a']} className="w-40">
+              <TreeItem itemId="a" label="Invoices" icon={IconFolder} />
+            </TreeView>
+          </div>
+          <BottomNavbar
+            className="static! w-72"
+            currentPath="/leave"
+            primaryItems={[
+              { title: 'Home', href: '/', icon: IconHome },
+              { title: 'Leave', href: '/leave', icon: IconCalendar, activeIcon: IconCalendarFilled },
+            ]}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [neutral, accent] = [...canvasElement.querySelectorAll('tbody')].map((body) => body.parentElement!.closest('[data-selected-color]')!)
+    const look = (root: Element) => {
+      const [picked, other] = [...root.querySelectorAll('[data-slot=row-link]')].map(colour)
+      return {
+        picked,
+        other,
+        own: colour(root.querySelectorAll('td')[1]),
+        nested: colour(root.querySelector('[data-tree-item]')!),
+        bar: colour(root.querySelector('a[aria-current=page]')!),
+      }
+    }
+    const before = look(neutral)
+    const after = look(accent)
+    await expect(before.picked).toBe(before.other)
+    await expect(before.bar).toBe(before.picked)
+    await expect(after.picked).not.toBe(before.picked)
+    await expect(after.bar).toBe(after.picked)
+    // A row that is not picked, a colour of its own, and an area set to neutral stay as they are.
+    await expect(after.other).toBe(before.other)
+    await expect(after.own).toBe(before.own)
+    await expect(after.nested).toBe(before.nested)
+  },
+}
 
 /** One place can differ from the rest of the app. */
 export const OnePlaceDiffers: Story = {
@@ -306,9 +394,9 @@ export const ThemedArea: Story = {
     const [block, themedBlock, dot, themedDot] = canvasElement.querySelectorAll('[data-tree-item]')
     await expect(isClear(block)).toBe(false)
     await expect(fill(themedBlock)).not.toBe(fill(block))
-    const colour = (el: Element) => getComputedStyle(el, '::after').backgroundColor
-    await expect(colour(dot)).not.toMatch(CLEAR)
-    await expect(colour(themedDot)).not.toBe(colour(dot))
+    const dotColour = (el: Element) => getComputedStyle(el, '::after').backgroundColor
+    await expect(dotColour(dot)).not.toMatch(CLEAR)
+    await expect(dotColour(themedDot)).not.toBe(dotColour(dot))
   },
 }
 

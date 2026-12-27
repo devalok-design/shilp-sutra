@@ -11,7 +11,7 @@ import type { IconInput } from './lib/icon-input'
 import { springs, tweens } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
 import { slotContent } from './lib/slot-content'
-import type { SelectedMark } from './lib/selected-mark'
+import type { SelectedColor, SelectedMark } from './lib/selected-mark'
 import { cn, setsHeight } from './lib/utils'
 
 /* ── Active-value context (drives layoutId indicator) ────── */
@@ -211,6 +211,8 @@ export interface TabsListProps
   color?: TabsColor
   /** How the open tab of a vertical `line` list is marked. Unset, it follows the nearest `data-selected-mark`. */
   selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
 }
 
 /**
@@ -229,7 +231,7 @@ function revealTab(list: HTMLElement | null, tab: Element | null | undefined) {
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
->(({ className, variant, size, color, selectedMark, onFocus, onClick, ...props }, ref) => {
+>(({ className, variant, size, color, selectedMark, selectedColor, onFocus, onClick, ...props }, ref) => {
   const orientation = React.useContext(TabsOrientationContext)
   const activeValue = React.useContext(TabsValueContext)
   const listRef = React.useRef<HTMLDivElement>(null)
@@ -261,6 +263,7 @@ const TabsList = React.forwardRef<
         <TabsPrimitive.List
           ref={listRef}
           data-selected-mark={selectedMark}
+          data-selected-color={selectedColor}
           onFocus={(e) => {
             onFocus?.(e)
             if (e.target.matches(':focus-visible')) revealTab(e.currentTarget, e.target.closest('[role="tab"]'))

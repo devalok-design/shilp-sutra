@@ -187,7 +187,7 @@ function BottomNavLink({
         href={item.href}
         aria-label={item.title}
         aria-current={isActive ? 'page' : undefined}
-        className={cn(itemClass, isActive ? 'font-semibold text-surface-fg' : 'text-surface-fg-subtle')}
+        className={cn(itemClass, isActive ? 'font-semibold selected-color' : 'text-surface-fg-subtle')}
       >
         {/* tint covers the whole cell — sits behind the content */}
         {isActive && indicator === 'tint' && (
@@ -286,7 +286,7 @@ const BottomNavbar = React.forwardRef<HTMLElement, BottomNavbarProps>(
                 className={cn(
                   itemClass,
                   'min-w-0 flex-1 basis-0',
-                  moreSelected ? 'font-semibold text-surface-fg' : 'text-surface-fg-subtle',
+                  moreSelected ? 'font-semibold selected-color' : 'text-surface-fg-subtle',
                 )}
               >
                 {moreSelected && indicator === 'tint' && (
@@ -323,7 +323,7 @@ const BottomNavbar = React.forwardRef<HTMLElement, BottomNavbarProps>(
                       className={cn(
                         'flex min-w-0 flex-col items-center gap-ds-02b rounded-overlay-lg p-ds-04 text-body-sm transition-colors ease-productive-standard',
                         active
-                          ? 'font-semibold text-surface-fg'
+                          ? 'font-semibold selected-color'
                           : 'text-surface-fg-subtle hover:bg-surface-panel-hover',
                       )}
                     >

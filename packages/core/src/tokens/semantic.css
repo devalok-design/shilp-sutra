@@ -640,9 +640,10 @@
 
   /* Selection: the look of a current or picked item (`selected-mark` and
      `selected-row` in utilities.css). Change these to restyle it everywhere.
-     Its two colours, --selected-block-color and --selected-dot-color, have no
-     value here: utilities.css falls back to the grey and the accent of the
-     nearest theme, which a value set on `:root` would not follow. */
+     Its colours, --selected-block-color, --selected-dot-color and
+     --selected-text-color, have no value here: utilities.css falls back to the
+     grey and the accents of the nearest theme, which a value set on `:root`
+     would not follow. */
   --selected-text-stroke: 0.035em; /* as thick as semibold, but no wider than the text's own weight */
   --selected-dot-size:    var(--spacing-ds-02b);
   --selected-arrow-size:  var(--spacing-ds-02b);

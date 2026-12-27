@@ -240,6 +240,9 @@
    --selected-block and --selected-dot are switches, not colours: empty is on and
    unset is off. The item itself looks up the colour, so an area of the page with
    its own theme colours gets those.
+
+   `data-selected-color="accent"` works the same way with the --selected-accent
+   switch: the item's words and icon take the theme's accent colour.
    ─────────────────────────────────────────────────────────────────── */
 
 @layer base {
@@ -283,6 +286,29 @@
   }
 }
 
+@layer base {
+  [data-selected-color] {
+    --selected-accent: initial;
+  }
+
+  [data-selected-color='accent'] {
+    --selected-accent: ;
+  }
+
+  /* High contrast has its own outline, and there the accent is the colour of links. */
+  @media (forced-colors: active) {
+    [data-selected-color] {
+      --selected-accent: initial;
+    }
+  }
+}
+
+/* The colour of a selected item's words and icon. */
+@utility selected-color {
+  --selected-accent-color: var(--selected-accent) var(--selected-text-color, var(--color-accent-11));
+  color: var(--selected-accent-color, var(--color-surface-fg));
+}
+
 /* Heavier words that stay the same width. A heavier font weight is wider, so a
    long name could wrap onto one more line when it is picked and push the rows
    below it down. A stroke also works on a name that has its own font weight. */
@@ -298,9 +324,8 @@
    Set these variables, not `after:` classes: those would draw the mark even when
    none is asked for. */
 @utility selected-mark {
-  @apply selected-text;
+  @apply selected-text selected-color;
   --selected-block-fill: var(--selected-block) var(--selected-block-color, var(--color-surface-panel-active));
-  color: var(--color-surface-fg);
   background-image: linear-gradient(
     var(--selected-block-fill, var(--selected-fill, var(--selected-fill-default, transparent))),
     var(--selected-block-fill, var(--selected-fill, var(--selected-fill-default, transparent)))
@@ -337,6 +362,7 @@
    a row moves nothing. A row that starts with a checkbox needs no second tick. */
 @utility selected-row {
   --selected-block-fill: var(--selected-block) var(--selected-block-color, var(--color-surface-panel-active));
+  --selected-accent-color: var(--selected-accent) var(--selected-text-color, var(--color-accent-11));
 
   & > * {
     background-image: linear-gradient(var(--selected-block-fill, transparent), var(--selected-block-fill, transparent));
@@ -365,6 +391,11 @@
       background-color: var(--selected-dot-fill, transparent);
       rotate: var(--selected-end-turn, 0deg);
     }
+  }
+
+  /* `:where` adds no weight, so a colour that a cell sets itself still wins. */
+  :where(& > [data-row-name], &:not(:has(> [data-row-name])) > :nth-child(1 of :not(:has([role='checkbox'], input[type='checkbox'])))) {
+    color: var(--selected-accent-color, inherit);
   }
 
   @media (forced-colors: active) {

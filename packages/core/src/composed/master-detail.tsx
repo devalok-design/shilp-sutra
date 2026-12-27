@@ -7,7 +7,7 @@ import * as React from 'react'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { springs } from '../ui/lib/motion'
-import type { SelectedMark } from '../ui/lib/selected-mark'
+import type { SelectedColor, SelectedMark } from '../ui/lib/selected-mark'
 import { cn } from '../ui/lib/utils'
 
 /**
@@ -42,6 +42,8 @@ export interface MasterDetailProps
   onNavigate?: (direction: 'up' | 'down') => void
   /** How the open item is marked. Unset, it follows the nearest `data-selected-mark`. */
   selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
 }
 
 interface MasterDetailListProps extends React.HTMLAttributes<HTMLDivElement> {}
@@ -73,6 +75,7 @@ interface MasterDetailContextValue {
   onSelect?: (value: string) => void
   label: string
   selectedMark?: SelectedMark
+  selectedColor?: SelectedColor
   isMobile: boolean
   onBack?: () => void
   emptyState?: React.ReactNode
@@ -98,7 +101,7 @@ function itemIsActive(child: React.ReactNode, selected: string | null): boolean 
 }
 
 function MasterDetailList({ children, className, 'aria-label': ariaLabel, ...props }: MasterDetailListProps) {
-  const { selected, label, selectedMark, isMobile, onNavigate, activeIndex, setActiveIndex, registerItemRef } =
+  const { selected, label, selectedMark, selectedColor, isMobile, onNavigate, activeIndex, setActiveIndex, registerItemRef } =
     React.useContext(MasterDetailContext)
   const itemRefsLocal = React.useRef<(HTMLButtonElement | null)[]>([])
   const childCount = React.Children.count(children)
@@ -141,6 +144,7 @@ function MasterDetailList({ children, className, 'aria-label': ariaLabel, ...pro
       aria-label={ariaLabel ?? label}
       // On the list, not the root: a table in the detail pane has its own mark.
       data-selected-mark={selectedMark}
+      data-selected-color={selectedColor}
       tabIndex={-1}
       className={cn('overflow-y-auto focus-visible:outline-hidden', !isMobile && 'border-e border-surface-border', className)}
       onKeyDown={handleKeyDown}
@@ -244,6 +248,7 @@ function MasterDetailRoot({
   emptyState,
   onNavigate,
   selectedMark,
+  selectedColor,
   children,
   className,
   style,
@@ -272,7 +277,7 @@ function MasterDetailRoot({
 
   return (
     <MasterDetailContext.Provider
-      value={{ selected: resolvedSelected, onSelect: handleSelect, label, selectedMark, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
+      value={{ selected: resolvedSelected, onSelect: handleSelect, label, selectedMark, selectedColor, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
     >
       <div
         className={cn('flex h-full', !isMobile && 'grid', className)}

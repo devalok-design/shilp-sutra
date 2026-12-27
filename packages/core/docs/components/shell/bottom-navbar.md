@@ -37,6 +37,19 @@ BottomNavbarUser: { name: string, role?: string }
 />
 ```
 
+## Accessibility
+- Renders a `<nav>` named "Mobile navigation". Each item is a link named by its `title`, and the current one has `aria-current="page"`.
+- Enter follows a link. Each primary item takes two Tab stops, because the wrapper around the link can be focused too. Enter does nothing on the wrapper, so press Tab once more to reach the link.
+- The badge count is not part of the link's name, so a screen reader hears "Tasks" and not "3". Show the count on the page it leads to as well.
+- "More" opens a Sheet. Escape closes it and focus goes back to the "More" button.
+- Items are 64px tall. With reduced motion, the indicator changes place without sliding.
+
+## Do and don't
+- **Do** use one short word per label. Long labels are cut off.
+- **Do** add padding to the bottom of the page, so the fixed bar doesn't cover the last item.
+- **Don't** put a badge on an item in `moreItems`. The sheet doesn't show it. Move that item to `primaryItems`.
+- **Don't** use it for actions such as "New task". Every item is a link. Use Button on the page.
+
 ## Composability
 - **Mobile-only bottom nav** — fixed to bottom of viewport. Desktop should use Sidebar instead.
 - **Responsive switch pattern:** Use `useIsMobile()` hook to conditionally render Sidebar (desktop) or BottomNavbar (mobile). Example:
@@ -51,7 +64,7 @@ BottomNavbarUser: { name: string, role?: string }
 - **Overflow sheet:** the "More" surface is the DS `Sheet` (`side="bottom"`) — it inherits focus trap, scroll lock, return-focus, and `aria-modal`; the trigger is wired with `aria-haspopup`/`aria-controls` automatically.
 - **Indicator (animated):** the active indicator slides to the selected item (shared-element `layoutId`) and fades in on first appearance. Modes: `pill` (default, Material-3 tonal pill behind the icon), `underline` (top accent bar), `tint` (subtle bg on the whole active cell), `none` (no shape — pair with `activeIcon` for the iOS filled-icon look). `labelVisibility="selected"` shows labels only for the active item.
 - **Filled-when-active:** set `activeIcon` on an item (e.g. a Tabler `*Filled` variant) to swap the icon for a filled version while it's the active route; falls back to `icon`.
-- **Not for desktop:** The viewport-fixed positioning + touch-optimized sizing don't translate well to desktop. Hide behind `md:hidden`.
+- **Not for desktop:** The viewport-fixed positioning + touch-optimized sizing don't translate well to desktop. It already hides itself from the `md` breakpoint up.
 
 ## Gotchas
 - Designed for mobile viewports — fixed to bottom of screen

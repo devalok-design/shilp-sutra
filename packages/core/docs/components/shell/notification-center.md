@@ -46,19 +46,32 @@ NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger',
 />
 ```
 
+## Accessibility
+- The bell is a button named "Notifications, 2 unread", or "Notifications" when there are none. New notifications are not announced when they arrive.
+- Enter or Space opens the list and focus moves into it. Escape closes it and focus goes back to the bell. On a phone the list opens as a Sheet.
+- Tab goes to each notification, then to its dismiss button. Enter or Space on a notification marks it as read and follows its route.
+- The tier and the read state show only as a coloured dot, a background and a bolder title. Neither is in the notification's name.
+- Dismissing a notification or pressing "Mark all read" removes the focused button, and focus drops to the page. The dismiss button is 20px and shows only on hover or keyboard focus.
+
+## Do and don't
+- **Do** say what happened in the title: "The export failed". Don't leave the red dot to say it.
+- **Do** also show a Toast or a Banner for something people must see now.
+- **Don't** rely on the dismiss button on touch screens, where there is no hover. Offer the same action on a full notifications page and link to it in `footerSlot`.
+- **Don't** pack a notification with buttons. Use one or two `actions`, and put the rest on the page it opens.
+
 ## Composability
 - **Bell + Popover + notification list** — renders the bell button with unread count badge and a popover list on click.
 - **Typical placement:** Inside `<TopBar.Right>` — common pattern is `<TopBar.IconButton>` for utility actions PLUS `<NotificationCenter>` for the bell.
 - **No hardcoded routes** — `getNotificationRoute` is the consumer's routing decision. Return the correct path per notification type (task → `/tasks/:id`, comment → `/threads/:id`, etc.) or null for non-routable notifications.
 - **onNavigate** fires when a notification with a route is clicked — wire to your router's push/navigate call.
 - **Pagination:** Pass `hasMore` + `onFetchMore` for infinite-scroll of older notifications.
-- **emptySlot + footerSlot + headerActions** are content slots for customization — keep the bell+popover shell, swap the inside.
+- **emptyState + footerSlot + headerActions** are content slots for customization — keep the bell+popover shell, swap the inside.
 - **Pairs with NotificationPreferences** (separate page component) for letting users configure which notification tiers/channels they want to receive.
 - **onDismiss** is optional — when provided, per-notification X buttons appear. Otherwise mark-as-read is the only dismissal mechanism.
 
 ## Gotchas
-- Typically rendered inside TopBar's `notificationSlot` prop
-- `getNotificationRoute` must be provided for clickable notifications — no hardcoded routes
+- Typically rendered inside `<TopBar.Right>`
+- Clicking a notification marks it as read. It also navigates only if `getNotificationRoute` returns a path — no hardcoded routes
 - Tier dot doubles as read/unread marker (opacity-based)
 - `onDismiss` enables per-notification dismiss buttons when provided
 

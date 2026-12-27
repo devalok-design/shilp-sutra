@@ -104,6 +104,18 @@ The choice is not really about lightness. With `dim` a brand tint lands on the
 frame and the work area stays neutral; with `bright` it is the reverse. That
 decides whether your brand colour surrounds the work or sits underneath it.
 
+## Accessibility
+- `AppShellBar` renders a `<header>` and `AppShellCanvas` renders the page's `<main>`. `AppShellSidebar` is a plain `<div>`, so put a labelled `<nav>` inside it.
+- `TopBar` is a `<header>` too. Placed inside `AppShellBar`, it gives the page two banner landmarks. Add `role="presentation"` to `AppShellBar` to leave one.
+- Tab goes through the bar, then the sidebar, then the canvas. There is no skip link, so add one at the top of the page that points to an `id` on `AppShellCanvas`.
+- `collapsed` changes the width only. Hide or shorten the sidebar content yourself, and keep a name on each icon that stays.
+
+## Do and don't
+- **Do** name the collapse button by what it will do: "Collapse the sidebar", then "Expand the sidebar".
+- **Do** keep the bar, sidebar and canvas in that order in the code.
+- **Don't** put another `<main>` inside `AppShellCanvas`. Use a `<section>` or a `<div>`.
+- **Don't** squeeze the sidebar in on a phone. Use BottomNavbar there.
+
 ## Composability
 
 Layout only. It sets surfaces, widths and the inset geometry; everything inside

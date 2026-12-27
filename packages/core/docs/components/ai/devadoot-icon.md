@@ -26,14 +26,24 @@ with a distinct state for idle, processing, responded, and error.
 <DevadootIcon state="error" />
 ```
 
+## Accessibility
+- Hidden from screen readers in every state. Write the state in text next to it, such as "Thinking" or "Something went wrong".
+- With reduced motion it is a still icon. Idle, processing and responded then look the same, and error differs by its red colour only.
+
+## Do and don't
+- **Do** place it beside the agent's name or a status message.
+- **Do** match `state` to what the agent is doing, and go back to `idle` when it is done.
+- **Don't** use it alone as a button. Use IconButton with an `aria-label`, and pass the icon to it.
+- **Don't** use it for ordinary loading. Use Spinner, which has its own text for screen readers.
+
 ## Composability
-- **State-as-identity** — `idle` breathes pink↔rose slowly; `processing` sweeps a pink→purple→magenta gradient + glow; `responded` flashes bright then settles + a scale pop; `error` turns red with a glow pulse. Wire `state` to your agent's status.
+- **State-as-identity** — `idle` breathes pink↔rose slowly; `processing` sweeps a pink→purple→magenta gradient + a faint shimmer; `responded` flashes bright then settles + a scale pop; `error` turns red and shakes once. Wire `state` to your agent's status.
 - **Pairs with `CommandBar` / `AIConversation`** — commonly placed in the CommandBar (hero/floating) or as the agent header avatar in the conversation.
 - **Exported from the `ai` barrel** — `import { DevadootIcon } from '@devalok/shilp-sutra/ai'` (no dedicated subpath).
 
 ## Gotchas
 - Client component — mount inside a client boundary.
-- Requires a mounted `MotionProvider`; renders a static chakra when reduced-motion is set.
+- `MotionProvider` is optional. Renders a static chakra when reduced-motion is set.
 - Brand-locked colors (Devalok pink↔purple palette) — it's a brand asset, not a generic spinner. Use `Spinner` for neutral loading.
 
 ## Changes

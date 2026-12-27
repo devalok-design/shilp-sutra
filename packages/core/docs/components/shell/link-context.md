@@ -30,8 +30,18 @@ import Link from 'next/link'
 </LinkProvider>
 ```
 
+## Accessibility
+- Draws nothing itself. Your link component has to render a real `<a>` with an `href`, or keyboard users can't reach it.
+- Pass every other prop on to that `<a>`, including `aria-label`, `aria-current`, `className`, `onClick` and the ref. BottomNavbar uses `aria-current` to mark the current page.
+
+## Do and don't
+- **Do** spread the remaining props onto the `<a>`.
+- **Do** call the `onClick` you are given as well as your own. BottomNavbar uses it to close the "More" sheet.
+- **Don't** render a `<button>` or a `<div>` that navigates on click. Render an `<a>`.
+- **Don't** mount it around one part of the app. Put it at the root, or a BottomNavbar outside it falls back to a plain `<a>`.
+
 ## Composability
-- **The framework router bridge for all shell components.** Without LinkProvider, Sidebar / BottomNavbar / TopBar.UserMenu / AppCommandPalette render plain `<a>` tags — that means full page reloads instead of client-side navigation.
+- **The framework router bridge for all shell components.** Without LinkProvider, BottomNavbar renders plain `<a>` tags — that means full page reloads instead of client-side navigation. TopBar.UserMenu and AppCommandPalette don't use it. They call `onNavigate`.
 - **Required setup:**
   ```tsx
   // Next.js
@@ -43,7 +53,7 @@ import Link from 'next/link'
 - **Place at app root** — above every shell component that renders nav links.
 - **component must be forwardRef** (Next.js Link, Remix Link, react-router Link all qualify). Custom components need to forward ref + forward className + forward all anchor props.
 - **Consumer components use `useLink()`** — returns the registered component or falls back to plain `<a>`. Your own components can consume this hook to integrate with the same router abstraction.
-- **ui-category components don't consume LinkProvider** — they use `asChild` for router integration (e.g. `<Button asChild><NextLink ...>...</NextLink></Button>`). LinkProvider is shell-specific because shell components embed link arrays (can't use asChild per-item without breaking the data-driven API).
+- **Most ui-category components don't consume LinkProvider** (StatCard and TableRowLink do) — they use `asChild` for router integration (e.g. `<Button asChild><NextLink ...>...</NextLink></Button>`). LinkProvider is shell-specific because shell components embed link arrays (can't use asChild per-item without breaking the data-driven API).
 
 ## Gotchas
 - Without LinkProvider, shell components render plain `<a>` tags (full page reloads)

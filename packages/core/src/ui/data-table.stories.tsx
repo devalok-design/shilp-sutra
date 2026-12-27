@@ -290,7 +290,7 @@ export const PickedRows: Story = {
       const picked = index % 4 === 1 || index % 4 === 2
       const first = getComputedStyle(row.firstElementChild!)
       await expect(row.dataset.state === 'selected').toBe(picked)
-      await expect(first.boxShadow.includes(index < 4 ? '3px 0px 0px 0px inset' : '-3px 0px 0px 0px inset')).toBe(picked)
+      await expect(first.backgroundImage.startsWith('linear-gradient') && first.backgroundSize === '3px 100%' && first.backgroundPositionX === (index < 4 ? '0%' : '100%')).toBe(picked)
       // The same background as the row two above or below it, picked or not.
       const twin = rows[index % 4 < 2 ? index + 2 : index - 2]!
       await expect(getComputedStyle(row).backgroundColor).toBe(getComputedStyle(twin).backgroundColor)

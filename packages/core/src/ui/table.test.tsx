@@ -104,7 +104,7 @@ describe('Table', () => {
       </Table>,
     )
     const row = screen.getAllByRole('row')[0]
-    expect(row).toHaveClass('data-[state=selected]:[&>:first-child]:shadow-[inset_3px_0_0_var(--color-accent-9)]')
+    expect(row).toHaveClass('data-[state=selected]:[&>:first-child]:bg-[length:3px_100%]')
     expect(row.className).not.toMatch(/state=selected\]:(hover:)?bg-/)
   })
 

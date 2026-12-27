@@ -124,13 +124,15 @@ const TableRow = React.forwardRef<
     className={cn(
       // panel-hover, NOT panel — tables live on cards (surface-panel), so a
       // surface-panel hover would be invisible (the 0.44-era port bug).
-      // A selected row has a thin edge and no fill, so stripes, hover and a tint
-      // from the caller keep their own meaning. The edge is drawn by the first
-      // cell: a pinned cell is opaque and would cover one drawn by the row.
+      // A selected row has a thin edge and no fill, so it is striped and hovered
+      // like any other row. The edge is drawn by the first cell: a pinned cell is
+      // opaque and would cover one drawn by the row. It is a background image and
+      // not an inset shadow, because Firefox lets the shadow bleed into faint
+      // lines above and below the cell.
       // `group/row` lets TableRowActions reveal on row hover/focus; the has-[]
       // rule draws a row-level focus ring when a TableRowLink inside is
       // keyboard-focused (the anchor itself suppresses its own ring).
-      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:[&>:first-child]:shadow-[inset_3px_0_0_var(--color-accent-9)] rtl:data-[state=selected]:[&>:first-child]:shadow-[inset_-3px_0_0_var(--color-accent-9)] data-[state=selected]:forced-colors:outline data-[state=selected]:forced-colors:outline-1",
+      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:[&>:first-child]:bg-[linear-gradient(var(--color-accent-9),var(--color-accent-9))] data-[state=selected]:[&>:first-child]:bg-[length:3px_100%] data-[state=selected]:[&>:first-child]:bg-no-repeat data-[state=selected]:[&>:first-child]:bg-left rtl:data-[state=selected]:[&>:first-child]:bg-right data-[state=selected]:forced-colors:outline data-[state=selected]:forced-colors:outline-1",
       "has-[[data-slot=row-link]:focus-visible]:outline-2 has-[[data-slot=row-link]:focus-visible]:outline-accent-9 has-[[data-slot=row-link]:focus-visible]:-outline-offset-2",
       className,
     )}

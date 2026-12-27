@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import * as React from 'react'
 import { describe, expect,it } from 'vitest'
 
 import { describeConformance } from '../test-utils/conformance'
+import { LinkProvider } from '../ui/lib/link-context'
 import { PageHeader } from './page-header'
 
 describeConformance(
@@ -49,6 +51,28 @@ describe('PageHeader', () => {
     const link = screen.getByText('Home')
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute('href', '/')
+  })
+
+  it('renders breadcrumb links with the link component from LinkProvider', () => {
+    const RouterLink = React.forwardRef<
+      HTMLAnchorElement,
+      React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
+    >(({ children, ...props }, ref) => (
+      <a ref={ref} data-router-link="" {...props}>
+        {children}
+      </a>
+    ))
+    RouterLink.displayName = 'RouterLink'
+    render(
+      <LinkProvider component={RouterLink}>
+        <PageHeader breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Current' }]} />
+      </LinkProvider>,
+    )
+    const link = screen.getByRole('link', { name: 'Home' })
+    expect(link).toHaveAttribute('data-router-link')
+    expect(link).toHaveAttribute('href', '/')
+    // The breadcrumb's own styling still applies.
+    expect(link).toHaveClass('truncate')
   })
 
   it('uses last breadcrumb as title when title is not provided', () => {

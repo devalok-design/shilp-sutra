@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '../../ui/dialog'
 import { Label } from '../../ui/label'
+import { useLink } from '../../ui/lib/link-context'
 import { Link } from '../../ui/link'
 import { Switch } from '../../ui/switch'
 import { useConsent } from './consent-context'
@@ -37,6 +38,7 @@ type Row = 'essential' | ConsentCategory
 export function ConsentPreferences({ className }: ConsentPreferencesProps) {
   const { engine, preferencesOpen, choice, copy, categoryCopy, policyHref, save, closePreferences, announce } =
     useConsent()
+  const PolicyLink = useLink()
   // A category no vendor on this site uses gets no row and no switch.
   const rows: readonly Row[] = ['essential', ...engine.categories]
   const [draft, setDraft] = React.useState<ConsentChoice>(choice)
@@ -61,7 +63,9 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
             {policyHref && (
               <>
                 {' '}
-                <Link href={policyHref}>{copy.policyLinkText}</Link>
+                <Link asChild>
+                  <PolicyLink href={policyHref}>{copy.policyLinkText}</PolicyLink>
+                </Link>
               </>
             )}
           </DialogDescription>

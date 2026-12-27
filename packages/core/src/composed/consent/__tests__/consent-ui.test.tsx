@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
+import { LinkProvider } from '../../../ui/lib/link-context'
 import {
   ConsentProvider,
   type ConsentProviderProps,
@@ -291,5 +292,37 @@ describe('useConsent', () => {
     }
     expect(() => render(<Orphan />)).toThrow(/ConsentProvider/)
     spy.mockRestore()
+  })
+})
+
+describe('policy link', () => {
+  const RouterLink = React.forwardRef<
+    HTMLAnchorElement,
+    React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
+  >(({ children, ...props }, ref) => (
+    <a ref={ref} data-router-link="" {...props}>
+      {children}
+    </a>
+  ))
+  RouterLink.displayName = 'RouterLink'
+
+  it('uses the link component from LinkProvider in the banner and the dialog', async () => {
+    const user = userEvent.setup()
+    render(
+      <LinkProvider component={RouterLink}>
+        <ConsentProvider policyHref="/privacy">
+          <main>Page</main>
+        </ConsentProvider>
+      </LinkProvider>,
+    )
+    await waitFor(() => expect(banner()).toBeInTheDocument())
+    const inBanner = within(banner()).getByRole('link')
+    expect(inBanner).toHaveAttribute('data-router-link')
+    expect(inBanner).toHaveAttribute('href', '/privacy')
+
+    await user.click(within(banner()).getByRole('button', { name: /manage/i }))
+    const inDialog = within(await screen.findByRole('dialog')).getByRole('link')
+    expect(inDialog).toHaveAttribute('data-router-link')
+    expect(inDialog).toHaveAttribute('href', '/privacy')
   })
 })

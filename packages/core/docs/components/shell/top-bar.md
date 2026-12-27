@@ -177,7 +177,7 @@ const online = useOnline()
 - `TopBar.UserMenu` includes Profile link, color mode toggle, and logout automatically. `userMenuItems` are inserted between Profile and the toggle.
 - Requires SidebarProvider wrapper for SidebarTrigger to work.
 
-- With `TopBar.Center`, `TopBar.Status` shows only its icon and title under 1280px. A screen reader still gets all the words.
+- With `TopBar.Center`, `TopBar.Status` shows only its icon and title. A screen reader still gets all the words. On a phone, keep such a bar to two buttons on the right: with a third one the search field has almost no room.
 
 ## Changes
 ### Unreleased

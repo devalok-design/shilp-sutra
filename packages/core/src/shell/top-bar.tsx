@@ -260,8 +260,8 @@ TopBarTitle.displayName = 'TopBar.Title'
  * offline. Put it last in `TopBar.Left`, and keep it mounted: turn it on and off with
  * `show`, so that a screen reader reads the words out when they appear.
  *
- * In a bar with a `TopBar.Center`, screens under 1280px show only the icon and the title.
- * A screen reader still gets all the words.
+ * In a bar with a `TopBar.Center` it shows only the icon and the title. A screen reader
+ * still gets all the words.
  */
 export interface TopBarStatusProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -289,7 +289,7 @@ const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
           show
             ? // Two lines of body-sm are as tall as the buttons. The words give way before the
               // page title does, down to their longest word.
-              cn('flex shrink-[99] items-center gap-ds-03 text-body-sm text-surface-fg lg:text-body-md', className)
+              cn('me-ds-03 flex shrink-[99] items-center gap-ds-03 text-body-sm text-surface-fg lg:text-body-md', className)
             : 'sr-only'
         }
       >
@@ -303,7 +303,7 @@ const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
             <span>
               <strong className="font-semibold">{title}</strong>
               {hasCenter ? (
-                <span className="max-xl:sr-only"> {children ?? short}</span>
+                <span className="sr-only"> {children ?? short}</span>
               ) : (
                 <>
                   {short != null && <span className="md:hidden"> {short}</span>}

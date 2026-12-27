@@ -303,7 +303,7 @@ describe('TopBar', () => {
         </TopBar>,
       )
       expect(screen.getByRole('status')).toHaveTextContent('Offline. You can read, but not save yet')
-      expect(screen.getByText('You can read, but not save yet')).toHaveClass('max-xl:sr-only')
+      expect(screen.getByText('You can read, but not save yet')).toHaveClass('sr-only')
       expect(screen.queryByText('Can’t save now')).toBeNull()
     })
 

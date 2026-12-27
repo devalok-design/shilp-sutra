@@ -366,7 +366,7 @@ export const StatusWithLongWords: Story = {
   },
 }
 
-/** Beside a search field there is room for the title only, up to 1280px. */
+/** Beside a search field there is room for the title only. */
 const StatusBesideSearch: Story = {
   render: () => (
     <div className="flex flex-col gap-ds-06">
@@ -374,6 +374,7 @@ const StatusBesideSearch: Story = {
         <TopBar key={String(offline)}>
           <TopBar.Left>
             <SidebarTrigger />
+            <TopBar.Title className="max-lg:hidden">Quarterly review of the Hazratganj office move</TopBar.Title>
             <TopBar.Status show={offline} icon={IconCloudOff} title="Offline." short="Can’t save now">
               You can read, but not save yet
             </TopBar.Status>
@@ -398,6 +399,7 @@ const StatusBesideSearch: Story = {
     await expect(second!.getBoundingClientRect().left).toBeGreaterThanOrEqual(words.right)
   },
 }
+export const StatusBesideSearchWide: Story = { ...StatusBesideSearch, parameters: screenOf(1440) }
 export const StatusBesideSearchPhone: Story = { ...StatusBesideSearch, parameters: screenOf(360) }
 export const StatusBesideSearchTablet: Story = { ...StatusBesideSearch, parameters: screenOf(768) }
 

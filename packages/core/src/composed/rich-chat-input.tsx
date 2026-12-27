@@ -157,8 +157,7 @@ const CHAT_PROSE = [
   '[&_p:last-child]:mb-0',
   '[&_ul]:ml-ds-04 [&_ul]:list-disc [&_ol]:ml-ds-04 [&_ol]:list-decimal',
   '[&_li]:text-surface-fg',
-  // slop-allow: side-stripe — blockquote left-rule is standard typography, not a card accent-rail
-  '[&_blockquote]:border-l-[3px] [&_blockquote]:border-accent-6 [&_blockquote]:pl-ds-04 [&_blockquote]:italic',
+  '[&_blockquote]:quote-mark [&_blockquote]:text-surface-fg-muted',
   '[&_code]:rounded [&_code]:bg-surface-panel [&_code]:px-ds-02 [&_code]:py-[1px] [&_code]:text-body-md [&_code]:text-accent-11',
   '[&_strong]:font-semibold [&_strong]:text-surface-fg',
   '[&_mark]:rounded-xs [&_mark]:bg-warning-3 [&_mark]:px-[2px]',

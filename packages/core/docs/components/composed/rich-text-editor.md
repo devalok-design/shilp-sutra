@@ -81,6 +81,9 @@ MentionItem: { id: string; label: string; avatar?: string }
 - Features: bold, italic, underline, strikethrough, highlight, headings, blockquote, lists, task lists, code, links, images, file attachments, mentions, emoji, text alignment, horizontal rule
 
 ## Changes
+### Unreleased
+- **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.
+
 ### v0.33.0
 - **Added** `emojiSet` prop — `EmojiSet` type for consistent emoji art style rendering
 - **Changed** TipTap v2 → v3 upgrade (useEditorState, immediatelyRender: false for SSR, ListKit)

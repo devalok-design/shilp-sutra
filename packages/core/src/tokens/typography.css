@@ -416,11 +416,26 @@
   padding: 0.15em 0.4em;
 }
 
+/* The same look as the quote-mark utility in utilities.css. Written out, so this
+   file also works on its own. */
 .prose-devsabha blockquote {
-  border-left: 3px solid var(--color-surface-border-strong);
-  padding-left: 1em;
+  position: relative;
+  border: 0;
+  padding-inline-start: 2em;
   margin: 0.5em 0;
+  font-style: normal;
+  quotes: none;
+  color: var(--color-surface-fg-muted);
+}
+
+.prose-devsabha blockquote::before {
+  position: absolute;
+  inset-inline-start: 0.15em;
+  top: -0.07em;
+  font: 600 2em/1 var(--font-display);
   color: var(--color-surface-fg-subtle);
+  content: '\201C';
+  content: '\201C' / '';
 }
 
 .prose-devsabha *:first-child {

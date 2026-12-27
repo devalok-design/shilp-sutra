@@ -48,3 +48,8 @@ Renders Markdown with the design system's typography, including tables, task lis
 - GFM (tables, strikethrough, task lists) is supported via `remark-gfm`
 - Raw HTML is stripped by default — `allowHtml` shows the tags as text and does not render them
 - Links open in a new tab by default (`target="_blank"` with `rel="noopener noreferrer"`)
+
+## Changes
+### Unreleased
+- **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.
+

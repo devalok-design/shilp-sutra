@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MotionGlobalConfig } from 'framer-motion'
 import * as React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import {
@@ -200,4 +201,50 @@ it('AlertDialog with plain buttons instead of AlertDialogCancel takes, traps and
   expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus()
   await user.keyboard('{Escape}')
   await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus())
+})
+
+describe('turning a phone while the question is open', () => {
+  const width = window.innerWidth
+  let turned: (() => void)[] = []
+
+  beforeEach(() => {
+    turned = []
+    MotionGlobalConfig.skipAnimations = true
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (media) =>
+        ({
+          matches: false,
+          media,
+          addEventListener: (_: string, fn: () => void) => turned.push(fn),
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+  })
+  afterEach(() => {
+    MotionGlobalConfig.skipAnimations = false
+    vi.restoreAllMocks()
+    window.innerWidth = width
+  })
+
+  const turnTo = (px: number) =>
+    act(() => {
+      window.innerWidth = px
+      turned.forEach((fn) => fn())
+    })
+
+  it('puts the panel back on the screen, and centres it again', async () => {
+    window.innerWidth = 844
+    renderAlertDialog()
+    await userEvent.click(screen.getByText('Delete item'))
+    const dialog = screen.getByRole('alertdialog')
+    await waitFor(() => expect(dialog.style.transform).toContain('translateX(-50%)'))
+
+    turnTo(390)
+    await waitFor(() => expect(dialog.style.transform).not.toContain('-50%'))
+
+    turnTo(844)
+    await waitFor(() => expect(dialog.style.transform).toContain('translateX(-50%)'))
+  })
 })

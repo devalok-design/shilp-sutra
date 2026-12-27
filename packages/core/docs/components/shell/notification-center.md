@@ -23,7 +23,7 @@ A bell with an unread count that opens a scrolling list of notifications, with m
     headerActions?: ReactNode — extra action buttons after "Mark all read"
     popoverClassName?: string — override default popover dimensions
     onDismiss?: (id: string) => void — when provided, each notification shows a dismiss button
-    unreadStyle?: 'recede' | 'none' | 'tint' | 'strong' (default: 'recede') (recede gives read rows a light grey; none, tint and strong all leave them plain)
+    unreadStyle?: 'recede' | 'none' | 'tint' | 'strong' (default: 'recede')
 
 Notification: { id: string, title: string, body?: string | null, tier: 'INFO' | 'IMPORTANT' | 'CRITICAL', isRead: boolean, createdAt: string, entityType?: string | null, entityId?: string | null, projectId?: string | null, project?: { title: string } | null, actions?: NotificationAction[] }
 NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger', onClick: (id: string) => void }
@@ -75,6 +75,7 @@ NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger',
 - Clicking a notification marks it as read. It also navigates only if `getNotificationRoute` returns a path — no hardcoded routes
 - Tier dot doubles as read/unread marker (opacity-based)
 - `onDismiss` enables per-notification dismiss buttons when provided
+- `unreadStyle="recede"` gives read rows a light grey. `none`, `tint` and `strong` leave them plain and now look the same
 
 ## Changes
 ### v0.13.0

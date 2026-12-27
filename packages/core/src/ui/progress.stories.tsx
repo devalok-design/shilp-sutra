@@ -304,3 +304,20 @@ export const LongLabelOnPhone: Story = {
     await expect(canvas.getByText('64%').getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
 }
+
+/** The cap is for a label beside the bar. One above it uses the full width. */
+export const LabelAboveTheBar: Story = {
+  name: 'Test: a label above the bar uses the full width',
+  render: () => (
+    <div style={{ width: 366 }}>
+      <Progress.Root value={64} className="flex-col items-stretch">
+        <Progress.Label>Uploading brand guidelines for review</Progress.Label>
+        <Progress.Track aria-label="Upload"><Progress.Indicator /></Progress.Track>
+      </Progress.Root>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const label = within(canvasElement).getByText(/Uploading/)
+    await expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(24)
+  },
+}

@@ -165,6 +165,8 @@ function checkMark(mark: SelectedMark | undefined): Story['play'] {
       const arrow = name === 'option' && (mark === undefined || mark === 'icon')
       await expect(end.content !== 'none', `${name} ends in a mark`).toBe(arrow || mark === 'dot' || mark === 'tick')
       if (mark === 'dot') await expect(end.width, name).toBe('6px')
+      // Clear of the line beside the list, as far as in the menu (its own padding is 12px more).
+      if (name === 'option' && end.content !== 'none') await expect(end.marginInlineEnd).toBe('16px')
       if (mark === 'tick') await expect(end.rotate, name).toBe('45deg')
     }
     const name = canvasElement.querySelector('tr[data-state=selected] [data-row-name]')!
@@ -356,7 +358,7 @@ export const OwnParts: Story = {
   },
 }
 
-/** Collapsed to icons there are no words, so the item gets a grey block by default. */
+/** Collapsed to icons, the filled icon is the mark. An outline icon gets a grey block, or nothing would show. */
 export const CollapsedMenu: Story = {
   render: () => (
     <div className="flex">
@@ -367,7 +369,8 @@ export const CollapsedMenu: Story = {
               <SidebarGroup>
                 <SidebarMenu>
                   <SidebarMenuItem><SidebarMenuButton aria-label="Home"><IconHome /></SidebarMenuButton></SidebarMenuItem>
-                  <SidebarMenuItem><SidebarMenuButton aria-label="Leave" isActive><IconCalendar /></SidebarMenuButton></SidebarMenuItem>
+                  <SidebarMenuItem><SidebarMenuButton aria-label="Leave" isActive><IconCalendarFilled /></SidebarMenuButton></SidebarMenuItem>
+                  <SidebarMenuItem><SidebarMenuButton aria-label="Leave, outline icon" isActive><IconCalendar /></SidebarMenuButton></SidebarMenuItem>
                   <SidebarMenuItem><SidebarMenuButton aria-label="People"><IconUsers /></SidebarMenuButton></SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroup>
@@ -379,7 +382,7 @@ export const CollapsedMenu: Story = {
   ),
   play: async ({ canvasElement }) => {
     const items = [...canvasElement.querySelectorAll('[data-active=true]')]
-    await expect(items.map((el) => getComputedStyle(el, '::after').content !== 'none')).toEqual([false, false, true, true])
-    await expect(items.map((el) => isClear(el))).toEqual([false, false, true, true])
+    await expect(items.map((el) => getComputedStyle(el, '::after').content !== 'none')).toEqual([false, false, false, false, true, true, true, true])
+    await expect(items.map((el) => isClear(el))).toEqual([true, false, false, false, true, true, true, true])
   },
 }

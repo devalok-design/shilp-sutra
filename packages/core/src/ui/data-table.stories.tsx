@@ -5,6 +5,7 @@ import { IconArchive } from '@tabler/icons-react'
 import { DataTable } from './data-table'
 import type { ColumnDef, Table as TableInstance } from '@tanstack/react-table'
 import { Badge } from './badge'
+import { IconButton } from './icon-button'
 
 type Task = {
   id: string

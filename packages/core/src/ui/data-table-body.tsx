@@ -131,7 +131,7 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
   )
 
   const visibleCells = row.getVisibleCells()
-  // The row's name: it names the checkbox (see getRowNameIds) and takes the selected mark.
+  // The row's name: it names the checkbox and the buttons (see getRowNameIds) and takes the selected mark.
   const nameCellId = visibleCells.find((cell) => isDataColumn(cell.column.id))?.id
 
   return (
@@ -168,7 +168,7 @@ function DataTableRow<TData>({ row }: { row: Row<TData> }) {
           <TableCell
             key={cell.id}
             id={
-              selectable && cell.id === nameCellId
+              (selectable || mobile) && cell.id === nameCellId
                 ? getRowNameIds(rowNamePrefix, row.index).cellId
                 : undefined
             }

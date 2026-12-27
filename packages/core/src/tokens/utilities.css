@@ -349,3 +349,32 @@
    already aliases, so the two utilities were the SAME colour and the ~13 call
    sites asking for a heavier edge silently got the faint one. */
 @utility border-card-strong { border-color: var(--color-surface-border-strong); }
+
+/* ───────────────────────────────────────────────────────────────────
+   Quote — a quotation mark and an indent. No line down the side, and no
+   italics, which Hindi has no true form of. The `blockquote` rule is one step stronger, to undo what a
+   typography plugin's `prose` class adds.
+   ─────────────────────────────────────────────────────────────────── */
+
+@utility quote-mark {
+  position: relative;
+  padding-inline-start: 2em;
+
+  &:is(blockquote) {
+    border: 0;
+    padding-inline-start: 2em;
+    font-style: normal;
+    quotes: none;
+  }
+
+  &::before {
+    position: absolute;
+    inset-inline-start: 0.15em;
+    top: -0.07em;
+    font: 600 2em/1 var(--font-display);
+    color: var(--color-surface-fg-subtle);
+    content: '\201C';
+    /* Not read out: the element says it is a quote. */
+    content: '\201C' / '';
+  }
+}

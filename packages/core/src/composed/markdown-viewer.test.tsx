@@ -115,7 +115,7 @@ describe('MarkdownViewer', () => {
   // ── Blockquote ────────────────────────────────────────────────────────
   it('renders a blockquote', () => {
     render(<MarkdownViewer content="> Important note" />)
-    expect(screen.getByText('Important note')).toBeInTheDocument()
+    expect(screen.getByText('Important note').closest('blockquote')).toHaveClass('quote-mark')
   })
 
   // ── Compact mode ──────────────────────────────────────────────────────

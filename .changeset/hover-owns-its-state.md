@@ -64,6 +64,11 @@ Keeping each hover in the same string as its wash makes the pair impossible to
 separate later, which is what went wrong twice. Unread hover stays above a
 hovered read row in both themes for every style.
 
+Body, time and project text on an unread row is darker in those two styles:
+`text-surface-fg-muted` for `tint`, `text-surface-fg` for `strong`. The lighter
+grey was already under 4.5:1 on both washes, and the deeper hover would have
+taken it to 2.4:1. The lowest reading is now 4.76:1.
+
 The tests cover all four styles. The `tint` and `strong` ones fail against the
 previous code.
 

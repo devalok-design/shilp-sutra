@@ -202,6 +202,17 @@ const READ_STYLES: Record<NotificationUnreadStyle, string> = {
   none: 'hover:bg-surface-panel-hover',
 }
 
+/**
+ * Body, time and project text on an unread row. `fg-subtle` is tuned for the
+ * plain ground and drops below 4.5:1 on an accent wash, more so on its hover.
+ */
+const UNREAD_META_TEXT: Record<NotificationUnreadStyle, string> = {
+  recede: 'text-surface-fg-subtle',
+  tint: 'text-surface-fg-muted',
+  strong: 'text-surface-fg',
+  none: 'text-surface-fg-subtle',
+}
+
 const TIER_COLORS: Record<string, string> = {
   INFO: 'bg-info-9',
   IMPORTANT: 'bg-warning-9',
@@ -237,6 +248,8 @@ function NotificationItem({
       onNavigate(route)
     }
   }
+
+  const metaText = notification.isRead ? 'text-surface-fg-subtle' : UNREAD_META_TEXT[unreadStyle]
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -281,20 +294,20 @@ function NotificationItem({
           {notification.title}
         </TruncatedText>
         {notification.body && (
-          <p className="mt-ds-01 line-clamp-2 text-body-sm text-surface-fg-subtle">
+          <p className={cn('mt-ds-01 line-clamp-2 text-body-sm', metaText)}>
             {notification.body}
           </p>
         )}
         <div className="mt-ds-02 flex items-center gap-ds-03">
-          <span className="text-body-sm text-surface-fg-subtle">
+          <span className={cn('text-body-sm', metaText)}>
             {formatRelativeTime(notification.createdAt)}
           </span>
           {notification.project && (
             <>
-              <span className="text-surface-fg-subtle">
+              <span className={metaText}>
                 &middot;
               </span>
-              <TruncatedText className="text-body-sm text-surface-fg-subtle">
+              <TruncatedText className={cn('text-body-sm', metaText)}>
                 {notification.project.title}
               </TruncatedText>
             </>

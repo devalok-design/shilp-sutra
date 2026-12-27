@@ -303,6 +303,32 @@ describe('unreadStyle', () => {
     },
   )
 
+  // On the hovered wash in light mode, `fg-subtle` measures 2.98:1 (tint) and
+  // 2.41:1 (strong), and `fg-muted` 3.85:1 on strong. These measure 4.76 and 6.03.
+  it.each([
+    ['tint', 'text-surface-fg-muted'],
+    ['strong', 'text-surface-fg'],
+  ] as const)(
+    '%s: body, time and project use the darker text on the wash, and only when unread',
+    (style, text) => {
+      const item = { body: 'Row body', project: { title: 'Row project' } }
+      const { unmount } = render(
+        <NotificationCenter notifications={[makeNotification(item)]} unreadStyle={style} />,
+      )
+      expect(screen.getByText('Row body')).toHaveClass(text)
+      expect(screen.getByText('Row project')).toHaveClass(text)
+      unmount()
+
+      render(
+        <NotificationCenter
+          notifications={[makeNotification({ ...item, isRead: true })]}
+          unreadStyle={style}
+        />,
+      )
+      expect(screen.getByText('Row body')).toHaveClass('text-surface-fg-subtle')
+    },
+  )
+
   it.each([
     ['tint', 'bg-accent-4', 'hover:bg-accent-5'],
     ['strong', 'bg-accent-5', 'hover:bg-accent-6'],

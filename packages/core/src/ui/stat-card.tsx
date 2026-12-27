@@ -221,11 +221,11 @@ function ProgressBar({ progress, label }: { progress: number; label: string }) {
  *
  * Break points cut the text into pieces, and a screen reader may read each piece as
  * its own number. So the pieces are visual only, and the whole amount is there once
- * as hidden text. Up to 8 characters fit any card and stay plain text.
+ * as hidden text.
  */
 function StatValue({ value }: { value: string | number }) {
   const text = String(value)
-  const groups = text.length > 8 ? text.split(/,(?=\d)/) : [text]
+  const groups = text.split(/,(?=\d)/)
   if (groups.length === 1) return <span className="tabular-nums">{value}</span>
   return (
     <>

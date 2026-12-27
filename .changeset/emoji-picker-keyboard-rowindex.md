@@ -19,3 +19,5 @@ in a test of 40 rows down and back up, the highlighted emoji stayed fully
 inside the scroller (without the margin it slipped 15-37 px below the bottom).
 The scroller is `role="group"` with the label "Emoji", so several pickers on
 one page add no landmarks.
+Only keyboard focus moves the highlight to the first emoji: clicking a category
+header or empty space keeps the scroll position.

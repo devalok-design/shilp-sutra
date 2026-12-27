@@ -75,6 +75,14 @@ function EmojiPicker({ onSelect, emojibaseUrl, className }: EmojiPickerProps) {
     <Frimousse.Root
       onEmojiSelect={(e) => onSelect(toEmojiData(e))}
       emojibaseUrl={emojibaseUrl}
+      // tabIndex on the scroller also makes it take focus from the mouse, and
+      // frimousse answers any scroller focus by jumping to the first emoji. Let
+      // only keyboard focus do that, so clicking a category header stays put.
+      onFocusCapture={(e) => {
+        if (e.target.hasAttribute('frimousse-viewport') && !e.target.matches(':focus-visible')) {
+          e.preventDefault()
+        }
+      }}
       className={cn(
         'isolate flex h-[435px] w-[352px] flex-col rounded-surface bg-surface-overlay text-surface-fg shadow-raised-hover',
         className,

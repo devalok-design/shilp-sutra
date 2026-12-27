@@ -145,10 +145,10 @@ function ActiveIndicator({
     return <motion.span {...common} className="absolute top-0 h-[3px] w-full rounded-b-control-inner bg-accent-9" />
   }
   if (indicator === 'tint') {
-    return <motion.span {...common} className="absolute inset-0 rounded-control bg-surface-active" />
+    return <motion.span {...common} className="absolute inset-0 rounded-control bg-surface-panel-active" />
   }
   // pill — grey pill behind the icon
-  return <motion.span {...common} className="absolute inset-0 rounded-pill bg-surface-active" />
+  return <motion.span {...common} className="absolute inset-0 rounded-pill bg-surface-panel-active" />
 }
 
 // -----------------------------------------------------------------------

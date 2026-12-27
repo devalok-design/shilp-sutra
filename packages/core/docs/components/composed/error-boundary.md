@@ -34,17 +34,29 @@ the dev-only stack-trace block.
 <ErrorDisplay error={error} onReset={() => refetch()} />
 ```
 
+## Accessibility
+- ErrorDisplay has the `alert` role, so the message is announced when it replaces your content. Its title is an `<h2>`.
+- The default fallback of ErrorBoundary moves focus to "Try Again".
+- A custom `fallback` does not. Pass `autoFocusReset` to ErrorDisplay there, or focus drops to the page body. It has no effect with custom `actions`.
+- After "Try Again" the button is gone and focus drops to the page body.
+
+## Do and don't
+- **Do** wrap separate sections in their own ErrorBoundary, with `fullPage={false}` in the fallback, so the rest of the page keeps working.
+- **Do** send errors to your logging in `onError`. People see only the general message in production.
+- **Don't** use it for an empty list or no search results. Use EmptyState.
+- **Don't** use it for a mistake in a form field. Use FormHelperText with `state="error"`.
+
 ## Composability
-- **ErrorDisplay, not ErrorBoundary** — confusingly, the import path is `error-boundary` but the component is `ErrorDisplay`. It renders an error UI; it does NOT catch errors. Pair it with your own ErrorBoundary (from react-error-boundary, Next.js error.tsx, etc.) as the fallback UI.
+- **Two exports** — `ErrorBoundary` catches render errors and shows `ErrorDisplay` by default. `ErrorDisplay` only renders the error UI; use it alone inside Next.js error.tsx or another boundary.
 - **Auto-detects HTTP status codes** (404, 403, 500) when the `error` object has a `status` field — shows appropriate icon + message.
-- **Dev-only stack trace:** Renders the stack trace only when `process.env.NODE_ENV !== 'production'`. Production users see a clean error page.
+- **Dev-only stack trace:** Renders the stack trace only when `process.env.NODE_ENV === 'development'`. Production users see a clean error page.
 - **onReset for retry:** Pass a callback that re-fetches / resets state. Commonly wired to a react-query `refetch` or router `replace(...)`.
 - Composes with EmptyState for "no data" states (which aren't really errors) — use EmptyState for empty, ErrorDisplay for failed.
 
 ## Gotchas
 - Auto-detects HTTP status codes (404, 403, 500) and shows appropriate icon/message
 - Shows stack trace in development mode only
-- The import path is `error-boundary` but the component is named `ErrorDisplay`
+- The import path `error-boundary` exports both `ErrorBoundary` and `ErrorDisplay`
 
 ## Changes
 ### v0.18.0

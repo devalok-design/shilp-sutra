@@ -12,7 +12,7 @@ One modal that is a centered dialog on desktop and a bottom sheet you can drag c
     open: boolean (controlled open state)
     defaultOpen: boolean (uncontrolled initial state)
     onOpenChange: (open: boolean) => void
-    dismissable: boolean (default: true — when false, Escape / outside-click / drag cannot close; only an explicit Close or onOpenChange does)
+    dismissable: boolean (default: true — when false, Escape / outside-click / drag cannot close, and ResponsiveModalClose does nothing either; control `open` and set it to false yourself)
 
 ### ResponsiveModalContent
     snapPoints: number[] (mobile only; ascending viewport-height fractions like [0.4, 0.9] the sheet rests at. Omit for a content-height sheet. Ignored on desktop)
@@ -39,6 +39,19 @@ One modal that is a centered dialog on desktop and a bottom sheet you can drag c
   </ResponsiveModalContent>
 </ResponsiveModal>
 ```
+
+## Accessibility
+- Has the `dialog` role at both sizes. `ResponsiveModalTitle` names it and `ResponsiveModalDescription` describes it.
+- Opening it moves focus to the first control, which is the "Close" button unless `dismissable` is false. Tab stays inside. Escape closes it and focus goes back to the trigger.
+- Dragging works by touch or mouse only. The Close button and Escape do the same job without a drag, but there is no key to move between snap points.
+- At a lower snap point the footer sits below the screen, and Tab can still move focus to it. Keep key actions near the top, or leave out `snapPoints`.
+- With reduced motion turned on, the sheet can't be dragged. It still slides in.
+
+## Do and don't
+- **Do** use it for a short task that people also do on a phone, such as setting filters.
+- **Do** put the main action in `ResponsiveModalFooter`, named for what it does: "Apply filters".
+- **Don't** use it to confirm something destructive. Use AlertDialog.
+- **Don't** set `dismissable={false}` without controlling `open` yourself. People would have no way out.
 
 ## Composability
 - **Part:** ResponsiveModal (required) — root; owns open/close state and the desktop/mobile switch

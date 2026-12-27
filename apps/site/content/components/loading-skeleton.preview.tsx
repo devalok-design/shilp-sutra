@@ -10,7 +10,7 @@ import {
 export function LoadingSkeletonHero() {
   return (
     <div className="w-full max-w-md">
-      <ListSkeleton rows={3} />
+      <ListSkeleton rows={3} label="Loading people" />
     </div>
   )
 }
@@ -18,10 +18,10 @@ export function LoadingSkeletonHero() {
 export function LoadingSkeletonVariants() {
   return (
     <div className="flex flex-col gap-ds-06">
-      <Block title="CardSkeleton"><CardSkeleton /></Block>
-      <Block title="TableSkeleton"><TableSkeleton rows={3} columns={4} /></Block>
+      <Block title="CardSkeleton"><CardSkeleton label="Loading card" /></Block>
+      <Block title="TableSkeleton"><TableSkeleton rows={3} columns={4} label="Loading table" /></Block>
       <Block title="BoardSkeleton">
-        <div className="overflow-x-auto"><BoardSkeleton columns={3} cardsPerColumn={2} /></div>
+        <div className="overflow-x-auto"><BoardSkeleton columns={3} cardsPerColumn={2} label="Loading board" /></div>
       </Block>
     </div>
   )

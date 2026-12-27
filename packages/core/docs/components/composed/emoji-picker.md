@@ -31,11 +31,24 @@ EmojiPicker, EmojiPickerPopover
 ## Example
 ```jsx
 <EmojiPickerPopover onSelect={(emoji) => insertEmoji(emoji.native)}>
-  <Button variant="ghost" size="icon-sm">😀</Button>
+  <Button variant="ghost" size="icon-sm" aria-label="Add an emoji">😀</Button>
 </EmojiPickerPopover>
 
 <EmojiPicker onSelect={handleEmoji} />
 ```
+
+## Accessibility
+- `EmojiPickerPopover` opens with focus in the search field. Escape or picking an emoji closes it, and focus goes back to the trigger. On a phone it is a bottom sheet, and focus is lost when it closes.
+- Arrow keys move through the grid while focus stays in the search field. Enter picks the highlighted emoji.
+- The highlighted emoji's name shows in the footer and is announced as you move.
+- The search field is named by its placeholder. The popover has no name of its own, and on phones it opens as a bottom sheet titled "Options".
+- The skin tone button is reached with Tab. Each press moves to the next tone. The button's name gives the tone that a press will pick, not the current one.
+
+## Do and don't
+- **Do** give an icon-only trigger an `aria-label` that says what it does, such as "Add a reaction".
+- **Do** show the picked emoji on the page, so people can see their choice took effect.
+- **Don't** use it for a few fixed reactions. Show those as a row of Buttons.
+- **Don't** let an emoji carry meaning alone. Put text next to it.
 
 ## Composability
 - **Two exports:** `EmojiPicker` (inline grid, no trigger) and `EmojiPickerPopover` (trigger + popover wrapper). Use EmojiPickerPopover 95% of the time — trigger-on-click is the standard UX.

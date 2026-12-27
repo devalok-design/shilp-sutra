@@ -13,12 +13,12 @@ A ready-made "are you sure?" dialog with confirm and cancel buttons, a loading s
     description: string (REQUIRED)
     confirmText: string (default: "Confirm")
     cancelText: string (default: "Cancel")
-    color: "default" | "error" (controls confirm button color)
-    loading: boolean (default: false, disables buttons and replaces confirm button text with 'Processing...')
+    color: "accent" | "error" (controls confirm button color)
+    loading: boolean (default: false, disables both buttons and adds a spinner to the confirm button)
     onConfirm: () => void | Promise<void> (REQUIRED)
 
 ## Defaults
-    confirmText="Confirm", cancelText="Cancel", color="default", loading=false
+    confirmText="Confirm", cancelText="Cancel", color="accent", loading=false
 
 ## Example
 ```jsx
@@ -35,10 +35,23 @@ const [open, setOpen] = useState(false)
 />
 ```
 
+## Accessibility
+- Has the `alertdialog` role, named by `title` and described by `description`.
+- Opening it leaves focus on the page behind, and Tab keeps moving through that page. When keyboard use matters, build it with AlertDialog and `AlertDialogCancel`, which takes focus on open.
+- Escape calls `onOpenChange(false)`, the same as Cancel, even while `loading` is true. Ignore that call if the action can't be stopped. A click outside does nothing.
+- `loading` disables both buttons, so a focused button loses focus. The confirm button is marked busy and its spinner reads "Loading...".
+- If focus was inside the dialog, it does not go back to the trigger on close. Move it there yourself.
+
+## Do and don't
+- **Do** name the action on the confirm button: "Delete workspace", not "Yes".
+- **Do** say what will be lost in `description`, and set `color="error"` for destructive actions.
+- **Don't** use it for a form or extra fields. Use Dialog.
+- **Don't** ask for confirmation of something people can undo. Do it, and offer Undo in a toast.
+
 ## Composability
-- **Built on AlertDialog** — non-dismissible (no click-outside, Cancel-first focus), portal-rendered.
+- **Built on AlertDialog** — a click outside does not close it, Escape does. Portal-rendered.
 - **Controlled-only.** Parent owns `open` + `onOpenChange`.
-- **onConfirm can be async.** `loading=true` replaces confirm text with "Processing..." and disables both buttons. Typical: setLoading(true) → await action() → setLoading(false) + setOpen(false).
+- **onConfirm can be async.** `loading=true` adds a spinner to the confirm button and disables both buttons. Typical: setLoading(true) → await action() → setLoading(false) + setOpen(false).
 - **Stays open after confirm** — close via onOpenChange. Keeps the modal up on errors or for chained confirmations.
 
 ## Gotchas

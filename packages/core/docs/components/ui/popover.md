@@ -22,7 +22,7 @@ A floating panel anchored to its trigger, for extra controls or detail that do n
 
 ## Accessibility
 - The panel has the `dialog` role but no name. Pass `aria-label` or `aria-labelledby` to `PopoverContent`.
-- Opening it moves focus into the panel. Escape closes it and focus goes back to the trigger.
+- Opening it moves focus into the panel. Escape closes it and focus goes back to the trigger. On a phone it is a bottom sheet, and focus is lost when it closes.
 - The trigger is announced as expanded or collapsed.
 - On phones it opens as a bottom sheet titled "Options".
 

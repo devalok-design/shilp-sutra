@@ -9,10 +9,11 @@ Full-page loading placeholders for a dashboard, a project list and a task detail
 Exports: DashboardSkeleton, ProjectListSkeleton, TaskDetailSkeleton
 
 ## Props
+    label?: string (the name read by screen readers)
     className?: string (plus all standard HTML div attributes via React.ComponentPropsWithoutRef<'div'>)
 
 ## Defaults
-    None
+    label="Loading"
 
 ## Example
 ```jsx
@@ -20,6 +21,18 @@ Exports: DashboardSkeleton, ProjectListSkeleton, TaskDetailSkeleton
 <ProjectListSkeleton />
 <TaskDetailSkeleton />
 ```
+
+## Accessibility
+- The whole page skeleton has the `status` role, `aria-busy="true"` and the name "Loading". The grey shapes are hidden from screen readers.
+- Pass `label` to name the page, such as `label="Loading dashboard"`.
+- It contains no headings and nothing to focus. The arrival of the real page isn't announced, so move focus to its heading if the user navigated there.
+- The pulse stops when reduced motion is on.
+
+## Do and don't
+- **Do** use the one closest to the shape of the page that is loading.
+- **Do** swap the whole skeleton for the page in one go.
+- **Don't** use it when one part of a page reloads. Use CardSkeleton, TableSkeleton or ListSkeleton.
+- **Don't** use it for a page with a different layout. Build one from Skeleton.
 
 ## Composability
 - **Full-page skeleton layouts** for route-level loading states. Each mimics a common page shape (dashboard tiles, project list with filters, task detail with sidebar).

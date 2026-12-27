@@ -23,6 +23,18 @@ A tooltip in one component: wrap the trigger, pass the content, and skip the pro
 </SimpleTooltip>
 ```
 
+## Accessibility
+- Opens on hover after `delayDuration`, and straight away on keyboard focus. Escape closes it and focus stays on the trigger.
+- The text is connected with `aria-describedby`, so it adds to the trigger's name. An icon-only button still needs its own `aria-label`.
+- The trigger must be able to take focus, or keyboard users can't open the tooltip.
+- Touch screens have no hover, so many people will not see it.
+
+## Do and don't
+- **Do** keep it to a few words that add to the visible label.
+- **Do** wrap a Button, IconButton or link, which can take focus.
+- **Don't** put anything people need to finish the task in it. Show that on the page.
+- **Don't** put links or buttons inside. Use Popover.
+
 ## Composability
 - **One-liner Tooltip** — wraps TooltipProvider + Tooltip + TooltipTrigger + TooltipContent so consumers don't have to manually compose them for a simple label.
 - **When to use:** 90% of tooltip use cases (icon-only button labels, abbreviated text expansions, secondary info). Use the ui/Tooltip compound for advanced cases (controlled open, nested triggers, custom animations).

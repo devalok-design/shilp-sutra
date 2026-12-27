@@ -65,9 +65,10 @@ function FeatureCard({
   return (
     <article className="group flex flex-col gap-ds-04 p-ds-05b rounded-surface bg-surface-panel shadow-raised">
       <header className="flex flex-col">
-        <span className="text-ds-xs text-surface-fg-subtle">{slug}</span>
-        <h3 className="text-ds-md text-surface-fg font-semibold mt-ds-01">{title}</h3>
-        <p className="text-ds-sm text-surface-fg-subtle mt-ds-02">{caption}</p>
+        <h3 className="text-ds-md text-surface-fg font-semibold">{slug}</h3>
+        <p className="text-ds-sm text-surface-fg-subtle mt-ds-02">
+          {title} {caption}
+        </p>
       </header>
       <div className="flex-1 rounded-control bg-surface-base border border-surface-border-subtle p-ds-04 flex items-center justify-center min-h-[180px]">
         {children}

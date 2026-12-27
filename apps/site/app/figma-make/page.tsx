@@ -159,10 +159,10 @@ export default function FigmaMakePage() {
           {/* Steps */}
           <section id="setup" className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Setup
               </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text variant="body-md" className="text-surface-fg-muted">
                 Six steps. Fifteen minutes, mostly pasting.
               </Text>
             </header>
@@ -198,10 +198,7 @@ export default function FigmaMakePage() {
           {/* Guideline paster */}
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Guidelines
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 {`Paste these ${fileCount()} files into the kit's guideline editor.`}
               </Text>
               <Text variant="body-md" className="text-fg-muted">
@@ -230,10 +227,7 @@ export default function FigmaMakePage() {
           {/* Update cadence */}
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Update cadence
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 When to refresh the kit in your Figma org.
               </Text>
             </header>
@@ -278,10 +272,10 @@ export default function FigmaMakePage() {
           {/* FAQ */}
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 FAQ
               </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text variant="body-md" className="text-surface-fg-muted">
                 Things people ask before they hit publish.
               </Text>
             </header>

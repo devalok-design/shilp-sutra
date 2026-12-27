@@ -112,14 +112,9 @@ export default function DocsIndexPage() {
 
             <section className="flex flex-col gap-ds-05">
               <header className="flex flex-col gap-ds-02 max-w-3xl">
-                <span className="text-ds-xs text-surface-fg-subtle">
-                  Install
-                </span>
-                <h2 className="text-heading-md text-surface-fg">
-                  Pick your framework.
-                </h2>
+                <h2 className="text-heading-md text-surface-fg">Install</h2>
                 <Text variant="body-sm" className="text-surface-fg-muted">
-                  All six recipes assume Tailwind 4 CSS-first, React 18+, TypeScript optional.
+                  Pick your framework. All six recipes assume Tailwind 4 CSS-first, React 18+, TypeScript optional.
                 </Text>
               </header>
 

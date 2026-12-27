@@ -111,10 +111,7 @@ export default function AgentsPage() {
 
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Works with
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Every tool that speaks Agent Skills.
               </Text>
             </header>
@@ -137,10 +134,7 @@ export default function AgentsPage() {
 
           <section>
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                What ships in the box
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Four files. Pick the one your tool reads.
               </Text>
             </header>
@@ -172,10 +166,7 @@ export default function AgentsPage() {
 
           <section className="mt-ds-12 pt-ds-08 border-t border-surface-border-subtle mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Not in an editor?
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Building in claude.ai, ChatGPT, or Gemini? Point it here first.
               </Text>
               <Text variant="body-sm" className="text-surface-fg-muted">
@@ -214,23 +205,18 @@ export default function AgentsPage() {
           <section className="mt-ds-12 pt-ds-08 border-t border-surface-border-subtle">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-ds-06">
               <div className="flex flex-col gap-ds-02">
-                <Text variant="label-sm" className="text-surface-fg-subtle">
+                <Text as="h2" variant="heading-sm" className="text-surface-fg">
                   Why this exists
                 </Text>
-                <Text variant="heading-sm" className="text-surface-fg">
-                  The library outpaces training data.
-                </Text>
                 <Text variant="body-sm" className="text-surface-fg-muted">
+                  The library outpaces training data.
                   Coding agents trained pre-2026 hallucinate component APIs that never existed.
                   Skill + llms.txt give your agent the current shape of the library, including
                   what changed in the last release.
                 </Text>
               </div>
               <div className="flex flex-col gap-ds-02">
-                <Text variant="label-sm" className="text-surface-fg-subtle">
-                  Spec
-                </Text>
-                <Text variant="heading-sm" className="text-surface-fg">
+                <Text as="h2" variant="heading-sm" className="text-surface-fg">
                   Built on the open standard.
                 </Text>
                 <Text variant="body-sm" className="text-surface-fg-muted">

@@ -58,12 +58,10 @@ export default async function ComponentsPage() {
               </aside>
               <div className="flex flex-col gap-ds-04 min-w-0">
                 <header className="flex flex-col gap-ds-02 max-w-3xl">
-                  <span className="text-ds-xs text-surface-fg-subtle">
-                    Browse all
-                  </span>
-                  <h2 className="text-heading-md text-surface-fg">
+                  <h2 className="text-heading-md text-surface-fg">Browse all</h2>
+                  <p className="text-ds-sm text-surface-fg-muted">
                     {items.length} components · browse by category or search by name.
-                  </h2>
+                  </p>
                 </header>
                 <ComponentGrid items={items} previewSlugs={getPreviewSlugs()} />
               </div>

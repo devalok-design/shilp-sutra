@@ -216,9 +216,6 @@ export function AuroraPlayground() {
               breathing={s.breathing}
             />
             <div className="relative z-10 flex h-full flex-col items-center justify-center gap-ds-04 px-ds-08 text-center">
-              <Text variant="label-md" className="text-surface-fg-subtle">
-                Live preview
-              </Text>
               <h2 className="text-heading-xl text-surface-fg max-w-2xl text-balance">
                 The library that <span className="text-accent-11">looks like yours.</span>
               </h2>

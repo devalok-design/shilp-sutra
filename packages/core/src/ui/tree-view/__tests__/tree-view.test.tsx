@@ -622,6 +622,25 @@ describe('TreeView is one Tab stop', () => {
     expect(tabStops(container)).toEqual(['b'])
   })
 
+  it('keeps a Tab stop on the enabled children of a disabled row', () => {
+    const tree = (selected?: string[]) => (
+      <TreeView defaultExpanded={['p']} defaultSelected={selected}>
+        <TreeItem itemId="p" label="P" disabled>
+          <TreeItem itemId="c1" label="C1" />
+          <TreeItem itemId="c2" label="C2" />
+        </TreeItem>
+        <TreeItem itemId="z" label="Z" />
+      </TreeView>
+    )
+    const stops = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('[data-tree-item][tabindex="0"]')).map((el) => el.getAttribute('data-tree-item'))
+
+    const first = render(tree())
+    expect(stops(first.container)).toEqual(['c1'])
+    first.unmount()
+    expect(stops(render(tree(['c2'])).container)).toEqual(['c2'])
+  })
+
   it('follows the arrow keys, and Tab comes back to the last row used', async () => {
     const user = userEvent.setup()
     const { container } = render(

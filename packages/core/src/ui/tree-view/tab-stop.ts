@@ -52,8 +52,10 @@ function findTabStop(tree: HTMLElement, visible: HTMLElement[], lastUsedId: stri
   while (row && !visible.includes(row)) row = getParentRow(row)
   if (row) return row
 
-  const enabled = visible.filter((el) => !el.closest('[role="treeitem"][aria-disabled="true"]'))
-  return enabled.find((el) => el.closest('[role="treeitem"][aria-selected="true"]')) ?? enabled[0] ?? null
+  // The row's own item only: the children of a disabled or selected row are neither.
+  const own = (el: HTMLElement, state: string) => el.closest('[role="treeitem"]')?.getAttribute(state) === 'true'
+  const enabled = visible.filter((el) => !own(el, 'aria-disabled'))
+  return enabled.find((el) => own(el, 'aria-selected')) ?? enabled[0] ?? null
 }
 
 export function syncTabStop(tree: HTMLElement, lastUsedId: string | null) {

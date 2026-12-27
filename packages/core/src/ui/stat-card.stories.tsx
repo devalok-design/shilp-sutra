@@ -371,16 +371,21 @@ export const LongAmount: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const value = within(canvasElement).getByText((_, el) => el?.className === 'tabular-nums')
+    const value = canvasElement.querySelector('.tabular-nums')!
     await expect(value).toHaveTextContent('₹12,34,56,78,901.50')
     for (let box = value.parentElement; box && box !== canvasElement; box = box.parentElement) {
       await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1)
     }
+    // A screen reader gets the amount once, in one piece.
+    await expect(within(canvasElement).getByText('₹12,34,56,78,901.50')).not.toHaveAttribute('aria-hidden')
     // Each line ends after a comma.
     const range = document.createRange()
-    const chars = [...value.childNodes].flatMap((node) =>
-      node.nodeType === Node.TEXT_NODE ? [...node.nodeValue!].map((char, i) => ({ node, char, i })) : [],
-    )
+    const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT)
+    const chars: { node: Node; char: string; i: number }[] = []
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      chars.push(...[...node.nodeValue!].map((char, i) => ({ node, char, i })))
+    }
     let last: { top: number; char: string } | undefined
     for (const { node, char, i } of chars) {
       range.setStart(node, i)

@@ -216,18 +216,30 @@ function ProgressBar({ progress, label }: { progress: number; label: string }) {
 }
 
 /**
- * Lets an amount that does not fit wrap between its digit groups ("₹1,23,45," then
- * "67,890.00"). Without a break point it would split in the middle of a group.
+ * The value. An amount that does not fit wraps between its digit groups
+ * ("₹1,23,45," then "67,890.00"); without break points it would split inside a group.
+ *
+ * Break points cut the text into pieces, and a screen reader may read each piece as
+ * its own number. So the pieces are visual only, and the whole amount is there once
+ * as hidden text. Up to 8 characters fit any card and stay plain text.
  */
-function breakAfterCommas(value: string | number): React.ReactNode {
-  const groups = String(value).split(/,(?=\d)/)
-  if (groups.length === 1) return value
-  return groups.map((group, i) => (
-    <React.Fragment key={i}>
-      {i > 0 && <wbr />}
-      {i < groups.length - 1 ? `${group},` : group}
-    </React.Fragment>
-  ))
+function StatValue({ value }: { value: string | number }) {
+  const text = String(value)
+  const groups = text.length > 8 ? text.split(/,(?=\d)/) : [text]
+  if (groups.length === 1) return <span className="tabular-nums">{value}</span>
+  return (
+    <>
+      <span className="sr-only select-none">{text}</span>
+      <span aria-hidden="true" className="tabular-nums">
+        {groups.map((group, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <wbr />}
+            <span>{i < groups.length - 1 ? `${group},` : group}</span>
+          </React.Fragment>
+        ))}
+      </span>
+    </>
+  )
 }
 
 const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
@@ -387,7 +399,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
                 {prefix && (
                   <span className={cn('text-surface-fg-muted', size === 'sm' ? 'text-body-md' : 'text-heading-xs')}>{prefix}</span>
                 )}
-                <span className="tabular-nums">{breakAfterCommas(value)}</span>
+                <StatValue value={value} />
                 {suffix && (
                   <span className={cn('text-surface-fg-muted', size === 'sm' ? 'text-body-md' : 'text-heading-xs')}>{suffix}</span>
                 )}

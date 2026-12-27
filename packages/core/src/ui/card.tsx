@@ -91,7 +91,9 @@ const cardVariants = cva(
  * `className="[--card-spacing:var(--spacing-ds-07)]"`.
  *
  * **Interactive:** Pass `interactive` for a tonal hover, press feedback and pointer cursor —
- * useful for clickable cards in grids. The card does not move on hover.
+ * useful for clickable cards in grids. The card does not move on hover. With `onClick` it is
+ * also a keyboard button (Tab, Enter, Space); without a handler it is not a Tab stop, so wrap
+ * it in a Link or put a link inside.
  *
  * @example
  * // Standard content card with header and body:
@@ -142,6 +144,61 @@ export interface CardProps
 
 export type { CardSize }
 
+const CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+
+/**
+ * The `interactive` shell. framer-motion gives an element with whileTap
+ * tabIndex=0, so the keyboard behaviour is set here instead of inherited:
+ * - Nothing for a key to do (a card inside a Link, or around one): not a Tab stop.
+ * - `onClick`: a Tab stop where Enter and Space click the card. It is announced
+ *   as a button unless it holds or sits inside another control, because a button
+ *   hides the controls inside it from screen readers.
+ * - A caller's own `role`, `tabIndex` or `onKeyDown` always wins.
+ */
+const InteractiveCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ children, ...props }, ref) => {
+    const { onClick, onKeyDown, onFocus, onContextMenu } = props
+    const localRef = React.useRef<HTMLDivElement>(null)
+    React.useImperativeHandle(ref, () => localRef.current as HTMLDivElement, [])
+
+    const [nested, setNested] = React.useState(false)
+    React.useEffect(() => {
+      const card = localRef.current
+      setNested(Boolean(card?.querySelector(CONTROLS) ?? card?.parentElement?.closest('a[href], button')))
+    }, [children])
+
+    const addsKeys = Boolean(onClick) && !onKeyDown
+
+    return (
+      <motion.div
+        ref={localRef}
+        whileTap={{ scale: 0.98 }}
+        transition={springs.snappy}
+        role={addsKeys && !nested ? 'button' : undefined}
+        // Radix triggers (Tooltip, HoverCard, DropdownMenu, ContextMenu) rendered
+        // as a Card pass these handlers and need the card to take focus.
+        tabIndex={onClick || onKeyDown || onFocus || onContextMenu ? 0 : -1}
+        {...motionProps(props)}
+        onKeyDown={
+          addsKeys
+            ? (e: React.KeyboardEvent<HTMLDivElement>) => {
+                // Only the card itself: a key pressed on a control inside stays that control's.
+                if (e.target !== e.currentTarget) return
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.currentTarget.click()
+                }
+              }
+            : onKeyDown
+        }
+      >
+        {children}
+      </motion.div>
+    )
+  },
+)
+InteractiveCard.displayName = 'InteractiveCard'
+
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant, color, size, orientation, interactive, children, ...props }, ref) => {
     if (typeof process !== 'undefined' && process?.env.NODE_ENV !== 'production') {
@@ -156,16 +213,9 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     if (interactive) {
       return (
         <MotionPreference>
-          <motion.div
-            ref={ref}
-            whileTap={{ scale: 0.98 }}
-            transition={springs.snappy}
-            data-palette={color ?? undefined}
-            className={classes}
-            {...motionProps(props)}
-          >
+          <InteractiveCard ref={ref} data-palette={color ?? undefined} className={classes} {...props}>
             {children}
-          </motion.div>
+          </InteractiveCard>
         </MotionPreference>
       )
     }

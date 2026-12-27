@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect,it } from 'vitest'
+import { describe, expect,it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
 import { Card, CardAction, CardBleed, CardContent, CardFooter,CardHeader, CardSection } from './card'
+import { StatCard } from './stat-card'
 
 describeConformance('Card', (props) => <Card {...props}>Content</Card>, {
   variants: ['default', 'elevated', 'outline', 'flat'],
@@ -217,5 +219,92 @@ describe('Card interactive', () => {
     await new Promise((r) => setTimeout(r, 300))
     expect(card.style.transform).not.toMatch(/translateY/)
     expect(card).toHaveClass('hover:bg-surface-panel-hover')
+  })
+
+  it('is not a Tab stop without a handler, so a card in a link adds no second stop', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Card interactive><CardContent>Plain</CardContent></Card>
+        <a href="#project">
+          <Card interactive><CardContent>Project</CardContent></Card>
+        </a>
+        <button type="button">After</button>
+      </>,
+    )
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Project' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+  })
+
+  it('with onClick is a button that Enter and Space press', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    const { container } = render(
+      <Card interactive onClick={onClick}><CardContent>Open project</CardContent></Card>,
+    )
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Open project' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onClick).toHaveBeenCalledTimes(1)
+    await user.keyboard(' ')
+    expect(onClick).toHaveBeenCalledTimes(2)
+    await user.click(screen.getByText('Open project'))
+    expect(onClick).toHaveBeenCalledTimes(3)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('with onClick and a control inside: no button role, and keys on the control stay there', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    const onEdit = vi.fn()
+    const { container } = render(
+      <Card interactive onClick={onClick} data-testid="card">
+        <CardContent>
+          Team
+          <button type="button" onClick={(e) => { e.stopPropagation(); onEdit() }}>Edit</button>
+        </CardContent>
+      </Card>,
+    )
+    const card = screen.getByTestId('card')
+    expect(card).not.toHaveAttribute('role')
+    await user.tab()
+    expect(card).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onClick).toHaveBeenCalledTimes(1)
+    await user.tab()
+    await user.keyboard('{Enter} ')
+    expect(onEdit).toHaveBeenCalledTimes(2)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it("keeps a caller's own role, tabIndex and onKeyDown", async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    const open = vi.fn()
+    render(
+      <>
+        <Card
+          interactive
+          role="link"
+          tabIndex={0}
+          onClick={onClick}
+          onKeyDown={(e) => { if (e.key === 'Enter') open() }}
+        >
+          <CardContent>Own keys</CardContent>
+        </Card>
+        <StatCard label="Revenue" value="10" onClick={onClick} />
+      </>,
+    )
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Own keys' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(onClick).not.toHaveBeenCalled()
+    await user.tab()
+    await user.keyboard('{Enter}')
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

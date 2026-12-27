@@ -64,7 +64,7 @@ Many messages read better as part of the page. Take the first that fits:
 - DO NOT use variant="destructive" — use color="error"
 - Renders role="alert" automatically
 - Icon is auto-selected by color (info=circle, success=check, warning=triangle, error=alert)
-
+- In a flex row, give the column around the Alert `min-w-0`. Without it, a long file name widens the column instead of breaking.
 - `subtle` has no padding and no edge, so it lines up with the text around it. For a box, use `variant="outline"`
 
 ## Changes

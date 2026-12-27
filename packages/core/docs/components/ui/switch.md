@@ -25,7 +25,7 @@ A toggle for a setting that takes effect right away, with sizes, colors and erro
 ```
 
 ## Accessibility
-- Has the `switch` role and is announced as on or off. Space and Enter both toggle it.
+- Has the `switch` role and is announced as on or off. Space and Enter both toggle it. It is one Tab stop, and Tab skips it when it is disabled.
 - It has no label of its own. Inside FormField, a `<Label>` is connected for you. Elsewhere, match `<Label htmlFor>` to its `id`.
 - `state="error"` sets `aria-invalid`. Inside FormField it also picks up the helper text and `required`.
 - The thumb moves without animation when someone has asked for reduced motion.

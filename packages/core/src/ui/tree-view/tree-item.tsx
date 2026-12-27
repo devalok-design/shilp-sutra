@@ -143,7 +143,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
             // Inset: nested rows live inside the collapse wrapper's `overflow-hidden`,
             // which cut an outside ring on three sides.
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-9',
-            isSelected && [PICKED_EDGE.short, 'font-medium'],
+            isSelected && [PICKED_EDGE.short, 'text-accent-11'],
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',
             className,
           )}
@@ -196,7 +196,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
           )}
 
           {/* Label */}
-          <span id={labelId} className="min-w-0 truncate text-body-sm">{label}</span>
+          <span id={labelId} className={cn('min-w-0 truncate text-body-sm', isSelected && 'font-medium')}>{label}</span>
 
           {/* Secondary label */}
           {secondaryLabel && (

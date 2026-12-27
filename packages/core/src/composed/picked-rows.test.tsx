@@ -28,6 +28,7 @@ describe('picked rows have no colour fill', () => {
     const picked = document.querySelector('[data-tree-item="a"]')!
     expect(picked.className).toContain(EDGE)
     expect(picked.className).not.toMatch(FILL)
+    expect(screen.getByText('Contracts')).toHaveClass('font-medium')
     expect(document.querySelector('[data-tree-item="b"]')!.className).not.toContain(EDGE)
   })
 
@@ -67,6 +68,8 @@ describe('picked rows have no colour fill', () => {
     await userEvent.click(screen.getByRole('button', { name: 'People' }))
     const picked = await screen.findByRole('option', { name: 'Asha' })
     expect(picked.querySelector('svg')).not.toBeNull()
+    expect(screen.getByText('Asha')).toHaveClass('font-medium')
+    expect(screen.getByText('Ishan')).not.toHaveClass('font-medium')
     expect(picked.className).not.toMatch(FILL)
   })
 

@@ -216,7 +216,7 @@ const MasterDetailListItem = React.forwardRef<HTMLButtonElement, MasterDetailLis
           'transition-colors duration-fast-01 ease-productive-standard',
           'hover:bg-surface-panel-hover',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-7 focus-visible:ring-inset',
-          isActive && [PICKED_EDGE.full, 'font-medium'],
+          isActive && [PICKED_EDGE.full, 'font-medium text-accent-11'],
           className,
         )}
         {...props}

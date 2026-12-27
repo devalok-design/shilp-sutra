@@ -220,8 +220,6 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
               'disabled:opacity-action-disabled disabled:cursor-not-allowed',
               'hover:bg-surface-panel-hover',
               isFocused && 'bg-surface-panel-hover',
-              // The tick marks a picked row. No fill.
-              isSelected && 'font-medium',
             )}
           >
             {renderItem ? (
@@ -236,7 +234,8 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
                   />
                 )}
                 <span className="flex-1 min-w-0">
-                  <span className="block truncate text-body-md font-body text-surface-fg">{item.label}</span>
+                  {/* The tick and the weight mark a picked row. No fill. */}
+                  <span className={cn('block truncate text-body-md font-body text-surface-fg', isSelected && 'font-medium')}>{item.label}</span>
                   {item.description && (
                     <span className="block truncate text-caption text-surface-fg-subtle">{item.description}</span>
                   )}

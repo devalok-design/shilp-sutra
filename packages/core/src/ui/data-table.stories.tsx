@@ -264,6 +264,41 @@ export const WithColumnPinning: Story = {
   ),
 }
 
+/** A picked row has a thin edge and a ticked box, also over a pinned column. It has no fill. */
+export const PickedRows: Story = {
+  name: 'Test: picked rows have an edge and no fill',
+  render: () => (
+    <div style={{ display: 'grid', gap: 32 }}>
+      {([undefined, 'rtl'] as const).map((dir) => (
+        <div key={dir ?? 'ltr'} dir={dir} style={{ maxWidth: 500 }}>
+          <DataTable
+            columns={columns}
+            data={filterData.slice(0, 4)}
+            getRowId={(row) => row.id}
+            selectable
+            selectedIds={new Set([filterData[1]!.id, filterData[2]!.id])}
+            columnPinning={{ left: ['select', 'id'] }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = [...canvasElement.querySelectorAll<HTMLElement>('tbody tr')]
+    await expect(rows.length).toBe(8)
+    for (const [index, row] of rows.entries()) {
+      const picked = index % 4 === 1 || index % 4 === 2
+      const first = getComputedStyle(row.firstElementChild!)
+      await expect(row.dataset.state === 'selected').toBe(picked)
+      await expect(first.boxShadow.includes(index < 4 ? '3px 0px 0px 0px inset' : '-3px 0px 0px 0px inset')).toBe(picked)
+      // The same background as the row two above or below it, picked or not.
+      const twin = rows[index % 4 < 2 ? index + 2 : index - 2]!
+      await expect(getComputedStyle(row).backgroundColor).toBe(getComputedStyle(twin).backgroundColor)
+      await expect(first.backgroundColor).toBe(getComputedStyle(twin.firstElementChild!).backgroundColor)
+    }
+  },
+}
+
 // --- Cell Editing ---
 
 /** Editable columns — ID is not editable, rest are */

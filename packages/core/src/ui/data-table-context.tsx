@@ -134,8 +134,6 @@ export function getPinnedCellStyle(
   const base = cn(
     'sticky z-raised bg-surface-panel',
     'group-hover/row:bg-surface-panel-hover',
-    'group-data-[state=selected]/row:bg-accent-4',
-    'group-data-[state=selected]/row:group-hover/row:bg-accent-5',
   )
 
   if (leftIndex !== -1) {

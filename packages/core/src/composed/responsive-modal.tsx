@@ -343,6 +343,8 @@ const ResponsiveModalContent = React.forwardRef<
                         }
                       : undefined
                   }
+                  // Or the browser selects the title, and the next drag moves that text and not the sheet.
+                  onMouseDown={canDrag ? (e) => e.preventDefault() : undefined}
                   onPointerUp={canDrag ? handleTapEnd : undefined}
                   onPointerCancel={canDrag ? handleTapEnd : undefined}
                 >

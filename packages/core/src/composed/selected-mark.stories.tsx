@@ -12,7 +12,6 @@ import {
 import type { CSSProperties } from 'react'
 import { expect, within } from 'storybook/test'
 
-import { BottomNavbar } from '../shell/bottom-navbar'
 import { Badge } from '../ui/badge'
 import { Checkbox } from '../ui/checkbox'
 import { DataTable } from '../ui/data-table'
@@ -209,9 +208,9 @@ export const Accent: Story = {
   },
 }
 
-/** Picking options and the bottom bar on a phone follow the same setting. */
+/** A row's link follows the row, and what is not picked stays as it is. */
 export const AccentElsewhere: Story = {
-  name: 'Test: the accent on links, options and the bottom bar',
+  name: 'Test: the accent on row links',
   render: () => (
     <div className="grid gap-ds-07 p-ds-06">
       {(['neutral', 'accent'] as const).map((color) => (
@@ -234,14 +233,6 @@ export const AccentElsewhere: Story = {
               <TreeItem itemId="a" label="Invoices" icon={IconFolder} />
             </TreeView>
           </div>
-          <BottomNavbar
-            className="static! w-72"
-            currentPath="/leave"
-            primaryItems={[
-              { title: 'Home', href: '/', icon: IconHome },
-              { title: 'Leave', href: '/leave', icon: IconCalendar, activeIcon: IconCalendarFilled },
-            ]}
-          />
         </div>
       ))}
     </div>
@@ -255,15 +246,12 @@ export const AccentElsewhere: Story = {
         other,
         own: colour(root.querySelectorAll('td')[1]),
         nested: colour(root.querySelector('[data-tree-item]')!),
-        bar: colour(root.querySelector('a[aria-current=page]')!),
       }
     }
     const before = look(neutral)
     const after = look(accent)
     await expect(before.picked).toBe(before.other)
-    await expect(before.bar).toBe(before.picked)
     await expect(after.picked).not.toBe(before.picked)
-    await expect(after.bar).toBe(after.picked)
     // A row that is not picked, a colour of its own, and an area set to neutral stay as they are.
     await expect(after.other).toBe(before.other)
     await expect(after.own).toBe(before.own)

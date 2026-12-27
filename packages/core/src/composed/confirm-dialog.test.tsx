@@ -111,6 +111,31 @@ describe('ConfirmDialog', () => {
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     })
 
+    it('keeps focus inside while the confirm is running', async () => {
+      const user = userEvent.setup()
+      function Saving() {
+        const [loading, setLoading] = React.useState(false)
+        return (
+          <>
+            <button type="button">Behind</button>
+            <ConfirmDialog
+              open
+              onOpenChange={() => {}}
+              title="Delete item?"
+              description="This action cannot be undone."
+              loading={loading}
+              onConfirm={() => setLoading(true)}
+            />
+          </>
+        )
+      }
+      render(<Saving />)
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveFocus())
+      await user.tab()
+      expect(screen.getByRole('alertdialog')).toHaveFocus()
+    })
+
     it('opened while loading, both buttons disabled: the dialog itself holds focus', async () => {
       const user = userEvent.setup()
       render(<Demo loading />)

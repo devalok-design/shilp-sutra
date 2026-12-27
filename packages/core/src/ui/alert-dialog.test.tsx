@@ -189,7 +189,11 @@ it('AlertDialog with plain buttons instead of AlertDialogCancel takes, traps and
   render(<Demo />)
   screen.getByRole('button', { name: 'Opener' }).focus()
   await user.keyboard('{Enter}')
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus())
+  // Not the first button: it may be the destructive one, and the key that opened
+  // the dialog may still be repeating.
+  await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveFocus())
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus()
   await user.tab()
   expect(screen.getByRole('button', { name: 'Leave' })).toHaveFocus()
   await user.tab()

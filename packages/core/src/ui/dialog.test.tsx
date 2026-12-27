@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { describe, expect,it, vi } from 'vitest'
@@ -145,6 +145,96 @@ describe('Dialog without a DialogTrigger: focus on close', () => {
     await openAndEscape()
     await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1))
     expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus()
+  })
+
+  it("does not return focus when the caller's onCloseAutoFocus only prevents the default", async () => {
+    const onCloseAutoFocus = vi.fn((event: Event) => event.preventDefault())
+    render(<Controlled onCloseAutoFocus={onCloseAutoFocus} />)
+    await openAndEscape()
+    await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1))
+    expect(document.body).toHaveFocus()
+  })
+
+  it('can be closed when focusing a field is what opens it', async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    function Demo() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <input aria-label="Client" onFocus={() => { onOpen(); setOpen(true) }} />
+          {open && (
+            <Dialog open onOpenChange={setOpen}>
+              <DialogContent>
+                <DialogTitle>Pick a client</DialogTitle>
+                <DialogDescription>Text</DialogDescription>
+              </DialogContent>
+            </Dialog>
+          )}
+        </>
+      )
+    }
+    render(<Demo />)
+    await user.tab()
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument())
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns focus to the last opener when opened again while still closing', async () => {
+    const user = userEvent.setup()
+    function Demo() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Row 1</button>
+          <button type="button" onClick={() => setOpen(true)}>Row 2</button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent forceMount>
+              <DialogTitle>Edit</DialogTitle>
+              <DialogDescription>Text</DialogDescription>
+            </DialogContent>
+          </Dialog>
+        </>
+      )
+    }
+    render(<Demo />)
+    screen.getByText('Row 1').focus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
+    await user.keyboard('{Escape}')
+    act(() => screen.getByText('Row 2').focus())
+    await user.keyboard('{Enter}')
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Row 2')).toHaveFocus())
+  })
+
+  it('returns focus to a field when a key pressed in it opens the dialog', async () => {
+    const user = userEvent.setup()
+    function Demo() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <input aria-label="Client" onKeyDown={(e) => { if (e.key === 'F2') setOpen(true) }} />
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent>
+              <DialogTitle>Pick a client</DialogTitle>
+              <DialogDescription>Text</DialogDescription>
+            </DialogContent>
+          </Dialog>
+        </>
+      )
+    }
+    render(<Demo />)
+    await user.tab()
+    await user.keyboard('{F2}')
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument())
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.getByLabelText('Client')).toHaveFocus())
   })
 
   it('leaves focus alone when the app moved it while the dialog was closing', async () => {

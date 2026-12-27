@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { NotificationPreferences } from './notification-preferences'
+import { expect } from 'storybook/test'
+
 import type {
   NotificationPreference,
   NotificationProject,
 } from './notification-preferences'
+import { NotificationPreferences } from './notification-preferences'
 
 // ── Mock Data ────────────────────────────────────────────────
 
@@ -195,5 +197,27 @@ export const CriticalOnlySetup: Story = {
       },
     ],
     projects: mockProjects,
+  },
+}
+
+/** On a phone the controls wrap under the rule name instead of leaving the card. */
+export const Narrow: Story = {
+  args: {
+    preferences: mockPreferences,
+    projects: mockProjects,
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 294 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    for (const toggle of canvasElement.querySelectorAll('[role="switch"]')) {
+      const row = toggle.closest('.py-ds-04') as HTMLElement
+      await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth)
+      await expect(row.querySelector('p')!.getBoundingClientRect().width).toBeGreaterThan(100)
+    }
   },
 }

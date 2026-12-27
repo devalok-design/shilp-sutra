@@ -450,3 +450,38 @@ export const PropertyChipSizing: Story = {
     await expect(narrow!.offsetWidth).toBeLessThanOrEqual(60)
   },
 }
+
+/** Options longer than a phone is wide: the list stays on the screen and the options wrap. */
+export const LongOptionsOnPhone: Story = {
+  name: 'Test: long options stay on a phone screen',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  render: () => (
+    <Select defaultOpen>
+      <SelectTrigger className="w-[200px]">
+        <SelectValue placeholder="Pick a project" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="a">Annual report and accounts for the year ending March 2027</SelectItem>
+        <SelectItem value="b">Website</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument
+    const option = await within(doc.body).findByRole('option', { name: /Annual report/ })
+    const list = within(doc.body).getByRole('listbox')
+    await waitFor(() => {
+      const box = list.getBoundingClientRect()
+      expect(box.width).toBeGreaterThan(0)
+      expect(box.left).toBeGreaterThanOrEqual(0)
+      expect(box.right).toBeLessThanOrEqual(doc.documentElement.clientWidth)
+    })
+    const text = within(option).getByText(/Annual report/)
+    await expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight + 1)
+  },
+}

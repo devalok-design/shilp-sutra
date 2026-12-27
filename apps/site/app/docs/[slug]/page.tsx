@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!meta) return { title: 'Not found' }
   return pageMetadata({
     path: `/docs/${slug}`,
-    title: meta.title,
-    description: `${getCategoryLabel(meta.category)} guide for shilp-sutra: ${meta.title}.`,
+    title: meta.searchTitle,
+    description: meta.description,
   })
 }
 
@@ -72,6 +72,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
             />
             <PageHeader
               title={doc.title}
+              subtitle={doc.description}
               meta={
                 <span className="text-ds-sm text-surface-fg-muted">
                   {getCategoryLabel(doc.category)}

@@ -71,11 +71,13 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 ## Accessibility
 - Renders a real `<table>`. Sortable headers are buttons named "Sort by" plus the header text. Enter or Space goes through both orders and then back to unsorted. Text starts ascending, and numbers start descending. The header reports the current order.
 - With `onRowClick`, Tab reaches each row and Enter or Space activates it. A screen reader is not told that the row can be pressed, so put a link or button in the row as well.
-- The row checkboxes are all named "Select row", without saying which row. The one in the header selects the current page only.
+- Each row checkbox is named "Select row" plus the text of the row's first data cell, such as "Select row EMP-001". If that cell has no text, the name is only "Select row". The checkbox in the header selects the current page only.
 - Editing a cell starts with a double click. There is no key for it.
-- Search and filter results are not announced. Show the number of results in a live region (`role="status"`).
+- With `globalFilter`, a screen reader hears "3 rows found" or "No rows found" after a pause in typing. Results of the column filters are not announced, so show the number of results in a live region (`role="status"`).
+- When the last or first page disables the pagination button you pressed, focus moves to the "Page 3 of 3" text.
 
 ## Do and don't
+- **Do** put the text that identifies a row in its first data column. It names the row's checkbox.
 - **Do** use plain text for each column `header`. It names the sort button, the filter field and the entry in the Columns menu.
 - **Do** pass `aria-label` or visible text for any button you put in a cell, and include the row's name: "Edit Orbit redesign".
 - **Don't** use `editable` as the one way to change a value. Add a row action that opens a Dialog with the same field.

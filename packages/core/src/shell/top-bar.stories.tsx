@@ -323,7 +323,7 @@ export const Offline: Story = {
 
 /** Without shorter words the text wraps on a phone. It is never cut and never leaves the screen. */
 export const StatusWithLongWords: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  globals: { viewport: 'mobile' },
   decorators: [(Story) => <div className="w-full max-w-[360px]"><Story /></div>],
   render: () => (
     <TopBar>
@@ -340,6 +340,7 @@ export const StatusWithLongWords: Story = {
   ),
   play: async ({ canvas, canvasElement }) => {
     const bar = canvasElement.querySelector('header')!
+    await expect(window.innerWidth).toBeLessThan(768)
     await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
     // As tall as a bar without a status: 36px buttons, 12px above and below, and the line.
     await expect(bar.offsetHeight).toBe(61)

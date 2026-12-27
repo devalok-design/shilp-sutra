@@ -3,6 +3,8 @@ import { IconFile, IconFolder, IconFolderOpen } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { TreeView, TreeItem, useTree, type TreeNode } from '.'
+import { expect, within } from 'storybook/test'
+import { focusWithRing, describeClips, ringTestStory } from '#.storybook/focus-ring'
 
 const meta: Meta<typeof TreeView> = {
   title: 'Components/Data Display/TreeView',
@@ -172,5 +174,21 @@ export const Nested: Story = {
   args: {
     items: deepTree,
     defaultExpanded: ['l1', 'l2', 'l3', 'l4', 'l5'],
+  },
+}
+
+// ─── Test: focus ring ───────────────────────────────────────────────
+/** A nested row sits inside the collapse wrapper's `overflow-hidden`; its focus ring must not be cut. */
+export const TestNestedRowFocusRing: Story = {
+  ...ringTestStory,
+  name: 'Test: nested row focus ring',
+  args: {
+    items: fileTree,
+    defaultExpanded: ['src', 'components'],
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByText('components').closest<HTMLElement>('[data-tree-item]')!
+    await focusWithRing(row)
+    await expect(describeClips(row)).toBe('')
   },
 }

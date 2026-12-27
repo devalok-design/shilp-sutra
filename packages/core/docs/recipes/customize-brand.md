@@ -168,11 +168,15 @@ Most consumers should NOT touch this — overriding the role tokens above is the
 
 ### Change fonts
 
-The design system uses three font families, each backed by a CSS variable:
+The design system's font families are CSS variables in `semantic.css`:
 
-- `--font-sans` — Inter (body)
-- `--font-display` — Ranade (headings)
-- `--font-mono` — JetBrains Mono (code)
+- `--font-sans` — Inter (UI and body text)
+- `--font-body` — Inter (body text where a component asks for it by name)
+- `--font-display` — Manrope, falling back to Inter (headings: `Text` `heading-*` variants and the heading typography utilities)
+- `--font-accent` — Ranade (optional display accent, for brand moments only)
+- `--font-mono` — `"SF Mono", "Fira Code", monospace` (a system stack; no mono font file ships with the package)
+
+Inter, Manrope and Ranade ship as WOFF2 files in the package (`fonts/`) and load through `@devalok/shilp-sutra/css`. Override only the variables you want to change; the rest keep their defaults.
 
 To swap with `next/font`:
 

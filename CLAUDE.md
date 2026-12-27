@@ -81,10 +81,10 @@ This applies to: Button, SplitButton, and anywhere else `variant="outline" | "so
 
 **Read these before touching the Figma file — they supersede the checklist below:**
 - [`docs/plans/2026-08-18-figma-library-build-plan.md`](./docs/plans/2026-08-18-figma-library-build-plan.md) — architecture and decisions (D1–D23)
-- [`docs/plans/2026-08-18-figma-build-playbook.md`](./docs/plans/2026-08-18-figma-build-playbook.md) — API traps, layout tricks, per-component audit, verification protocol
-- [`docs/plans/2026-08-18-figma-foundations-spec.md`](./docs/plans/2026-08-18-figma-foundations-spec.md) — every collection, mode and variable as built
+- [`docs/plans/implemented/2026-08-18-figma-build-playbook.md`](./docs/plans/implemented/2026-08-18-figma-build-playbook.md) — API traps, layout tricks, per-component audit, verification protocol
+- [`docs/plans/implemented/2026-08-18-figma-foundations-spec.md`](./docs/plans/implemented/2026-08-18-figma-foundations-spec.md) — every collection, mode and variable as built
 - [`docs/plans/2026-08-18-figma-port-retrospective.md`](./docs/plans/2026-08-18-figma-port-retrospective.md) — how the work went, the full bug ledger, and what caught what
-- [`docs/plans/2026-08-19-figma-components-build.md`](./docs/plans/2026-08-19-figma-components-build.md) — **Phase 3 as built**: 32 sets, 505 variants, the mode-chain architecture, native slots, the shells, and 10 findings in the DS itself
+- [`docs/plans/implemented/2026-08-19-figma-components-build.md`](./docs/plans/implemented/2026-08-19-figma-components-build.md) — **Phase 3 as built**: 32 sets, 505 variants, the mode-chain architecture, native slots, the shells, and 10 findings in the DS itself
 
 Live file: `bcBO7RgVYR4ulwPr3j2heY`. Icon library: `Vst4WnV0LYfRZdC1dc7qv6` (owned, editable, 4,962 icons bound to `component/fg`). The April 2026 plan and its Figma file are superseded.
 
@@ -97,7 +97,7 @@ Live file: `bcBO7RgVYR4ulwPr3j2heY`. Icon library: `Vst4WnV0LYfRZdC1dc7qv6` (own
 
 > **Components publish from EVERY page, not just `Components`.** A spike or scratch component set left on any page ships to consumers on the next publish. Before publishing, assert zero `COMPONENT`/`COMPONENT_SET` nodes outside the `Components` page.
 
-**Built: 32 sets, 505 variants, 7 standalone components.** Button 55, Input 64, Textarea 64, Badge 56, Select 48, Checkbox 27, Radio 18, Switch 18, Alert 15, Combobox 12, Slider 12, Progress 12, Avatar 10, Segment item 9, Tab item 9, Sidebar item 9, Card 6, Toast 6, Sheet 4, Label 4, Tooltip 4, Sidebar 4, Segmented control 3, Tabs 3, Skeleton 3, Dialog 2, Separator 2, Top bar 2, Bottom nav item 2, plus Menu item 12, Breadcrumb item 6, Accordion item 4. Standalone components (no variant axes): Bottom navbar, Menu, Menu label, Menu separator, Popover, Breadcrumb, Breadcrumb separator. 31 collections, 20 text styles, 13 effect styles, **20 native slot properties** across 13 components (Card 3, Sidebar 3, Top bar 3, Dialog 2, Accordion item 1, Alert 1, Bottom navbar 1, Breadcrumb 1, Menu 1, Popover 1, Segmented control 1, Sheet 1, Tabs 1). **The menu family, Popover, Breadcrumb and Accordion are built but deliberately NOT published** — held for review. Everything else is published. **Publishing is a human step — republish after any change.**
+**Built: 32 sets, 505 variants, 7 standalone components.** Button 55, Input 64, Textarea 64, Badge 56, Select 48, Checkbox 27, Radio 18, Switch 18, Alert 15, Combobox 12, Slider 12, Progress 12, Avatar 10, Segment item 9, Tab item 9, Sidebar item 9, Card 6, Toast 6, Sheet 4, Label 4, Tooltip 4, Sidebar 4, Segmented control 3, Tabs 3, Skeleton 3, Dialog 2, Separator 2, Top bar 2, Bottom nav item 2, plus Menu item 12, Breadcrumb item 6, Accordion item 4. Standalone components (no variant axes): Bottom navbar, Menu, Menu label, Menu separator, Popover, Breadcrumb, Breadcrumb separator. 31 collections, 20 text styles, 13 effect styles, **37 native slot properties** across 26 components (20 when first recorded; the 2026-08-29 build added 17 — see [`docs/audits/2026-08-27-figma-composability-gap.md`](./docs/audits/2026-08-27-figma-composability-gap.md) gap 3). **The menu family, Popover, Breadcrumb and Accordion are built but deliberately NOT published** — held for review. Everything else is published. **Publishing is a human step — republish after any change.**
 
 **UNPUBLISHED CHANGES pending a republish (2026-09-05).** The 0.60.0 form
 refresh was back-ported into the Figma variables — it had shipped in code (#303)
@@ -465,13 +465,13 @@ Both are recorded with measurements in
 [`docs/audits/2026-08-28-surface-model-audit.md`](./docs/audits/2026-08-28-surface-model-audit.md),
 along with the four root causes a full sweep of 205 files turned up.
 
-Full model: [`docs/plans/2026-08-26-surface-model-rebuild.md`](./docs/plans/2026-08-26-surface-model-rebuild.md).
+Full model: [`docs/plans/implemented/2026-08-26-surface-model-rebuild.md`](./docs/plans/implemented/2026-08-26-surface-model-rebuild.md).
 
 ## Publishing
 
 **Day-to-day (release split 2026-07-22):** Publishing is decoupled from merging so releases can be *paced*, not churned. Three workflows:
 - **`version.yml`** (push→main): `changesets/action` opens/updates the Version Packages PR. Never publishes.
-- **`integration.yml`** (push→main): runs the release-UNIQUE gates PR CI can't (pre-publish-audit, consumer-smoke, compiled-CSS coverage, skill-drift, Chromatic) as a post-merge net. Never publishes.
+- **`integration.yml`** (push→main): runs the release-UNIQUE gates PR CI can't (pre-publish-audit, consumer-smoke, compiled-CSS coverage, skill-drift) as a post-merge net. Never publishes.
 - **`release.yml`** (`workflow_dispatch` ONLY): full gauntlet **+ publish** via OIDC Trusted Publisher (sigstore provenance).
 
 **Flow:** land changesets → they accumulate in the Version PR → merge the Version PR when ready to ship (bumps versions, deletes changesets; **no longer auto-publishes**) → a maintainer dispatches `release.yml` (Actions UI "Run workflow" or `gh workflow run release.yml`). A stable dispatch is **refused if unreleased changesets are still pending** (you forgot to merge the Version PR). **Do not run `npm publish` manually.**
@@ -480,7 +480,7 @@ Full model: [`docs/plans/2026-08-26-surface-model-rebuild.md`](./docs/plans/2026
 
 **Authority on gates:** `scripts/pre-publish-audit.mjs` is the single source of truth — 45 hard gates (git clean, version ↔ CHANGELOG match, per-component docs coverage, CVA/doc prop accuracy, typecheck, lint, tests, build, SSR smoke, surface/shadow token hygiene, TW4 migration hygiene, published-exports ordering, bundle size). It runs in `integration.yml` (every main push) AND `release.yml`'s Audit step before publish, AND can be invoked locally (`node scripts/pre-publish-audit.mjs`) for pre-flight checks.
 
-**Human judgment lives on the Version Packages PR.** See `/publish-release` for the reviewer checklist (changeset body quality, bump magnitude, Chromatic review, Storybook spot-check). CI can't evaluate these — they gate on merge.
+**Human judgment lives on the Version Packages PR.** See `/publish-release` for the reviewer checklist (changeset body quality, bump magnitude, Storybook spot-check with before/after screenshots for visual changes). CI can't evaluate these — they gate on merge.
 
 **When CI is broken:** Use `/publish-release`'s emergency manual runbook. Not optional gates — every one still runs locally before publish. The Iron Law ("NO PUBLISHING WITHOUT EVERY GATE PASSING") applies regardless of who's pressing the button.
 
@@ -534,7 +534,26 @@ When the Storybook dev server is running (`pnpm dev`), an MCP server at `localho
 
 This complements the static `llms.txt` router + `mcp-manifest.json` with interactive capabilities.
 
-## Hosted Docs MCP (`packages/mcp-server`, live at `https://shilp-sutra.devalok.in/mcp`)
+## Hosted Docs MCP (`packages/mcp-server`) — **NOT REACHABLE, verified 2026-11-20**
+
+> `https://shilp-sutra.devalok.in/mcp` returns **503 `"MCP backend not configured"`** and
+> has received **zero requests** — in the month before the Railway outage and since. It has
+> never served a consumer.
+>
+> **Why.** `apps/site/app/mcp/route.ts` proxies `/mcp` to the MCP service and reads
+> `MCP_INTERNAL_URL` at request time; if unset it returns exactly that 503. The design
+> (`docs/plans/implemented/2026-07-05-hosted-docs-mcp-plan.md`) had the site reach the
+> service **over Railway's private network** — which worked only while the site ran on
+> Railway. The site now runs on Cloudflare Workers, and a Worker cannot route into
+> Railway's private network. `MCP_INTERNAL_URL` is set nowhere.
+>
+> **To fix:** give the Railway `shilp-sutra-mcp` service a public hostname and set
+> `MCP_INTERNAL_URL` on the Worker. Cap the unbounded version cache in
+> `packages/mcp-server/src/registry.mjs:37` **first** — it never evicts and leaks
+> ~0.32 GB/day; exposing it publicly before that just lets crawlers drive the leak.
+>
+> **Three repos' CLAUDE.md / AGENTS.md name this endpoint as the preferred route to the
+> design system.** Until the above is done, they are pointing agents at a 503.
 
 Serves version-exact docs from published npm tarballs. **13 tools** (spec: `docs/specs/mcp-manifest-standard.md`):
 - Reference: `how_to_use` (self-teaching bootstrap — tool map + sequences), `find_component`, `get_component`, `get_tokens`, `get_setup`, `upgrade`, `search_docs`
@@ -546,7 +565,12 @@ Tool list is GENERATED into README/AGENTS via `scripts/generate-tool-list.mjs` (
 
 ## CI: Turborepo remote cache (0.47+)
 
-`build`/`typecheck`/`lint`/`test` route through `turbo run`. PR CI reads+writes a self-hosted `turborepo-remote-cache` on Railway (`turbo-ss.devalok.dev`, `TURBO_TOKEN` repo secret). **Safety: the release path never uses the cache** — `release.yml` sets `TURBO_FORCE=true` with no cache creds, and `pnpm release` uses `build:fresh` (`turbo run build --force`), so a published artifact is always freshly built. `turbo.json` `outputs` list ONLY gitignored generated artifacts (dist, skill, mcp-manifest.json, AGENTS.md, MIGRATION.md, .next) — NEVER committed files the build also touches (`llms.txt`, `docs/components`, `README.md`), or a cache restore would misrepresent source.
+`build`/`typecheck`/`lint`/`test` route through `turbo run`. **The remote cache is GONE
+(2026-11-20):** it was a self-hosted `turborepo-remote-cache` on Railway at
+`turbo-ss.devalok.dev`, deleted 2026-11-19 as a disposable build cache; the host no longer
+resolves. `ci.yml` no longer sets `TURBO_API`/`TURBO_TOKEN`/`TURBO_TEAM`, so turbo uses a
+local cache only and PR CI rebuilds unchanged packages. The `TURBO_TOKEN` repo secret is
+now unused. **Safety: the release path never used the cache anyway** — `release.yml` sets `TURBO_FORCE=true` with no cache creds, and `pnpm release` uses `build:fresh` (`turbo run build --force`), so a published artifact is always freshly built. `turbo.json` `outputs` list ONLY gitignored generated artifacts (dist, skill, mcp-manifest.json, AGENTS.md, MIGRATION.md, .next) — NEVER committed files the build also touches (`llms.txt`, `docs/components`, `README.md`), or a cache restore would misrepresent source.
 
 The pre-publish-audit skips its build/typecheck/test/ssr gates when `SS_AUDIT_SKIP_REDUNDANT=1` (release.yml sets it — those ran as prior steps). `version-packages` auto-stubs a MIGRATION.md section for the target version (`scripts/stub-migration-section.mjs`) so the MIGRATION-section gate can't block a release.
 

@@ -3,7 +3,6 @@
 Devalok Design System -- tokens, components, and patterns for React & Next.js.
 
 [![npm](https://img.shields.io/npm/v/@devalok/shilp-sutra)](https://www.npmjs.com/package/@devalok/shilp-sutra)
-[![Storybook](https://img.shields.io/badge/Storybook-ff4785?logo=storybook&logoColor=white)](https://devalok-design.github.io/shilp-sutra/)
 [![Themer](https://img.shields.io/badge/Themer-shilp--sutra.devalok.in%2Fthemer-d946a6)](https://shilp-sutra.devalok.in/themer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
@@ -79,6 +78,7 @@ Up to 0.55.x we shipped a `postinstall` that printed a welcome banner and wrote 
 | `react-dom` | `^18 \|\| ^19` | |
 | `tailwindcss` | `^4.0.0` | We ship TW4 `@theme` CSS; TW3 is not supported |
 | `framer-motion` | `^12.0.0` | Shared-state motion contexts must be single-copy |
+| `@tabler/icons-react` | `^3.0.0` | Imported by most components for their internal icons, including `Button` |
 
 ### Optional
 
@@ -91,7 +91,6 @@ Install only what you use:
 | Rich Text Editor (`./composed/rich-text-editor`) | `@tiptap/core`, `@tiptap/extension-highlight`, `@tiptap/extension-image`, `@tiptap/extension-list`, `@tiptap/extension-mention`, `@tiptap/extension-text-align`, `@tiptap/extensions`, `@tiptap/markdown`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/suggestion` |
 | Rich Chat Input (`./composed/rich-chat-input`) | the Rich Text Editor list, plus `date-fns` |
 | DataTable (`./ui/data-table`) | `@tanstack/react-table`, `@tanstack/react-virtual` |
-| Icons | `@tabler/icons-react` |
 | Date components (`./composed/date-picker`) | `date-fns` |
 | OTP Input (`./ui/input-otp`) | `input-otp` |
 | Markdown rendering | `react-markdown`, `remark-gfm` |
@@ -99,7 +98,7 @@ Install only what you use:
 
 ## Links
 
-- [Storybook](https://devalok-design.github.io/shilp-sutra/) -- interactive component docs
+- [Component docs](https://shilp-sutra.devalok.in/components) -- props and live examples
 - [Monorepo README](https://github.com/devalok-design/shilp-sutra#readme) -- full docs, architecture, component list
 - [Changelog](https://github.com/devalok-design/shilp-sutra/blob/main/CHANGELOG.md)
 - [Migration Guide](https://github.com/devalok-design/shilp-sutra/blob/main/MIGRATION.md)

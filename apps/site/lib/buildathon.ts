@@ -47,7 +47,8 @@ export function isOpen(now = Date.now()) {
  * It has to be written as a literal in each route, NOT imported from here:
  * Next statically analyses the segment config and rejects an identifier with
  * `Unknown identifier "…" at "revalidate"`. Routes currently declaring it:
- * app/buildathon/page.tsx, app/agents/page.tsx, app/sitemap.ts.
+ * app/buildathon/page.tsx, app/agents/page.tsx. (app/sitemap.ts dropped it on
+ * 2026-11-29, after the deadline had passed; see the note there.)
  */
 
 export const JUDGING = [

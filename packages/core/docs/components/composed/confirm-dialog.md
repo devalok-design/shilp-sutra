@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: composed
 
+A ready-made "are you sure?" dialog with confirm and cancel buttons, a loading state and an error color for destructive actions.
+
 ## Props
     open: boolean (REQUIRED, controlled)
     onOpenChange: (open: boolean) => void (REQUIRED)

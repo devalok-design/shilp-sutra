@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A floating toolbar that appears when items are selected and offers actions on all of them.
+
 Also re-exported from `@devalok/shilp-sutra/composed/bulk-action-bar`, which is
 where it used to live. Both paths work. The implementation sits in `ui/` because
 `DataTable` uses it and `ui/` may not import `composed/`.

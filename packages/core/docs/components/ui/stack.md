@@ -4,6 +4,8 @@
 - Server-safe: Yes
 - Category: ui
 
+Lays out children in a row or column with a consistent gap from the spacing tokens.
+
 ## Props
     direction: "vertical" | "horizontal" | "row" | "column"
     gap: SpacingToken | number — tokens: "ds-01".."ds-13", or numbers 0-13

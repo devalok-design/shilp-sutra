@@ -4,6 +4,8 @@
 - Server-safe: No
 - Category: ui
 
+A row of connected options where exactly one is active. Use it to switch views or modes.
+
 ## Props
     size: "sm" | "md" | "lg"
     variant: "soft" | "solid"
@@ -40,11 +42,25 @@
 />
 ```
 
+## Accessibility
+- Uses the `radiogroup` role, and each segment has the `radio` role.
+- Tab moves to the selected segment. Left and Right arrows select the next one and wrap around. Home and End select the first and last. Up and Down arrows do nothing.
+- Pass `aria-label` to say what is being switched, such as "View". Without it the group is announced as "Segmented control".
+- An icon-only segment needs `ariaLabel`.
+- The highlight moves without animation when someone has asked for reduced motion.
+
+## Do and don't
+- **Do** use it for two to five short options that change how the same content is shown.
+- **Do** keep the labels a similar length.
+- **Don't** use it to move between separate panels. Use Tabs.
+- **Don't** use it for a yes or no setting. Use Switch.
+
 ## Composability
 - **Data-driven, not compound** — unlike Tabs/ToggleGroup, SegmentedControl takes an `options` array rather than children. This makes it easier to render from a list but harder to customize per-option styling; use Tabs if you need compound children.
 - **When to use vs Tabs:** SegmentedControl is for mutually-exclusive VIEW-MODE toggles (List/Grid/Kanban) — short labels, no associated content panel. Tabs is for content switching where each tab has a corresponding TabsContent. SegmentedControl renders `role="radiogroup"` with `role="radio"` segments (a panel-less single-select); Tabs renders `role="tablist"`.
 - **Option icons** auto-size based on the `size` prop — don't set explicit icon sizes.
 - **`fullWidth`** switches segments from content-hug (default) to equal-fill: each segment takes an equal share of the container (a 2-item toggle splits 50/50, a 3-item switcher gives each a third). Use for view switchers and toolbar toggles that should fill their column; leave off for compact inline toolbars.
+- **Narrow containers:** without `fullWidth`, segments wrap onto a second row when they are wider than the parent, so no option is hidden and the page does not scroll sideways on a phone.
 - **Visual model:** a rounded-rect track (not a full pill) — a translucent recessed groove with a single soft-shadowed sliding thumb. The track has no border/inset shadow; the thumb carries the only edge. Elevation inverts in dark so the groove stays visible.
 - **Controlled or uncontrolled** — pass `value` + `onValueChange` to control it, or `defaultValue` (optional; falls back to the first option) to let it own state. Matches the Tabs/ToggleGroup vocabulary. `selectedId`/`onSelect` are deprecated aliases that still work.
 - **Option labels accept `ReactNode`** — a segment can hold a count badge or custom node, not just a string. `text` is optional: omit it for an **icon-only** segment and set `ariaLabel` so the segment still has an accessible name.

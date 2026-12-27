@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect, waitFor } from 'storybook/test'
-import { useState } from 'react'
 import { format } from 'date-fns'
-import { DatePicker, DateRangePicker, CalendarGrid, TimePicker, DateTimePicker } from './date-picker'
+import { useState } from 'react'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+
+import { CalendarGrid, DatePicker, DateRangePicker, DateTimePicker, TimePicker } from './date-picker'
 
 // --- DatePicker ---
 
@@ -285,6 +286,41 @@ export const RangeWithPresetsAndMultipleMonths: DatePickerStory = {
   ),
 }
 
+/**
+ * Presets and two months in the phone bottom sheet (390 px). Presets sit above
+ * the calendar as a wrapping row, and the months stack, so nothing runs past
+ * the sheet's right edge.
+ */
+export const RangeWithPresetsOnPhone: DatePickerStory = {
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '844px' } } },
+    },
+  },
+  render: () => (
+    <DateRangePicker
+      presets={['today', 'yesterday', 'last7days', 'last30days', 'thisMonth', 'lastMonth', 'thisYear']}
+      numberOfMonths={2}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button'))
+    const sheet = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[role="dialog"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    // Let the slide-up spring settle before measuring.
+    await new Promise((r) => setTimeout(r, 800))
+    await expect(sheet.scrollWidth).toBeLessThanOrEqual(sheet.clientWidth)
+    const sheetRect = sheet.getBoundingClientRect()
+    for (const grid of sheet.querySelectorAll<HTMLElement>('[role="grid"]')) {
+      await expect(grid.getBoundingClientRect().right).toBeLessThanOrEqual(sheetRect.right)
+    }
+  },
+}
+
 export const RangeMultipleMonths: DatePickerStory = {
   render: () => (
     <DateRangePicker numberOfMonths={2} />
@@ -361,5 +397,64 @@ export const DateTimePickerControlled: DatePickerStory = {
       )
     }
     return <ControlledDateTime />
+  },
+}
+
+// --- Date-only due date (Karm task wing) ---
+
+/**
+ * The Karm task-wing due date next to the default field picker. The inline
+ * picker stores a `'YYYY-MM-DD'` day, works out "today" in India time, starts
+ * the week on Monday and shows quick picks with their real dates.
+ * Not snapshotted: its text depends on today's date.
+ */
+export const DueDateInline: DatePickerStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => {
+    const DueDateDemo = () => {
+      const [date, setDate] = useState<Date | null>(new Date(2026, 6, 24))
+      const [due, setDue] = useState<string | null>('2026-07-24')
+      return (
+        <div className="flex flex-wrap items-start gap-ds-08">
+          <div className="flex flex-col gap-ds-03">
+            <p className="text-label-md text-surface-fg-muted">Form field (default)</p>
+            <DatePicker value={date} onChange={setDate} />
+          </div>
+          <div className="flex flex-col gap-ds-03">
+            <p className="text-label-md text-surface-fg-muted">Task wing (inline, quick picks, Monday start)</p>
+            <div className="flex w-[285px] flex-col gap-ds-03 rounded-surface border border-surface-border bg-surface-panel p-ds-04">
+              <p className="text-body-md font-semibold text-surface-fg">Send the March invoices</p>
+              <div>
+                <DatePicker
+                  valueType="string"
+                  value={due}
+                  onChange={setDue}
+                  trigger="inline"
+                  prefix="Due"
+                  placeholder="Set due date"
+                  showRelative
+                  presets="forward"
+                  clearable
+                  timeZone="Asia/Kolkata"
+                  weekStartsOn={1}
+                />
+              </div>
+            </div>
+            <p className="text-body-sm text-surface-fg-subtle">Stored value: {due ? `'${due}'` : 'null'}</p>
+          </div>
+        </div>
+      )
+    }
+    return <DueDateDemo />
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const trigger = canvas.getByRole('button', { name: /^Change date, Due 24 Jul 2026/ })
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    const body = within(document.body)
+    await waitFor(() => expect(body.getByRole('toolbar', { name: 'Quick dates' })).toBeVisible())
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-date', '2026-07-24'))
+    expect(body.getAllByRole('columnheader')[0]).toHaveAccessibleName('Monday')
   },
 }

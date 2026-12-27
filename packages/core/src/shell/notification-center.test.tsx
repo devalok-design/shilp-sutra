@@ -260,10 +260,21 @@ describe('unreadStyle', () => {
   })
 
   it('every row carries a divider, whatever the style', () => {
-    render(<NotificationCenter notifications={[makeNotification()]} />)
-    const cls = rowOf('Test notification').className
-    expect(cls).toContain('border-b')
-    expect(cls).toContain('last:border-b-0')
+    render(
+      <NotificationCenter
+        notifications={[
+          makeNotification({ id: 'a', title: 'First row' }),
+          makeNotification({ id: 'b', title: 'Second row' }),
+        ]}
+      />,
+    )
+    const first = rowOf('First row')
+    const second = rowOf('Second row')
+    expect(first.className).toContain('border-b')
+    expect(first.className).not.toContain('last:border-b-0')
+    expect(first.parentElement).not.toBe(second.parentElement)
+    expect(first.parentElement!.className).toContain('[&:last-child>*]:border-b-0')
+    expect(first.parentElement!.nextElementSibling).toBe(second.parentElement)
   })
 
   // The fault this locks in: a shared ungated `hover:bg-*` is (0,2,0) and a

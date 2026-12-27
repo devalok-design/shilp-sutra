@@ -252,7 +252,7 @@ function NotificationItem({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group relative flex w-full cursor-pointer items-start gap-ds-04 border-b border-surface-border px-ds-05 py-ds-04 text-left transition-colors duration-fast-02 ease-productive-standard last:border-b-0',
+        'group relative flex w-full cursor-pointer items-start gap-ds-04 border-b border-surface-border px-ds-05 py-ds-04 text-left transition-colors duration-fast-02 ease-productive-standard',
         notification.isRead
           ? READ_STYLES[unreadStyle]
           : UNREAD_STYLES[unreadStyle],
@@ -483,6 +483,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
                 {items.map((notification, index) => (
                   <motion.div
                     key={notification.id}
+                    className="[&:last-child>*]:border-b-0"
                     initial={prefersReducedMotion ? undefined : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={prefersReducedMotion ? { duration: 0 } : { delay: index * 0.03 }}
@@ -582,10 +583,12 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
 
       <PopoverContent
         className={cn(
-          'w-[380px] rounded-overlay-lg bg-surface-overlay p-0 shadow-floating',
+          // Cap to the room Radix measures beside the trigger; the list scrolls inside.
+          'flex max-h-[var(--radix-popover-content-available-height)] w-[380px] flex-col rounded-overlay-lg bg-surface-overlay p-0 shadow-floating',
           popoverClassName,
         )}
         sideOffset={8}
+        collisionPadding={8}
         align="end"
       >
         {panelContent}

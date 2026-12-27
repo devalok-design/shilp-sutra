@@ -4,6 +4,24 @@ This page indexes all breaking changes across `@devalok/shilp-sutra` versions. F
 
 > **Upgrading from &lt; 0.36?** Start here, then read each intermediate version section. Breaking changes stack — skipping versions means stacking migrations.
 
+## v0.63.0 — additive (no migration required)
+
+Nothing breaks at the TypeScript level; this release is additive.
+
+> Auto-stubbed by `version-packages` so the release audit's MIGRATION-section gate can't block. If any behavioral or visual change needs consumer action, replace this stub with the specifics on the Version Packages PR before publishing.
+
+## v0.62.0 — additive (no migration required)
+
+Nothing breaks at the TypeScript level; this release is additive.
+
+> Auto-stubbed by `version-packages` so the release audit's MIGRATION-section gate can't block. If any behavioral or visual change needs consumer action, replace this stub with the specifics on the Version Packages PR before publishing.
+
+## v0.61.0 — additive (no migration required)
+
+Nothing breaks at the TypeScript level; this release is additive.
+
+> Auto-stubbed by `version-packages` so the release audit's MIGRATION-section gate can't block. If any behavioral or visual change needs consumer action, replace this stub with the specifics on the Version Packages PR before publishing.
+
 ## v0.60.0 — no code changes needed, but several controls look different
 
 **Nothing breaks at the TypeScript level.** No prop removed, no type narrowed,
@@ -1306,7 +1324,7 @@ Added: `variant="soft"`, `color="custom"`, interactive props, `Badge.Indicator`,
 
 ## v0.23.0
 
-**Surface and shadow token migration.** See the detailed guide: [plans/2026-03-16-surface-shadow-consistency-design.md](plans/2026-03-16-surface-shadow-consistency-design.md).
+**Surface and shadow token migration.** See the detailed guide: [docs/plans/implemented/2026-03-16-surface-shadow-consistency-design.md](docs/plans/implemented/2026-03-16-surface-shadow-consistency-design.md).
 
 Key renames:
 - `bg-surface-1` → `bg-surface-base`

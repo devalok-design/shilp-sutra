@@ -153,6 +153,26 @@ try {
   const astText = ast.result?.content?.[0]?.text ?? ''
   check('check_slop AST flags nested-cards + button-duo + skipped-heading', astText.includes('nested-cards') && astText.includes('filled-outline-duo') && astText.includes('skipped-heading-level'), astText.slice(0, 200))
   check('check_slop returns self_critique block', astText.includes('self_critique') && astText.includes('AI made that'), astText.slice(0, 120))
+  // slop-allow is honoured in TSX: JSX block comment above the child, and `//` above the element.
+  const duoTsx = [
+    'export function Matrix() {',
+    '  return (',
+    '    <div>',
+    '      {/* slop-allow: filled-outline-duo variant matrix shows both on purpose */}',
+    '      <Button variant="solid">A</Button>',
+    '      <Button variant="ghost">B</Button>',
+    '    </div>',
+    '  )',
+    '}',
+  ].join('\n')
+  const allowJsx = (await call('check_slop', { code: duoTsx }, 40)).result?.content?.[0]?.text ?? ''
+  check('check_slop honours {/* slop-allow */} inside the flagged element', !allowJsx.includes('"filled-outline-duo"'), allowJsx.slice(0, 200))
+  const allowLine = (await call('check_slop', { code: duoTsx.replace('    <div>', '    // slop-allow: filled-outline-duo matrix\n    <div>').replace(/\{\/\*.*\*\/\}/, '') }, 41)).result?.content?.[0]?.text ?? ''
+  check('check_slop honours // slop-allow on the line above the element', !allowLine.includes('"filled-outline-duo"'), allowLine.slice(0, 200))
+  const noAllow = (await call('check_slop', { code: duoTsx.replace(/\{\/\*.*\*\/\}/, '') }, 42)).result?.content?.[0]?.text ?? ''
+  check('check_slop still flags the duo without the hatch, with its line', noAllow.includes('"filled-outline-duo"') && noAllow.includes('"line": 3'), noAllow.slice(0, 300))
+  const otherId = (await call('check_slop', { code: duoTsx.replace('filled-outline-duo', 'nested-cards') }, 43)).result?.content?.[0]?.text ?? ''
+  check('check_slop slop-allow only silences the named id', otherId.includes('"filled-outline-duo"'), otherId.slice(0, 200))
 
   // how_to_use: returns the tool map + the writing-a-component sequence.
   const how = await call('how_to_use', {}, 19)

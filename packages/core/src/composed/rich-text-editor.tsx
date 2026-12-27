@@ -60,8 +60,7 @@ const PROSE_CLASSES = [
   '[&_code]:rounded [&_code]:bg-surface-sunken [&_code]:px-ds-02b [&_code]:py-ds-01 [&_code]:text-body-md [&_code]:text-accent-11',
   '[&_pre]:rounded-surface [&_pre]:bg-surface-sunken [&_pre]:p-ds-04',
   '[&_strong]:font-semibold [&_strong]:text-surface-fg',
-  // slop-allow: side-stripe — blockquote left-rule is standard typography, not a card accent-rail
-  '[&_blockquote]:border-l-[3px] [&_blockquote]:border-accent-6 [&_blockquote]:pl-ds-04 [&_blockquote]:italic [&_blockquote]:text-surface-fg-subtle',
+  '[&_blockquote]:quote-mark [&_blockquote]:text-surface-fg-muted',
   '[&_mark]:rounded-xs [&_mark]:bg-warning-3 [&_mark]:px-[2px]',
   '[&_ul[data-type="taskList"]]:ml-0 [&_ul[data-type="taskList"]]:list-none [&_li[data-type="taskItem"]]:flex [&_li[data-type="taskItem"]]:items-start [&_li[data-type="taskItem"]]:gap-ds-02',
   '[&_hr]:my-ds-04 [&_hr]:border-surface-border-strong',

@@ -117,6 +117,9 @@ SlashCommandGroup: { label: string; commands: SlashCommand[] }
 - Mention button only appears when `mentions` or `onMentionSearch` is provided
 
 ## Changes
+### Unreleased
+- **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.
+
 ### v0.33.0
 - **Added** Custom EmojiNode with spritesheet rendering — `emojiSet` prop
 - **Added** `onSchedule` prop — schedule send with smart presets + DateTimePicker, SplitButton UX

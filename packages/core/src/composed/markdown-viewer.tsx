@@ -208,7 +208,7 @@ const MarkdownViewer = React.forwardRef<HTMLDivElement, MarkdownViewerProps>(({
             <>{children}</>
           ),
           blockquote: ({ children }) => (
-            <blockquote className={cn('border-l-2 border-surface-border-subtle pl-ds-04 text-surface-fg-muted italic', mb)}>
+            <blockquote className={cn('quote-mark text-surface-fg-muted', mb)}>
               {children}
             </blockquote>
           ),

@@ -338,6 +338,52 @@ export const TouchedWhileClosing: Story = {
   },
 }
 
+/** An app can close the sheet in the moment in which the finger lets go. */
+export const ClosedAtRelease: Story = {
+  name: 'Test: a sheet the app closes as the finger lets go still closes',
+  globals: { viewport: 'phone' },
+  parameters: SnapPointsOnPhone.parameters,
+  render: function ClosedByApp() {
+    const [open, setOpen] = React.useState(false)
+    React.useEffect(() => {
+      const close = () => setOpen(false)
+      window.addEventListener('app-close', close)
+      return () => window.removeEventListener('app-close', close)
+    }, [])
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open picker</Button>
+        <ResponsiveModal open={open} onOpenChange={setOpen}>
+          <ResponsiveModalContent snapPoints={[0.4, 0.9]} defaultSnapPoint={0}>
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle>Choose a slot</ResponsiveModalTitle>
+            </ResponsiveModalHeader>
+            <ResponsiveModalBody>One slot is left.</ResponsiveModalBody>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
+      </>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const user = userEvent.setup()
+    for (const closeFirst of [false, false, true, true]) {
+      await user.click(within(canvasElement).getByRole('button', { name: 'Open picker' }))
+      const sheet = await screen.findByRole('dialog', { name: 'Choose a slot' })
+      await restsAt(sheet, 0.4)
+      const handle = sheet.firstElementChild!
+      const y = handle.getBoundingClientRect().top + 8
+      const send = (type: string) =>
+        handle.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, buttons: type === 'pointerup' ? 0 : 1, clientX: 195, clientY: y }))
+      send('pointerdown')
+      await wait(40)
+      if (!closeFirst) send('pointerup')
+      window.dispatchEvent(new Event('app-close'))
+      if (closeFirst) send('pointerup')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 })
+    }
+  },
+}
+
 /** An app can keep the sheet open, for example with unsaved changes. */
 export const RefusedClose: Story = {
   name: 'Test: a sheet that may not close goes back',

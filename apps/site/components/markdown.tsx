@@ -69,7 +69,11 @@ const components: Components = {
   li: (props) => <li className="text-ds-md leading-relaxed break-words" {...domProps(props)} />,
   hr: (props) => <hr className="my-ds-08 border-surface-border-subtle" {...domProps(props)} />,
   blockquote: (props) => (
-    <blockquote className="my-ds-05 border-l-2 border-accent-7 pl-ds-04 italic text-surface-fg-muted" {...domProps(props)} />
+    // Every `>` block in the docs is a note, not a quotation, so it has no quotation mark.
+    <blockquote
+      className="my-ds-05 rounded-surface border border-surface-border bg-surface-panel px-ds-05 py-ds-04 text-surface-fg-muted [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+      {...domProps(props)}
+    />
   ),
   strong: (props) => <strong className="font-semibold text-surface-fg" {...domProps(props)} />,
   em: (props) => <em className="italic" {...domProps(props)} />,

@@ -73,6 +73,7 @@ Switches between panels of related content in the same place, with line and cont
 - `variant`, `size` and `color` go on TabsList. `orientation` goes on Tabs, and does nothing on TabsList
 - When there are more tabs than fit, the tab row scrolls sideways and the page does not. The selected tab is scrolled into view
 - Put an icon in `startIcon`, not in the children. An svg among the children stacks above the label
+- Pass the icon component, `startIcon={IconBell}`, or `<Icon icon={IconBell} />`. A plain `<IconBell />` keeps its own size, 24px, whatever the size of the list
 - Normally omit `variant` on TabsTrigger — it inherits from TabsList via context. You CAN set it per-trigger to override.
 
 ## Changes

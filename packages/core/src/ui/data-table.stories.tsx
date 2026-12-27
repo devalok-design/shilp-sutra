@@ -1214,6 +1214,13 @@ export const MobileListView: Story = {
 /** A tap on a row opens its details. */
 export const MobileListDetails: Story = {
   globals: { viewport: 'mobile' },
+  // The test runner ignores the global above and takes the size from here.
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '760px' } } },
+    },
+  },
   render: () => (
     <DataTable
       columns={invoiceColumns}

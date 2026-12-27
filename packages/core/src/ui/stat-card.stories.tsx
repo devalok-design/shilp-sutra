@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, within } from 'storybook/test'
+
 import { StatCard } from './stat-card'
 
 const meta: Meta<typeof StatCard> = {
@@ -358,4 +360,53 @@ export const DenseGrid: Story = {
       <StatCard size="sm" label="Blocked" value={2} delta={{ value: '0', direction: 'neutral' }} />
     </div>
   ),
+}
+
+const longAmounts = [
+  { width: 200, value: '₹12,34,56,78,901.50' },
+  // A lakh is only 8 characters, and does not fit a card in a phone's stat row.
+  { width: 140, prefix: '₹', value: '1,23,456', size: 'sm' as const },
+  { width: 140, prefix: '₹', value: '1,23,456' },
+]
+
+/** A large amount in a narrow card wraps between digit groups. It is never cut: a cut amount reads as a smaller one. */
+export const LongAmount: Story = {
+  name: 'Test: a long amount wraps, never cut',
+  render: () => (
+    <div className="flex flex-col gap-ds-04">
+      {longAmounts.map(({ width, ...card }, i) => (
+        <div key={i} data-testid={`amount-${i}`} style={{ width }}>
+          <StatCard label="Billed" {...card} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const [i, { value: amount }] of longAmounts.entries()) {
+      const frame = within(canvasElement).getByTestId(`amount-${i}`)
+      const value = frame.querySelector('.tabular-nums')!
+      await expect(value).toHaveTextContent(amount)
+      for (let box = value.parentElement; box && box !== frame; box = box.parentElement) {
+        await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1)
+      }
+      // A screen reader gets the amount once, in one piece.
+      await expect(within(frame).getByText(amount)).not.toHaveAttribute('aria-hidden')
+      // Each line ends after a comma.
+      const range = document.createRange()
+      const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT)
+      const chars: { node: Node; char: string; i: number }[] = []
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        chars.push(...[...node.nodeValue!].map((char, i) => ({ node, char, i })))
+      }
+      let last: { top: number; char: string } | undefined
+      for (const { node, char, i } of chars) {
+        range.setStart(node, i)
+        range.setEnd(node, i + 1)
+        const top = Math.round(range.getBoundingClientRect().top)
+        if (last && top > last.top) await expect(last.char).toBe(',')
+        last = { top, char }
+      }
+    }
+  },
 }

@@ -107,7 +107,7 @@ describe('FileUpload', () => {
 
   it('shows progress bar when uploading', () => {
     render(<FileUpload onFiles={vi.fn()} uploading progress={45} />)
-    const progressbar = screen.getByRole('progressbar')
+    const progressbar = screen.getByRole('progressbar', { name: 'Upload progress' })
     expect(progressbar).toBeInTheDocument()
     expect(progressbar).toHaveAttribute('aria-valuenow', '45')
   })

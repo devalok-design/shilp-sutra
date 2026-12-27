@@ -226,7 +226,7 @@ export const RichCells: Story = {
 export const SelectedRows: Story = {
   name: 'Selected + hover states',
   render: () => (
-    <Table>
+    <Table striped>
       <TableHeader>
         <TableRow>
           <TableHead>Invoice</TableHead>

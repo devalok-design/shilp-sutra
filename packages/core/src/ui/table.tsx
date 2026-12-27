@@ -59,23 +59,15 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
           // without creating a horizontal scrollbar (the wrapper owns scrolling).
           "w-full caption-bottom text-body-md overflow-x-clip [--table-edge:var(--card-spacing,var(--spacing-ds-04))]",
           densityClasses[density],
-          // `:not([data-state=selected])` is load-bearing, not defensive. The
-          // stripe selector compiles to (0,2,2) and TableRow's own
-          // `data-[state=selected]:bg-accent-4` to (0,2,0), so the stripe WON
-          // and a selected even row rendered grey — selection was invisible on
-          // half the rows, revealing itself only on hover where (0,3,0) took
-          // over. Excluding selected rows from the match makes the contest moot
-          // rather than escalating specificity, which the next stripe variant
-          // would only have to escalate again.
           striped &&
-            "[&_tbody_tr:nth-child(even):not([data-state=selected])]:bg-surface-panel-hover",
+            "[&_tbody_tr:nth-child(even)]:bg-surface-panel-hover",
           // A pinned cell is opaque by necessity (it occludes scrolled content),
           // so the row's stripe cannot show through it — the cell has to be
           // striped too or a striped table shows a white notch in the pinned
           // column. Keyed off `data-pinned` so this repaints only those cells,
           // not every cell in the row.
           striped &&
-            "[&_tbody_tr:nth-child(even):not([data-state=selected])_[data-pinned]]:bg-surface-panel-hover",
+            "[&_tbody_tr:nth-child(even)_[data-pinned]]:bg-surface-panel-hover",
           className,
         )}
         {...props}
@@ -132,12 +124,15 @@ const TableRow = React.forwardRef<
     className={cn(
       // panel-hover, NOT panel — tables live on cards (surface-panel), so a
       // surface-panel hover would be invisible (the 0.44-era port bug).
-      // selected+hover gets its own explicit step — without it the hover and
-      // selected classes tie on specificity and stylesheet order decides.
+      // A selected row has a thin edge and no fill, so it is striped and hovered
+      // like any other row. The edge is drawn by the first cell: a pinned cell is
+      // opaque and would cover one drawn by the row. It is a background image and
+      // not an inset shadow, because Firefox lets the shadow bleed into faint
+      // lines above and below the cell.
       // `group/row` lets TableRowActions reveal on row hover/focus; the has-[]
       // rule draws a row-level focus ring when a TableRowLink inside is
       // keyboard-focused (the anchor itself suppresses its own ring).
-      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:bg-accent-4 data-[state=selected]:hover:bg-accent-5 data-[state=selected]:forced-colors:outline data-[state=selected]:forced-colors:outline-1",
+      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:[&>:first-child]:bg-[linear-gradient(var(--color-accent-9),var(--color-accent-9))] data-[state=selected]:[&>:first-child]:bg-[length:3px_100%] data-[state=selected]:[&>:first-child]:bg-no-repeat data-[state=selected]:[&>:first-child]:bg-left rtl:data-[state=selected]:[&>:first-child]:bg-right data-[state=selected]:forced-colors:outline data-[state=selected]:forced-colors:outline-1",
       "has-[[data-slot=row-link]:focus-visible]:outline-2 has-[[data-slot=row-link]:focus-visible]:outline-accent-9 has-[[data-slot=row-link]:focus-visible]:-outline-offset-2",
       className,
     )}

@@ -73,8 +73,8 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - With `onRowClick`, Tab reaches each row and Enter or Space activates it. A screen reader is not told that the row can be pressed, so put a link or button in the row as well.
 - Each row checkbox is named "Select row" plus the text of the row's first data cell, such as "Select row EMP-001". If that cell has no text, the name is only "Select row". The checkbox in the header selects the current page only.
 - Editing a cell starts with a double click. There is no key for it.
-- With `globalFilter`, a screen reader hears "3 rows found" or "No rows found" after a pause in typing. Results of the column filters are not announced, so show the number of results in a live region (`role="status"`).
-- When the last or first page disables the pagination button you pressed, focus moves to the "Page 3 of 3" text.
+- With `globalFilter`, a screen reader hears "3 rows found" or "No rows found" after a pause in typing. With server-side `pagination` it ends with "on this page", because the search sees only the loaded page. Results of the column filters are not announced, so show the number of results in a live region (`role="status"`).
+- When the last or first page disables the pagination button you pressed, focus moves to the "Page 3 of 3" text. If your `onPageChange` moves focus, it stays where you put it.
 
 ## Do and don't
 - **Do** put the text that identifies a row in its first data column. It names the row's checkbox.

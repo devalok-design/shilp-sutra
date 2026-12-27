@@ -39,7 +39,7 @@ BottomNavbarUser: { name: string, role?: string }
 
 ## Accessibility
 - Renders a `<nav>` named "Mobile navigation". Each item is a link named by its `title`, and the current one has `aria-current="page"`.
-- Enter follows a link. Each primary item takes two Tab stops, because the wrapper around the link can be focused too. Enter does nothing on the wrapper, so press Tab once more to reach the link.
+- Each item is one Tab stop, and Enter follows its link.
 - The badge count is not part of the link's name, so a screen reader hears "Tasks" and not "3". Show the count on the page it leads to as well.
 - "More" opens a Sheet. Escape closes it and focus goes back to the "More" button.
 - Items are 64px tall. With reduced motion, the indicator changes place without sliding.

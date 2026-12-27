@@ -383,20 +383,19 @@ export function DataTable<TData, TValue>({
   // Server-side sorting handler
   const handleSortingChange = useCallback(
     (updater: Updater<SortingState>) => {
-      setSorting((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater
-        if (onSort) {
-          if (next.length === 0 && prev.length > 0) {
-            // Sorting cleared
-            onSort(prev[0].id, false)
-          } else if (next.length > 0) {
-            onSort(next[0].id, next[0].desc ? 'desc' : 'asc')
-          }
-        }
-        return next
-      })
+      // onSort runs here, not inside the setSorting updater: React may run an
+      // updater twice, or during a render.
+      setSorting(updater)
+      if (!onSort) return
+      const next = typeof updater === 'function' ? updater(sorting) : updater
+      if (next.length === 0 && sorting.length > 0) {
+        // Sorting cleared
+        onSort(sorting[0].id, false)
+      } else if (next.length > 0) {
+        onSort(next[0].id, next[0].desc ? 'desc' : 'asc')
+      }
     },
-    [onSort],
+    [onSort, sorting],
   )
 
   // Single-expand handler
@@ -433,18 +432,15 @@ export function DataTable<TData, TValue>({
   // Server-side pagination handler
   const handlePaginationChange = useCallback(
     (updater: Updater<PaginationState>) => {
-      setPaginationState((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater
-        if (onPageChangeRef.current) {
-          // Only call onPageChange if the page actually changed
-          if (next.pageIndex !== prev.pageIndex) {
-            onPageChangeRef.current(next.pageIndex + 1)
-          }
-        }
-        return next
-      })
+      // onPageChange runs outside the updater, for the same reason as onSort.
+      setPaginationState(updater)
+      const next = typeof updater === 'function' ? updater(paginationState) : updater
+      // Only call onPageChange if the page actually changed
+      if (next.pageIndex !== paginationState.pageIndex) {
+        onPageChangeRef.current?.(next.pageIndex + 1)
+      }
     },
-    [],
+    [paginationState],
   )
 
   const rowNamePrefix = React.useId()

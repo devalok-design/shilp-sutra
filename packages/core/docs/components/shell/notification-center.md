@@ -23,6 +23,7 @@ A bell with an unread count that opens a scrolling list of notifications, with m
     headerActions?: ReactNode — extra action buttons after "Mark all read"
     popoverClassName?: string — override default popover dimensions
     onDismiss?: (id: string) => void — when provided, each notification shows a dismiss button
+    unreadStyle?: 'recede' | 'none' | 'tint' | 'strong' (default: 'recede')
 
 Notification: { id: string, title: string, body?: string | null, tier: 'INFO' | 'IMPORTANT' | 'CRITICAL', isRead: boolean, createdAt: string, entityType?: string | null, entityId?: string | null, projectId?: string | null, project?: { title: string } | null, actions?: NotificationAction[] }
 NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger', onClick: (id: string) => void }
@@ -50,7 +51,7 @@ NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger',
 - The bell is a button named "Notifications, 2 unread", or "Notifications" when there are none. New notifications are not announced when they arrive.
 - Enter or Space opens the list and focus moves into it. Escape closes it and focus goes back to the bell. On a phone the list opens as a Sheet.
 - Tab goes to each notification, then to its dismiss button. Enter or Space on a notification marks it as read and follows its route.
-- The tier and the read state show only as a coloured dot, a background and a bolder title. Neither is in the notification's name.
+- The tier and the read state show only as a coloured dot, a bolder title and, with `recede`, a light grey on read rows. Neither is in the notification's name.
 - Dismissing a notification or pressing "Mark all read" removes the focused button. Focus drops to the page on desktop, and to the sheet itself on a phone. The dismiss button is 20px and shows only on hover or keyboard focus.
 
 ## Do and don't
@@ -74,6 +75,7 @@ NotificationAction: { label: string, variant?: 'primary' | 'default' | 'danger',
 - Clicking a notification marks it as read. It also navigates only if `getNotificationRoute` returns a path — no hardcoded routes
 - Tier dot doubles as read/unread marker (opacity-based)
 - `onDismiss` enables per-notification dismiss buttons when provided
+- `unreadStyle="recede"` gives read rows a light grey. `none`, `tint` and `strong` leave them plain and now look the same
 
 ## Changes
 ### v0.13.0

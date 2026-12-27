@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, within } from 'storybook/test'
 import * as React from 'react'
 import { Badge } from './badge'
 import { BadgeIndicator } from './badge-indicator'
@@ -628,4 +629,58 @@ export const IndicatorInvisible: Story = {
       </BadgeIndicator>
     </div>
   ),
+}
+
+/** A label wider than its container wraps, and the badge grows with it. One line keeps the exact height. */
+export const LongLabelInNarrowContainer: Story = {
+  name: 'Test: a wrapped label is not cut',
+  render: () => (
+    <div style={{ width: 140, display: 'grid', gap: 8, justifyItems: 'start' }}>
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <React.Fragment key={size}>
+          <Badge size={size} data-testid={`short-${size}`}>Draft</Badge>
+          <Badge size={size} data-testid={`long-${size}`}>Waiting for the client to approve</Badge>
+          <Badge size={size} data-testid={`icon-${size}`} startIcon={<Icon icon={IconCheck} />} role="img" aria-label="Done" />
+          <Badge size={size} data-testid={`dismiss-${size}`} onDismiss={() => {}}>Draft</Badge>
+          <Badge size={size} data-testid={`empty-${size}`} startIcon={<Icon icon={IconCheck} />} role="img" aria-label="None">{false}</Badge>
+          <Badge size={size} data-testid={`svg-${size}`} role="img" aria-label="Tall icon"><svg width="24" height="24" /></Badge>
+          <div style={{ display: 'flex', height: 60 }}>
+            <Badge size={size} data-testid={`row-${size}`}>Draft</Badge>
+          </div>
+        </React.Fragment>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const [size, height] of [['xs', 16], ['sm', 20], ['md', 24], ['lg', 28]] as const) {
+      for (const kind of ['short', 'icon', 'dismiss', 'empty', 'svg', 'row']) {
+        await expect(canvas.getByTestId(`${kind}-${size}`).getBoundingClientRect().height).toBeCloseTo(height, 1)
+      }
+      const long = canvas.getByTestId(`long-${size}`)
+      const text = document.createRange()
+      text.selectNodeContents(long)
+      await expect(text.getClientRects().length).toBeGreaterThan(1)
+      await expect(text.getBoundingClientRect().top).toBeGreaterThanOrEqual(long.getBoundingClientRect().top - 1)
+      await expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(long.getBoundingClientRect().bottom + 1)
+    }
+  },
+}
+
+/** A height in `className` replaces the minimum of the size. */
+export const OwnHeight: Story = {
+  name: 'Test: a height you set is kept',
+  render: () => (
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+      <Badge data-testid="own-20" className="h-5 min-w-5 px-1">3</Badge>
+      <Badge data-testid="own-32" className="h-ds-sm">Draft</Badge>
+      <Badge data-testid="own-square" className="size-5 p-0">3</Badge>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByTestId('own-20').offsetHeight).toBe(20)
+    await expect(canvas.getByTestId('own-32').offsetHeight).toBe(32)
+    await expect(canvas.getByTestId('own-square').offsetHeight).toBe(20)
+  },
 }

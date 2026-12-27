@@ -10,6 +10,7 @@ import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { springs, tweens } from './lib/motion'
 import { useControllableOpen } from './lib/use-controllable-open'
+import { footerButtonsWrap } from './lib/footer-buttons'
 import { cn } from './lib/utils'
 
 // ── Internal context to thread `open` state to animated children ──
@@ -206,6 +207,7 @@ const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
       ref={ref}
       className={cn(
         'flex flex-col-reverse gap-ds-03 sm:flex-row sm:justify-end',
+        footerButtonsWrap,
         className,
       )}
       {...props}

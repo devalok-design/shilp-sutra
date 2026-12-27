@@ -59,9 +59,9 @@ describe('getPinnedCellStyle', () => {
       expect(pinned.className).toContain('sticky')
     })
 
-    it('follows the row into hover and selection', () => {
+    it('follows the row into hover, and has no fill for selection', () => {
       expect(pinned.className).toContain('group-hover/row:bg-surface-panel-hover')
-      expect(pinned.className).toContain('group-data-[state=selected]/row:bg-accent-4')
+      expect(pinned.className).not.toContain('state=selected')
     })
 
     // Striping lives on the table, where the parity selector is, and reaches

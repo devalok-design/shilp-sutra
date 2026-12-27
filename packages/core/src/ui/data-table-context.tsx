@@ -106,10 +106,8 @@ export function useDataTableContext<TData = unknown>() {
  *   the fix is to ask it rather than to sum widths here.
  * - The cell painted `bg-surface-panel` unconditionally, which is right for
  *   occluding scrolled content underneath and wrong for everything else: a
- *   selected row's pinned cell stayed panel-coloured and a striped row's showed
- *   a white notch. It now inherits the row's background and only falls back to
- *   the panel colour when the row has none of its own (`bg-inherit`), so the
- *   occlusion still works.
+ *   striped row's showed a white notch. It now keeps an opaque base and repeats
+ *   the row's stripe and hover on top. A selected row has no fill, only an edge.
  * - There was no edge, so a pinned column was invisible unscrolled and had
  *   content slide under it with no seam when scrolled. The last left-pinned and
  *   first right-pinned column now carry a hairline on the boundary.
@@ -134,8 +132,6 @@ export function getPinnedCellStyle(
   const base = cn(
     'sticky z-raised bg-surface-panel',
     'group-hover/row:bg-surface-panel-hover',
-    'group-data-[state=selected]/row:bg-accent-4',
-    'group-data-[state=selected]/row:group-hover/row:bg-accent-5',
   )
 
   if (leftIndex !== -1) {

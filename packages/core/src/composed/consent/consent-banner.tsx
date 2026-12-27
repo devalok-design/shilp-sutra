@@ -105,14 +105,12 @@ export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps
                 <Button variant="soft" fullWidth onClick={decide(true)}>
                   {copy.acceptAll}
                 </Button>
-                <Button
-                  variant="link"
-                  className="col-span-2 justify-self-center"
-                  aria-haspopup="dialog"
-                  onClick={openPreferences}
-                >
-                  {copy.managePreferences}
-                </Button>
+                {/* The span is on a wrapper: Button puts its className inside its own wrapper. */}
+                <div className="col-span-2 flex justify-center">
+                  <Button variant="link" aria-haspopup="dialog" onClick={openPreferences}>
+                    {copy.managePreferences}
+                  </Button>
+                </div>
               </div>
             </div>
           </Banner>

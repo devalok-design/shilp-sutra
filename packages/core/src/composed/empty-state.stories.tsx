@@ -257,7 +257,7 @@ export const ThePageSaysIt: Story = {
           You used <strong>asha@example.com</strong>. Karm opens with your @devalok.in email. यह आपका ऑफ़िस का ईमेल है।
         </>
       }
-      action={<Button>Choose another account</Button>}
+      action={<Button fullWidth>Choose another account</Button>}
     />
   ),
 }

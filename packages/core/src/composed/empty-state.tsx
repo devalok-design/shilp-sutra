@@ -139,7 +139,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           )}
         </motion.div>
 
-        {action && <div className="mt-ds-02">{action}</div>}
+        {action && <div className={cn('mt-ds-02', start && 'w-full')}>{action}</div>}
       </div>
     )
   },

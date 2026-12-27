@@ -8,6 +8,7 @@ import * as React from "react"
 import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { springs, tweens } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from "./lib/utils"
 
 // ── Internal contexts to thread open state ──
@@ -76,7 +77,7 @@ const ContextMenuSubTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> & {
     inset?: boolean
   }
->(({ className, inset, children, ...props }, ref) => (
+>(({ className, inset, children, asChild, ...props }, ref) => (
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
@@ -84,10 +85,15 @@ const ContextMenuSubTrigger = React.forwardRef<
       inset && "pl-ds-07",
       className
     )}
+    asChild={asChild}
     {...props}
   >
-    {children}
-    <Icon icon={IconChevronRight} size="sm" className="ml-auto" />
+    {slotContent(asChild, children, (content) => (
+      <>
+        {content}
+        <Icon icon={IconChevronRight} size="sm" className="ml-auto" />
+      </>
+    ))}
   </ContextMenuPrimitive.SubTrigger>
 ))
 ContextMenuSubTrigger.displayName = ContextMenuPrimitive.SubTrigger.displayName
@@ -187,7 +193,7 @@ ContextMenuItem.displayName = ContextMenuPrimitive.Item.displayName
 const ContextMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+>(({ className, children, asChild, checked, ...props }, ref) => (
   <ContextMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
@@ -195,14 +201,19 @@ const ContextMenuCheckboxItem = React.forwardRef<
       className
     )}
     checked={checked}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <ContextMenuPrimitive.ItemIndicator>
-        <Icon icon={IconCheck} size="sm" />
-      </ContextMenuPrimitive.ItemIndicator>
-    </span>
-    {children}
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <ContextMenuPrimitive.ItemIndicator>
+            <Icon icon={IconCheck} size="sm" />
+          </ContextMenuPrimitive.ItemIndicator>
+        </span>
+        {content}
+      </>
+    ))}
   </ContextMenuPrimitive.CheckboxItem>
 ))
 ContextMenuCheckboxItem.displayName =
@@ -211,21 +222,26 @@ ContextMenuCheckboxItem.displayName =
 const ContextMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, asChild, ...props }, ref) => (
   <ContextMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
       "relative flex cursor-default select-none items-center rounded-control py-ds-02b pl-ds-07 pr-ds-03 text-body-md outline-hidden focus:bg-surface-panel-hover focus:text-surface-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-action-disabled",
       className
     )}
+    asChild={asChild}
     {...props}
   >
-    <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
-      <ContextMenuPrimitive.ItemIndicator>
-        <Icon icon={IconCircle} size="sm" className="fill-current" />
-      </ContextMenuPrimitive.ItemIndicator>
-    </span>
-    {children}
+    {slotContent(asChild, children, (content) => (
+      <>
+        <span className="absolute left-ds-03 flex h-ico-sm w-ico-sm items-center justify-center">
+          <ContextMenuPrimitive.ItemIndicator>
+            <Icon icon={IconCircle} size="sm" className="fill-current" />
+          </ContextMenuPrimitive.ItemIndicator>
+        </span>
+        {content}
+      </>
+    ))}
   </ContextMenuPrimitive.RadioItem>
 ))
 ContextMenuRadioItem.displayName = ContextMenuPrimitive.RadioItem.displayName

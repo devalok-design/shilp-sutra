@@ -8,6 +8,7 @@ import * as React from 'react'
 import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from './icon'
 import { tweens } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 /**
@@ -76,7 +77,7 @@ interface AccordionTriggerExtendedProps extends React.ComponentPropsWithoutRef<t
 const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
   AccordionTriggerExtendedProps
->(({ className, children, chevronPosition = 'right', ...props }, ref) => {
+>(({ className, children, asChild, chevronPosition = 'right', ...props }, ref) => {
   const chevron = (
     <Icon icon={IconChevronDown} size="sm" className="shrink-0 text-surface-fg-muted transition-transform duration-moderate-02 ease-productive-standard group-data-[state=open]:rotate-180" />
   )
@@ -89,11 +90,16 @@ const AccordionTrigger = React.forwardRef<
           'group flex flex-1 items-center justify-between py-ds-05 text-left text-body-md font-medium hover:bg-surface-panel-hover rounded-control data-[state=open]:bg-surface-panel-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9',
           className,
         )}
+        asChild={asChild}
         {...props}
       >
-        {chevronPosition === 'left' && chevron}
-        {children}
-        {chevronPosition === 'right' && chevron}
+        {slotContent(asChild, children, (content) => (
+          <>
+            {chevronPosition === 'left' && chevron}
+            {content}
+            {chevronPosition === 'right' && chevron}
+          </>
+        ))}
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

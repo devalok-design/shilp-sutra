@@ -14,6 +14,7 @@ import {
   getColumnMetaClasses,
   getPinnedCellStyle,
   useDataTableContext,
+  usePinnedOffsets,
 } from './data-table-context'
 import { Icon } from './icon'
 import { springs } from './lib/motion'
@@ -27,9 +28,12 @@ import { TableHead, TableHeader, TableRow } from './table'
 function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
   const { table, sortable, filterable, filterableColumns, columnPinningState } =
     useDataTableContext()
+  const headerRef = React.useRef<HTMLTableSectionElement>(null)
+  usePinnedOffsets(headerRef, table, columnPinningState)
 
   return (
     <TableHeader
+      ref={headerRef}
       className={cn(
         // surface-panel, not base — the table lives on a card; a base-colored
         // sticky bar would read as a grey stripe over the white surface.
@@ -158,8 +162,18 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
               const isFiltered = filterableColumns
                 ? filterableColumns.includes(header.column.id)
                 : header.column.columnDef.enableColumnFilter !== false
+              const pinned = getPinnedCellStyle(
+                header.column.id,
+                columnPinningState,
+                header.column,
+              )
               return (
-                <TableHead key={`${header.id}-filter`} className="py-ds-01">
+                <TableHead
+                  key={`${header.id}-filter`}
+                  className={cn('py-ds-01', pinned.className)}
+                  style={pinned.style}
+                  data-pinned={pinned['data-pinned']}
+                >
                   {header.isPlaceholder || !isFiltered ? null : (
                     <input
                       type="text"

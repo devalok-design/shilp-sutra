@@ -264,6 +264,49 @@ export const WithColumnPinning: Story = {
   ),
 }
 
+/** Two pinned columns on a side stand next to each other, whatever their real widths are. */
+export const TwoPinnedColumns: Story = {
+  name: 'Test: pinned columns do not leave a gap or overlap',
+  render: () => (
+    <div style={{ display: 'grid', gap: 32 }}>
+      {([undefined, 'rtl'] as const).map((dir) => (
+        <div key={dir ?? 'ltr'} dir={dir} style={{ width: 280 }}>
+          <DataTable
+            columns={columns}
+            data={filterData.slice(0, 4)}
+            getRowId={(row) => row.id}
+            selectable
+            filterable
+            columnPinning={{ left: ['_select', 'id'], right: ['status', 'priority'] }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const x = (el: Element) => el.getBoundingClientRect()
+    for (const table of canvasElement.querySelectorAll<HTMLElement>('table')) {
+      const box = table.parentElement!
+      await expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
+      const rtl = getComputedStyle(table).direction === 'rtl'
+      for (const scroll of [0, 40, 1000]) {
+        box.scrollLeft = rtl ? -scroll : scroll
+        await waitFor(() => {
+          for (const row of table.querySelectorAll('tr')) {
+            const pinned = [...row.querySelectorAll('[data-pinned]')].map(x)
+            const [a, b, c, d] = rtl ? pinned.reverse() : pinned
+            // Each pair touches, and stays at its side of the box.
+            expect(Math.abs(a!.left - x(box).left)).toBeLessThan(1)
+            expect(Math.abs(b!.left - a!.right)).toBeLessThan(1)
+            expect(Math.abs(d!.left - c!.right)).toBeLessThan(1)
+            expect(Math.abs(d!.right - x(box).right)).toBeLessThan(1)
+          }
+        })
+      }
+    }
+  },
+}
+
 // --- Cell Editing ---
 
 /** Editable columns — ID is not editable, rest are */

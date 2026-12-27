@@ -92,6 +92,70 @@ export function useDataTableContext<TData = unknown>() {
 // ── Shared helpers ──────────────────────────────────────────────
 
 /**
+ * The distance of a pinned cell from its edge. TanStack adds up declared widths
+ * (150px for a column without one), but the browser sizes the columns to their
+ * content. `usePinnedOffsets` measures the real ones; the declared sum is what
+ * the server renders and what shows until then.
+ */
+function pinnedOffset(side: 'left' | 'right', index: number, declared = 0) {
+  return declared === 0 ? 0 : `var(--pinned-${side}-${index}, ${declared}px)`
+}
+
+/**
+ * Measures the pinned header cells and gives every pinned cell its real offset,
+ * as CSS variables on the `<table>`. Needed only when a side has two or more.
+ */
+export function usePinnedOffsets<TData>(
+  headerRef: React.RefObject<HTMLTableSectionElement | null>,
+  table: Table<TData>,
+  { left = [], right = [] }: ColumnPinningState,
+) {
+  const leftKey = table.getLeftVisibleLeafColumns().map((c) => left.indexOf(c.id)).join()
+  const rightKey = table.getRightVisibleLeafColumns().map((c) => right.indexOf(c.id)).join()
+  // The row with one cell per column: above it are group headings, below it filters.
+  const leafRow = table.getHeaderGroups().length
+
+  React.useEffect(() => {
+    const header = headerRef.current
+    const tableElement = header?.closest('table')
+    if (!header || !tableElement || typeof ResizeObserver === 'undefined') return
+
+    // From the edge inwards: the outermost cell first.
+    const sides = [
+      { side: 'left', indexes: leftKey.split(','), cells: cellsOf('left') },
+      { side: 'right', indexes: rightKey.split(',').reverse(), cells: cellsOf('right').reverse() },
+    ].filter(({ cells }) => cells.length > 1)
+    if (sides.length === 0) return
+
+    function cellsOf(side: string) {
+      return [...header!.querySelectorAll<HTMLElement>(`:scope > tr:nth-child(${leafRow}) > [data-pinned=${side}]`)]
+    }
+
+    const widths = new Map<Element, number>()
+    const names = new Set<string>()
+    const observer = new ResizeObserver((entries) => {
+      // The border box, not `getBoundingClientRect`: a dialog that scales in
+      // would give widths that are too small.
+      for (const entry of entries) widths.set(entry.target, entry.borderBoxSize[0]?.inlineSize ?? 0)
+      for (const { side, indexes, cells } of sides) {
+        let offset = 0
+        cells.forEach((cell, i) => {
+          const name = `--pinned-${side}-${indexes[i]}`
+          tableElement.style.setProperty(name, `${offset}px`)
+          names.add(name)
+          offset += widths.get(cell) ?? 0
+        })
+      }
+    })
+    for (const { cells } of sides) for (const cell of cells) observer.observe(cell, { box: 'border-box' })
+    return () => {
+      observer.disconnect()
+      for (const name of names) tableElement.style.removeProperty(name)
+    }
+  }, [headerRef, leftKey, rightKey, leafRow])
+}
+
+/**
  * Compute sticky positioning styles for pinned columns.
  *
  * `column` is optional so existing callers keep working, but WITHOUT it every
@@ -101,9 +165,9 @@ export function useDataTableContext<TData = unknown>() {
  * knew a column's *identity* but nothing about its *geometry*.
  *
  * - The offset was hardcoded to 0, so two left-pinned columns stacked on top of
- *   each other. `leftIndex` was computed and then thrown away. TanStack already
- *   knows the cumulative width — `getStart('left')` / `getAfter('right')` — so
- *   the fix is to ask it rather than to sum widths here.
+ *   each other. `leftIndex` was computed and then thrown away. TanStack knows
+ *   the sum of the declared widths, `getStart('left')` / `getAfter('right')`;
+ *   `usePinnedOffsets` replaces it with the measured one.
  * - The cell painted `bg-surface-panel` unconditionally, which is right for
  *   occluding scrolled content underneath and wrong for everything else: a
  *   selected row's pinned cell stayed panel-coloured and a striped row's showed
@@ -138,12 +202,13 @@ export function getPinnedCellStyle(
     'group-data-[state=selected]/row:group-hover/row:bg-accent-5',
   )
 
+  // Logical sides: in a right-to-left table the "left" columns come first, on the right.
   if (leftIndex !== -1) {
     // The rightmost left-pinned column owns the seam.
     const isEdge = leftIndex === left.length - 1
     return {
-      className: cn(base, isEdge && 'border-r border-surface-border'),
-      style: { left: column ? column.getStart('left') : 0 } as React.CSSProperties,
+      className: cn(base, isEdge && 'border-e border-surface-border'),
+      style: { insetInlineStart: pinnedOffset('left', leftIndex, column?.getStart('left')) } as React.CSSProperties,
       // Lets Table's stripe rule reach the pinned cell specifically, rather
       // than repainting every cell in the row to achieve the same thing.
       'data-pinned': 'left' as const,
@@ -153,8 +218,8 @@ export function getPinnedCellStyle(
     // The leftmost right-pinned column owns the seam.
     const isEdge = rightIndex === 0
     return {
-      className: cn(base, isEdge && 'border-l border-surface-border'),
-      style: { right: column ? column.getAfter('right') : 0 } as React.CSSProperties,
+      className: cn(base, isEdge && 'border-s border-surface-border'),
+      style: { insetInlineEnd: pinnedOffset('right', rightIndex, column?.getAfter('right')) } as React.CSSProperties,
       'data-pinned': 'right' as const,
     }
   }

@@ -24,9 +24,9 @@ describe('getPinnedCellStyle', () => {
       const a = getPinnedCellStyle('a', pinning, col(0, 0))
       const b = getPinnedCellStyle('b', pinning, col(120, 0))
 
-      expect(a.style.left).toBe(0)
-      expect(b.style.left).toBe(120)
-      expect(a.style.left).not.toBe(b.style.left)
+      expect(a.style.insetInlineStart).toBe(0)
+      expect(b.style.insetInlineStart).toBe('var(--pinned-left-1, 120px)')
+      expect(a.style.insetInlineStart).not.toBe(b.style.insetInlineStart)
     })
 
     it('gives each right-pinned column its own offset', () => {
@@ -34,8 +34,8 @@ describe('getPinnedCellStyle', () => {
       const y = getPinnedCellStyle('y', pinning, col(0, 80))
       const z = getPinnedCellStyle('z', pinning, col(0, 0))
 
-      expect(y.style.right).toBe(80)
-      expect(z.style.right).toBe(0)
+      expect(y.style.insetInlineEnd).toBe('var(--pinned-right-0, 80px)')
+      expect(z.style.insetInlineEnd).toBe(0)
     })
 
     // The `column` argument is optional so the signature stayed compatible,
@@ -43,8 +43,8 @@ describe('getPinnedCellStyle', () => {
     // means a caller that forgets it fails here rather than in someone's UI.
     it('collapses to a single edge when the column is not passed', () => {
       const pinning = { left: ['a', 'b'], right: [] }
-      expect(getPinnedCellStyle('a', pinning).style.left).toBe(0)
-      expect(getPinnedCellStyle('b', pinning).style.left).toBe(0)
+      expect(getPinnedCellStyle('a', pinning).style.insetInlineStart).toBe(0)
+      expect(getPinnedCellStyle('b', pinning).style.insetInlineStart).toBe(0)
     })
   })
 
@@ -78,14 +78,14 @@ describe('getPinnedCellStyle', () => {
     // scrolled, content slid under it with no seam.
     it('puts the seam on the last left-pinned column only', () => {
       const pinning = { left: ['a', 'b'], right: [] }
-      expect(getPinnedCellStyle('a', pinning, col(0, 0)).className).not.toContain('border-r')
-      expect(getPinnedCellStyle('b', pinning, col(120, 0)).className).toContain('border-r')
+      expect(getPinnedCellStyle('a', pinning, col(0, 0)).className).not.toContain('border-e')
+      expect(getPinnedCellStyle('b', pinning, col(120, 0)).className).toContain('border-e')
     })
 
     it('puts the seam on the first right-pinned column only', () => {
       const pinning = { left: [], right: ['y', 'z'] }
-      expect(getPinnedCellStyle('y', pinning, col(0, 80)).className).toContain('border-l')
-      expect(getPinnedCellStyle('z', pinning, col(0, 0)).className).not.toContain('border-l')
+      expect(getPinnedCellStyle('y', pinning, col(0, 80)).className).toContain('border-s')
+      expect(getPinnedCellStyle('z', pinning, col(0, 0)).className).not.toContain('border-s')
     })
   })
 

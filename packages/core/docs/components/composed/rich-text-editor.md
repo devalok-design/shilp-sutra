@@ -50,7 +50,9 @@ MentionItem: { id: string; label: string; avatar?: string }
 ```
 
 ## Accessibility
-- The text area has the `textbox` role but no name, and `placeholder` does not give it one. Pass `role="group"` and an `aria-label` to RichTextEditor so the editor is named as a group.
+- The text area is a `textbox`. Inside FormField it is named by the `<Label>`, described by the helper text, and reports error and required. Elsewhere, pass `aria-label`. Without either, the placeholder is its name.
+- Clicking the `<Label>` does not move focus into the text area.
+- With `editable={false}`, and in RichTextViewer, the text is not announced as a field.
 - The toolbar is named "Text formatting". Each button has a name, shows its pressed state and is its own Tab stop. Arrow keys do not move between them.
 - Inside a list, Tab and Shift+Tab change the indent. The first item can't be indented, so Tab leaves the editor there. From other items, move the cursor out of the list to leave the editor with Tab.
 - Typing `:` and a few letters lists emoji. Arrow keys move and Enter picks. The Emoji button opens a picker but leaves focus on the button.
@@ -58,7 +60,7 @@ MentionItem: { id: string; label: string; avatar?: string }
 
 ## Do and don't
 - **Do** pass a short `toolbar` list for comments and small fields.
-- **Do** put a visible heading or label above the editor.
+- **Do** put it in a FormField with a visible `<Label>`.
 - **Don't** use it for plain text. Use Textarea.
 - **Don't** use it for chat messages. Use RichChatInput.
 

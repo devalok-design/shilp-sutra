@@ -70,7 +70,7 @@ A dropdown for choosing one value from a short list, with sizes, variants and va
 
 ## Do and don't
 - **Do** name every Select, chips included. "In progress" alone does not say what it sets.
-- **Do** keep option labels short. Each option shows on one line, and longer text is cut off.
+- **Do** keep option labels short. A long one wraps in the open list, but the closed Select shows one line and cuts off the rest.
 - **Don't** use it for a long list that people would rather search. Use Combobox.
 - **Don't** save or move on as soon as the value changes. A typed letter can change it by accident.
 

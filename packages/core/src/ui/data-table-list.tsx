@@ -90,7 +90,7 @@ function ListRow<TData>({
           aria-describedby={[values.length > 0 && valueId, details.length > 0 && detailsId].filter(Boolean).join(' ') || undefined}
           aria-expanded={opensDetails ? isExpanded : undefined}
           onClick={() => (opensRow ? onRowClick?.(row.original) : row.toggleExpanded())}
-          className="absolute inset-0 cursor-pointer rounded-control-inner outline-hidden focus-visible:outline-2 focus-visible:outline-accent-9 focus-visible:-outline-offset-2"
+          className="absolute inset-0 cursor-pointer rounded-control-inner focus-visible:outline-2 focus-visible:outline-accent-9 focus-visible:-outline-offset-2"
         />
       ) : null}
 

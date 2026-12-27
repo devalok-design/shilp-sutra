@@ -90,6 +90,7 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                         mobile && header.column.columnDef.meta?.align === 'right' ? '-mr-ds-01 ml-auto' : '-ml-ds-01',
                         'rounded-control-inner px-ds-01 py-ds-01',
                         'hover:bg-surface-panel-hover transition-colors',
+                        mobile && 'min-h-ds-sm',
                       )}
                       onClick={header.column.getToggleSortingHandler()}
                       aria-label={`Sort by ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}

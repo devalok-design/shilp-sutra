@@ -1227,6 +1227,13 @@ export const MobileListDetails: Story = {
       pageSize={3}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const row = await within(canvasElement).findByRole('button', { name: 'Asha Textiles' })
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(row).toHaveFocus()
+    await expect(getComputedStyle(row).outlineStyle).toBe('solid')
+  },
 }
 
 const manyInvoices = Array.from({ length: 5000 }, (_, i) => ({ ...invoices[i % 5], id: `m${i}`, number: `INV-${i + 1}` }))

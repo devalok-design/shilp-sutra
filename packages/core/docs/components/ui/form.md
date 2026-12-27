@@ -19,7 +19,7 @@ Wraps a form control with its helper text and validation state, and connects the
     FormHelperState = 'helper' | 'error' | 'warning' | 'success'
 
 ## Hook
-    useFormField() => { state, helperTextId, required }
+    useFormField() => { state, helperTextId, inputId, labelId, required }
 
 ## Defaults
     state: "helper"

@@ -50,7 +50,7 @@ import Link from 'next/link'
     <App />
   </LinkProvider>
   ```
-- **Place at app root** — above every BottomNavbar, StatCard and TableRowLink.
+- **Place at app root**: above every BottomNavbar, StatCard and TableRowLink.
 - **component must be forwardRef** (Next.js Link, Remix Link, react-router Link all qualify). Custom components need to forward ref + forward className + forward all anchor props.
 - **Consumer components use `useLink()`** — returns the registered component or falls back to plain `<a>`. Your own components can consume this hook to integrate with the same router abstraction.
 - **Other components take your router's link with `asChild`**, such as `<Button asChild><NextLink ...>...</NextLink></Button>`. These three build the link themselves from an `href`, so they need LinkProvider.

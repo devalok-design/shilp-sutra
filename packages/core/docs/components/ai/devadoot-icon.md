@@ -37,7 +37,7 @@ with a distinct state for idle, processing, responded, and error.
 - **Don't** use it for ordinary loading. Use Spinner, which has its own text for screen readers.
 
 ## Composability
-- **State-as-identity** — `idle` breathes pink↔rose slowly; `processing` sweeps a pink→purple→magenta gradient; `responded` pops once in size, then keeps pulsing between a brighter pink and the brand pink; `error` turns red and shakes once. Wire `state` to your agent's status.
+- **State-as-identity**: `idle` breathes pink↔rose slowly; `processing` sweeps a pink→purple→magenta gradient; `responded` pops once in size, then keeps pulsing between a brighter pink and the brand pink; `error` turns red and shakes once. Wire `state` to your agent's status.
 - **Pairs with `CommandBar` / `AIConversation`** — commonly placed in the CommandBar (hero/floating) or as the agent header avatar in the conversation.
 - **Exported from the `ai` barrel** — `import { DevadootIcon } from '@devalok/shilp-sutra/ai'` (no dedicated subpath).
 

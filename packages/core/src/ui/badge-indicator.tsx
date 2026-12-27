@@ -64,7 +64,7 @@ export const BadgeIndicator = React.forwardRef<HTMLSpanElement, BadgeIndicatorPr
             transition={springs.smooth}
             data-palette={color}
             className={cn(
-              'absolute flex items-center justify-center rounded-pill font-sans font-semibold ring-2 ring-surface-panel',
+              'keep-text-weight absolute flex items-center justify-center rounded-pill font-sans font-semibold ring-2 ring-surface-panel',
               COLOR_CLASSES,
               PLACEMENT_CLASSES[placement],
               dot

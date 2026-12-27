@@ -84,7 +84,7 @@ export function PricingBlock() {
         <Text variant="label-md" className="text-surface-fg-subtle">
           Pricing
         </Text>
-        <Text variant="heading-2xl" className="text-surface-fg">
+        <Text variant="heading-2xl" as="h2" className="text-surface-fg">
           Start free. Pay only when the studio scales with you.
         </Text>
         <Text variant="body-md" className="text-surface-fg-muted">
@@ -104,7 +104,7 @@ export function PricingBlock() {
               </div>
             )}
             <CardHeader>
-              <CardTitle><h2 className="font-sans">{tier.name}</h2></CardTitle>
+              <CardTitle><h3 className="font-sans">{tier.name}</h3></CardTitle>
               <CardDescription>{tier.blurb}</CardDescription>
               <div className="flex items-baseline gap-ds-02 mt-ds-04">
                 <Text variant="heading-xl" as="p" className="text-surface-fg">

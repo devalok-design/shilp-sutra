@@ -5,7 +5,7 @@ import { Text } from '@devalok/shilp-sutra/ui/text'
 
 export function ContainerHero() {
   return (
-    <div className="w-full bg-surface-raised py-ds-05">
+    <div className="w-full bg-surface-panel py-ds-05">
       <Container maxWidth="body">
         <div className="rounded-ds-md border border-surface-border-subtle bg-surface-panel p-ds-05">
           <Text variant="body-sm">

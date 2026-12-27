@@ -1,5 +1,6 @@
 'use client'
 
+import { IconBell, IconSettings, IconUser } from '@tabler/icons-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@devalok/shilp-sutra/ui/tabs'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { SHILP_SUTRA_MINOR } from '@/lib/version'
@@ -39,6 +40,31 @@ export function TabsHero() {
 export function TabsVariants() {
   return (
     <div className="flex flex-col gap-ds-06">
+      <div className="p-ds-05 rounded-control border border-surface-border-subtle bg-surface-panel">
+        <span className="text-ds-xs font-mono text-surface-fg-subtle">contained, with startIcon</span>
+        <Tabs defaultValue="profile" className="mt-ds-03">
+          <TabsList variant="contained" aria-label="Settings">
+            <TabsTrigger value="profile" startIcon={IconUser}>Profile</TabsTrigger>
+            <TabsTrigger value="account" startIcon={IconSettings}>Account</TabsTrigger>
+            <TabsTrigger value="alerts" startIcon={IconBell}>Alerts</TabsTrigger>
+          </TabsList>
+          <TabsContent value="profile">
+            <Text variant="body-sm" className="text-surface-fg-muted">
+              Name, email, locale. The small things people see first.
+            </Text>
+          </TabsContent>
+          <TabsContent value="account">
+            <Text variant="body-sm" className="text-surface-fg-muted">
+              Password, two-step sign-in, active sessions.
+            </Text>
+          </TabsContent>
+          <TabsContent value="alerts">
+            <Text variant="body-sm" className="text-surface-fg-muted">
+              Email cadence, push notifications, quiet hours.
+            </Text>
+          </TabsContent>
+        </Tabs>
+      </div>
       <div className="p-ds-05 rounded-control border border-surface-border-subtle bg-surface-panel">
         <span className="text-ds-xs font-mono text-surface-fg-subtle">vertical orientation</span>
         <Tabs defaultValue="profile" orientation="vertical" className="mt-ds-03 flex gap-ds-04">

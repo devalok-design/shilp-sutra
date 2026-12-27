@@ -144,7 +144,8 @@ export interface CardProps
 
 export type { CardSize }
 
-const CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+const CONTROLS =
+  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * The `interactive` shell. framer-motion gives an element with whileTap

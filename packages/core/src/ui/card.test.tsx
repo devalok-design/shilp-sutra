@@ -301,6 +301,21 @@ describe('Card interactive', () => {
     await waitFor(() => expect(card).toHaveAttribute('role', 'button'))
   })
 
+  it('counts an editable area as a control, and a hidden field as none', () => {
+    render(
+      <>
+        <Card interactive data-testid="editable" onClick={() => {}}>
+          <CardContent><div contentEditable suppressContentEditableWarning>Notes</div></CardContent>
+        </Card>
+        <Card interactive data-testid="hidden" onClick={() => {}}>
+          <CardContent><input type="hidden" name="id" value="1" />Pick me</CardContent>
+        </Card>
+      </>,
+    )
+    expect(screen.getByTestId('editable')).not.toHaveAttribute('role')
+    expect(screen.getByTestId('hidden')).toHaveAttribute('role', 'button')
+  })
+
   it('clicks once while a key is held down', () => {
     const onClick = vi.fn()
     render(<Card interactive onClick={onClick}>Open</Card>)

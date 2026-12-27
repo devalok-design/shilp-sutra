@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from '@primitives/react-dialog'
 import { IconX } from '@tabler/icons-react'
-import { animate, AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion'
+import { animate, AnimatePresence, motion, type PanInfo, useDragControls, useReducedMotion } from 'framer-motion'
 import * as React from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
@@ -196,9 +196,6 @@ const ResponsiveModalContent = React.forwardRef<
 
   const [activeSnap, setActiveSnap] = React.useState(initialSnap)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
-  const dragged = React.useRef(false)
-  // Top of the panel when the finger came down. It can be caught on its way to a stop.
-  const caughtAt = React.useRef(0)
   // The panel keeps its last handlers while it slides out, so they read this and not `open`.
   const isOpen = React.useRef(open)
 
@@ -226,6 +223,11 @@ const ResponsiveModalContent = React.forwardRef<
   // A sheet that cannot be dragged stands at its tallest stop, or its end would be out of reach.
   const tallest = sortedSnaps.length - 1
   const currentSnap = canDrag ? Math.min(activeSnap, tallest) : tallest
+  // The stop to go back to. A drag that ends sets it before the next render does.
+  const snapRef = React.useRef(currentSnap)
+  React.useEffect(() => {
+    snapRef.current = currentSnap
+  }, [currentSnap])
 
   // Where the sheet rests: 0 at the tallest stop, further down at a lower one. In percent of
   // its own height, so it is known before the panel is in the page.
@@ -237,7 +239,7 @@ const ResponsiveModalContent = React.forwardRef<
     if (isOpen.current && panelRef.current) animate(panelRef.current, { y: restY(index) }, springs.smooth)
   }
 
-  const handleDragEnd = (_e: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
+  const handleDragEnd = (_e: unknown, info: PanInfo) => {
     const height = panelRef.current?.getBoundingClientRect().height
     if (!height || !isOpen.current) return
     if (!hasSnaps) {
@@ -246,8 +248,9 @@ const ResponsiveModalContent = React.forwardRef<
       if (info.offset.y > DRAG_DISMISS_THRESHOLD_PX || info.velocity.y > DRAG_DISMISS_VELOCITY) onClose()
       return
     }
-    // Snapped sheet: what shows of it where it was let go. The panel itself may already have moved on.
-    const draggedVisible = ((window.innerHeight - caughtAt.current - info.offset.y) / height) * maxSnap
+    // Snapped sheet: what shows below the finger, which is on the handle at its top edge. The panel
+    // itself may already have moved on, and it can be caught on its way to a stop.
+    const draggedVisible = ((window.innerHeight - (info.point.y - window.scrollY)) / height) * maxSnap
     const belowLowest = sortedSnaps[0]! - draggedVisible
     if (currentSnap === 0 && (belowLowest > 0.15 || (belowLowest > 0 && info.velocity.y > DRAG_DISMISS_VELOCITY))) {
       // First back to its stop, for an app that does not let it close.
@@ -256,15 +259,13 @@ const ResponsiveModalContent = React.forwardRef<
       return
     }
     const next = nearestSnapIndex(draggedVisible, sortedSnaps)
+    snapRef.current = next
     setActiveSnap(next)
     settle(next)
   }
 
-  // A tap on the handle stops a moving sheet and starts no drag.
-  const handleTapEnd = () =>
-    requestAnimationFrame(() => {
-      if (!dragged.current) settle(currentSnap)
-    })
+  // A tap on the handle stops a moving sheet and starts no drag, so `handleDragEnd` does not run.
+  const handleRelease = () => requestAnimationFrame(() => settle(snapRef.current))
 
   // Tab can reach something below the screen. The sheet then opens up to show it.
   const handleFocus = (e: React.FocusEvent<HTMLDivElement>) => {
@@ -335,9 +336,6 @@ const ResponsiveModalContent = React.forwardRef<
               dragControls={dragControls}
               dragConstraints={{ top: 0 }}
               dragElastic={0.15}
-              onDragStart={() => {
-                dragged.current = true
-              }}
               onDragEnd={canDrag ? handleDragEnd : undefined}
               onFocus={handleFocus}
             >
@@ -349,17 +347,14 @@ const ResponsiveModalContent = React.forwardRef<
                   onPointerDown={
                     canDrag
                       ? (e) => {
-                          if (!isOpen.current) return
-                          dragged.current = false
-                          caughtAt.current = panelRef.current?.getBoundingClientRect().top ?? 0
-                          dragControls.start(e)
+                          if (isOpen.current) dragControls.start(e)
                         }
                       : undefined
                   }
                   // Or the browser selects the title, and the next drag moves that text and not the sheet.
                   onMouseDown={canDrag ? (e) => e.preventDefault() : undefined}
-                  onPointerUp={canDrag ? handleTapEnd : undefined}
-                  onPointerCancel={canDrag ? handleTapEnd : undefined}
+                  onPointerUp={canDrag ? handleRelease : undefined}
+                  onPointerCancel={canDrag ? handleRelease : undefined}
                 >
                   <div className="h-1 w-8 rounded-pill bg-surface-border" />
                 </div>

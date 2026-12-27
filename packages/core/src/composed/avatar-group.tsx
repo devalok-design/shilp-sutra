@@ -166,6 +166,7 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
               <Avatar size={size} className={borderClass}>
                 {user.image && <AvatarImage src={user.image} alt="" />}
                 <AvatarFallback colorSeed={user.name}>{getInitials(user.name)}</AvatarFallback>
+                {' '}<span className="sr-only">{user.name}</span>
                 {user.indicator && (
                   <span
                     aria-hidden="true"
@@ -187,7 +188,7 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
             const node = (
               <motion.button
                 type="button"
-                aria-label={user.name}
+                aria-label={renderAvatar ? user.name : undefined}
                 animate={{ x: xFor(index) }}
                 transition={spreadTransition}
                 // Stack order goes through a variable, not an inline z-index: an

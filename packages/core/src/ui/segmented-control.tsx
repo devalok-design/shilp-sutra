@@ -237,7 +237,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
                 onClick={() => emit(option.id)}
                 className={cn(
                   'relative inline-flex max-w-full items-center justify-center gap-ds-02 rounded-control',
-                  'font-medium outline-hidden',
+                  'font-medium focus-visible:outline-hidden',
                   // `touch-target` adds a 44px min hit area via ::before without
                   // changing the visual (dense) height.
                   'touch-target',

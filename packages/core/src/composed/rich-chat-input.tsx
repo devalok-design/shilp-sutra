@@ -1088,9 +1088,11 @@ const RichChatInput = React.forwardRef<HTMLDivElement, RichChatInputProps>(
             aria-label={ariaLabel ?? (ariaLabelledby ? undefined : 'Message composer')}
             aria-labelledby={ariaLabelledby}
             className={cn(
-              'flex-1 min-w-0 overflow-hidden rounded-surface border border-surface-border-interactive bg-surface-panel-hover',
+              'flex-1 min-w-0 overflow-hidden rounded-surface border border-surface-border-interactive',
               'transition-[color,background-color,border-color,box-shadow] duration-fast-02 ease-productive-standard',
-              'hover:bg-surface-panel-active',
+              // The named send button is a soft grey while the box is empty, and
+              // would vanish on a grey box.
+              hasReaders ? 'bg-surface-panel' : 'bg-surface-panel-hover hover:bg-surface-panel-active',
               'focus-within:ring-2 focus-within:ring-accent-9 focus-within:ring-offset-2 focus-within:border-accent-9',
               state === 'recording' && 'border-error-7/30',
               isDragging && 'border-dashed border-accent-7 bg-accent-2',

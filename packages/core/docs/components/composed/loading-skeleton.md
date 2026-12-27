@@ -11,21 +11,25 @@ Exports: CardSkeleton, TableSkeleton, BoardSkeleton, ListSkeleton
 ## Props
 
 ### CardSkeleton
+    label: string (default: "Loading", the name read by screen readers)
     className: string
 
 ### TableSkeleton
     rows: number (default: 5)
     columns: number (default: 4)
+    label: string (default: "Loading", the name read by screen readers)
     className: string
 
 ### BoardSkeleton
     columns: number (default: 4)
     cardsPerColumn: number (default: 3)
+    label: string (default: "Loading", the name read by screen readers)
     className: string
 
 ### ListSkeleton
     rows: number (default: 6)
     showAvatar: boolean (default: true)
+    label: string (default: "Loading", the name read by screen readers)
     className: string
 
 ## Defaults
@@ -40,6 +44,18 @@ Exports: CardSkeleton, TableSkeleton, BoardSkeleton, ListSkeleton
 <BoardSkeleton columns={3} cardsPerColumn={4} />
 <ListSkeleton rows={10} showAvatar={false} />
 ```
+
+## Accessibility
+- Each skeleton has the `status` role, `aria-busy="true"` and the name "Loading". The grey shapes are hidden from screen readers.
+- Pass `label` to say what is loading, such as `label="Loading projects"`.
+- The arrival of the real content isn't announced. If people are waiting for it, announce it from a `role="status"` element that stays on the page.
+- The pulse stops when reduced motion is on.
+
+## Do and don't
+- **Do** match the number of rows and columns to the content, so the page doesn't jump when it loads.
+- **Do** give each skeleton its own `label` when several show at once.
+- **Don't** leave it up when there is nothing to show or the request failed. Use EmptyState or Alert.
+- **Don't** use it while an action such as saving runs. Use `loading` on the Button.
 
 ## Composability
 - **Pre-composed skeleton layouts** — CardSkeleton, TableSkeleton, BoardSkeleton, ListSkeleton. Each mimics the shape of a common DS layout so users see meaningful loading placeholders.

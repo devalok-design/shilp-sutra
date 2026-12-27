@@ -14,6 +14,7 @@ export function RichChatInputHero() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-ds-03">
       <RichChatInput
+        aria-label="Message to the team"
         placeholder="Write a message, or type @ to mention someone"
         mentions={PEOPLE}
         onSubmit={(message) => setLast(message.plainText)}
@@ -27,13 +28,13 @@ export function RichChatInputVariants() {
   return (
     <div className="flex flex-col gap-ds-06">
       <Block title='variant="expanded", maxLength'>
-        <RichChatInput variant="expanded" maxLength={200} charCountDisplay="always" onSubmit={() => {}} />
+        <RichChatInput aria-label="Expanded composer" variant="expanded" maxLength={200} charCountDisplay="always" onSubmit={() => {}} />
       </Block>
       <Block title='variant="minimal"'>
-        <RichChatInput variant="minimal" placeholder="Reply" onSubmit={() => {}} />
+        <RichChatInput aria-label="Reply composer" variant="minimal" placeholder="Reply" onSubmit={() => {}} />
       </Block>
       <Block title="isStreaming">
-        <RichChatInput isStreaming onCancel={() => {}} onSubmit={() => {}} />
+        <RichChatInput aria-label="Composer while a reply streams" isStreaming onCancel={() => {}} onSubmit={() => {}} />
       </Block>
     </div>
   )

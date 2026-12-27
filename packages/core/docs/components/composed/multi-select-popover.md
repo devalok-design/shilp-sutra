@@ -49,6 +49,19 @@ A searchable popover for picking several items, with sections, a selection limit
 </MultiSelectPopover>
 ```
 
+## Accessibility
+- Opening it moves focus to the search field, which is named "Search" whatever `searchPlaceholder` says. Escape closes it and focus goes back to the trigger.
+- Up and Down arrows move the highlight and wrap around at the ends. Enter selects or clears the highlighted item, and the list stays open. Tab also reaches each item.
+- Selected items are marked with `aria-selected` and a check icon, not by color alone.
+- The panel has no name on wider screens. Pass `aria-label` to MultiSelectPopover to add one. On phones it opens as a bottom sheet titled "Options".
+- Group headings are plain text and are not tied to their items. The empty message is not announced.
+
+## Do and don't
+- **Do** show how many items are chosen on the trigger, such as "Tags: 2".
+- **Do** say the limit near the trigger when you set `maxSelections`. The oldest choice is dropped without a message.
+- **Don't** use it as a labelled field in a form. Use Combobox with `multiple`.
+- **Don't** use it for a list of actions. Use DropdownMenu.
+
 ## Composability
 - **Generalized multi-select popover** — picks from a fixed list (items) or grouped list (groups), with search, async search, and custom rendering.
 - **Items vs groups (mutually exclusive):** Pass `items` for flat lists, `groups` for sectioned lists. Don't pass both.

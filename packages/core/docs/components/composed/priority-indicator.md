@@ -24,6 +24,17 @@ Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' | 'low' | 'medium' | 'high' | 'u
 <PriorityIndicator priority="URGENT">Critical</PriorityIndicator>
 ```
 
+## Accessibility
+- With visible text, the icon is hidden from screen readers and the label is read.
+- With `iconOnly` it has the `img` role and is named by the priority, such as "High". Pass text as children to say more: `<PriorityIndicator priority="HIGH" iconOnly>High priority</PriorityIndicator>`.
+- Each level has its own icon, so it doesn't depend on colour. High and Urgent are both red and differ by icon and fill.
+
+## Do and don't
+- **Do** show the text label where there is room.
+- **Do** use `iconOnly` in tight places where the context is clear, such as a "Priority" table column.
+- **Don't** add `onClick` to an `iconOnly` one. It keeps the `img` role, so it isn't announced as a button. Use IconButton.
+- **Don't** use it for progress such as "In review". Use StatusBadge.
+
 ## Composability
 - **Composes `Badge`** — radius, color semantics, a11y labelling, and reduced-motion handling all come from one place (no bespoke re-roll).
 - **Composes inside list rows, DataTable cells, Card headers, task panels** — anywhere a priority flag fits.

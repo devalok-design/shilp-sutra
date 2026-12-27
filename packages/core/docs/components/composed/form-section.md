@@ -28,6 +28,18 @@ Groups related form fields under a title and description, and can collapse the g
 </FormSection>
 ```
 
+## Accessibility
+- `title` and `description` are plain text. They are not a heading, and they do not name the group of fields.
+- To have the group announced on a section that doesn't collapse, pass `role="group"` and an `aria-label` that matches the title.
+- With `collapsible`, the header is a button announced as expanded or collapsed, and the description is read as part of its name. Enter and Space toggle it.
+- Closed fields are taken off the page. They are not in the Tab order, are not submitted, and lose what was typed unless you keep the values in state.
+
+## Do and don't
+- **Do** name what the fields are about: "Billing address", not "Section 2".
+- **Do** keep field values in state, or in your form library, when the section can collapse.
+- **Don't** hide required fields or errors in a closed section. Leave it open.
+- **Don't** use it for steps that must happen in order. Use Stepper.
+
 ## Composability
 - **Visual grouping of related FormFields.** Wraps its children with a title + description + horizontal rule separator. No state, no context.
 - **collapsible mode** wraps content in a Collapsible — useful for "Advanced settings" or optional form sections. `defaultOpen={false}` for initially-closed.

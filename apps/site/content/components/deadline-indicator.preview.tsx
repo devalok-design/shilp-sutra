@@ -1,10 +1,19 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import { DeadlineIndicator } from '@devalok/shilp-sutra/composed/deadline-indicator'
 
 const HOUR = 60 * 60 * 1000
 
+// This page is built ahead of time, so the time left would be out of date in the
+// built HTML. Render the indicators in the browser only.
+const noop = () => () => {}
+function useIsClient() {
+  return useSyncExternalStore(noop, () => true, () => false)
+}
+
 export function DeadlineIndicatorHero() {
+  if (!useIsClient()) return null
   return (
     <div className="flex flex-wrap items-center gap-ds-05">
       <DeadlineIndicator deadline={new Date(Date.now() + 48 * HOUR)} showIcon />
@@ -15,6 +24,7 @@ export function DeadlineIndicatorHero() {
 }
 
 export function DeadlineIndicatorVariants() {
+  if (!useIsClient()) return null
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-ds-06">
       <Block title="urgency (color reflects time left)">

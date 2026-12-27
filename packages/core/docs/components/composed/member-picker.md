@@ -24,6 +24,19 @@ A searchable popover for picking one or more people from a list, opened from any
 </MemberPicker>
 ```
 
+## Accessibility
+- Opening it moves focus to the search field, which is named "Search". Escape closes it and focus goes back to the trigger.
+- Up and Down arrows move the highlight and wrap around at the ends. Enter picks the highlighted person. Tab also reaches each person, and Space or Enter picks them.
+- The list stays open after each pick, in single mode too.
+- Selected people are marked with `aria-selected` and a check icon, not by color alone.
+- The panel has no name on wider screens. Pass `aria-label` to MemberPicker to add one. On phones it opens as a bottom sheet titled "Options".
+
+## Do and don't
+- **Do** show the current choice on the trigger, such as "Assigned: 2".
+- **Do** give an icon-only trigger an `aria-label`, such as "Assign people".
+- **Don't** use it for things that are not people. Use MultiSelectPopover.
+- **Don't** use it as a labelled field in a form. Use Combobox.
+
 ## Composability
 - **Trigger + Popover + search list.** Pass any button/element as `children` to act as the trigger. Typical pairing: outline Button that says "Assign" or an IconButton with avatar overflow.
 - **Single vs multi:** `multiple={true}` allows multiple selections; `false` (default) replaces the previous selection. `selectedIds` is always an array in both modes — consumer controls semantics.

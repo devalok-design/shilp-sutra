@@ -36,17 +36,30 @@ Event colors: "accent" | "success" | "warning" | "error" | "info" | "neutral"
 />
 ```
 
+## Accessibility
+- The grid is a region named by its date, such as "Week schedule starting January 12, 2026".
+- Each event is a button named by its title and times, such as "Design review, 10:00 AM to 11:00 AM". The name leaves out the day, the colour and anything `renderEvent` adds.
+- Tab moves through the events day by day, and Enter or Space opens one. Arrow keys don't move between events.
+- With `onSlotClick`, the empty slots are buttons too. They share one Tab stop, and arrow keys move between them.
+- The selected event has `aria-pressed`. Its ring is thin and low in contrast, so show what is selected outside the grid as well.
+
+## Do and don't
+- **Do** put the meaning in the event title, since the colour isn't read out.
+- **Do** pass `onEventClick`. Events are buttons even without it, and then they do nothing.
+- **Don't** squeeze the week view onto a phone. Use `view="day"`.
+- **Don't** use it to pick a date. Use DatePicker.
+
 ## Composability
 - **Day / Week calendar view** for time-block display (meetings, shifts, availability). Not a full calendar app — no month view, no drag-to-create.
 - **Event data is consumer-owned:** You pass `events` as an array; ScheduleView doesn't fetch, doesn't cache, doesn't expand recurring events. All scheduling logic lives in your app.
-- **Event click + slot click** — `onEventClick` for existing events; `onSlotClick` for creating new events (fires with start/end of the empty slot). **Slots are only interactive (focusable + keyboard-navigable) when `onSlotClick` is set** — otherwise they render as inert grid lines, so a read-only schedule adds no keyboard/AT tab stops.
+- **Event click + slot click** — `onEventClick` for existing events; `onSlotClick` for creating new events (fires with start/end of the empty slot). **Slots are only interactive (focusable + keyboard-navigable) when `onSlotClick` is set** — otherwise they render as inert grid lines with no tab stops. Events are focusable buttons either way.
 - **Keyboard (interactive slots):** roving tabindex — Arrow keys move between slots (up/down within a day, left/right across days, RTL-aware), Home/End jump within the day; only one slot is in the tab order at a time.
 - **Overlapping events** are partitioned into side-by-side columns automatically so double-booked times stay legible.
 - **Live now-line** ticks every minute and scrolls into view on mount.
 - **`renderEvent`** customizes the event block body; **`header`** adds a toolbar; **`selectedEventId`** rings the active event; **`emptyState`** shows when there are no events.
-- **Composes the DS card shell tokens** (`surface-2` + `rounded-surface` + border) and is RTL-safe (logical properties throughout).
+- **Composes the DS card shell tokens** (`surface-panel` + `rounded-surface` + border) and is RTL-safe (logical properties throughout).
 - **Color vocabulary matches the DS** — `accent/success/warning/error/info/neutral`. Map your event types to these at the data layer.
-- **endHour is exclusive:** `endHour=18` means the last visible slot starts at 17:30 (with 30min slots). Match your UX expectation: 9-5 typically means `startHour=9, endHour=18`.
+- **endHour is exclusive:** `endHour=18` means the last visible slot starts at 17:30 (with 30min slots). Match your UX expectation: for 9 to 5, pass `startHour={9}` and `endHour={17}`.
 - **Pairs with date-picker/composed** — use DatePicker or DateRangePicker to choose which date to show; pass that as ScheduleView's `date`.
 
 ## Gotchas

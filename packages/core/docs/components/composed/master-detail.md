@@ -32,7 +32,7 @@ Selection can be controlled (`selected`) or owned by the component
     (extends ButtonHTMLAttributes)
 
 ## Defaults
-    selected={null}, masterWidth="280px", breakpoint="md"
+    defaultSelected={null}, masterWidth="280px", breakpoint="md"
 
 ## Example
 ```jsx
@@ -53,6 +53,19 @@ Selection can be controlled (`selected`) or owned by the component
   </MasterDetail.Detail>
 </MasterDetail>
 ```
+
+## Accessibility
+- The list has the `listbox` role, named by `label`. Each row is an `option`, and the open one is marked as selected.
+- The list is one Tab stop. Up, Down, Home and End move between rows without opening them. Enter or Space opens a row.
+- On desktop, focus stays on the row when it opens, and Tab continues into the detail.
+- On small screens, opening a row removes the list and Back removes the detail, so focus is lost both times. Move it yourself: to a heading in the detail on open, and to the list on Back.
+- The detail is a polite live region, so its new content is read out. Pass `aria-live="off"` to `MasterDetail.Detail` when the content is long.
+
+## Do and don't
+- **Do** give each row a `value`, and set `label` to what the list holds, such as "Messages".
+- **Do** control `selected` and clear it in `onBack`. With `defaultSelected`, the Back button doesn't return to the list.
+- **Don't** put buttons or links inside a row, because the row is already a button. Put actions in the detail.
+- **Don't** use it to move between pages. Use Sidebar.
 
 ## Composability
 - **Responsive list+detail layout.** Desktop: side-by-side panels. Mobile (below `breakpoint`): stacked, mutually exclusive (list OR detail, controlled by `selected`).

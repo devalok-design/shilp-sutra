@@ -7,14 +7,14 @@ import {
 } from '@devalok/shilp-sutra/composed/page-skeletons'
 
 export function PageSkeletonsHero() {
-  return <DashboardSkeleton className="w-full" />
+  return <DashboardSkeleton className="w-full" label="Loading dashboard" />
 }
 
 export function PageSkeletonsVariants() {
   return (
     <div className="flex flex-col gap-ds-06">
-      <Block title="ProjectListSkeleton"><ProjectListSkeleton /></Block>
-      <Block title="TaskDetailSkeleton"><TaskDetailSkeleton /></Block>
+      <Block title="ProjectListSkeleton"><ProjectListSkeleton label="Loading projects" /></Block>
+      <Block title="TaskDetailSkeleton"><TaskDetailSkeleton label="Loading task" /></Block>
     </div>
   )
 }

@@ -8,7 +8,7 @@ const START =
 
 export function RichTextEditorHero() {
   const [html, setHtml] = useState(START)
-  return <RichTextEditor className="w-full" content={html} onChange={setHtml} />
+  return <RichTextEditor role="group" aria-label="Project notes" className="w-full" content={html} onChange={setHtml} />
 }
 
 export function RichTextEditorVariants() {
@@ -16,6 +16,8 @@ export function RichTextEditorVariants() {
     <div className="flex flex-col gap-ds-06">
       <Block title="toolbar: a short list">
         <RichTextEditor
+          role="group"
+          aria-label="Comment"
           content=""
           placeholder="Add a comment"
           toolbar={['bold', 'italic', 'link', 'bulletList']}

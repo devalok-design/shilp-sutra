@@ -60,13 +60,13 @@ const components: Components = {
   ),
   p: (props) => (
     <p
-      className="text-body-md text-surface-fg-muted my-ds-04"
+      className="text-body-md text-surface-fg-muted my-ds-04 break-words"
       {...domProps(props)}
     />
   ),
   ul: (props) => <ul className="my-ds-04 ml-ds-05 list-disc text-surface-fg-muted space-y-ds-02" {...domProps(props)} />,
   ol: (props) => <ol className="my-ds-04 ml-ds-05 list-decimal text-surface-fg-muted space-y-ds-02" {...domProps(props)} />,
-  li: (props) => <li className="text-ds-md leading-relaxed" {...domProps(props)} />,
+  li: (props) => <li className="text-ds-md leading-relaxed break-words" {...domProps(props)} />,
   hr: (props) => <hr className="my-ds-08 border-surface-border-subtle" {...domProps(props)} />,
   blockquote: (props) => (
     <blockquote className="my-ds-05 border-l-2 border-accent-7 pl-ds-04 italic text-surface-fg-muted" {...domProps(props)} />

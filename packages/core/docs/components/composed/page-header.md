@@ -30,6 +30,18 @@ The top of a page: title, subtitle, breadcrumbs and actions. It works in React S
 />
 ```
 
+## Accessibility
+- The title is the page's `h1`. The level can't be changed.
+- Breadcrumbs sit in a navigation landmark named "breadcrumb". The last item is marked as the current page and isn't a link.
+- Tab goes through the breadcrumb links first, then the actions.
+- A long subtitle is cut to two lines and a breadcrumb label to about 20 characters. Screen readers still get the full text.
+
+## Do and don't
+- **Do** use it once per page, so there is one `h1`.
+- **Do** keep the subtitle to one short sentence.
+- **Don't** use it for a section inside a page. Use Text with `as="h2"`.
+- **Don't** put tabs in `actions`. Place Tabs below the header.
+
 ## Composability
 - **Server-safe page-top header** with title + subtitle + breadcrumbs + actions slot. Renders Breadcrumb internally from the `breadcrumbs` array.
 - **Auto-derived title:** If `title` is omitted, the last breadcrumb's `label` becomes the h1. Saves duplication when the page title matches the breadcrumb leaf.

@@ -13,7 +13,7 @@ A vertical timeline of events with actors, timestamps and colored dots. Supports
     hasMore?: boolean — shows "Load more" button
     emptyState?: ReactNode — empty state content
     compact: boolean — tighter spacing, no avatars, smaller text
-    maxInitialItems: number — truncate with "Show all (N)" toggle
+    maxInitialItems: number — truncate with a one-way "Show all (N)" button
     groupBy?: 'time' | 'none' — group items by time buckets (today, yesterday, this week, older)
     groupLabels?: GroupLabels — custom labels for time groups: { today?, yesterday?, thisWeek?, older? }
     renderItem?: (item: ActivityItem, index: number) => ReactNode | undefined — custom renderer per item; return undefined to fall back to default ActivityEntry
@@ -37,17 +37,30 @@ A vertical timeline of events with actors, timestamps and colored dots. Supports
 ## Exported Utilities
     groupItemsByTime(items: ActivityItem[], labels?: GroupLabels) — pure function that buckets items into time groups; returns { label: string, items: ActivityItem[] }[]
 
+## Accessibility
+- Entries are plain text in reading order, with no list role. Each time is a `<time>` element.
+- An item with `detail` turns its `action` into a button, announced as expanded or collapsed. Enter and Space toggle it. Other items take no focus.
+- `color` shows on the dot and is not announced. Say the outcome in `action`: "build failed".
+- "Show all" goes away once pressed, so keyboard focus drops back to the page body.
+- The `loading` placeholders are hidden from screen readers. Announce loading yourself if people are waiting for it.
+
+## Do and don't
+- **Do** write `action` so it follows the name: "merged the branch into main".
+- **Do** set `maxInitialItems` when the feed sits next to other content.
+- **Don't** put a link in the `action` of an item that has `detail`, because the action is already a button. Put the link in `detail`.
+- **Don't** use it for records people sort or compare. Use DataTable.
+
 ## Composability
-- **Built from ui primitives:** Avatar (actor), Button (Load more), Skeleton (loading), Text (body). Override via `renderItem` to use your own primitives per row.
+- **Built from ui primitives:** Avatar (actor), Button (Load more), Skeleton (loading). Override via `renderItem` to use your own primitives per row.
 - **renderItem** is the composition hook — return your own JSX or `undefined` to fall back to default ActivityEntry. Timeline dot + layout wrapper stay consistent.
 - **groupBy="time"** wraps items in Today/Yesterday/This Week/Older buckets; `groupItemsByTime()` export reusable for custom renderers.
-- **Pagination is consumer-driven** — `hasMore` + `onLoadMore` for server-side, or `maxInitialItems` + "Show all" toggle for client-side truncation.
+- **Pagination is consumer-driven** — `hasMore` + `onLoadMore` for server-side, or `maxInitialItems` + "Show all" button for client-side truncation.
 
 ## Gotchas
 - `items` is required — passing an empty array renders the `emptyState` content
 - `color` on each item controls the timeline dot color
 - `actor.image` is optional — falls back to initials from `actor.name`
-- `maxInitialItems` truncates with a "Show all (N)" toggle button
+- `maxInitialItems` truncates with a "Show all (N)" button; there is no "show less"
 - `maxInitialItems` applies to the flat list BEFORE grouping — items are sliced first, then grouped
 - Empty time groups are automatically skipped
 - `renderItem` receives the item and index; return `undefined` to use the default ActivityEntry rendering

@@ -1,5 +1,6 @@
 import { fireEvent,render, screen } from '@testing-library/react'
 import { act,renderHook } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -470,5 +471,317 @@ describe('TreeView keyboard navigation', () => {
     firstRow.focus()
     fireEvent.keyDown(firstRow, { key: 'Enter' })
     expect(onSelect).toHaveBeenCalled()
+  })
+})
+
+// ────────────────────────────────────────────────────────────────────────────
+// Buttons in `actions`
+// ────────────────────────────────────────────────────────────────────────────
+
+describe('TreeView row actions from the keyboard', () => {
+  function renderWithActions() {
+    const onSelect = vi.fn()
+    const onRename = vi.fn()
+    const { container } = render(
+      <TreeView onSelect={onSelect}>
+        <TreeItem itemId="a" label="Alpha" actions={<button onClick={onRename}>Rename</button>} />
+        <TreeItem itemId="b" label="Beta" actions={<button>Remove</button>} />
+      </TreeView>,
+    )
+    return { container, onSelect, onRename }
+  }
+
+  it.each(['{Enter}', ' '])('pressing %j on a button presses the button and leaves the selection alone', async (key) => {
+    const user = userEvent.setup()
+    const { onSelect, onRename } = renderWithActions()
+    screen.getByRole('button', { name: 'Rename' }).focus()
+    await user.keyboard(key)
+    expect(onRename).toHaveBeenCalledTimes(1)
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('leaves arrow keys, Home and End to the focused button', async () => {
+    const user = userEvent.setup()
+    renderWithActions()
+    const remove = screen.getByRole('button', { name: 'Remove' })
+    remove.focus()
+    await user.keyboard('{ArrowDown}{ArrowUp}{Home}{End}')
+    expect(document.activeElement).toBe(remove)
+  })
+
+  it('lets the reader type a space in a field inside the label', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(
+      <TreeView onSelect={onSelect}>
+        <TreeItem itemId="a" label={<input aria-label="Name" />} />
+      </TreeView>,
+    )
+    const field = screen.getByRole('textbox', { name: 'Name' })
+    field.focus()
+    await user.keyboard('a b')
+    expect(field).toHaveValue('a b')
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('Tab goes from the row to its own buttons, then out of the tree', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithActions()
+    const after = document.createElement('button')
+    container.append(after)
+    await user.tab()
+    expect(document.activeElement).toBe(rowOf(container, 'a'))
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }))
+    await user.tab()
+    expect(document.activeElement).toBe(after)
+
+    await user.tab({ shift: true })
+    await user.tab({ shift: true })
+    await user.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(rowOf(container, 'b'))
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove' }))
+  })
+
+  it('gives a button back the tabindex the app set', () => {
+    const { container } = render(
+      <TreeView>
+        <TreeItem itemId="a" label="Alpha" />
+        <TreeItem
+          itemId="b"
+          label="Beta"
+          actions={
+            <>
+              <button tabIndex={0}>One</button>
+              <button>Two</button>
+              <button tabIndex={-1}>Three</button>
+            </>
+          }
+        />
+      </TreeView>,
+    )
+    const tabIndexes = () => ['One', 'Two', 'Three'].map((name) => screen.getByRole('button', { name }).getAttribute('tabindex'))
+    expect(tabIndexes()).toEqual(['-1', '-1', '-1'])
+    act(() => rowOf(container, 'b').focus())
+    expect(tabIndexes()).toEqual(['0', null, '-1'])
+  })
+})
+
+// ────────────────────────────────────────────────────────────────────────────
+// One Tab stop
+// ────────────────────────────────────────────────────────────────────────────
+
+function rowOf(container: HTMLElement, id: string) {
+  return container.querySelector<HTMLElement>(`[data-tree-item="${id}"]`)!
+}
+
+function tabStops(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>('[data-tree-item]'))
+    .filter((row) => row.tabIndex === 0)
+    .map((row) => row.dataset.treeItem)
+}
+
+describe('TreeView is one Tab stop', () => {
+  const items: TreeNode[] = [
+    {
+      id: 'dir1',
+      label: 'Documents',
+      children: [
+        { id: 'doc1', label: 'Resume.pdf' },
+        { id: 'doc2', label: 'Cover.pdf' },
+      ],
+    },
+    { id: 'dir2', label: 'Photos', children: [{ id: 'pic1', label: 'Vacation.jpg' }] },
+  ]
+
+  it('starts on the first row', () => {
+    const { container } = render(<TreeView items={items} defaultExpanded={['dir1']} />)
+    expect(tabStops(container)).toEqual(['dir1'])
+  })
+
+  it('starts on the selected row when it is visible', () => {
+    const { container } = render(
+      <TreeView items={items} defaultExpanded={['dir1']} defaultSelected={['doc2']} />,
+    )
+    expect(tabStops(container)).toEqual(['doc2'])
+  })
+
+  it('ignores a selected row in a closed branch', () => {
+    const { container } = render(<TreeView items={items} defaultSelected={['doc2']} />)
+    expect(tabStops(container)).toEqual(['dir1'])
+  })
+
+  it('skips a disabled first row', () => {
+    const { container } = render(
+      <TreeView>
+        <TreeItem itemId="a" label="A" disabled />
+        <TreeItem itemId="b" label="B" />
+      </TreeView>,
+    )
+    expect(tabStops(container)).toEqual(['b'])
+  })
+
+  it('keeps a Tab stop on the enabled children of a disabled row', () => {
+    const tree = (selected?: string[]) => (
+      <TreeView defaultExpanded={['p']} defaultSelected={selected}>
+        <TreeItem itemId="p" label="P" disabled>
+          <TreeItem itemId="c1" label="C1" />
+          <TreeItem itemId="c2" label="C2" />
+        </TreeItem>
+        <TreeItem itemId="z" label="Z" />
+      </TreeView>
+    )
+    const stops = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('[data-tree-item][tabindex="0"]')).map((el) => el.getAttribute('data-tree-item'))
+
+    const first = render(tree())
+    expect(stops(first.container)).toEqual(['c1'])
+    first.unmount()
+    expect(stops(render(tree(['c2'])).container)).toEqual(['c2'])
+  })
+
+  it('follows the arrow keys, and Tab comes back to the last row used', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <>
+        <TreeView items={items} defaultExpanded={['dir1']} />
+        <button>After</button>
+      </>,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    expect(tabStops(container)).toEqual(['doc1'])
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }))
+    await user.tab({ shift: true })
+    expect(document.activeElement).toBe(rowOf(container, 'doc1'))
+  })
+
+  it('takes rows in a closed branch, and their buttons, out of reach', () => {
+    const { container } = render(
+      <TreeView>
+        <TreeItem itemId="p" label="Parent">
+          <TreeItem itemId="c" label="Child" actions={<button>Remove</button>} />
+        </TreeItem>
+      </TreeView>,
+    )
+    const branch = rowOf(container, 'c').closest('[inert]')
+    expect(branch).not.toBeNull()
+    expect(rowOf(container, 'c').tabIndex).toBe(-1)
+    expect(screen.getByText('Remove').tabIndex).toBe(-1)
+    fireEvent.keyDown(rowOf(container, 'p'), { key: 'ArrowRight' })
+    expect(rowOf(container, 'c').closest('[inert]')).toBeNull()
+  })
+
+  it('moves focus to the parent when the branch around it closes', () => {
+    const { container } = render(<TreeView items={items} defaultExpanded={['dir1']} />)
+    act(() => rowOf(container, 'doc2').focus())
+    fireEvent.click(rowOf(container, 'dir1').querySelector('button')!)
+    expect(document.activeElement).toBe(rowOf(container, 'dir1'))
+    expect(tabStops(container)).toEqual(['dir1'])
+  })
+
+  it('arrow keys carry on from the row whose chevron was clicked', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<TreeView items={items} />)
+    await user.click(rowOf(container, 'dir2').querySelector('button')!)
+    await user.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(rowOf(container, 'pic1'))
+  })
+
+  it('has a Tab stop when rows arrive without the tree rendering again', async () => {
+    let load = () => {}
+    function LateRows() {
+      const [ready, setReady] = React.useState(false)
+      load = () => setReady(true)
+      return ready ? <TreeItem itemId="late" label="Late" /> : null
+    }
+    const { container } = render(
+      <TreeView>
+        <LateRows />
+      </TreeView>,
+    )
+    act(() => load())
+    await vi.waitFor(() => expect(tabStops(container)).toEqual(['late']))
+  })
+
+  it('has a Tab stop again after the last used row is removed', () => {
+    const { container, rerender } = render(<TreeView items={items} />)
+    act(() => rowOf(container, 'dir2').focus())
+    rerender(<TreeView items={items.slice(0, 1)} />)
+    expect(tabStops(container)).toEqual(['dir1'])
+  })
+
+  it('keeps working when the app passes onFocus and onKeyDown', async () => {
+    const user = userEvent.setup()
+    const onFocus = vi.fn()
+    const onKeyDown = vi.fn()
+    const { container } = render(
+      <TreeView items={items} onFocus={onFocus} onKeyDown={onKeyDown} />,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(rowOf(container, 'dir2'))
+    expect(tabStops(container)).toEqual(['dir2'])
+    expect(onFocus).toHaveBeenCalledTimes(2)
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ────────────────────────────────────────────────────────────────────────────
+// multiSelect
+// ────────────────────────────────────────────────────────────────────────────
+
+describe('TreeView multiSelect', () => {
+  const items: TreeNode[] = [
+    { id: 'a', label: 'Alpha' },
+    { id: 'b', label: 'Beta' },
+  ]
+
+  it.each(['{Enter}', ' '])('%j adds to the selection, and removes again', async (key) => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(<TreeView items={items} multiSelect onSelect={onSelect} defaultSelected={['a']} />)
+    await user.tab()
+    await user.keyboard(`{ArrowDown}${key}`)
+    expect(onSelect).toHaveBeenLastCalledWith(['a', 'b'])
+    await user.keyboard(key)
+    expect(onSelect).toHaveBeenLastCalledWith(['a'])
+  })
+
+  it('checkboxes add and remove', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(<TreeView items={items} multiSelect checkboxes onSelect={onSelect} />)
+    await user.click(screen.getByRole('checkbox', { name: 'Alpha' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Beta' }))
+    expect(onSelect).toHaveBeenLastCalledWith(['a', 'b'])
+    await user.click(screen.getByRole('checkbox', { name: 'Alpha' }))
+    expect(onSelect).toHaveBeenLastCalledWith(['b'])
+  })
+
+  it.each(['ctrlKey', 'metaKey'])('click with %s adds, a plain click replaces', (modifier) => {
+    const onSelect = vi.fn()
+    render(<TreeView items={items} multiSelect onSelect={onSelect} />)
+    fireEvent.click(screen.getByText('Alpha'))
+    fireEvent.click(screen.getByText('Beta'), { [modifier]: true })
+    expect(onSelect).toHaveBeenLastCalledWith(['a', 'b'])
+    fireEvent.click(screen.getByText('Beta'))
+    expect(onSelect).toHaveBeenLastCalledWith(['b'])
+  })
+
+  it('without multiSelect the keyboard still replaces the selection', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(<TreeView items={items} onSelect={onSelect} defaultSelected={['a']} />)
+    await user.tab()
+    await user.keyboard('{ArrowDown} ')
+    expect(onSelect).toHaveBeenLastCalledWith(['b'])
+  })
+
+  it('has no axe violations with checkboxes', async () => {
+    const { container } = render(<TreeView items={items} multiSelect checkboxes />)
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

@@ -26,6 +26,7 @@ import {
 } from '../../ui/popover'
 import { CalendarGrid, focusCalendarTabStop } from './calendar-grid'
 import { MonthPicker } from './month-picker'
+import { usePickerField } from './use-picker-field'
 import { YearPicker } from './year-picker'
 
 type CalendarView = 'days' | 'months' | 'years'
@@ -241,6 +242,11 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | DatePic
   }
   const relative = showRelative && selectedDay && today ? relativeLabel(selectedDay, today) : null
   const shown = display ? (prefix ? `${prefix} ${display}` : display) : null
+  const spoken = shown ? `${shown}${relative ? `, ${relative.text}` : ''}` : null
+  const { triggerProps, requiredHintId } = usePickerField(props, {
+    label: spoken ? `Change date, ${spoken}` : placeholder,
+    fieldLabel: spoken ?? placeholder,
+  })
 
   const renderView = () => {
     switch (view) {
@@ -305,12 +311,8 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | DatePic
         <button
           ref={ref}
           type="button"
-          aria-label={
-            shown
-              ? `Change date, ${shown}${relative ? `, ${relative.text}` : ''}`
-              : placeholder
-          }
           {...props}
+          {...triggerProps}
           className={cn(
             trigger === 'inline'
               ? [
@@ -362,6 +364,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | DatePic
               · {relative.text}
             </span>
           )}
+          {requiredHintId && <span hidden id={requiredHintId}>Required</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent

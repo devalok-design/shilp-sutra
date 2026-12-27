@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { IconArrowRight, IconSparkles } from '@tabler/icons-react'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getAllPresets } from '@/lib/presets-registry'
@@ -20,6 +21,7 @@ export default function PresetsIndexPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Preset Library', href: '/presets' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">

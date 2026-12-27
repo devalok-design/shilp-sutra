@@ -13,7 +13,7 @@ sized, optionally pulsing, filled or ring.
     size: "xs" | "sm" | "md" | "lg"
     variant: "filled" | "ring" | "off" (`off` = faint fill + light border, i.e. inactive)
     withBorder: boolean (contrast ring so the dot stays visible on busy/coloured backgrounds)
-    pulse: boolean (animate a pulsing ripple; ignored for `off`)
+    pulse: boolean (fades the dot in and out; ignored for `off`)
     pulseSpeed: "slow" | "normal" | "fast" (pulse tempo)
     label: ReactNode (inline text; makes the dot an announced status)
     labelPosition: "start" | "end" (which side the label sits on)
@@ -43,6 +43,16 @@ sized, optionally pulsing, filled or ring.
 </Badge>
 ```
 
+## Accessibility
+- A bare dot is hidden from screen readers. With `label` or `aria-label` it has the `status` role, so a change to the visible label can be announced.
+- `pulse` stops when the person asks for reduced motion.
+
+## Do and don't
+- **Do** put a word next to it, since colour alone doesn't say what it means.
+- **Do** keep `pulse` for something happening right now, such as recording.
+- **Don't** give every row of a long list a `label`, since each one becomes a live region. Put a bare dot next to plain text.
+- **Don't** build a status pill from it. Use StatusBadge.
+
 ## Composability
 - **Decorative vs announced.** A bare `<Dot>` is `aria-hidden` (the surrounding element carries meaning — e.g. a Badge's text). Pass a `label` (or `aria-label`) to make it a `role="status"` announced indicator.
 - **Intent colour, shared vocabulary.** `color` uses the same intent names as the rest of the system (`accent/success/warning/error/info/neutral`), so a Dot next to a Badge/Button of the same intent matches.
@@ -54,7 +64,7 @@ sized, optionally pulsing, filled or ring.
 
 ## Gotchas
 - A bare dot is decorative by design — if a dot is the *only* signal (no adjacent text), give it a `label` or `aria-label` so it's announced.
-- `pulse` respects `prefers-reduced-motion` (the ripple is disabled).
+- `pulse` respects `prefers-reduced-motion` (the dot stays still).
 
 ## Changes
 ### v0.49.0

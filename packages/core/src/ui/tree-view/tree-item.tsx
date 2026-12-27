@@ -9,6 +9,7 @@ import { IconProvider } from '../icon-context'
 import type { IconInput } from '../lib/icon-input'
 import { normalizeIcon } from '../lib/normalize-icon'
 import { cn } from '../lib/utils'
+import { getKeyboardRow } from './tab-stop'
 import { useTreeContext } from './tree-view'
 
 export interface TreeItemProps {
@@ -32,6 +33,9 @@ export interface TreeItemProps {
   className?: string
 }
 
+/** Keys and checkboxes toggle one row under `multiSelect`; without it, `select` ignores this. */
+const ADD_TO_SELECTION = { ctrlKey: true }
+
 const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
   (
     {
@@ -48,6 +52,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
     ref,
   ) => {
     const ctx = useTreeContext()
+    const labelId = React.useId()
     const hasChildren = React.Children.count(children) > 0
     const isExpanded = ctx.tree.isExpanded(itemId)
     const isSelected = ctx.tree.isSelected(itemId)
@@ -64,10 +69,11 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (disabled) return
+      // A button or field the app put in the row keeps its own keys.
+      if (disabled || getKeyboardRow(e.target as Element) !== e.currentTarget) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
-        ctx.tree.select(itemId)
+        ctx.tree.select(itemId, ADD_TO_SELECTION)
       }
       if (e.key === 'ArrowRight' && hasChildren && !isExpanded) {
         e.preventDefault()
@@ -125,7 +131,8 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
         <div
           role="presentation"
           data-tree-item={itemId}
-          tabIndex={disabled ? -1 : 0}
+          // The tree is one Tab stop: `syncTabStop` puts one row at 0.
+          tabIndex={-1}
           onClick={handleRowClick}
           onKeyDown={handleKeyDown}
           style={{ paddingLeft: `calc(${depth} * var(--spacing-ds-05b) + var(--spacing-ds-03))` }}
@@ -152,6 +159,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
               type="button"
               tabIndex={-1}
               aria-hidden="true"
+              data-tree-control=""
               onClick={handleChevronClick}
               className="flex shrink-0 items-center justify-center p-0 border-0 bg-transparent cursor-pointer"
             >
@@ -175,9 +183,11 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
               indeterminate={checkboxState.indeterminate}
               disabled={disabled}
               tabIndex={-1}
+              aria-labelledby={labelId}
+              data-tree-control=""
               onClick={(e) => e.stopPropagation()}
               onCheckedChange={() => {
-                if (!disabled) ctx.tree.select(itemId)
+                if (!disabled) ctx.tree.select(itemId, ADD_TO_SELECTION)
               }}
               className="shrink-0"
             />
@@ -191,7 +201,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
           )}
 
           {/* Label */}
-          <span className="min-w-0 truncate text-body-sm">{label}</span>
+          <span id={labelId} className="min-w-0 truncate text-body-sm">{label}</span>
 
           {/* Secondary label */}
           {secondaryLabel && (

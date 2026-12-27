@@ -6,18 +6,18 @@ import { SHILP_SUTRA_MINOR } from '@/lib/version'
 import './globals.css'
 
 const SITE_URL = 'https://shilp-sutra.devalok.in'
-const SITE_TITLE = 'shilp-sutra · Devalok Design System'
+const SITE_TITLE = 'Shilp Sutra: React design system by Devalok'
 const SITE_DESCRIPTION =
-  `Your brand. Every component. Out of the box. A React design system from Devalok. Tailwind 4, OKLCH tokens, 120+ components. Public beta v${SHILP_SUTRA_MINOR}.`
+  `Shilp Sutra is a React design system from Devalok: 120+ accessible components, Tailwind 4 and OKLCH tokens that take your brand colour. Public beta v${SHILP_SUTRA_MINOR}.`
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: '%s · shilp-sutra',
+    template: '%s · Shilp Sutra',
   },
   description: SITE_DESCRIPTION,
-  applicationName: 'shilp-sutra',
+  applicationName: 'Shilp Sutra',
   authors: [{ name: 'Devalok Design and Strategy Studio', url: 'https://devalok.in' }],
   creator: 'Devalok Design and Strategy Studio',
   publisher: 'Devalok Design and Strategy Studio',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    siteName: 'shilp-sutra',
+    siteName: 'Shilp Sutra',
     locale: 'en_US',
     type: 'website',
     images: [

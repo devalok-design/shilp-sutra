@@ -1,7 +1,5 @@
 # Install: Remix
 
-> Setup recipe for adding `@devalok/shilp-sutra` to a Remix project (v2 with Vite).
-
 ## 1. Detect
 
 You are in this recipe if:

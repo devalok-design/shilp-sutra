@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '../../ui/dialog'
 import { Label } from '../../ui/label'
+import { useLink } from '../../ui/lib/link-context'
 import { Link } from '../../ui/link'
 import { Switch } from '../../ui/switch'
 import { useConsent } from './consent-context'
@@ -37,6 +38,7 @@ type Row = 'essential' | ConsentCategory
 export function ConsentPreferences({ className }: ConsentPreferencesProps) {
   const { engine, preferencesOpen, choice, copy, categoryCopy, policyHref, save, closePreferences, announce } =
     useConsent()
+  const PolicyLink = useLink()
   // A category no vendor on this site uses gets no row and no switch.
   const rows: readonly Row[] = ['essential', ...engine.categories]
   const [draft, setDraft] = React.useState<ConsentChoice>(choice)
@@ -51,6 +53,12 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
     if (!save(next).reloading) announce(copy.savedAnnouncement(engine.getState().choice, engine.categories))
   }
 
+  // An in-app link does not reload the page, so the dialog would stay open over
+  // the policy. A modified click opens a new tab and leaves this page as it is.
+  const closeForNavigation = (e: React.MouseEvent) => {
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) closePreferences()
+  }
+
   return (
     <Dialog open={preferencesOpen} onOpenChange={(open) => !open && closePreferences()}>
       <DialogContent className={className} aria-describedby={`${baseId}-intro`}>
@@ -61,7 +69,11 @@ export function ConsentPreferences({ className }: ConsentPreferencesProps) {
             {policyHref && (
               <>
                 {' '}
-                <Link href={policyHref}>{copy.policyLinkText}</Link>
+                <Link asChild>
+                  <PolicyLink href={policyHref} onClick={closeForNavigation}>
+                    {copy.policyLinkText}
+                  </PolicyLink>
+                </Link>
               </>
             )}
           </DialogDescription>

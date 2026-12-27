@@ -10,7 +10,7 @@ export function ErrorBoundaryHero() {
     <ErrorBoundary
       onReset={() => setBroken(false)}
       onError={() => {}}
-      fallback={({ error, onReset }) => <ErrorDisplay error={error} onReset={onReset} fullPage={false} />}
+      fallback={({ error, onReset }) => <ErrorDisplay error={error} onReset={onReset} fullPage={false} autoFocusReset />}
     >
       <Report broken={broken} onBreak={() => setBroken(true)} />
     </ErrorBoundary>

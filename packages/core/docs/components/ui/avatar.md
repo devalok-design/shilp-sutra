@@ -33,12 +33,25 @@ A person's photo, or their initials when there is none, with sizes, shapes, a st
 </Avatar>
 ```
 
+## Accessibility
+- `AvatarImage` is announced by its `alt`. If the photo fails to load, the `alt` goes with it and only the initials are read.
+- Initials alone don't say who it is. With no name beside it, pass `role="img"` and `aria-label` with the person's name to `Avatar`. With the name beside it, use `alt=""` so it isn't read twice.
+- `status` is announced as "Online", "Offline", "Busy" or "Away". On screen the four differ by colour alone.
+- A number in `badge` is announced as "3 notifications". `badge="dot"` and `ring` are not announced.
+- The loading skeleton is hidden from screen readers.
+
+## Do and don't
+- **Do** include `AvatarFallback`, so a missing photo still shows initials.
+- **Do** write the role or status in words nearby when it matters. `ring` shows it by colour only.
+- **Don't** use `badge` for something other than notifications, since it is announced that way. Use Badge.Indicator and put the meaning in the control's label.
+- **Don't** overlap several avatars by hand. Use AvatarGroup.
+
 ## Composability
 - **Two internal contexts cascade to AvatarFallback:**
-  - `AvatarSizeContext` — carries the Avatar's `size` so AvatarFallback's font size scales without re-specifying (xs → `text-[9px]`, sm → `text-ds-xs`, md → `text-ds-sm`, lg → `text-ds-md`, xl → `text-ds-lg`)
+  - `AvatarSizeContext` — carries the Avatar's `size` so AvatarFallback's font size scales without re-specifying (xs and sm → `text-body-xs`, md → `text-body-sm`, lg → `text-body-md`, xl → `text-heading-xs`)
   - `AvatarShapeContext` — carries `shape` so AvatarFallback inherits the same border-radius (critical for `shape="square"` / `shape="rounded"` — without context the fallback would always be `rounded-ds-full` regardless of parent)
 - **Status + Ring + Badge are independent** — you can stack all three on one Avatar. They render in separate layers so they don't conflict visually.
-- **Use with AvatarGroup:** AvatarGroup applies its own `size` to children. If your Avatar has an explicit `size`, it overrides AvatarGroup's default — keep it consistent across the group.
+- **Use with AvatarGroup:** AvatarGroup takes a `users` array and renders its own Avatars at its `size`. It doesn't take Avatar children.
 - **AvatarFallback colorSeed:** Deterministic background color from the seed string — identical user IDs produce identical backgrounds across renders. Useful for user-identifying avatars without photos.
 - **Ring offset color:** The ring renders with `ring-offset` matching the current surface — it assumes the Avatar sits on `bg-surface-panel`. On other backgrounds, add a ring-offset className to compensate.
 
@@ -49,7 +62,7 @@ A person's photo, or their initials when there is none, with sizes, shapes, a st
 - AvatarFallback shape inherits from Avatar (via AvatarShapeContext) — setting `rounded-*` on AvatarFallback directly conflicts with the context
 - Ring offset color matches the surface context — ensure it sits on the expected background
 - Badge is hidden when value is `0` (falsy); use `"dot"` for presence without a count
-- Online status dot pulses with a CSS animation
+- The status dot is static. It does not pulse
 
 ## Changes
 ### v0.22.3

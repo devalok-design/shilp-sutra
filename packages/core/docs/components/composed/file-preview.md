@@ -24,7 +24,7 @@ Previews images, PDFs, video, audio and embeds from a URL. The PDF and image vie
 **Image:** Pinch/scroll zoom (0.1x–8x), double-click toggle, floating toolbar (zoom %/reset/fullscreen), keyboard (+/-/0/F/Esc)
 **PDF:** react-pdf page nav (prev/next + direct input), keyboard (←→), crossfade between pages
 **Video:** Custom branded player, play overlay, auto-hiding controls, progress bar + scrub handle, mute, fullscreen
-**Audio:** Branded mini-player, full-width progress bar with hover tooltip + scrub handle, volume, file name display
+**Audio:** Branded mini-player, full-width progress bar with scrub handle, volume, file name display
 **Embed:** 16:9 aspect ratio, auto-converts YouTube/Vimeo/Figma/Loom URLs, 15s timeout
 
 ## Example
@@ -33,6 +33,19 @@ Previews images, PDFs, video, audio and embeds from a URL. The PDF and image vie
 <FilePreview url="/docs/contract.pdf" initialPage={3} />
 <FilePreview url="https://youtube.com/watch?v=..." />
 ```
+
+## Accessibility
+- Set `alt` for images. Without it, screen readers skip the picture.
+- Image keys are + and - to zoom, 0 to reset, F for fullscreen and Escape to leave it. They work while focus is on one of its buttons.
+- Image fullscreen is not a dialog. Tab can move on to the page behind it.
+- PDF pages are drawn as pictures with no text layer, so screen readers can't read them. The Download link is the way to the text.
+- In video and audio, Space plays and pauses, Left and Right arrows skip 5 seconds and M mutes. There is no prop for captions.
+
+## Do and don't
+- **Do** pass `fileName`, so people know what they are looking at and downloading.
+- **Do** put a transcript next to video and audio that has speech.
+- **Don't** use it for a picture that is part of the page. Use an `<img>`, inside AspectRatio if it needs a fixed shape.
+- **Don't** show many previews in one list. Show thumbnails and open one FilePreview in a Dialog.
 
 ## Composability
 - **Type-auto-detection** from URL + mimeType routes to the right renderer (image / pdf / video / audio / embed). For ambiguous URLs, pass `type` explicitly.

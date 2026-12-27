@@ -3,7 +3,7 @@ import { IconFile, IconFolder, IconFolderOpen } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { TreeView, TreeItem, useTree, type TreeNode } from '.'
-import { expect, within } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { focusWithRing, describeClips, ringTestStory } from '#.storybook/focus-ring'
 
 const meta: Meta<typeof TreeView> = {
@@ -190,5 +190,55 @@ export const TestNestedRowFocusRing: Story = {
     const row = within(canvasElement).getByText('components').closest<HTMLElement>('[data-tree-item]')!
     await focusWithRing(row)
     await expect(describeClips(row)).toBe('')
+  },
+}
+
+// ─── Test: one Tab stop ─────────────────────────────────────────────
+const onRename = fn()
+
+/** The tree is one Tab stop; buttons in a row are reached from that row; closed branches are not reachable. */
+export const TestTabStop: Story = {
+  ...ringTestStory,
+  name: 'Test: one Tab stop, with row actions',
+  args: { onSelect: fn() },
+  render: (args) => (
+    <div>
+      <button>Before</button>
+      <TreeView {...args} defaultExpanded={['docs']}>
+        <TreeItem itemId="docs" label="Documents" actions={<button onClick={onRename}>Rename Documents</button>}>
+          <TreeItem itemId="cv" label="Resume.pdf" actions={<button>Rename Resume</button>} />
+        </TreeItem>
+        <TreeItem itemId="photos" label="Photos">
+          <TreeItem itemId="trip" label="Trip.jpg" actions={<button>Rename Trip</button>} />
+        </TreeItem>
+      </TreeView>
+      <button>After</button>
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    onRename.mockClear()
+    const canvas = within(canvasElement)
+    const row = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-tree-item="${id}"]`)!
+
+    canvas.getByText('Before').focus()
+    await userEvent.tab()
+    await expect(document.activeElement).toBe(row('docs'))
+    await userEvent.tab()
+    await expect(document.activeElement).toBe(canvas.getByText('Rename Documents'))
+    await userEvent.keyboard('{Enter}')
+    await expect(onRename).toHaveBeenCalledTimes(1)
+    await expect(args.onSelect).not.toHaveBeenCalled()
+    await userEvent.tab()
+    await expect(document.activeElement).toBe(canvas.getByText('After'))
+
+    // Photos is closed: nothing in it takes focus, not even from a script.
+    canvas.getByText('Rename Trip').focus()
+    row('trip').focus()
+    await expect(document.activeElement).toBe(canvas.getByText('After'))
+
+    // A branch closed from a script while focus is inside it: focus goes to its row.
+    row('cv').focus()
+    row('docs').querySelector<HTMLElement>('[data-tree-control]')!.click()
+    await waitFor(() => expect(document.activeElement).toBe(row('docs')))
   },
 }

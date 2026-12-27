@@ -14,12 +14,12 @@ Composition-based application top bar. Uses dot-notation subcomponents for flexi
 
 | Component | Purpose |
 |-----------|---------|
-| `TopBar` | Root — bg-surface-2, border-b, sticky. Auto-switches to grid when Center is present. |
+| `TopBar` | Root — bg-surface-base, border-b. Not sticky by itself: add `className="sticky top-0"`. Auto-switches to grid when Center is present. |
 | `TopBar.Left` | Left zone — sidebar trigger, title, breadcrumbs |
 | `TopBar.Center` | Optional center zone — search bar, tabs. Triggers 3-column grid layout. |
 | `TopBar.Right` | Right zone — action buttons, user menu. Gets ml-auto in flex mode. |
 | `TopBar.Section` | Groups items with configurable gap |
-| `TopBar.IconButton` | Circular icon button with tooltip (bg-surface-3, hover:bg-surface-4) |
+| `TopBar.IconButton` | Circular icon button with tooltip (bg-surface-panel-hover, hover:bg-surface-panel-active) |
 | `TopBar.Title` | Page title heading, hidden on mobile |
 | `TopBar.UserMenu` | Avatar dropdown with color mode toggle, profile, logout |
 
@@ -113,12 +113,23 @@ UserMenuItem fields:
 </TopBar>
 ```
 
+## Accessibility
+- Renders a `<header>`. `TopBar.Title` is an `<h2>` that is hidden below the `md` breakpoint, for screen readers too.
+- `TopBar.IconButton` takes its name from `tooltip`, which also shows on keyboard focus. The button is 36px.
+- `TopBar.UserMenu` opens with Enter and focus moves to the first item. Arrow keys, Home, End and typing a letter move between items. Escape closes it and focus goes back to the avatar.
+- With no `image`, the avatar button's name is only the first letter of the user's name. With one, the picture's alt text is the full name.
+- `badge: true` on a menu item is a red dot with no text, so a screen reader doesn't get it. Use a string such as "New".
+
+## Do and don't
+- **Do** write `tooltip` as the action or place: "Search", "Assistant".
+- **Do** give the page its own `<h1>` in the content, since the title here is an `<h2>` and disappears on phones.
+- **Don't** fill the bar with icon buttons. Keep the few that people use on every page, and move the rest to `userMenuItems`.
+- **Don't** put page actions such as "Save" here. Use PageHeader.
+
 ## Composability
 - **Composition-based, NOT data-driven.** Use dot-notation subcomponents (`TopBar.Left`, `TopBar.Center`, `TopBar.Right`, `TopBar.Section`, `TopBar.IconButton`, `TopBar.Title`, `TopBar.UserMenu`) to assemble. No "props config" — explicit JSX.
 - **Two-zone vs three-zone layout** — adding `TopBar.Center` flips the root from `flex` to CSS grid (`1fr auto 1fr`) for true centering. Standard apps are two-zone (Left + Right); dashboards with prominent search are three-zone.
-- **Required providers:**
-  - `SidebarProvider` — for SidebarTrigger inside `TopBar.Left` to work
-  - `LinkProvider` — for TopBar.UserMenu's menu items that use `href`
+- **Required provider:** `SidebarProvider` — for SidebarTrigger inside `TopBar.Left` to work. TopBar.UserMenu doesn't use LinkProvider: Profile and items with `href` call `onNavigate`.
 - **NotificationCenter lives inside TopBar.Right** — it's a complete bell+popover component. Drop it in a TopBar.Section next to other icon buttons.
 - **UserMenu is composable:** `userMenuItems` inserts custom items between the built-in Profile and the color-mode toggle. Each item can navigate (href), run an action (onClick), or show a separator/badge/color decoration.
 - **Responsive hiding:** Actions that shouldn't appear on mobile use `className="hidden md:flex"` on the IconButton — the component doesn't enforce mobile hiding; that's layout responsibility.

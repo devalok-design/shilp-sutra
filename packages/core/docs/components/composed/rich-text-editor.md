@@ -49,6 +49,19 @@ MentionItem: { id: string; label: string; avatar?: string }
 <RichTextViewer content={savedHtml} />
 ```
 
+## Accessibility
+- The text area has the `textbox` role but no name, and `placeholder` does not give it one. Pass `role="group"` and an `aria-label` to RichTextEditor so the editor is named as a group.
+- The toolbar is named "Text formatting". Each button has a name, shows its pressed state and is its own Tab stop. Arrow keys do not move between them.
+- Inside a list, Tab and Shift+Tab change the indent. The first item can't be indented, so Tab leaves the editor there. From other items, move the cursor out of the list to leave the editor with Tab.
+- Typing `:` and a few letters lists emoji. Arrow keys move and Enter picks. The Emoji button opens a picker but leaves focus on the button.
+- Toolbar buttons are 28px square, which is small for touch. Use `toolbar` to show fewer.
+
+## Do and don't
+- **Do** pass a short `toolbar` list for comments and small fields.
+- **Do** put a visible heading or label above the editor.
+- **Don't** use it for plain text. Use Textarea.
+- **Don't** use it for chat messages. Use RichChatInput.
+
 ## Composability
 - **Two exports — editor + viewer.** RichTextEditor for composition; RichTextViewer for read-only rendering of saved HTML. Both share the same prose styling so round-trip display matches the editor.
 - **TipTap v3 bundled** — no `@tiptap/*` install needed. Consumers can't mix in arbitrary TipTap extensions without forking.

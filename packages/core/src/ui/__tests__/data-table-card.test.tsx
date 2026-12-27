@@ -104,6 +104,7 @@ function CardsHarness({
     expandable: false,
     virtualRows: false,
     selectable,
+    rowNamePrefix: 'cards',
     mobileView: 'card',
     editingCell: null,
     setEditingCell: () => {},
@@ -211,6 +212,15 @@ describe('DataTableCards — selection', () => {
   it('renders a checkbox per card when selectable', () => {
     render(<CardsHarness selectable />)
     expect(screen.getAllByLabelText('Select row')).toHaveLength(3)
+  })
+
+  it('names each checkbox after its card', () => {
+    render(<CardsHarness selectable />)
+    for (const person of data) {
+      expect(
+        screen.getByRole('checkbox', { name: `Select row ${person.name}` }),
+      ).toBeInTheDocument()
+    }
   })
 
   it('does not render checkboxes when selectable is false', () => {

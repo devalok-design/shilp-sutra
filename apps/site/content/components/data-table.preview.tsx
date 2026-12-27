@@ -60,7 +60,12 @@ export function DataTableVariants() {
   return (
     <div className="flex flex-col gap-ds-06">
       <Block title="toolbar + global filter">
-        <DataTable columns={columns} data={DATA} sortable globalFilter toolbar />
+        {/* The toolbar stays on one line, so the example scrolls sideways on a phone. */}
+        <div className="overflow-x-auto p-ds-01">
+          <div className="min-w-2xl">
+            <DataTable columns={columns} data={DATA} sortable globalFilter toolbar />
+          </div>
+        </div>
       </Block>
       <Block title={`selectable + paginated · ${selected.length} selected`}>
         <DataTable
@@ -79,7 +84,7 @@ export function DataTableVariants() {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-ds-03 rounded-control border border-surface-border-subtle bg-surface-panel p-ds-05">
+    <div className="flex min-w-0 flex-col gap-ds-03 rounded-control border border-surface-border-subtle bg-surface-panel p-ds-05">
       <span className="font-mono text-ds-xs text-surface-fg-subtle">{title}</span>
       {children}
     </div>

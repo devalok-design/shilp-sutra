@@ -2,7 +2,7 @@
 
 import { MarkdownViewer } from '@devalok/shilp-sutra/composed/markdown-viewer'
 
-const DOC = `# Getting started
+const DOC = `## Getting started
 
 Pick **one colour** and every component follows. It works in _light_ and _dark_.
 

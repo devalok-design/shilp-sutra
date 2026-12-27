@@ -22,6 +22,24 @@ export function DataTablePagination<TData>({
   useServerPagination: boolean
   pageSizeOptions?: number[]
 }) {
+  // Next is disabled on the last page and Previous on the first. A focused
+  // button that becomes disabled hands focus to <body>, so move it to the page
+  // number instead. That text also says where the person has landed.
+  const pageInfoRef = React.useRef<HTMLSpanElement>(null)
+  const pressedRef = React.useRef<HTMLButtonElement | null>(null)
+  React.useEffect(() => {
+    const pressed = pressedRef.current
+    pressedRef.current = null
+    if (!pressed?.disabled) return
+    // Not when the app has moved focus itself, for example from onPageChange.
+    const active = pressed.ownerDocument.activeElement
+    if (!active || active === pressed || active === pressed.ownerDocument.body) pageInfoRef.current?.focus()
+  })
+  const rememberPressed = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const button = e.currentTarget
+    if (button.ownerDocument.activeElement === button) pressedRef.current = button
+  }
+
   return (
     <div className="flex items-center justify-between px-ds-03 py-ds-04 border-t border-surface-border">
       <span className="text-body-sm text-surface-fg-muted">
@@ -55,7 +73,10 @@ export function DataTablePagination<TData>({
         <button
           type="button"
           disabled={!table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
+          onClick={(e) => {
+            rememberPressed(e)
+            table.previousPage()
+          }}
           aria-label="Previous page"
           className={cn(
             'h-ds-sm w-ds-sm flex items-center justify-center',
@@ -68,8 +89,15 @@ export function DataTablePagination<TData>({
           <Icon icon={IconChevronLeft} size="sm" />
         </button>
 
-        {/* Page info */}
-        <span className="text-body-sm text-surface-fg-muted">
+        {/* Page info — focus lands here at the first and last page (see above) */}
+        <span
+          ref={pageInfoRef}
+          tabIndex={-1}
+          className={cn(
+            'text-body-sm text-surface-fg-muted',
+            'rounded-control-inner focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
+          )}
+        >
           Page {table.getState().pagination.pageIndex + 1} of{' '}
           {table.getPageCount()}
         </span>
@@ -78,7 +106,10 @@ export function DataTablePagination<TData>({
         <button
           type="button"
           disabled={!table.getCanNextPage()}
-          onClick={() => table.nextPage()}
+          onClick={(e) => {
+            rememberPressed(e)
+            table.nextPage()
+          }}
           aria-label="Next page"
           className={cn(
             'h-ds-sm w-ds-sm flex items-center justify-center',

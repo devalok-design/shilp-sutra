@@ -99,8 +99,21 @@ const { status, choice } = useConsent()
 if (choice.analytics) { /* … */ }
 ```
 
+## Accessibility
+- The banner is a region named "Cookie choices". Its text is announced when it appears. It does not take focus, and it comes at the end of the provider's content in the Tab order.
+- "Reject all" and "Accept all" are the same size and style, 40px high, with Reject first.
+- The preferences open in a dialog. Tab stays inside it, and Escape closes it without saving.
+- Focus drops to the page body after a choice in the banner and after the dialog closes. If you open the dialog from your own button, move focus back to it.
+- Saved choices are announced. With `ui={false}` there is no live region, so add your own `role="status"` message.
+
+## Do and don't
+- **Do** put a "Cookie settings" control with `data-consent-open` in the footer of every page.
+- **Do** write a `categoryCopy` summary for each category. It is read out with the switch.
+- **Don't** make Accept stand out more than Reject in your own banner. Use the same Button variant and size for both.
+- **Don't** set `ui={false}` just to change the wording. Use `copy`.
+
 ## Composability
-- **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy).
+- **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy; uses your router's link when ConsentProvider sits inside LinkProvider).
 - **Context:** `useConsent()` and `useConsentPreferences()` read the provider. `ConsentBanner` and `ConsentPreferences` are exported for custom placement with `ui={false}`.
 - **Part:** `createConsentEngine` is plain TypeScript — no React, no DOM access until `start()`. Import it from `@devalok/shilp-sutra/composed/consent/engine` on a site without React.
 - **Cookie format is devalok.in's:** `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, Max-Age 15552000 (180 days), Path=/, SameSite=Lax, Secure on https. **Host-only — one choice per site.** There is no Domain attribute and no option to add one: a shared cookie would let an Accept on one site turn on tools another site runs and never disclosed, so the consent would not be informed. Same name and format as devalok.in's gate, so the two are interchangeable on one host.
@@ -110,7 +123,7 @@ if (choice.analytics) { /* … */ }
 - **Withdrawal reloads.** Taking back a category a loaded vendor uses first calls the loader's `withdraw()` (PostHog: stop recording, opt out), THEN deletes that category's cookies (on the host and every parent domain) and its localStorage / sessionStorage keys, then reloads — a loaded script cannot be unloaded. Clearing comes last because an opt-out writes keys of its own.
 - **Load-time sweep.** Every page load clears the declared keys of each category that is denied or not yet chosen, so leftovers from a withdrawal or an older version do not persist. Declare a custom vendor's keys in its loader's `forget` (or `options.forget`) and they are swept the same way.
 - **Small screens:** the banner is a fixed card across the bottom; an in-flow spacer of its height is rendered at the end of the provider's children so the page end can always scroll clear of it. It never takes focus and is not modal.
-- **Accessibility:** banner is a labelled `region`; dialog traps focus, closes on Escape without saving and returns focus; each Switch is labelled by its category and described by its summary; saved choices are announced in a polite live region.
+- **Accessibility:** banner is a labelled `region`; dialog traps focus, closes on Escape without saving; each Switch is labelled by its category and described by its summary; saved choices are announced in a polite live region.
 
 ## Gotchas
 - Render `ConsentProvider` ONCE, high in the root layout, wrapping the page content (the banner spacer goes after the children). `options` are read on the first render only.

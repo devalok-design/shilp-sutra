@@ -78,6 +78,11 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
       renderOption,
       className,
       id: externalId,
+      // These name and describe the field, so they go on the input, not on the
+      // wrapper that takes the rest of the props.
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref,
@@ -228,7 +233,10 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
           aria-autocomplete="list"
           aria-controls={isOpen ? listboxId : undefined}
           aria-activedescendant={highlightedOptionId}
-          aria-label={hasFieldName ? undefined : placeholder}
+          aria-label={ariaLabel ?? (hasFieldName || ariaLabelledBy ? undefined : placeholder)}
+          aria-labelledby={ariaLabelledBy}
+          // Input spreads its props last, so undefined here would erase FormField's.
+          aria-describedby={ariaDescribedBy ?? fieldCtx.helperTextId}
           endSection={isLoading ? <Spinner size="sm" /> : undefined}
           onChange={(e) => {
             setQuery(e.target.value)

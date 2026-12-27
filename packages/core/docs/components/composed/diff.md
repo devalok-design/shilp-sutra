@@ -40,6 +40,18 @@ Shows what changed between two versions of text or JSON, side by side or inline,
 </Diff.Root>
 ```
 
+## Accessibility
+- Rows are plain text, not a table. Added lines start with "+" and removed lines with "−", so they don't depend on colour.
+- With `granularity="word"`, removed words are struck through and added words have only a coloured background. There is no text marker for either.
+- A collapsed run is a button, such as "Expand 12 unchanged lines". It goes away once pressed, so keyboard focus drops to the page body.
+- The review buttons are named "Accept change 1" and "Reject change 1". They show only while the pointer is over the change. Keyboard focus reaches them but does not make them visible.
+
+## Do and don't
+- **Do** set `beforeLabel` and `afterLabel` in split mode to names people know: "main" and "branch".
+- **Do** use `granularity="word"` for prose and `"line"` for code.
+- **Don't** make the hover buttons the one way to accept or reject. Add visible Buttons next to the diff.
+- **Don't** use `mode="split"` in a narrow column. Use `mode="inline"`.
+
 ## Composability
 - **Wraps the headless `diff` (jsdiff) engine, owns the presentation** — same pattern as charts (d3) and data-table (TanStack). `diff` is a runtime dependency.
 - **Three modes.** `inline` (unified), `split` (side-by-side with intra-line word highlights), `fields` (parses JSON both sides, diffs by key — added/removed/changed — for structured content like YAML front-matter).

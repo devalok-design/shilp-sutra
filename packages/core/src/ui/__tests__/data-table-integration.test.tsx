@@ -75,7 +75,7 @@ describe('DataTable + Toolbar — integration', () => {
     render(<DataTable columns={columns} data={data} toolbar globalFilter />)
 
     expect(screen.getByLabelText('Search all columns')).toBeInTheDocument()
-    expect(screen.getByLabelText('Toggle column visibility')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /toggle column visibility/i })).toBeInTheDocument()
     expect(screen.getByLabelText(/Table density/)).toBeInTheDocument()
     expect(screen.getByLabelText('Export table as CSV')).toBeInTheDocument()
   })
@@ -152,7 +152,7 @@ describe('DataTable + Toolbar — integration', () => {
     const user = userEvent.setup()
 
     // Click the "Columns" button to open dropdown
-    await user.click(screen.getByLabelText('Toggle column visibility'))
+    await user.click(screen.getByRole('button', { name: /toggle column visibility/i }))
 
     // Dropdown should list all four column names
     expect(screen.getByText('Toggle columns')).toBeInTheDocument()
@@ -170,7 +170,7 @@ describe('DataTable + Toolbar — integration', () => {
     expect(screen.getByText('alice@example.com')).toBeInTheDocument()
 
     // Open column visibility dropdown and uncheck Email
-    await user.click(screen.getByLabelText('Toggle column visibility'))
+    await user.click(screen.getByRole('button', { name: /toggle column visibility/i }))
     await user.click(screen.getByRole('menuitemcheckbox', { name: 'Email' }))
 
     // Email data should be hidden
@@ -1538,5 +1538,90 @@ describe('DataTable — virtualRows', () => {
     await user.click(screen.getAllByLabelText('Expand row')[0])
     const results = await axe(container)
     expect(results).toHaveNoViolations()
+  })
+})
+
+// ============================================================
+// Accessible names and announcements
+// ============================================================
+
+describe('DataTable — row checkbox names', () => {
+  it('names each row checkbox with the first column of its row', () => {
+    render(<DataTable columns={columns} data={data} selectable />)
+    for (const person of data) {
+      expect(
+        screen.getByRole('checkbox', { name: `Select row ${person.name}` }),
+      ).toBeInTheDocument()
+    }
+  })
+
+  it('uses what the cell shows, and skips the expand column', () => {
+    const custom: ColumnDef<Person, unknown>[] = [
+      { id: 'who', header: 'Who', cell: ({ row }) => <b>{row.original.email}</b> },
+      ...columns,
+    ]
+    render(
+      <DataTable
+        columns={custom}
+        data={data}
+        selectable
+        expandable
+        renderExpanded={() => null}
+      />,
+    )
+    expect(
+      screen.getByRole('checkbox', { name: `Select row ${data[0].email}` }),
+    ).toBeInTheDocument()
+  })
+
+  it('stays "Select row" when the first cell has no text', () => {
+    const custom: ColumnDef<Person, unknown>[] = [
+      { id: 'blank', header: 'Blank', cell: () => null },
+      ...columns,
+    ]
+    render(<DataTable columns={custom} data={[data[0]]} selectable />)
+    expect(screen.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument()
+  })
+
+  it('keeps names apart with two tables on one page', () => {
+    render(
+      <>
+        <DataTable columns={columns} data={[data[0]]} selectable />
+        <DataTable columns={columns} data={[data[1]]} selectable />
+      </>,
+    )
+    expect(screen.getByRole('checkbox', { name: `Select row ${data[0].name}` })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: `Select row ${data[1].name}` })).toBeInTheDocument()
+  })
+})
+
+describe('DataTable — search result announcement', () => {
+  it.each([false, true])(
+    'with server pagination, says the count is for this page only (toolbar: %s)',
+    async (toolbar) => {
+      render(
+        <DataTable
+          columns={columns}
+          data={data}
+          globalFilter
+          toolbar={toolbar}
+          pagination={{ page: 1, pageSize: data.length, total: 500, onPageChange: () => {} }}
+        />,
+      )
+      const user = userEvent.setup()
+      await user.type(screen.getByLabelText('Search all columns'), 'on another page')
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent('No rows found on this page'),
+      )
+    },
+  )
+
+  it('announces the match count for the search field without a toolbar', async () => {
+    render(<DataTable columns={columns} data={data} globalFilter />)
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('Search all columns'), data[0].email)
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('1 row found'),
+    )
   })
 })

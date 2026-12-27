@@ -1,8 +1,11 @@
 'use client'
 
+import { composeEventHandlers } from '@primitives/_internal/primitive'
+import { useLayoutEffect } from '@primitives/_internal/react-use-layout-effect'
 import * as React from 'react'
 
 import { cn } from '../lib/utils'
+import { getKeyboardRow, getParentRow, getVisibleRows, syncTabStop } from './tab-stop'
 import { TreeItem } from './tree-item'
 import { type TreeNode,useTree } from './use-tree'
 
@@ -61,26 +64,6 @@ function renderNodes(nodes: TreeNode[], depth: number = 0): React.ReactNode {
   ))
 }
 
-// ─── Helper: collect all visible item IDs ───────────────────────────
-function getVisibleItemElements(container: HTMLElement): HTMLElement[] {
-  return Array.from(
-    container.querySelectorAll<HTMLElement>('[data-tree-item]'),
-  ).filter((el) => {
-    // Items inside collapsed groups should not be focusable
-    let parent = el.parentElement
-    while (parent && parent !== container) {
-      if (parent.getAttribute('role') === 'group') {
-        const grid = parent.parentElement
-        if (grid && grid.classList.contains('grid-rows-[0fr]')) {
-          return false
-        }
-      }
-      parent = parent.parentElement
-    }
-    return true
-  })
-}
-
 // ─── Component ──────────────────────────────────────────────────────
 const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
   (
@@ -94,6 +77,8 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
       onExpand,
       className,
       children,
+      onFocus,
+      onKeyDown,
       ...props
     },
     ref,
@@ -118,14 +103,45 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
       [ref],
     )
 
+    // The Tab stop stays on the last row that had focus.
+    const lastUsedIdRef = React.useRef<string | null>(null)
+    const updateTabStop = React.useCallback(() => {
+      if (containerRef.current) syncTabStop(containerRef.current, lastUsedIdRef.current)
+    }, [])
+
+    // Every render: expanding, selecting and new items can all move it.
+    useLayoutEffect(updateTabStop)
+
+    // Rows can also change without a render here, inside an app's own wrapper.
+    React.useEffect(() => {
+      if (!containerRef.current) return
+      const observer = new MutationObserver(updateTabStop)
+      observer.observe(containerRef.current, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-disabled'],
+      })
+      return () => observer.disconnect()
+    }, [updateTabStop])
+
+    const handleFocus = (e: React.FocusEvent<HTMLUListElement>) => {
+      const row = e.target.closest<HTMLElement>('[data-tree-item]')
+      if (!row || !containerRef.current?.contains(row)) return
+      lastUsedIdRef.current = row.getAttribute('data-tree-item')
+      updateTabStop()
+    }
+
     const handleKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
       const container = containerRef.current
       if (!container) return
 
-      const visibleItems = getVisibleItemElements(container)
-      const currentIndex = visibleItems.findIndex(
-        (el) => el === document.activeElement,
-      )
+      // A button or field the app put in a row keeps its own keys.
+      const current = getKeyboardRow(document.activeElement)
+      if (!current) return
+
+      const visibleItems = getVisibleRows(container)
+      const currentIndex = visibleItems.indexOf(current)
 
       switch (e.key) {
         case 'ArrowDown': {
@@ -142,33 +158,21 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
         }
         case 'ArrowRight': {
           // Handled in TreeItem for expand; if already expanded, move to first child
-          const current = visibleItems[currentIndex]
-          if (current) {
-            const itemId = current.getAttribute('data-tree-item')
-            if (itemId && tree.isExpanded(itemId)) {
-              e.preventDefault()
-              const nextItem = visibleItems[currentIndex + 1]
-              nextItem?.focus()
-            }
+          const itemId = current.getAttribute('data-tree-item')
+          if (itemId && tree.isExpanded(itemId)) {
+            e.preventDefault()
+            const nextItem = visibleItems[currentIndex + 1]
+            nextItem?.focus()
           }
           break
         }
         case 'ArrowLeft': {
           // Handled in TreeItem for collapse; if already collapsed or leaf, move to parent
-          const current = visibleItems[currentIndex]
-          if (current) {
-            const itemId = current.getAttribute('data-tree-item')
-            const treeItem = current.closest('[role="treeitem"]')
-            const parentGroup = treeItem?.parentElement?.closest(
-              '[role="treeitem"]',
-            )
-            if (itemId && !tree.isExpanded(itemId) && parentGroup) {
-              e.preventDefault()
-              const parentRow = parentGroup.querySelector<HTMLElement>(
-                '[data-tree-item]',
-              )
-              parentRow?.focus()
-            }
+          const itemId = current.getAttribute('data-tree-item')
+          const parentRow = getParentRow(current)
+          if (itemId && !tree.isExpanded(itemId) && parentRow) {
+            e.preventDefault()
+            parentRow.focus()
           }
           break
         }
@@ -198,7 +202,8 @@ const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
           ref={mergedRef}
           role="tree"
           aria-multiselectable={multiSelect || undefined}
-          onKeyDown={handleKeyDown}
+          onFocus={composeEventHandlers(onFocus, handleFocus)}
+          onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
           className={cn('m-0 list-none p-0', className)}
           {...props}
         >

@@ -30,6 +30,16 @@ A chip that briefly shows a state, such as an up arrow on green, and then settle
 <StatFlash icon={<IconFolder />} flash="up" speed="fast" holdMs={300} />
 ```
 
+## Accessibility
+- The chip is hidden from screen readers, so the state has to be in the text next to it.
+- With reduced motion on, it shows the settled icon straight away and the flash is skipped.
+
+## Do and don't
+- **Do** put the figure and its change in words beside it: "Revenue, up 12%".
+- **Do** use StatCard with its `flash` prop when you want the label and value too.
+- **Don't** use it for a state people need to see later. It is gone in about a second. Use Badge.
+- **Don't** use it to report that something worked or failed. Use Toast.
+
 ## Composability
 - **State → identity primitive:** the chip mounts showing a transient *state* (a toned glyph — up-arrow on green, check, alert…) then settles into the stable *identity* icon. Used by `StatCard`'s `flash` prop, but standalone too (list rows, badges, toasts).
 - **Tone slot:** six named presets (`up`/`down`/`goal`/`record`/`alert`/`live`) map to DS semantic tones (success/error/warning/info/accent) + a glyph. Pass `{ tone, icon }` for anything else.

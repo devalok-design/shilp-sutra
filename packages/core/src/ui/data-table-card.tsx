@@ -5,7 +5,7 @@ import React from 'react'
 
 import { Card, CardContent } from './card'
 import { Checkbox } from './checkbox'
-import { useDataTableContext } from './data-table-context'
+import { getRowNameIds, useDataTableContext } from './data-table-context'
 import { cn } from './lib/utils'
 import { Skeleton } from './skeleton'
 
@@ -25,7 +25,7 @@ export function DataTableCards<TData>({
   noResultsText?: string
   emptyState?: React.ReactNode
 }) {
-  const { table, selectable, filterable, filterableColumns, rowClassName } = useDataTableContext<TData>()
+  const { table, selectable, rowNamePrefix, filterable, filterableColumns, rowClassName } = useDataTableContext<TData>()
   const rows = table.getRowModel().rows
 
   // Loading skeleton
@@ -106,6 +106,7 @@ export function DataTableCards<TData>({
         const primaryCell = contentCells[0]
         const restCells = contentCells.slice(1)
         const isSelected = row.getIsSelected()
+        const { checkboxId, cellId } = getRowNameIds(rowNamePrefix, row.index)
 
         return (
           <Card
@@ -119,17 +120,22 @@ export function DataTableCards<TData>({
           >
             {/* Header row: primary field + optional selection checkbox */}
             <CardContent className="flex items-start justify-between gap-ds-03">
-              <div className="min-w-0 flex-1 font-medium text-surface-fg">
+              <div
+                id={selectable ? cellId : undefined}
+                className="min-w-0 flex-1 font-medium text-surface-fg"
+              >
                 {primaryCell &&
                   flexRender(primaryCell.column.columnDef.cell, primaryCell.getContext())}
               </div>
               {selectable && (
                 <Checkbox
+                  id={checkboxId}
                   size="sm"
                   checked={isSelected}
                   disabled={!row.getCanSelect()}
                   onCheckedChange={(v) => row.toggleSelected(!!v)}
                   aria-label="Select row"
+                  aria-labelledby={`${checkboxId} ${cellId}`}
                   className="shrink-0"
                 />
               )}

@@ -27,9 +27,22 @@ CommandItem shape: { id, label, description?, icon?, shortcut?, onSelect: () => 
 />
 ```
 
+## Accessibility
+- Opens as a dialog named "Command Palette" with focus in the search field. The field has the `combobox` role and takes its name from `placeholder`.
+- Up and Down arrows move through the results and wrap around at the ends. Enter runs the highlighted item, and Escape closes the palette.
+- Tab also moves onto the results, but Enter still runs the highlighted item, which can differ from the focused one. Tell people to use the arrow keys.
+- Focus does not go back to the button that opened it. Move it there yourself after the palette closes.
+- The empty message is not announced when a search finds nothing.
+
+## Do and don't
+- **Do** offer a visible button that opens it. Touch users have no Ctrl+K.
+- **Do** start each label with a clear word people would type, such as "New task".
+- **Don't** make it the one way to reach an action. Keep the action in the page or menu too.
+- **Don't** use it to pick a value for a form. Use Combobox.
+
 ## Composability
-- **Built on Dialog (portal) + cmdk-style fuzzy matching.** Global Ctrl+K / Cmd+K by default; customize via `keybinding`.
-- **Groups + items are data-driven.** Each item: `{ id, label, icon?, shortcut?, description?, onSelect }`. Labels accept ReactNode for rich rendering; pair with `filterValue` for typeahead matching against a text representation.
+- **Built on Dialog (portal).** Search matches any item whose label or text description contains the query. Global Ctrl+K / Cmd+K by default; customize via `keybinding`.
+- **Groups + items are data-driven.** Each item: `{ id, label, icon?, shortcut?, description?, onSelect }`. Labels accept ReactNode for rich rendering; pair with `filterValue`, which is matched instead of the label when set.
 - **renderLabel hook** lets you highlight matched characters in query (`(query) => ReactNode`).
 - **Controlled / uncontrolled** via `open`+`onOpenChange` or `defaultOpen`.
 - **AppCommandPalette (shell)** is the app-wide variant with CommandRegistry — use that for global palettes with dynamically registered commands.

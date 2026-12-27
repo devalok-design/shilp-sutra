@@ -50,4 +50,26 @@ describe('DevadootIcon', () => {
     const { container } = renderIcon()
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it.each(['idle', 'processing', 'responded', 'error'] as const)(
+    'gives every gradient stop a colour on the first frame (%s)',
+    (state) => {
+      const { container } = render(
+        <MotionProvider reducedMotion={false}>
+          <DevadootIcon state={state} />
+        </MotionProvider>,
+      )
+      const stops = container.querySelectorAll('stop')
+      expect(stops).toHaveLength(3)
+      for (const stop of stops) {
+        // Without an initial stopColor, framer loops from transparent.
+        expect(stop.getAttribute('stop-color') || stop.style.stopColor).toBeTruthy()
+      }
+    },
+  )
+
+  it('is a solid fill under reduced motion', () => {
+    const { container } = renderIcon()
+    expect(container.querySelector('path')).toHaveAttribute('fill', '#D33163')
+  })
 })

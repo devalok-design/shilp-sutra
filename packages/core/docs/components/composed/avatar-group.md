@@ -40,6 +40,19 @@ A row of overlapping avatars that collapses anyone past the limit into a "+N" ba
 />
 ```
 
+## Accessibility
+- The row is a group named by its size, such as "6 team members". Set `label` to say who they are: "Reviewers".
+- Each avatar is a button named after the person, even with `showTooltip={false}`. Tab stops on every visible avatar and on the "+N" badge, and focus shows the tooltip.
+- The "+N" badge is announced as "2 more members". Without `onOverflowClick`, pressing it does nothing and the names are only in its tooltip.
+- `ring` and `indicator` are visual only. Write the role in text where it matters.
+- The avatars do not spread apart when someone has asked for reduced motion.
+
+## Do and don't
+- **Do** keep `max` low, since every visible avatar is one more Tab stop.
+- **Do** use `onOverflowClick` to open the full list in a Popover or Dialog.
+- **Don't** put a link or button inside `renderAvatar`. It is already inside a button. Use separate Avatars for people who can be clicked.
+- **Don't** use it when people must read every name. Show a list with Avatar and the name.
+
 ## Composability
 - **Built on ui/Avatar** — each slot is an Avatar with overlap + border + optional Tooltip.
 - **Wraps TooltipProvider internally** — don't add another.
@@ -52,7 +65,7 @@ A row of overlapping avatars that collapses anyone past the limit into a "+N" ba
 - Wraps TooltipProvider internally — no need to add one yourself
 - Users beyond `max` are collapsed into a "+N" overflow badge
 - Missing `image` falls back to initials derived from `name`
-- Hover expand animation uses CSS `group-hover` — parent must not clip overflow
+- Avatars spread apart on hover and on keyboard focus — parent must not clip overflow
 - `borderColor` should match the surface the group sits on (`surface-base` on page bg, `surface-panel` on cards)
 - `renderAvatar` wrapper is positioning-only — pass `size` directly to your Avatar (do NOT use `className="h-full w-full"`)
 

@@ -1,6 +1,7 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
@@ -269,6 +270,114 @@ describe('DataTablePagination — server-side pagination', () => {
     expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
     expect(screen.getByLabelText('Next page')).toBeDisabled()
     expect(screen.getByLabelText('Previous page')).toBeEnabled()
+  })
+})
+
+// ============================================================
+// Keyboard focus at the first and last page
+//
+// A focused button that becomes `disabled` hands focus to <body> in browsers.
+// jsdom leaves it on the disabled button; real Chromium is covered by the
+// PaginationKeepsFocus story.
+// ============================================================
+
+describe('DataTablePagination — keyboard focus at the ends', () => {
+  it('moves focus to the page number when Next reaches the last page', async () => {
+    render(
+      <DataTable columns={columns} data={manyRows} paginated pageSize={10} />,
+    )
+    const user = userEvent.setup()
+
+    screen.getByLabelText('Next page').focus()
+    await user.keyboard('{Enter}')
+    // Middle page: Next still works, so focus stays put.
+    expect(screen.getByLabelText('Next page')).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByLabelText('Next page')).toBeDisabled()
+    expect(screen.getByText('Page 3 of 3')).toHaveFocus()
+    expect(screen.getByText('Page 3 of 3')).toHaveAttribute('tabindex', '-1')
+
+    // The next Tab stop back is Previous, and another Enter changes nothing.
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
+    await user.tab({ shift: true })
+    expect(screen.getByLabelText('Previous page')).toHaveFocus()
+  })
+
+  it('leaves focus where the app moved it when the last page opens', async () => {
+    function App() {
+      const [page, setPage] = useState(1)
+      return (
+        <>
+          <input aria-label="Filter" />
+          <DataTable
+            columns={columns}
+            data={manyRows.slice(0, 10)}
+            pagination={{
+              page,
+              pageSize: 10,
+              total: 20,
+              onPageChange: (next) => {
+                setPage(next)
+                screen.getByLabelText('Filter').focus()
+              },
+            }}
+          />
+        </>
+      )
+    }
+    render(<App />)
+    const user = userEvent.setup()
+    screen.getByLabelText('Next page').focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+    expect(screen.getByLabelText('Filter')).toHaveFocus()
+  })
+
+  it('moves focus to the page number when Previous reaches the first page', async () => {
+    render(
+      <DataTable columns={columns} data={manyRows} paginated pageSize={20} />,
+    )
+    const user = userEvent.setup()
+
+    await user.click(screen.getByLabelText('Next page'))
+    screen.getByLabelText('Previous page').focus()
+    await user.keyboard(' ')
+    expect(screen.getByText('Page 1 of 2')).toHaveFocus()
+  })
+
+  it('does the same with server-side pagination', async () => {
+    function Server() {
+      const [page, setPage] = useState(1)
+      return (
+        <DataTable
+          columns={columns}
+          data={manyRows.slice((page - 1) * 20, page * 20)}
+          pagination={{ page, pageSize: 20, total: 25, onPageChange: setPage }}
+        />
+      )
+    }
+    render(<Server />)
+    const user = userEvent.setup()
+
+    screen.getByLabelText('Next page').focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Page 2 of 2')).toHaveFocus()
+  })
+
+  it('leaves focus alone when the page changes some other way', async () => {
+    const server = (page: number) => (
+      <DataTable
+        columns={columns}
+        data={manyRows.slice(0, 5)}
+        pagination={{ page, pageSize: 20, total: 25, onPageChange: () => {} }}
+      />
+    )
+    const { rerender } = render(server(1))
+    rerender(server(2))
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+    expect(document.body).toHaveFocus()
   })
 })
 

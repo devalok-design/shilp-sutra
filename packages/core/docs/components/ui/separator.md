@@ -20,10 +20,20 @@ A thin horizontal or vertical line between groups of content.
 <Separator orientation="vertical" className="h-6" />
 ```
 
+## Accessibility
+- By default it has `role="none"`, so screen readers skip it.
+- `decorative={false}` gives it the `separator` role. It can't be focused either way.
+
+## Do and don't
+- **Do** use it between groups of related content.
+- **Do** set a height on the parent of a vertical separator, or it won't show.
+- **Don't** use it between items inside DropdownMenu. Use DropdownMenuSeparator.
+- **Don't** add a line where a gap is enough. Use Stack with a larger `gap`.
+
 ## Composability
 - Radix Separator — no context, no cascade. Drop it anywhere; it inherits its stretch dimension from its parent container (full width for horizontal, full height for vertical — but vertical needs an explicit height from the parent flexbox).
 - `decorative={true}` (default) sets `role="none"` — screen readers skip it. Set `decorative={false}` for semantic separators (e.g. between navigation sections) so screen readers announce the boundary.
-- Common inside Menu/DropdownMenu/Sheet components; their internal *Separator subcomponents already wrap this one.
+- DropdownMenu, ContextMenu and Menubar have their own *Separator parts, which don't use this one. Use theirs inside a menu.
 
 ## Gotchas
 - When decorative is true, the separator is hidden from screen readers

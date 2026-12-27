@@ -31,6 +31,17 @@ describe('BottomNavbar', () => {
     expect(screen.getByRole('link', { name: 'Docs' })).toBeInTheDocument()
   })
 
+  it('gives each item one Tab stop: its link', async () => {
+    const user = userEvent.setup()
+    render(<BottomNavbar currentPath="/" primaryItems={primaryItems} moreItems={moreItems} />)
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'More navigation options' })).toHaveFocus()
+  })
+
   it('marks the active item with aria-current="page"', () => {
     render(<BottomNavbar currentPath="/docs" primaryItems={primaryItems} />)
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('aria-current', 'page')

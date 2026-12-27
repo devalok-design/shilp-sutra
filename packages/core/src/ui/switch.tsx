@@ -129,8 +129,11 @@ const Switch = React.forwardRef<
             "pointer-events-none flex items-center justify-center rounded-pill bg-accent-fg shadow-raised-hover ring-0",
             thumb
           )}
+          // No whileTap: framer-motion gives any element with a press gesture
+          // tabIndex=0, which made the thumb a second, unnamed Tab stop, even on
+          // a disabled switch. The press never showed anyway, because the thumb
+          // is pointer-events-none and so receives no pointerdown.
           animate={{ x: (isChecked ? travel : 0) * (isRtl ? -1 : 1) }}
-          whileTap={reduced ? undefined : { scale: 0.85 }}
           transition={reduced ? { duration: 0 } : springs.snappy}
         >
           {thumbIcon}

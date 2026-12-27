@@ -6,6 +6,25 @@
 
 A modal window over the page that traps focus and closes on Escape. Use it for a short task or a form.
 
+## Props
+### Dialog (root)
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+    modal: boolean (default: true)
+
+### DialogTrigger / DialogClose
+    asChild: boolean (default: false)
+
+### DialogContent
+    responsive: boolean (default: true)
+    onOpenAutoFocus: (event: Event) => void
+    onCloseAutoFocus: (event: Event) => void
+    onEscapeKeyDown: (event: KeyboardEvent) => void
+    onInteractOutside: (event: Event) => void
+
+`responsive` fills the screen below 768px. Call `event.preventDefault()` in any of the `on…` handlers to stop what would happen next, such as closing on a click outside.
+
 ## Compound Components
     Dialog (root)
       DialogTrigger
@@ -18,7 +37,7 @@ A modal window over the page that traps focus and closes on Escape. Use it for a
       DialogClose
 
 ## Defaults
-    none
+    modal=true
 
 ## Example
 ```jsx
@@ -40,7 +59,7 @@ A modal window over the page that traps focus and closes on Escape. Use it for a
 ## Accessibility
 - Has the `dialog` role. `DialogTitle` gives it its name and `DialogDescription` its description.
 - Opening it moves focus to the first control inside. Tab stays within the dialog.
-- Escape closes it, and focus goes back to the trigger.
+- Escape closes it, and focus goes back to the `DialogTrigger`. Without one, focus is lost when the dialog closes: use `onCloseAutoFocus` on `DialogContent` to move it back to the control that opened it.
 - The close button in the corner is announced as "Close".
 - `DialogTitle` is required. Wrap it in VisuallyHidden if the design has no visible title.
 

@@ -53,11 +53,23 @@ Styled HTML table parts for simple, static data. Use DataTable when you need sor
 </Table>
 ```
 
+## Accessibility
+- Renders a real `<table>`, and each `TableHead` is marked as a column header.
+- The table has no name of its own. Add a `TableCaption`, or pass `aria-label`.
+- If the first cell names the row, use `<TableHead scope="row">` for it, so a screen reader reads it with the other cells.
+- `TableRowActions` buttons are in the Tab order even while hidden. They show when focus enters the row, and stay visible on touch screens.
+
+## Do and don't
+- **Do** set `numeric` on both the header and the cells of a column of amounts.
+- **Do** write a status as text, in a Badge for example, so that colour is not the only sign.
+- **Don't** add sorting, paging or selection by hand. Use DataTable.
+- **Don't** put `onClick` on a row to open a page. Use TableRowLink.
+
 ## Composability
 - **Server-safe pure HTML wrappers** — Table and sub-components are thin semantic wrappers around `<table>`, `<thead>`, `<tbody>`, etc. No state, no context. Safe in RSC trees.
 - **Table vs DataTable:** Table is presentational — you control every row, cell, header. DataTable (from `ui/data-table`) is feature-rich — sorting, filtering, pagination, selection, virtualization built in. Pick by whether you need that machinery.
 - **Use cases for bare Table:** Static data displays, marketing comparison tables, documentation tables, small lists where DataTable would be overkill.
-- **Composes with UI primitives inside cells:** Badge for status pills, Avatar for user cells, IconButton for row actions, StatusDot for state indicators. All server-safe if the table is server-rendered.
+- **Composes with UI primitives inside cells:** Badge for status pills, Avatar for user cells, IconButton for row actions, Dot for state indicators. All server-safe if the table is server-rendered.
 - **TableCaption** renders as HTML `<caption>` — useful for a summary description that screen readers announce before the table content.
 
 ## Cell recipes
@@ -95,7 +107,7 @@ Rule of thumb (matches Carbon/Setproduct): avatar ≈ row height − 16px of bre
 
 **Money cell** — `text-right tabular-nums` (DataTable: column meta `align: 'right'`). Keep a consistent number of decimal places per column — that's what actually aligns decimals. Negatives: never color alone — pair red with a minus sign or accounting parentheses `(1,500)`.
 **Qualitative numbers stay left** — dates, phone numbers, zip codes, IDs are identifiers, not quantities; only true quantities right-align.
-**Empty value** — muted em-dash, with an accessible label: `<span className="text-surface-fg-subtle" aria-label="No value">—</span>`. Don't leave cells blank.
+**Empty value** — muted dash, plus hidden text for screen readers: `<span aria-hidden="true" className="text-surface-fg-subtle">—</span><VisuallyHidden>No value</VisuallyHidden>`. Don't leave cells blank.
 
 See the `RichCells` story for all of these live.
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MultiSelectPopover, type MultiSelectItem, type MultiSelectGroup } from './multi-select-popover'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Button } from '../ui/button'
 
 const meta: Meta<typeof MultiSelectPopover> = {
@@ -118,4 +119,36 @@ function WithDescriptionDemo() {
 
 export const WithDescription: Story = {
   render: () => <WithDescriptionDemo />,
+}
+
+const withDisabled: MultiSelectItem[] = [
+  { id: '1', label: 'Aanya Patel' },
+  { id: '2', label: 'Rohan Sharma', disabled: true },
+  { id: '3', label: 'Priya Mehta' },
+]
+
+function WithDisabledOptionDemo() {
+  const [selected, setSelected] = useState<string[]>([])
+  return (
+    <MultiSelectPopover items={withDisabled} value={selected} onValueChange={setSelected}>
+      <Button variant="outline">Select members</Button>
+    </MultiSelectPopover>
+  )
+}
+
+export const WithDisabledOption: Story = {
+  render: () => <WithDisabledOptionDemo />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Select members' }))
+    const body = within(document.body)
+    const disabled = await body.findByRole('option', { name: 'Rohan Sharma' })
+    // The last row starts its entrance last, so once it is fully opaque every
+    // row has finished fading in. Then give the springs time to settle.
+    const last = body.getByRole('option', { name: 'Priya Mehta' })
+    await waitFor(() => expect(Number(getComputedStyle(last).opacity)).toBe(1), { timeout: 3000 })
+    await new Promise((r) => setTimeout(r, 500))
+    // The disabled row must stay dimmed (--action-disabled-opacity).
+    expect(Number(getComputedStyle(disabled).opacity)).toBeLessThan(1)
+    expect(Number(getComputedStyle(last).opacity)).toBe(1)
+  },
 }

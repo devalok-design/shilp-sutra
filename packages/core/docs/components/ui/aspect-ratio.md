@@ -19,6 +19,16 @@ Keeps an image, video or embed at a fixed width-to-height ratio as its container
 </AspectRatio>
 ```
 
+## Accessibility
+- It adds no role. The image or video inside needs its own `alt`, captions or `title`.
+- The box doesn't grow with its content, so text inside can overflow when people enlarge it.
+
+## Do and don't
+- **Do** set `object-cover` on photos so they fill the frame without stretching.
+- **Do** use it for media that loads late, so the page doesn't jump.
+- **Don't** put paragraphs of text in it. Use Card.
+- **Don't** use it for a person's photo. Use Avatar.
+
 ## Composability
 - Radix AspectRatio primitive — pure layout wrapper, no context, no cascade.
 - **Child fill pattern:** Its child is absolutely positioned to fill. Pair with `object-cover` / `object-contain` on `<img>`/`<video>` and `w-full h-full` for anything else.

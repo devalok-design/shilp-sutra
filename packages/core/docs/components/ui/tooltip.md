@@ -6,8 +6,33 @@
 
 A short hint that appears when a control is hovered or focused.
 
+## Props
+### Tooltip (root)
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+    delayDuration: number (the provider's value when left out)
+    disableHoverableContent: boolean (the provider's value when left out)
+
+### TooltipTrigger
+    asChild: boolean (default: false)
+
+### TooltipContent
+    side: "top" | "right" | "bottom" | "left" (default: "top")
+    align: "start" | "center" | "end" (default: "center")
+    sideOffset: number (default: 4)
+    alignOffset: number (default: 0)
+    collisionPadding: number | { top, right, bottom, left } (default: 0)
+
+### TooltipProvider
+    delayDuration: number (default: 700)
+    skipDelayDuration: number (default: 300)
+    disableHoverableContent: boolean (default: false)
+
+Delays are in milliseconds. A Tooltip with no provider around it adds its own, with a delay of 300.
+
 ## Compound Components
-    TooltipProvider (REQUIRED at layout root or wrapping tooltip usage, controls delay)
+    TooltipProvider (optional, sets one delay for every tooltip inside it)
       Tooltip (root)
         TooltipTrigger
         TooltipContent
@@ -39,11 +64,11 @@ A short hint that appears when a control is hovered or focused.
 - **Auto-provider (v0.22.0+):** If no ancestor TooltipProvider exists, `<Tooltip>` auto-wraps itself with one. Explicit TooltipProvider is still recommended at layout root for shared `delayDuration` tuning.
 - **Trigger:** `<TooltipTrigger asChild>` around the element that should show the tooltip on hover/focus. Icon-only buttons are the canonical use case.
 - **Not interactive:** TooltipContent is for non-interactive text labels — don't put buttons/links inside. Use HoverCard or Popover when the popped content needs interaction.
-- **Positioning:** TooltipContent accepts `side`, `align`, `sideOffset`, and arrow via `<TooltipArrow>` (optional).
+- **Positioning:** TooltipContent accepts `side`, `align` and `sideOffset`. There is no arrow part.
 - **Portal rendering:** z-index is `z-tooltip` (highest in the stack — above Popover and Dialog).
 
 ## Gotchas
-- TooltipProvider is REQUIRED at the layout level OR auto-created per-tooltip — but having a single root provider is better for consistent delays
+- A Tooltip works without a TooltipProvider, because it adds its own. Put one provider at the layout root so all tooltips share a delay
 - Don't use Tooltip for critical information — hover-triggered UI is invisible to touch users. Pair with a visible label or aria-description
 - TooltipContent children must be inert — no buttons, no links, no focusable elements
 

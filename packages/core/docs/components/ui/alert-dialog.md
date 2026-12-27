@@ -69,6 +69,7 @@ A modal that asks for a decision and stays open until the person picks an action
 - Use AlertDialog for destructive / irreversible actions; use Dialog for everything else.
 
 ## Gotchas
+- Below 768 px the dialog is a panel at the bottom. A class of your own that changes its shape there needs the same prefix, such as `max-md:max-h-[50vh]`
 - AlertDialogAction does NOT have color="error" styling — add it yourself via className or wrap a Button with `asChild`. With `asChild`, Action and Cancel drop their own button classes, so the wrapped Button's `variant`, `color` and `size` apply as written
 - On a phone it stops at 85% of the screen height and scrolls from there. Keep the text short enough that the buttons show without scrolling
 - Do NOT add a close-on-outside-click handler. Staying open is the point

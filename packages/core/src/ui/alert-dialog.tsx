@@ -102,7 +102,8 @@ const AlertDialogContent = React.forwardRef<
             >
               <motion.div
                 initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
-                animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
+                // All four values both ways: a phone can be turned while the question is open.
+                animate={isMobile ? { opacity: 1, scale: 1, x: 0, y: 0 } : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
                 exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
                 transition={isMobile
                   ? springs.smooth

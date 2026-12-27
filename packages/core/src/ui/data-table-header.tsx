@@ -83,9 +83,9 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                       type="button"
                       className={cn(
                         'flex items-center gap-ds-01 font-medium',
-                        mobile && header.column.columnDef.meta?.align === 'right' && 'ms-auto -mr-ds-01',
                         'cursor-pointer select-none',
-                        '-ml-ds-01 rounded-control-inner px-ds-01 py-ds-01',
+                        mobile && header.column.columnDef.meta?.align === 'right' ? '-mr-ds-01 ml-auto' : '-ml-ds-01',
+                        'rounded-control-inner px-ds-01 py-ds-01',
                         'hover:bg-surface-panel-hover transition-colors',
                       )}
                       onClick={header.column.getToggleSortingHandler()}

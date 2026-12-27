@@ -166,7 +166,7 @@ export function SlideFrame({
       <div
         aria-hidden="true"
         data-has-more={hasMore || undefined}
-        className="pointer-events-none absolute inset-y-0 end-0 z-10 w-ds-05 bg-linear-to-l from-surface-fg/15 to-transparent opacity-0 transition-opacity duration-fast-02 data-has-more:opacity-100 rtl:bg-linear-to-r"
+        className="pointer-events-none absolute inset-y-0 end-0 z-10 w-ds-05 bg-linear-to-l from-surface-fg/10 to-transparent opacity-0 transition-opacity duration-fast-02 data-has-more:opacity-100 rtl:bg-linear-to-r"
       />
     </div>
   )

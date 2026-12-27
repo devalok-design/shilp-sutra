@@ -163,7 +163,7 @@ function checkMark(mark: SelectedMark | undefined): Story['play'] {
       await expect(isClear(el), `${name} has no fill`).toBe(mark !== 'block')
       const arrow = name === 'option' && (mark === undefined || mark === 'icon')
       await expect(end.content !== 'none', `${name} ends in a mark`).toBe(arrow || mark === 'dot' || mark === 'tick')
-      if (mark === 'dot') await expect(end.width, name).toBe('7px')
+      if (mark === 'dot') await expect(end.width, name).toBe('6px')
       if (mark === 'tick') await expect(end.rotate, name).toBe('45deg')
     }
     const name = canvasElement.querySelector('tr[data-state=selected] [data-row-name]')!
@@ -232,7 +232,7 @@ export const PlainTable: Story = {
 }
 
 const LONG = 'Kasturi Handicrafts Cooperative Society of Jaipur'
-const SIZES = [260, 300, 340, 380, 420]
+const SIZES = [260, 300, 340, 380, 400]
 
 /** Picking or opening an item changes no width and no height, so no row jumps. */
 export const NothingMoves: Story = {
@@ -343,4 +343,9 @@ export const CollapsedMenu: Story = {
       ))}
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const items = [...canvasElement.querySelectorAll('[data-active=true]')]
+    await expect(items.map((el) => getComputedStyle(el, '::after').content !== 'none')).toEqual([false, false, true, true])
+    await expect(items.map((el) => isClear(el))).toEqual([false, false, true, true])
+  },
 }

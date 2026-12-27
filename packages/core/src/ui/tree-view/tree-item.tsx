@@ -150,7 +150,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
               // The checkbox is the tick already.
               ctx.checkboxes && '[--selected-end:var(--selected-end-boxed,none)]',
               // These push themselves to the end; the mark then follows them.
-              (secondaryLabel || actions) && '[--selected-end-gap:4px]',
+              (secondaryLabel || actions) && '[--selected-end-gap:var(--spacing-ds-02)]',
             ],
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',
             className,

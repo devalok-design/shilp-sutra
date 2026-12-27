@@ -253,8 +253,8 @@
   }
 
   [data-selected-mark='block'] {
-    --selected-fill: color-mix(in oklab, var(--color-surface-fg) 9%, transparent);
-    --selected-row-fill: color-mix(in oklab, var(--color-surface-fg) 6%, transparent);
+    --selected-fill: var(--selected-block-color, var(--color-surface-panel-active));
+    --selected-row-fill: var(--selected-block-color, var(--color-surface-panel-active));
     --selected-end: none;
   }
 
@@ -262,10 +262,10 @@
     --selected-fill: transparent;
     --selected-end: '';
     --selected-end-boxed: '';
-    --selected-end-width: 7px;
-    --selected-end-height: 7px;
-    --selected-end-color: var(--color-accent-9);
-    --selected-end-radius: 50%;
+    --selected-end-width: var(--selected-dot-size);
+    --selected-end-height: var(--selected-dot-size);
+    --selected-end-color: var(--selected-dot-color, var(--color-accent-9));
+    --selected-end-radius: var(--radius-pill);
     --selected-end-border: 0;
     --selected-end-turn: 0deg;
   }
@@ -273,18 +273,10 @@
   [data-selected-mark='tick'] {
     --selected-fill: transparent;
     --selected-end: '';
-    --selected-end-width: 5px;
-    --selected-end-height: 10px;
-    --selected-end-border: 0 1.5px 1.5px 0;
+    --selected-end-width: var(--selected-tick-width);
+    --selected-end-height: var(--selected-tick-height);
+    --selected-end-border: 0 var(--selected-line-width) var(--selected-line-width) 0;
     --selected-end-turn: 45deg;
-  }
-
-  /* A menu collapsed to icons has no room for a tick, so it gets the block. */
-  [data-selected-mark='tick'][data-collapsible='icon'],
-  [data-selected-mark='tick'] [data-collapsible='icon']:not([data-selected-mark], [data-selected-mark]:not([data-selected-mark='tick']) *),
-  [data-collapsible='icon'] [data-selected-mark='tick'] {
-    --selected-fill: color-mix(in oklab, var(--color-surface-fg) 9%, transparent);
-    --selected-end: none;
   }
 }
 
@@ -292,14 +284,14 @@
    long name could wrap onto one more line when it is picked and push the rows
    below it down. A stroke also works on a name that has its own font weight. */
 @utility selected-text {
-  -webkit-text-stroke: 0.035em currentColor;
+  -webkit-text-stroke: var(--selected-text-stroke) currentColor;
 }
 
 /* For a flex row: a menu link, a list item, a tree row, an upright tab.
    The item can set --selected-arrow to '' to end in an arrow when no other
    mark is asked for, and --selected-fill-default for a block in that case.
-   --selected-end-position and --selected-end-top take the mark out of the row, so
-   it uses the item's end padding. --selected-end-gap is the space before it.
+   --selected-end-position and --selected-end-bottom take the mark out of the row,
+   so it uses the item's end padding. --selected-end-gap is the space before it.
    Set these variables, not `after:` classes: those would draw the mark even when
    none is asked for. */
 @utility selected-mark {
@@ -314,14 +306,14 @@
     content: var(--selected-end, var(--selected-arrow, none));
     box-sizing: border-box;
     flex: none;
-    width: var(--selected-end-width, 7px);
-    height: var(--selected-end-height, 7px);
+    width: var(--selected-end-width, var(--selected-arrow-size));
+    height: var(--selected-end-height, var(--selected-arrow-size));
     position: var(--selected-end-position, static);
-    inset-block-start: var(--selected-end-top, auto);
+    inset-block-end: var(--selected-end-bottom, auto);
     inset-inline-end: 0;
-    margin-inline: var(--selected-end-gap, auto) 3px;
+    margin-inline: var(--selected-end-gap, auto) var(--selected-inset);
     border: solid currentColor;
-    border-width: var(--selected-end-border, 1.5px 1.5px 0 0);
+    border-width: var(--selected-end-border, var(--selected-line-width) var(--selected-line-width) 0 0);
     border-radius: var(--selected-end-radius, 0);
     background-color: var(--selected-end-color, transparent);
     rotate: var(--selected-end-turn, var(--selected-arrow-turn, 45deg));
@@ -329,8 +321,8 @@
 
   @media (forced-colors: active) {
     &:not(:focus-visible) {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
+      outline: var(--border-width-md) solid Highlight;
+      outline-offset: calc(-1 * var(--border-width-md));
     }
   }
 }
@@ -355,10 +347,10 @@
       content: var(--selected-end, none);
       box-sizing: border-box;
       float: inline-end;
-      width: var(--selected-end-width, 7px);
-      height: var(--selected-end-height, 7px);
-      margin-block-start: calc((1lh - var(--selected-end-height, 7px)) / 2);
-      margin-inline-end: -10px;
+      width: var(--selected-end-width, var(--selected-arrow-size));
+      height: var(--selected-end-height, var(--selected-arrow-size));
+      margin-block-start: calc((1lh - var(--selected-end-height, var(--selected-arrow-size))) / 2);
+      margin-inline-end: calc(var(--selected-inset) - var(--spacing-ds-04));
       border: solid currentColor;
       border-width: var(--selected-end-border, 0);
       border-radius: var(--selected-end-radius, 0);
@@ -368,8 +360,8 @@
   }
 
   @media (forced-colors: active) {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+    outline: var(--border-width-md) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-md));
   }
 }
 

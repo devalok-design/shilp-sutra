@@ -268,7 +268,8 @@ Or for one part of a page, on any element. The nearest one counts. `Sidebar`, `M
 - With `icon`, the open row in a `MasterDetail` list also ends in a small arrow. The other marks replace it.
 - A table row that starts with a checkbox gets no second tick.
 - In a table, the mark is on the name: the first column of your data. Don't hide that column on small screens.
-- A sidebar collapsed to icons shows the grey block for `icon` and `tick` too, because there are no words to make heavier and no room for a tick.
+- A sidebar collapsed to icons shows the grey block for `icon` too, because there are no words to make heavier.
+- Its colours and sizes are tokens, such as `--selected-dot-color` and `--selected-block-color`. Set them in your own CSS to change every mark at once.
 - With Windows high contrast on, every mark also has an outline.
 - The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
 

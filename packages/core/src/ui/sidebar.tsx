@@ -633,10 +633,10 @@ const sidebarMenuButtonVariants = cva(
 )
 
 // Collapsed to icons there are no words to make heavier. So the item gets a grey
-// block unless the app asked for a dot, which goes in the corner.
+// block unless the app asked for another mark, and a dot or tick goes in the corner.
 const collapsedMark = [
-  'group-data-[collapsible=icon]:[--selected-fill-default:color-mix(in_oklab,var(--color-surface-fg)_9%,transparent)]',
-  'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-top:2px]',
+  'group-data-[collapsible=icon]:[--selected-fill-default:var(--selected-block-color,var(--color-surface-panel-active))]',
+  'group-data-[collapsible=icon]:[--selected-end-position:absolute] group-data-[collapsible=icon]:[--selected-end-bottom:var(--selected-inset)]',
 ]
 
 const SidebarMenuButton = forwardRef<

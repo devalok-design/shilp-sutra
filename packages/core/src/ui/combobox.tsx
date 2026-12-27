@@ -599,7 +599,7 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
                                 'transition-colors duration-fast-01 ease-productive-standard',
                                 highlightedIndex === index &&
                                   'bg-surface-panel-hover',
-                                selected && 'font-semibold',
+                                selected && 'selected-text',
                                 option.disabled &&
                                   'pointer-events-none opacity-action-disabled',
                               )}

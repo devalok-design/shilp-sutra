@@ -29,7 +29,7 @@ describe('picked rows have no colour fill', () => {
     expect(picked).toHaveClass('selected-mark')
     expect(picked.className).not.toMatch(FILL)
     expect(screen.getByRole('tree')).toHaveAttribute('data-selected-mark', 'tick')
-    expect(screen.getByText('Contracts')).toHaveClass('font-semibold')
+    expect(screen.getByText('Contracts').closest('[data-tree-item]')).toHaveClass('selected-mark')
     expect(document.querySelector('[data-tree-item="b"]')).not.toHaveClass('selected-mark')
     expect(screen.getByTestId('filled')).toBeInTheDocument()
     expect(screen.queryByTestId('line')).toBeNull()
@@ -71,8 +71,8 @@ describe('picked rows have no colour fill', () => {
       </MemberPicker>,
     )
     await userEvent.click(screen.getByRole('button', { name: 'People' }))
-    expect(await screen.findByText('Asha')).toHaveClass('font-semibold')
-    expect(screen.getByText('Ishan')).not.toHaveClass('font-semibold')
+    expect(await screen.findByText('Asha')).toHaveClass('selected-text')
+    expect(screen.getByText('Ishan')).not.toHaveClass('selected-text')
   })
 
   it('MultiSelectPopover shows a tick', async () => {
@@ -88,8 +88,8 @@ describe('picked rows have no colour fill', () => {
     await userEvent.click(screen.getByRole('button', { name: 'People' }))
     const picked = await screen.findByRole('option', { name: 'Asha' })
     expect(picked.querySelector('svg')).not.toBeNull()
-    expect(screen.getByText('Asha')).toHaveClass('font-semibold')
-    expect(screen.getByText('Ishan')).not.toHaveClass('font-semibold')
+    expect(screen.getByText('Asha')).toHaveClass('selected-text')
+    expect(screen.getByText('Ishan')).not.toHaveClass('selected-text')
     expect(picked.className).not.toMatch(FILL)
   })
 

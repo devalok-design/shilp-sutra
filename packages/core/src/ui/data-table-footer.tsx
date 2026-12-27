@@ -14,6 +14,12 @@ export function DataTableFooter() {
   const headers = table.getFooterGroups()[0]?.headers ?? []
   if (!headers.some((header) => header.column.columnDef.footer != null)) return null
 
+  // `choose` can show a column without a total. "Total" alone says nothing.
+  const hasFigure = table
+    .getVisibleLeafColumns()
+    .some((column) => !!column.columnDef.footer && mobile?.slots.get(column.id) !== 'title')
+  if (mobile && !hasFigure) return null
+
   return (
     <TableFooter>
       <TableRow>

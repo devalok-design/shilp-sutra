@@ -848,6 +848,7 @@ const SUBPATH_EXEMPT = new Set([
   'data-table-footer',
   'data-table-header',
   'data-table-list',
+  'data-table-mobile',
   'data-table-mobile-bar',
   'data-table-pagination',
 ])
@@ -1187,6 +1188,7 @@ advisory('Components have Storybook stories', () => {
     // Internal DataTable sub-components (covered by DataTable stories)
     'data-table-body', 'data-table-bulk-actions', 'data-table-card',
     'data-table-context', 'data-table-footer', 'data-table-header', 'data-table-list',
+    'data-table-mobile', 'data-table-pagination',
     'data-table-mobile-bar', 'data-table-pagination',
   ])
   const missing = []

@@ -43,12 +43,15 @@ A table for real datasets, built on TanStack Table: sorting, filters, pagination
     virtualRows: boolean — virtualize rows for large datasets
     virtualRowHeight: number — ESTIMATED row height in px (default 48); real heights are measured after mount
     maxHeight: number — max height of the table's scroll box in px. Default 600 with virtualRows; with stickyHeader alone there is no cap unless you pass one
-    mobileView: 'card' | 'table' — stacked cards below the sm breakpoint (default 'table')
+    mobileView: 'table' | 'list' | 'slide' | 'choose' | 'open' | 'card' — what the table becomes below the sm breakpoint (default 'table'). See "On a phone"
+    totals: boolean — a last row with each column's `footer` (default false)
+    columns[].meta.mobile: 'title' | 'value' | 'detail' | 'action' | 'hide' — the place of a column on a phone
+    columns[].meta.mobileLabel: boolean — with mobileView="list", put the column's header before its value ("Due date 4 Dec")
     columnPinning: { left?: string[], right?: string[] }
     density: 'compact' | 'standard' | 'comfortable'
 
 ## Defaults
-    pageSize=10, noResultsText="No results.", enableExport=true, mobileView='table', virtualRowHeight=48, maxHeight=600 (virtualRows only), density='standard'
+    pageSize=10, noResultsText="No results.", enableExport=true, mobileView='table', totals=false, virtualRowHeight=48, maxHeight=600 (virtualRows only), density='standard'
 
 ## Example
 ```jsx
@@ -72,7 +75,8 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - Renders a real `<table>`. Sortable headers are buttons named "Sort by" plus the header text. Enter or Space goes through both orders and then back to unsorted. Text starts ascending, and numbers start descending. The header reports the current order.
 - With `onRowClick`, Tab reaches each row and Enter or Space activates it. A screen reader is not told that the row can be pressed, so put a link or button in the row as well.
 - Each row checkbox is named "Select row" plus the text of the row's first data cell, such as "Select row EMP-001". If that cell has no text, the name is only "Select row". The checkbox in the header selects the current page only.
-- Editing a cell starts with a double click. There is no key for it.
+- Editing a cell starts with a double click. There is no key for it. On a phone (`mobileView` `list`, `slide`, `choose` or `open`) each row has an Edit button instead.
+- Buttons in a phone row carry the text of the title: "Edit Asha Textiles", "Details Asha Textiles". With `choose` a screen reader hears which columns show after each change.
 - With `globalFilter`, a screen reader hears "3 rows found" or "No rows found" after a pause in typing. With server-side `pagination` it ends with "on this page", because the search sees only the loaded page. Results of the column filters are not announced, so show the number of results in a live region (`role="status"`).
 - When the last or first page disables the pagination button you pressed, focus moves to the "Page 3 of 3" text. If your `onPageChange` moves focus, it stays where you put it.
 
@@ -80,8 +84,48 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 - **Do** put the text that identifies a row in its first data column. It names the row's checkbox.
 - **Do** use plain text for each column `header`. It names the sort button, the filter field and the entry in the Columns menu.
 - **Do** pass `aria-label` or visible text for any button you put in a cell, and include the row's name: "Edit Orbit redesign".
-- **Don't** use `editable` as the one way to change a value. Add a row action that opens a Dialog with the same field.
+- **Don't** use `editable` as the one way to change a value on a wide screen, where it needs a double click. Add a row action that opens a Dialog with the same field.
 - **Don't** rely on `onRowClick` with `mobileView="card"`, because cards don't run it. Put a Link in the first column.
+
+## On a phone
+Below the `sm` breakpoint (640px of screen width, not of the container) `mobileView` picks what the table becomes. The wide table does not change.
+
+| `mobileView` | Shows | Use it to |
+|---|---|---|
+| `list` | One row each: the title, one value on the right, small details below | Find, read or pick a row: invoices, people, files |
+| `slide` | Every column. The title stays while the rest slides sideways | Compare many figures across a row: a timesheet, a budget by month |
+| `choose` | The title and one or two columns, with arrows and a menu to change them | Compare one figure down the rows: scores, rates, stock |
+| `open` | The title and the value. A tap opens the rest of the row in place | Read a few rows in full: settings, orders with many fields |
+| `card` | Every field of a row in a box | Two or three rows with long text |
+| `table` | The wide table, which slides sideways | A table that already fits, with two or three narrow columns |
+
+If you are not sure, start with `list`.
+
+**Places of the columns.** Without `meta.mobile` the first column is the `title`, the first column with `meta.align: 'right'` is the `value`, a column without data (`id` and `cell` only) is an `action`, a column with `meta.hideBelow` is left out, and the others are `detail`. Set `meta.mobile` where that guess is wrong. It also wins over `hideBelow`.
+
+```jsx
+<DataTable
+  mobileView="list"
+  sortable
+  totals
+  data={invoices}
+  columns={[
+    { accessorKey: 'number', header: 'Number', meta: { mobile: 'detail' } },
+    { accessorKey: 'client', header: 'Client', footer: 'Total', meta: { mobile: 'title' } },
+    { accessorKey: 'due', header: 'Due date', meta: { mobileLabel: true } },
+    { accessorKey: 'amount', header: 'Amount', footer: sumOfAmounts, meta: { align: 'right' } },
+  ]}
+/>
+```
+
+**What moves on a phone** with `list`, `slide`, `choose` and `open`:
+- Sorting, filters, the Columns list and Export CSV open in a panel from one button. The CSV has every column that the person did not hide, also the ones the phone form has no room for.
+- `selectable` with `bulkActions` shows a Select button. The checkboxes appear after a tap on it. Without `bulkActions` they always show.
+- `editable` adds an Edit button to each row, with one panel for all fields of the row. `onCellEdit` runs once for each changed field.
+- `renderExpanded` keeps working. With `open` it follows the fields.
+- `onRowClick` runs on a tap. With `open` the tap opens the row, and an "Open" button in the row runs `onRowClick`.
+- `columnPinning` is not used. `slide` pins the title.
+- `density` has no effect with `list` and `open`, where a row is a target for a finger.
 
 ## Composability
 **Server vs client mode is prop-driven, not explicit.**
@@ -127,6 +171,10 @@ import { DataTable } from '@devalok/shilp-sutra/ui/data-table'
 
 ## Changes
 ### Unreleased
+- **Added** `mobileView` takes `list`, `slide`, `choose` and `open`. `card` and `table` are unchanged.
+- **Added** `totals`: a last row with each column's `footer`.
+- **Added** `meta.mobile` and `meta.mobileLabel` on a column.
+- **Fixed** The CSV of an `expandable` table no longer has an empty `_expand` column.
 - **Fixed** The line beside a pinned column stays visible while the table scrolls sideways.
 - **Fixed** A grouped header spans its columns. With `filterable` a group no longer gets a filter field of its own.
 - **Fixed** A column hidden with `meta.hideBelow` also hides its filter field.

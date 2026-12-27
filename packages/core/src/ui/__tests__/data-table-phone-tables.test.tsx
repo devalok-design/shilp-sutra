@@ -114,6 +114,28 @@ describe.each(['slide', 'choose', 'open'] as const)('DataTable mobileView="%s"',
     for (const spy of [create, revoke, click]) spy.mockRestore()
   })
 
+  it('draws only some of the rows of a long table', () => {
+    const many = Array.from({ length: 2000 }, (_, i) => ({ ...invoices[0], id: String(i) }))
+    render(<InvoiceTable mobileView={mobileView} data={many} virtualRows />)
+    expect(screen.queryAllByText('Meru Foods').length).toBeLessThan(100)
+  })
+
+  it('has as many loading cells as columns, and says when it is empty', () => {
+    const { rerender } = render(<InvoiceTable mobileView={mobileView} loading pageSize={2} />)
+    const rows = within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row')
+    expect(rows).toHaveLength(2)
+    expect(within(rows[0]).getAllByRole('cell')).toHaveLength(heads().length)
+    rerender(<InvoiceTable mobileView={mobileView} data={[]} noResultsText="No invoices" />)
+    expect(screen.getByText('No invoices')).toBeInTheDocument()
+  })
+
+  it('shows your own details of a row', async () => {
+    const user = userEvent.setup()
+    render(<InvoiceTable mobileView={mobileView} expandable renderExpanded={(row) => <p>Sent to {row.client}</p>} />)
+    await user.click(screen.getAllByRole('button', { name: /^(Expand row|Details)/ })[0])
+    expect(screen.getByText('Sent to Meru Foods')).toBeInTheDocument()
+  })
+
   it('has no axe violations', async () => {
     const { container } = render(<InvoiceTable mobileView={mobileView} sortable filterable globalFilter editable totals />)
     expect(await axe(container)).toHaveNoViolations()
@@ -132,7 +154,8 @@ describe('DataTable mobileView="slide"', () => {
 describe('DataTable mobileView="choose"', () => {
   it('starts with the value, and the arrows and the menu change the columns', async () => {
     const user = userEvent.setup()
-    render(<InvoiceTable mobileView="choose" />)
+    render(<InvoiceTable mobileView="choose" totals />)
+    expect(screen.getByText('242600')).toBeInTheDocument()
     expect(heads()).toEqual(['Client', 'Amount', 'Paid'])
     const previous = screen.getByRole('button', { name: 'Previous column' })
     const next = screen.getByRole('button', { name: 'Next column' })
@@ -140,6 +163,8 @@ describe('DataTable mobileView="choose"', () => {
 
     await user.click(next)
     expect(heads()).toEqual(['Client', 'Number'])
+    // No total in this column, so no row for it.
+    expect(screen.queryByText('Total')).toBeNull()
     // `hideBelow` does not hide a column that `meta.mobile` places.
     await user.click(next)
     expect(heads()).toEqual(['Client', 'Due date'])

@@ -34,6 +34,19 @@ A drop zone or compact button for choosing files, with type and size checks, pro
 />
 ```
 
+## Accessibility
+- The drop area is a button. Tab reaches it, and Enter or Space opens the file picker, so dragging is optional.
+- It is announced by its `label` and `sublabel`, so put the accepted types and the size limit there.
+- A rejected file shows a message with the `alert` role, which is read out at once.
+- Upload progress is not announced. When the upload finishes or fails, say so with a toast or text on the page.
+- It does not use FormField. Give its purpose in `label`.
+
+## Do and don't
+- **Do** say what to upload, not only how: "Upload your invoice".
+- **Do** show the names of the files after they are chosen. The component doesn't list them.
+- **Don't** wait until after a failed upload to mention the size limit.
+- **Don't** use the large drop area for one small attachment. Use `compact`.
+
 ## Composability
 - **Two modes, one component:** `compact={false}` (default) = drag-and-drop zone with visible affordance; `compact={true}` = inline "Upload" button. Swap by prop, same callback.
 - **Progress integration:** Drive `uploading` + `progress` from your upload logic. The component renders an embedded Progress bar when uploading=true.

@@ -5,7 +5,7 @@ import { InlineEdit } from '@devalok/shilp-sutra/composed/inline-edit'
 
 export function InlineEditHero() {
   const [title, setTitle] = useState('Website redesign')
-  return <InlineEdit value={title} onSave={setTitle} textClassName="text-ds-lg font-semibold" />
+  return <InlineEdit aria-label="Title" value={title} onSave={setTitle} textClassName="text-ds-lg font-semibold" />
 }
 
 export function InlineEditVariants() {
@@ -14,6 +14,7 @@ export function InlineEditVariants() {
     <div className="grid grid-cols-1 gap-ds-06 sm:grid-cols-2">
       <Block title="async onSave">
         <InlineEdit
+          aria-label="Name"
           value={name}
           onSave={async (next) => {
             await new Promise((resolve) => setTimeout(resolve, 1000))

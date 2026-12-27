@@ -199,7 +199,8 @@ const ResponsiveModalContent = React.forwardRef<
   // The panel keeps its last handlers while it slides out, so they read this and not `open`.
   const isOpen = React.useRef(open)
 
-  React.useEffect(() => {
+  // Before the next paint, or a finger that lets go in that moment still counts.
+  React.useLayoutEffect(() => {
     isOpen.current = open
     // A finger that still holds the sheet would stop it half-way.
     if (!open) dragControls.cancel()
@@ -270,7 +271,9 @@ const ResponsiveModalContent = React.forwardRef<
     if (!isOpen.current) return
     dragControls.start(e)
     const listening = new AbortController()
-    const release = () => {
+    const release = (up: PointerEvent) => {
+      // A second finger that lifts does not end the drag.
+      if (up.pointerId !== e.pointerId) return
       listening.abort()
       requestAnimationFrame(() => settle(snapRef.current))
     }

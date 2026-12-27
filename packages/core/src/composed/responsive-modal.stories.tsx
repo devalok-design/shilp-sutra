@@ -256,6 +256,23 @@ export const SnapPointsOnPhone: Story = {
     await dragHandle(sheet, 140)
     await wait(300)
     await restsAt(sheet, 0.4)
+    // A second finger that lifts does not end the drag of the first.
+    const handle = sheet.firstElementChild!
+    const y = handle.getBoundingClientRect().top + 8
+    const send = (type: string, clientY: number, pointerId = 1) =>
+      handle.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: pointerId === 1, pointerId, buttons: type === 'pointerup' ? 0 : 1, clientX: 195, clientY }))
+    send('pointerdown', y)
+    for (let i = 1; i <= 10; i++) {
+      send('pointermove', y - 20 * i)
+      await wait(20)
+    }
+    await wait(100)
+    const held = sheet.getBoundingClientRect().top
+    send('pointerup', y, 2)
+    await wait(250)
+    await expect(sheet.getBoundingClientRect().top).toBeCloseTo(held, 0)
+    send('pointerup', y - 200)
+    await restsAt(sheet, 0.4)
     // Tab reaches a slot below the screen: the sheet opens up.
     for (let i = 0; i < 10; i++) await user.tab()
     await restsAt(sheet, 0.9)

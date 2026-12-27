@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, within } from 'storybook/test'
+
 import { StatCard } from './stat-card'
 
 const meta: Meta<typeof StatCard> = {
@@ -358,4 +360,34 @@ export const DenseGrid: Story = {
       <StatCard size="sm" label="Blocked" value={2} delta={{ value: '0', direction: 'neutral' }} />
     </div>
   ),
+}
+
+/** A large amount in a narrow card wraps between digit groups. It is never cut: a cut amount reads as a smaller one. */
+export const LongAmount: Story = {
+  name: 'Test: a long amount wraps, never cut',
+  render: () => (
+    <div style={{ width: 200 }}>
+      <StatCard label="Billed" value="₹12,34,56,78,901.50" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const value = within(canvasElement).getByText((_, el) => el?.className === 'tabular-nums')
+    await expect(value).toHaveTextContent('₹12,34,56,78,901.50')
+    for (let box = value.parentElement; box && box !== canvasElement; box = box.parentElement) {
+      await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1)
+    }
+    // Each line ends after a comma.
+    const range = document.createRange()
+    const chars = [...value.childNodes].flatMap((node) =>
+      node.nodeType === Node.TEXT_NODE ? [...node.nodeValue!].map((char, i) => ({ node, char, i })) : [],
+    )
+    let last: { top: number; char: string } | undefined
+    for (const { node, char, i } of chars) {
+      range.setStart(node, i)
+      range.setEnd(node, i + 1)
+      const top = Math.round(range.getBoundingClientRect().top)
+      if (last && top > last.top) await expect(last.char).toBe(',')
+      last = { top, char }
+    }
+  },
 }

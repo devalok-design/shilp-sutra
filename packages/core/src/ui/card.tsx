@@ -147,6 +147,10 @@ export type { CardSize }
 const CONTROLS =
   'a[href], button, input:not([type="hidden"]), select, textarea, summary, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])'
 
+// A Card's own automatic role does not count: an outer Card drops it once it
+// finds the inner one.
+const OUTER_CONTROL = 'a[href], button, [role="button"]:not([data-auto-button])'
+
 /**
  * The `interactive` shell. framer-motion gives an element with whileTap
  * tabIndex=0, so the keyboard behaviour is set here instead of inherited:
@@ -173,14 +177,18 @@ const InteractiveCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
       let last = false
       const check = () => {
         const next = Boolean(
-          card.querySelector(CONTROLS) ?? card.parentElement?.closest('a[href], button, [role="button"]'),
+          card.querySelector(CONTROLS) ?? card.parentElement?.closest(OUTER_CONTROL),
         )
         if (next !== last) setNested((last = next))
       }
       setNested(false)
       check()
       const observer = new MutationObserver(check)
-      observer.observe(card, { childList: true, subtree: true })
+      observer.observe(card, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['href', 'contenteditable', 'tabindex', 'type'],
+      })
       return () => observer.disconnect()
     }, [addsKeys])
 
@@ -190,6 +198,7 @@ const InteractiveCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
         whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         role={addsKeys && !nested ? 'button' : undefined}
+        data-auto-button={addsKeys && !props.role ? '' : undefined}
         // Radix triggers (Tooltip, HoverCard, DropdownMenu, ContextMenu) rendered
         // as a Card pass these handlers and need the card to take focus.
         tabIndex={onClick || onKeyDown || onFocus || onContextMenu ? 0 : -1}

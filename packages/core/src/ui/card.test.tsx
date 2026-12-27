@@ -301,6 +301,41 @@ describe('Card interactive', () => {
     await waitFor(() => expect(card).toHaveAttribute('role', 'button'))
   })
 
+  it('inside another clickable Card, the inner one is the button', () => {
+    render(
+      <Card interactive onClick={() => {}} data-testid="outer">
+        <Card interactive onClick={() => {}} data-testid="inner">Open task</Card>
+      </Card>,
+    )
+    expect(screen.getByTestId('outer')).not.toHaveAttribute('role')
+    expect(screen.getByTestId('inner')).toHaveAttribute('role', 'button')
+  })
+
+  it('is not a button inside one that the app made with role="button"', () => {
+    render(
+      <Card interactive role="button" onClick={() => {}}>
+        <Card interactive onClick={() => {}} data-testid="inner">Open task</Card>
+      </Card>,
+    )
+    expect(screen.getByTestId('inner')).not.toHaveAttribute('role')
+  })
+
+  it('drops the button role when an element inside becomes editable in place', async () => {
+    const user = userEvent.setup()
+    function Title() {
+      const [editing, setEditing] = useState(false)
+      return (
+        <div contentEditable={editing} suppressContentEditableWarning onDoubleClick={() => setEditing(true)}>
+          Team
+        </div>
+      )
+    }
+    render(<Card interactive onClick={() => {}} data-testid="card"><Title /></Card>)
+    expect(screen.getByTestId('card')).toHaveAttribute('role', 'button')
+    await user.dblClick(screen.getByText('Team'))
+    await waitFor(() => expect(screen.getByTestId('card')).not.toHaveAttribute('role'))
+  })
+
   it('counts an editable area as a control, and a hidden field as none', () => {
     render(
       <>

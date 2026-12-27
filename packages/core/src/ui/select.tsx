@@ -131,7 +131,7 @@ const SelectTrigger = React.forwardRef<
       <Icon
         icon={IconChevronDown}
         size={variant === 'chip' || variant === 'chip-soft' ? 'xs' : 'sm'}
-        className={variant === 'chip-soft' ? 'opacity-70' : 'opacity-50'}
+        className={cn('shrink-0', variant === 'chip-soft' ? 'opacity-70' : 'opacity-50')}
       />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
@@ -193,7 +193,7 @@ const SelectContent = React.forwardRef<
           className={cn(
             'relative z-popover max-h-96 min-w-[8rem] overflow-hidden rounded-overlay bg-surface-overlay text-surface-fg shadow-floating',
             position === 'popper' &&
-              'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
+              'max-w-[var(--radix-select-content-available-width)] data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
             className,
           )}
         >
@@ -234,7 +234,8 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex w-full cursor-default select-none items-center rounded-control py-ds-02b pl-ds-03 pr-ds-07 text-body-md outline-hidden transition-colors duration-fast-01 ease-productive-standard hover:bg-surface-panel-hover focus:bg-surface-panel-hover focus:text-surface-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-action-disabled',
+      // The break rule sits here: ItemText does not pass a className on.
+      'relative flex w-full cursor-default select-none items-center rounded-control py-ds-02b pl-ds-03 pr-ds-07 text-body-md wrap-anywhere outline-hidden transition-colors duration-fast-01 ease-productive-standard hover:bg-surface-panel-hover focus:bg-surface-panel-hover focus:text-surface-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-action-disabled',
       className,
     )}
     {...props}
@@ -244,7 +245,7 @@ const SelectItem = React.forwardRef<
         <Icon icon={IconCheck} size="sm" />
       </SelectPrimitive.ItemIndicator>
     </span>
-    <SelectPrimitive.ItemText className="min-w-0 line-clamp-1">{children}</SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
 ))
 SelectItem.displayName = SelectPrimitive.Item.displayName

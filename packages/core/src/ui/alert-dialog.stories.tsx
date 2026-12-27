@@ -130,3 +130,42 @@ export const TestFooterFocusRing: Story = {
     await waitFor(() => expect(overlaps(ringBox(focused), other.getBoundingClientRect())).toBe(false), { timeout: 2000 })
   },
 }
+
+/** A long button label on a phone wraps inside the dialog instead of widening it. */
+export const LongActionOnPhone: Story = {
+  name: 'Test: a long button wraps on a phone',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  render: () => (
+    <AlertDialog defaultOpen>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Remove this client?</AlertDialogTitle>
+          <AlertDialogDescription>They lose access today.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction>Remove the client, archive every project they can see and email the team</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument
+    const dialog = await within(doc.body).findByRole('alertdialog')
+    const action = within(dialog).getByRole('button', { name: /Remove the client/ })
+    await waitFor(() => {
+      const screen = doc.documentElement.clientWidth
+      expect(dialog.scrollWidth).toBeLessThanOrEqual(screen)
+      expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(screen)
+    })
+    const text = doc.createRange()
+    text.selectNodeContents(action)
+    await expect(text.getBoundingClientRect().height).toBeLessThanOrEqual(action.getBoundingClientRect().height)
+    await expect(within(dialog).getByRole('button', { name: 'Cancel' }).getBoundingClientRect().height).toBeCloseTo(40, 0)
+  },
+}

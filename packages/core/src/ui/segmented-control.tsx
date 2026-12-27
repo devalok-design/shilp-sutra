@@ -72,9 +72,9 @@ function isRtl(el: HTMLElement | null): boolean {
 /* ── Size config ───────────────────────────────────────────── */
 
 const sizeConfig = {
-  sm: { button: 'h-7 px-ds-04 text-body-sm', icon: 'h-3.5 w-3.5' },
-  md: { button: 'h-8 px-ds-05 text-body-md', icon: 'h-4 w-4' },
-  lg: { button: 'h-10 px-ds-06 text-body-md', icon: 'h-4 w-4' },
+  sm: { button: 'min-h-7 py-ds-02 px-ds-04 text-body-sm', icon: 'h-3.5 w-3.5' },
+  md: { button: 'min-h-8 py-ds-02 px-ds-05 text-body-md', icon: 'h-4 w-4' },
+  lg: { button: 'min-h-10 py-ds-02 px-ds-06 text-body-md', icon: 'h-4 w-4' },
 } as const
 
 /* ── Thumb (sliding indicator) styles per variant ──────────────
@@ -226,7 +226,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
                 disabled={disabled}
                 onClick={() => emit(option.id)}
                 className={cn(
-                  'relative inline-flex items-center justify-center gap-ds-02 rounded-control',
+                  'relative inline-flex max-w-full items-center justify-center gap-ds-02 rounded-control',
                   'font-medium outline-hidden',
                   // `touch-target` adds a 44px min hit area via ::before without
                   // changing the visual (dense) height.
@@ -266,7 +266,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
                     </IconProvider>
                   </span>
                 )}
-                {option.text != null && <span className="relative">{option.text}</span>}
+                {option.text != null && <span className="relative min-w-0 break-words">{option.text}</span>}
               </button>
             )
           })}

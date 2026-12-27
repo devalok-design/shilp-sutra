@@ -22,14 +22,27 @@ const Label = React.forwardRef<
   // aria-labelledby at this label. Explicit id wins.
   const resolvedId = id ?? fieldCtx.labelId
   const resolvedRequired = required ?? fieldCtx.required
+  const classes = cn(
+    'font-sans text-body-md font-medium text-surface-fg leading-normal transition-opacity duration-fast-01 ease-productive-standard peer-disabled:opacity-action-disabled',
+    className,
+  )
   return (
     <LabelPrimitive.Root
       ref={ref}
       id={resolvedId}
       htmlFor={resolvedHtmlFor}
+      // leading-normal keeps wrapped lines apart (Hindi above all). The first line
+      // stays one font size high, so a label on one line takes the space it always
+      // took. No negative margin for that: it would beat a parent's `space-y-*`. A
+      // text size or line height in `className` replaces both. Firefox does not make
+      // a first line lower than the rest, so there every line stays one font size.
+      // `first-line` does not apply to a flex or grid label either.
       className={cn(
-        'font-sans text-body-md font-medium text-surface-fg leading-none transition-opacity duration-fast-01 ease-productive-standard peer-disabled:opacity-action-disabled',
-        className,
+        classes,
+        classes.split(' ').includes('leading-normal') &&
+          (/(^|\s)(inline-)?(flex|grid)(\s|$)/.test(classes)
+            ? 'leading-none'
+            : 'first-line:leading-none supports-[-moz-appearance:none]:leading-none'),
       )}
       {...props}
     >

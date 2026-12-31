@@ -1,7 +1,7 @@
 name: Deploy site to Cloudflare Workers
 
-# shilp-sutra.devalok.in is served by Cloudflare Workers via OpenNext — the
-# Railway CNAME on that hostname was deleted when the site moved (see
+# shilp-sutra.com is served by Cloudflare Workers via OpenNext, and the other
+# hosts, shilp-sutra.devalok.in among them, redirect to it (see
 # apps/site/wrangler.jsonc). Until now the only deploy path was building the
 # bundle in Docker and running wrangler by hand, so the live site drifted
 # behind main while a redundant Railway copy rebuilt on every push and leaked
@@ -140,16 +140,29 @@ jobs:
       # else that might hold the CNAME.
       - name: Verify the live site
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://shilp-sutra.devalok.in)
-          echo "shilp-sutra.devalok.in -> $code"
+          site=https://shilp-sutra.com
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site")
+          echo "$site -> $code"
           test "$code" = "200" || { echo "::error::live site returned $code"; exit 1; }
-          curl -sI --max-time 30 https://shilp-sutra.devalok.in | tr -d '\r' | grep -qi '^x-opennext:' \
+          curl -sI --max-time 30 "$site" | tr -d '\r' | grep -qi '^x-opennext:' \
             || { echo "::error::no x-opennext header — something other than the Workers build is serving this hostname"; exit 1; }
           echo "verified: served by the OpenNext Worker"
           # The home page passing proved nothing on 26 Nov 2026: it rendered
-          # while every component and doc page returned 404. Check one of each.
-          for p in /components/button /docs/install-vite; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://shilp-sutra.devalok.in$p")
+          # while every component and doc page returned 404. Check one of each,
+          # and a static file, which the worker now hands over itself.
+          for p in /components/button /docs/install-vite /r/registry.json; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site$p")
             echo "$p -> $code"
             test "$code" = "200" || { echo "::error::$p returned $code"; exit 1; }
+          done
+
+      # The other hosts must send people and Google to the same path, for good.
+      - name: Verify the redirects
+        run: |
+          for h in $(jq -r '.redirectHosts[]' apps/site/lib/site-address.json); do
+            for p in /components/button /r/registry.json '/themer/result.json?a=1'; do
+              got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "https://$h$p")
+              echo "$h$p -> $got"
+              test "$got" = "301 https://shilp-sutra.com$p" || { echo "::error::$h$p answered: $got"; exit 1; }
+            done
           done

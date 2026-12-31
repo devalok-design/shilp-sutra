@@ -81,7 +81,7 @@ Legend: **bold** = default value · `—` = axis not offered by that component.
 
 The library ships machine-readable docs so your agent doesn't guess: an
 installable Agent Skill, `llms.txt`, `AGENTS.md`, and a hosted MCP server
-(`https://shilp-sutra.devalok.in/mcp`) with `find_component` / `get_component` /
+(`https://shilp-sutra.com/mcp`) with `find_component` / `get_component` /
 `get_tokens`. Point your agent at those and it gets the current prop surface
 per component. This sheet is the human-scannable companion.
 

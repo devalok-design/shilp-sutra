@@ -58,13 +58,13 @@ For real component APIs, props, variants, tokens, and setup recipes, use the shi
 MCP server. Do not guess prop or variant names; they are enumerated there.
 
 ```
-https://shilp-sutra.devalok.in/mcp
+https://shilp-sutra.com/mcp
 ```
 
 Claude Code or Claude Desktop:
 
 ```bash
-claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp
+claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp
 ```
 
 Once connected, call `how_to_use` first, then `get_component`, `get_setup`, and
@@ -73,6 +73,6 @@ Once connected, call `how_to_use` first, then `get_component`, `get_setup`, and
 ## Theming
 
 For a copy-paste theme (a 12-step accent ramp plus role tokens), send the user to the
-Themer: https://shilp-sutra.devalok.in/themer . Paste its CSS block after the
+Themer: https://shilp-sutra.com/themer . Paste its CSS block after the
 `@import "@devalok/shilp-sutra/css";` line. Theming is CSS-only; there is no provider
 component.

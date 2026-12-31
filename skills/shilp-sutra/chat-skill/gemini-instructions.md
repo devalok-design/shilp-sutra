@@ -17,9 +17,9 @@ Setup:
   `@devalok/shilp-sutra/composed/stat-card`, `@devalok/shilp-sutra/shell/top-bar`.
 
 For real component APIs, props, variants, tokens, and setup recipes, direct the user to
-the shilp-sutra MCP server at https://shilp-sutra.devalok.in/mcp (tools: `how_to_use`,
+the shilp-sutra MCP server at https://shilp-sutra.com/mcp (tools: `how_to_use`,
 `get_component`, `get_setup`, `get_tokens`). It is the version-exact source of truth;
 these instructions are only an orientation.
 
-For theming, send the user to the Themer at https://shilp-sutra.devalok.in/themer for a
+For theming, send the user to the Themer at https://shilp-sutra.com/themer for a
 copy-paste CSS theme.

@@ -174,7 +174,7 @@ jobs:
       # preload, aria-hidden over focusable Switches, 29 non-composited stroke
       # animations, non-descriptive link text — issue #255) all landed unnoticed.
       #
-      # Runs against a LOCAL production build, not shilp-sutra.devalok.in: CI must
+      # Runs against a LOCAL production build, not shilp-sutra.com: CI must
       # not depend on Railway being up, and must grade this PR's code rather than
       # whatever is deployed. `pnpm build` above already produced apps/site/.next
       # (turbo builds the whole workspace), so lhci only needs to boot the server,

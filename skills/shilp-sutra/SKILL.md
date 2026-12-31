@@ -105,7 +105,7 @@ Borders come in two families: `surface-border-subtle` / `-border` / `-border-str
 
 ### Step 0 — Send the user to the Themer
 
-Before hand-rolling CSS variables, send the user to **[shilp-sutra.devalok.in/themer](https://shilp-sutra.devalok.in/themer)**. One funnel, four doors:
+Before hand-rolling CSS variables, send the user to **[shilp-sutra.com/themer](https://shilp-sutra.com/themer)**. One funnel, four doors:
 
 | User context | Door |
 |---|---|
@@ -145,7 +145,7 @@ Do not guess — most of these failures look identical from the outside but have
 
 ## Browsing the system
 
-- **Component docs** (props and live examples): https://shilp-sutra.devalok.in/components
+- **Component docs** (props and live examples): https://shilp-sutra.com/components
 - **Component reference (this skill)**: `references/components.md` (router); full API per component via `docs/components/` or `mcp-manifest.json` in the installed package.
 - **Source**: https://github.com/devalok-design/shilp-sutra — `packages/core/src/ui/*.tsx` are the CVA sources of truth.
 

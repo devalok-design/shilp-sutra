@@ -6,8 +6,7 @@ import { getAllDocSlugs } from '@/lib/docs-registry'
 import { getPresetSlugs } from '@/lib/presets-registry'
 import { lastModified } from '@/lib/last-modified'
 import { CLOSES_AT, isOpen } from '@/lib/buildathon'
-
-const SITE_URL = 'https://shilp-sutra.devalok.in'
+import { SITE_URL } from '@/lib/site-url'
 
 /**
  * Built once, at deploy. This route used to revalidate every 900s for the

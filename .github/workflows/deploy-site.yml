@@ -157,12 +157,20 @@ jobs:
           done
 
       # The other hosts must send people and Google to the same path, for good.
+      # A deploy takes a while to reach every Cloudflare location: on 31 Dec 2026 a
+      # host still answered from the old version seconds after it. So each address
+      # gets 2 minutes to come right before the step fails.
       - name: Verify the redirects
         run: |
           for h in $(jq -r '.redirectHosts[]' apps/site/lib/site-address.json); do
             for p in /components/button /r/registry.json '/themer/result.json?a=1'; do
-              got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "https://$h$p")
-              echo "$h$p -> $got"
-              test "$got" = "301 https://shilp-sutra.com$p" || { echo "::error::$h$p answered: $got"; exit 1; }
+              deadline=$((SECONDS + 120))
+              while true; do
+                got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "https://$h$p") || true
+                echo "$h$p -> $got"
+                test "$got" = "301 https://shilp-sutra.com$p" && break
+                test "$SECONDS" -lt "$deadline" || { echo "::error::$h$p still answered after 2 minutes: $got"; exit 1; }
+                sleep 5
+              done
             done
           done

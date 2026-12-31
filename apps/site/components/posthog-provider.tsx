@@ -45,6 +45,9 @@ function PostHogPageView({ client }: { client: PostHog }) {
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const [client, setClient] = useState<PostHog | null>(null)
+  // The phone view of an example is a page inside a page: the visitor chooses
+  // in the outer one, and one visit must not be counted twice.
+  const framed = usePathname()?.startsWith('/frame/') ?? false
 
   // ConsentProvider reads its options once, on the first render.
   const [options] = useState(() => ({
@@ -72,6 +75,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       : [],
   }))
 
+  if (framed) return <>{children}</>
   return (
     // Analytics is the only category offered: the site runs no marketing tools.
     // Its row names the tool only; the description is the copywriter's to write.

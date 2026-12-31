@@ -24,5 +24,18 @@
 
 	// The stale Railway CNAME on this hostname was deleted, so Cloudflare
 	// now owns the record and manages it as a real custom domain.
-	"routes": [{ "pattern": "shilp-sutra.devalok.in", "custom_domain": true }]
+	//
+	// The other six are attached before the site moves to shilp-sutra.com, so the
+	// move itself changes only code. Until then they serve the same pages, whose
+	// canonical is still shilp-sutra.devalok.in. A deploy detaches any domain
+	// that is not in this list.
+	"routes": [
+		{ "pattern": "shilp-sutra.com", "custom_domain": true },
+		{ "pattern": "www.shilp-sutra.com", "custom_domain": true },
+		{ "pattern": "shilp-sutra.in", "custom_domain": true },
+		{ "pattern": "www.shilp-sutra.in", "custom_domain": true },
+		{ "pattern": "shilpsutra.dev", "custom_domain": true },
+		{ "pattern": "www.shilpsutra.dev", "custom_domain": true },
+		{ "pattern": "shilp-sutra.devalok.in", "custom_domain": true }
+	]
 }

@@ -121,7 +121,7 @@ function ListRow<TData>({
             className={cn(
               'flex flex-wrap items-baseline gap-x-ds-04 gap-y-ds-01',
               // The block and the high-contrast outline are on the whole row, above. A ticked box needs no second tick.
-              isSelected && 'selected-row [--selected-block:initial] forced-colors:outline-none',
+              isSelected && 'selected-row [--selected-block:initial] forced-colors:outline-0',
               isSelected && showCheckbox && '[--selected-end:var(--selected-end-boxed,none)]',
             )}
           >

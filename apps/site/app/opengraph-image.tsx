@@ -1,10 +1,11 @@
 import { ImageResponse } from 'next/og'
+import { SITE_HOST } from '@/lib/site-url'
 import { SHILP_SUTRA_MINOR } from '@/lib/version'
 
 /**
  * Dynamic Open Graph image for the homepage.
  *
- * Resolves to `https://shilp-sutra.devalok.in/opengraph-image` at runtime.
+ * Resolves to `/opengraph-image` at runtime.
  * Renders the brand teal ramp + tagline + product mark using ImageResponse
  * (Edge-runtime built into Next 15). No external assets, no design pipeline
  * dependency.
@@ -114,7 +115,7 @@ export default async function OpengraphImage() {
               letterSpacing: 0.5,
             }}
           >
-            shilp-sutra.devalok.in
+            {SITE_HOST}
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <div style={{ width: 8, height: 8, borderRadius: 9999, background: '#008c84' }} />

@@ -15,7 +15,7 @@ const meta: Meta = {
 
 Three presets ship by default: \`sharp\` (technical), \`slightly-rounded\` (the default, modern SaaS), and \`rounded\` (friendly, consumer). Pill shapes (Badge, Switch, Radio, Avatar circle) stay pill in every preset.
 
-Override individual role tokens for fine-grained control — see the [shape customization recipe](https://shilp-sutra.devalok.in/docs/customize-brand#shape-presets).`,
+Override individual role tokens for fine-grained control — see the [shape customization recipe](https://shilp-sutra.com/docs/customize-brand#shape-presets).`,
       },
     },
   },

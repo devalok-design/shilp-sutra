@@ -759,7 +759,7 @@ export async function checkSlop({ code }) {
 // shadcn-CLI-native (`shadcn add @devalok/<name>`); these tools are the layer
 // the shadcn MCP can't provide: discovery, source preview, install guidance.
 
-const REGISTRY_BASE = (process.env.REGISTRY_BASE_URL || 'https://shilp-sutra.devalok.in').replace(/\/$/, '')
+const REGISTRY_BASE = (process.env.REGISTRY_BASE_URL || 'https://shilp-sutra.com').replace(/\/$/, '')
 const REGISTRY_TTL_MS = 5 * 60 * 1000
 const registryCache = new Map()
 

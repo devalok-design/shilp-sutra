@@ -210,12 +210,15 @@ for (const cls of usedClasses) {
   // implicit from TW4's class-emit convention.
   const patterns = [`.${cls}`, `:${cls}`]
   const found = patterns.some((p) => {
-    const i = css.indexOf(p)
-    if (i < 0) return false
-    // Ensure what follows is a CSS-selector terminator, not more
-    // class-name chars (so `.ring-accent-8` doesn't match `.ring-accent-80`).
-    const nextChar = css[i + p.length]
-    return nextChar === undefined || /[\s,{:.>+~[\\]/.test(nextChar)
+    // Look at every place, not only the first: a selector such as
+    // `:where(.text-surface-fg-muted)` can stand before `.text-surface-fg`.
+    for (let i = css.indexOf(p); i >= 0; i = css.indexOf(p, i + 1)) {
+      // Ensure what follows is a CSS-selector terminator, not more
+      // class-name chars (so `.ring-accent-8` doesn't match `.ring-accent-80`).
+      const nextChar = css[i + p.length]
+      if (nextChar === undefined || /[\s,{:.>+~[\\]/.test(nextChar)) return true
+    }
+    return false
   })
   if (found) present.push(cls)
   else missing.push(cls)

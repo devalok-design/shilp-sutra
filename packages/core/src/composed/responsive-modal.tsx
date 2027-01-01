@@ -310,9 +310,10 @@ const ResponsiveModalContent = React.forwardRef<
                   : undefined
               }
               initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}
+              // Every value in both, so that a phone turned with the modal open leaves none behind.
               animate={
                 isMobile
-                  ? { y: hasSnaps ? restY(activeSnap) : 0 }
+                  ? { opacity: 1, scale: 1, x: 0, y: hasSnaps ? restY(activeSnap) : 0 }
                   : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }
               }
               exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, x: '-50%', y: '-50%' }}

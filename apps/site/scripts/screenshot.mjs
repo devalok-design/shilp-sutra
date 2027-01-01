@@ -17,7 +17,7 @@
  *   --wait=<ms>            Extra wait after load (animations)
  *
  * Examples:
- *   pnpm shot https://shilp-sutra.devalok.in/ --full
+ *   pnpm shot https://shilp-sutra.com/ --full
  *   pnpm shot http://localhost:3000/ --viewport=375x812 --out=screenshots/hero-mobile.png
  *   pnpm shot http://localhost:3000/ --selector="#canvas" --theme=dark
  *

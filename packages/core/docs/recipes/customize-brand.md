@@ -4,7 +4,7 @@ Override colors, radius, fonts, and spacing without forking the package. All cus
 
 ## The fast path: use the Themer
 
-Before hand-writing variables, try **[shilp-sutra.devalok.in/themer](https://shilp-sutra.devalok.in/themer)**. It is one funnel with four entry doors:
+Before hand-writing variables, try **[shilp-sutra.com/themer](https://shilp-sutra.com/themer)**. It is one funnel with four entry doors:
 
 - **Pick an archetype** — Linear, Stripe, Apple, Material, Notion, Vercel, or Devalok. Click → result page.
 - **Use my brand color** — paste a hex or dial OKLCH. Auto-generates the 12-step ramp and suggests an archetype.

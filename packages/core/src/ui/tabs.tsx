@@ -385,7 +385,7 @@ const TabsContent = React.forwardRef<
       <TabsPrimitive.Content
         ref={ref}
         className={cn(
-          'ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
           isVertical ? 'mt-0 flex-1 min-w-0' : 'mt-ds-05',
           className,
         )}

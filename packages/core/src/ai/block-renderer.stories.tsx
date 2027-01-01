@@ -331,7 +331,7 @@ function WeatherCard({ data }: { data: { city: string; temp: number; condition: 
         padding: 16,
         borderRadius: 12,
         background: 'var(--color-surface-panel)',
-        border: '1px solid var(--color-border-default)',
+        border: '1px solid var(--color-surface-border)',
       }}
     >
       <div style={{ fontSize: 14, color: 'var(--color-surface-fg-muted)' }}>
@@ -416,7 +416,7 @@ function ProviderWeatherCard({ data }: { data: { city: string; temp: number; con
         padding: 16,
         borderRadius: 12,
         background: 'var(--color-surface-panel)',
-        border: '1px solid var(--color-border-default)',
+        border: '1px solid var(--color-surface-border)',
       }}
     >
       <div style={{ fontSize: 14, color: 'var(--color-surface-fg-muted)' }}>

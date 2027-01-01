@@ -1,4 +1,4 @@
-const SITE_URL = 'https://shilp-sutra.devalok.in'
+import { SITE_URL } from '@/lib/site-url'
 
 /** A page's markdown source. The Link header tells search engines which address is the page. */
 export function markdownResponse(source: string, path: string) {

@@ -536,7 +536,7 @@ This complements the static `llms.txt` router + `mcp-manifest.json` with interac
 
 ## Hosted Docs MCP (`packages/mcp-server`) — **NOT REACHABLE, verified 2026-11-20**
 
-> `https://shilp-sutra.devalok.in/mcp` returns **503 `"MCP backend not configured"`** and
+> `https://shilp-sutra.com/mcp` (then at shilp-sutra.devalok.in) returns **503 `"MCP backend not configured"`** and
 > has received **zero requests** — in the month before the Railway outage and since. It has
 > never served a consumer.
 >

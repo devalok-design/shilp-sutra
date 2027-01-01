@@ -4,6 +4,7 @@ import { IconShieldCheck } from '@tabler/icons-react'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
+import { ChangesDetails } from '@/components/changes-details'
 import { Markdown } from '@/components/markdown'
 import { OnThisPage, OnThisPageMenu } from '@/components/on-this-page'
 import { PageHeader } from '@/components/page-header'
@@ -189,10 +190,9 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
           </section>
 
           {changes && (
-            <details id="changes" className="scroll-mt-24 mt-ds-09 rounded-control border border-surface-border-subtle px-ds-05 py-ds-04">
-              <summary className="cursor-pointer text-ds-md font-semibold text-surface-fg">Changes by version</summary>
+            <ChangesDetails>
               <Markdown source={changes} />
-            </details>
+            </ChangesDetails>
           )}
           </div>
           <OnThisPage sections={sections} />

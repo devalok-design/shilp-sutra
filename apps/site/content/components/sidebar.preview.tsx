@@ -1,7 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import { IconCalendar, IconFolder, IconHome, IconSettings } from '@tabler/icons-react'
+import {
+  IconCalendar,
+  IconCalendarFilled,
+  IconFolder,
+  IconFolderFilled,
+  IconHome,
+  IconHomeFilled,
+  IconSettings,
+  IconSettingsFilled,
+} from '@tabler/icons-react'
 import {
   Sidebar,
   SidebarContent,
@@ -18,9 +27,9 @@ import {
 } from '@devalok/shilp-sutra/ui/sidebar'
 
 const ITEMS = [
-  { title: 'Home', icon: <IconHome /> },
-  { title: 'Projects', icon: <IconFolder />, count: 4 },
-  { title: 'Calendar', icon: <IconCalendar /> },
+  { title: 'Home', icon: <IconHome />, activeIcon: <IconHomeFilled /> },
+  { title: 'Projects', icon: <IconFolder />, activeIcon: <IconFolderFilled />, count: 4 },
+  { title: 'Calendar', icon: <IconCalendar />, activeIcon: <IconCalendarFilled /> },
 ]
 
 export function SidebarHero() {
@@ -35,10 +44,10 @@ export function SidebarHero() {
               <SidebarGroupLabel>Work</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {ITEMS.map(({ title, icon, count }) => (
+                  {ITEMS.map(({ title, icon, activeIcon, count }) => (
                     <SidebarMenuItem key={title}>
                       <SidebarMenuButton isActive={current === title} onClick={() => setCurrent(title)}>
-                        {icon}
+                        {current === title ? activeIcon : icon}
                         <span>{title}</span>
                       </SidebarMenuButton>
                       {count && <SidebarMenuBadge>{count}</SidebarMenuBadge>}
@@ -52,7 +61,7 @@ export function SidebarHero() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton isActive={current === 'Settings'} onClick={() => setCurrent('Settings')}>
-                  <IconSettings />
+                  {current === 'Settings' ? <IconSettingsFilled /> : <IconSettings />}
                   <span>Settings</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>

@@ -23,6 +23,7 @@
 import { promises as fs } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import address from '../lib/site-address.json' with { type: 'json' }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const SITE = join(HERE, '..')
@@ -30,7 +31,7 @@ const REPO_ROOT = join(SITE, '..', '..')
 const PRESETS_DIR = join(SITE, 'content', 'presets')
 const OUT_DIR = join(SITE, 'public', 'r')
 
-const REGISTRY_HOMEPAGE = 'https://shilp-sutra.devalok.in/presets'
+const REGISTRY_HOMEPAGE = `https://${address.host}/presets`
 const AUTHOR = 'Devalok Design Studio <design@devalok.in>'
 const GITHUB_BLOB =
   'https://github.com/devalok-design/shilp-sutra/blob/main/apps/site/content/presets'

@@ -12,8 +12,8 @@ The Devalok Design System -- tokens, components, and patterns for React & Next.j
 [![license MIT](https://img.shields.io/npm/l/@devalok/shilp-sutra?color=blue)](./LICENSE)
 [![provenance](https://img.shields.io/badge/provenance-sigstore-success?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
 [![AI agents ready](https://img.shields.io/badge/AI%20agents-AGENTS.md-7c3aed)](./AGENTS.md)
-[![Themer](https://img.shields.io/badge/Themer-shilp--sutra.devalok.in%2Fthemer-d946a6)](https://shilp-sutra.devalok.in/themer)
-[![Figma Make kit](https://img.shields.io/badge/Figma_Make-kit_ready-a259ff)](https://shilp-sutra.devalok.in/figma-make)
+[![Themer](https://img.shields.io/badge/Themer-shilp--sutra.com%2Fthemer-d946a6)](https://shilp-sutra.com/themer)
+[![Figma Make kit](https://img.shields.io/badge/Figma_Make-kit_ready-a259ff)](https://shilp-sutra.com/figma-make)
 
 ## Packages
 
@@ -84,14 +84,14 @@ Three presets: `recommended` (daily), `strict` (everything at error), `migration
 
 ## Make it look like you — the Themer
 
-**[shilp-sutra.devalok.in/themer](https://shilp-sutra.devalok.in/themer)** — one funnel, four doors. Skip the CSS-variable cookbook:
+**[shilp-sutra.com/themer](https://shilp-sutra.com/themer)** — one funnel, four doors. Skip the CSS-variable cookbook:
 
 | If you say… | Open |
 |---|---|
-| "Make it look like Linear / Stripe / Apple / Material / Notion / Vercel / Devalok" | [/themer/archetypes](https://shilp-sutra.devalok.in/themer/archetypes) |
-| "Here is our brand color" | [/themer/brand](https://shilp-sutra.devalok.in/themer/brand) |
-| "Not sure what we want yet" | [/themer/wizard](https://shilp-sutra.devalok.in/themer/wizard) |
-| "Show me a sample result page" | [/themer/result?archetype=devalok](https://shilp-sutra.devalok.in/themer/result?archetype=devalok) |
+| "Make it look like Linear / Stripe / Apple / Material / Notion / Vercel / Devalok" | [/themer/archetypes](https://shilp-sutra.com/themer/archetypes) |
+| "Here is our brand color" | [/themer/brand](https://shilp-sutra.com/themer/brand) |
+| "Not sure what we want yet" | [/themer/wizard](https://shilp-sutra.com/themer/wizard) |
+| "Show me a sample result page" | [/themer/result?archetype=devalok](https://shilp-sutra.com/themer/result?archetype=devalok) |
 
 Every door lands on the same result page: install commands for your package manager, a copy-pasteable CSS block (role tokens + 12-step OKLCH ramp), a live preview, and a share URL that encodes the theme.
 
@@ -114,11 +114,11 @@ Steps:
    - hex like #d946a6 → resolve to OKLCH hue (0-360) + chroma in 0.10-0.20 → hue=<n>&chroma=<n>
    - blank → archetype=devalok&hue=340&chroma=0.19
 2. Fetch the JSON contract:
-     GET https://shilp-sutra.devalok.in/themer/result.json?<params>
+     GET https://shilp-sutra.com/themer/result.json?<params>
    Response: { archetype, density, shape, motion, hue, chroma, css, pasteAfter, pasteLocation, doNotPasteInside }
 3. Find my project's global stylesheet (app/globals.css, src/index.css, src/styles/globals.css, or whichever imports tailwindcss). Paste the response `css` field AFTER the line in `pasteAfter`. Do not put it inside any `@layer`.
 4. If @devalok/shilp-sutra isn't installed yet, install it first per the recipe at node_modules/@devalok/shilp-sutra/docs/recipes/install-<framework>.md (detect framework from lockfile + config).
-5. Verify by opening any page that uses a Button or Card — radius + accent should match https://shilp-sutra.devalok.in/themer/result?<params>. Report any token that didn't take effect.
+5. Verify by opening any page that uses a Button or Card — radius + accent should match https://shilp-sutra.com/themer/result?<params>. Report any token that didn't take effect.
 
 Do not invent CSS variables. Use exactly what the JSON `css` field contains. Don't add tailwind.config.ts. Don't wrap in a theme provider.
 ````
@@ -129,7 +129,7 @@ Already been to the Themer? The result page has a **Copy AI agent prompt** butto
 
 `@devalok/shilp-sutra@0.42.0+` ships a Make kit at `node_modules/@devalok/shilp-sutra/make-kit/` — 26 guideline files that teach Figma Make to generate apps against the production design system. Same components, same tokens, same conventions as production code.
 
-→ **[shilp-sutra.devalok.in/figma-make](https://shilp-sutra.devalok.in/figma-make)** — six-step setup, paste-ready guidelines, update cadence.
+→ **[shilp-sutra.com/figma-make](https://shilp-sutra.com/figma-make)** — six-step setup, paste-ready guidelines, update cadence.
 
 Make kits need a Figma Organization or Enterprise plan. Free / Pro users can still install the npm package directly in any React project.
 
@@ -164,7 +164,7 @@ Roundness is a brand axis. Set `data-shape` on `<html>` (or any subtree) to swap
 
 Pill shapes (Badge, Switch, Radio, Avatar circle) stay pill in every preset. Override individual role tokens (`--radius-control`, `--radius-surface`, `--radius-overlay`, `--radius-pill`, …) for fine-grained control. See [customize-brand.md → Shape presets](./packages/core/docs/recipes/customize-brand.md#shape-presets-data-shape) for the role token table + custom-preset cookbook.
 
-Recipes ship inside the npm package at `node_modules/@devalok/shilp-sutra/docs/recipes/`, so AI agents can read them locally without a network round-trip. See [AGENTS.md](./AGENTS.md) for the full agent integration contract. A hosted MCP serves version-exact docs at `https://shilp-sutra.devalok.in/mcp` — `claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp`.
+Recipes ship inside the npm package at `node_modules/@devalok/shilp-sutra/docs/recipes/`, so AI agents can read them locally without a network round-trip. See [AGENTS.md](./AGENTS.md) for the full agent integration contract. A hosted MCP serves version-exact docs at `https://shilp-sutra.com/mcp` — `claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp`.
 
 ### Agent Skill (Claude Code, Cursor, Codex, Aider, …)
 

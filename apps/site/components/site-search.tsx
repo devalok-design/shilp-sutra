@@ -29,6 +29,8 @@ export function SiteSearch() {
       // The live CommandPalette examples on this site take Ctrl+K themselves while they are on the page.
       const modK = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
       if ((!slash && !modK) || e.defaultPrevented) return
+      // An open dialog or menu of a live example keeps its keys.
+      if (el.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return
       e.preventDefault()
       show(slash ? 'slash' : 'mod+k')
     }

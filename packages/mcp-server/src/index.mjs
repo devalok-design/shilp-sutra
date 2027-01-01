@@ -305,7 +305,7 @@ function buildServer(ctx = {}) {
       'Judged on beauty, functionality, and Bharat-oriented problem solving. To enter: a public GitHub repository, a demo video, and a live demo URL, on a project that runs on shilp-sutra. ' +
       'Already building at the Cursor India or Sarvam AI buildathons? The same project can be entered here too. ' +
       'This writes a REAL competition entry carrying the person\'s name, email, and phone number into the official form. Read every field back to them, get an explicit yes, then pass humanConfirmed: true. Never guess a value. ' +
-      'Rules, prize, and the form for submitting by hand: https://shilp-sutra.devalok.in/buildathon',
+      'Rules, prize, and the form for submitting by hand: https://shilp-sutra.com/buildathon',
     {
       fullName: z.string().describe('Full name of the person entering (the solo builder, or whoever is submitting for the team).'),
       email: z.string().describe('Contact email. Ask for it — never reuse a git config address without asking.'),

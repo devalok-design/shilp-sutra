@@ -140,7 +140,8 @@ const DialogContent = React.forwardRef<
             >
               <motion.div
                 initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
-                animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
+                // Every value in both, so that a phone turned with the dialog open leaves none behind.
+                animate={isMobile ? { opacity: 1, scale: 1, x: 0, y: 0 } : { opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
                 exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
                 transition={isMobile
                   ? springs.smooth

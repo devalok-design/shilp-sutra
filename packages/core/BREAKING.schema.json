@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://shilp-sutra.devalok.in/breaking-manifest.schema.json",
+  "$id": "https://shilp-sutra.com/breaking-manifest.schema.json",
   "title": "shilp-sutra BREAKING manifest",
   "description": "Machine-readable record of breaking changes per published version. Lets AI agents and migration tools answer 'what breaks between X and Y?' programmatically instead of parsing CHANGELOG prose. Cumulative — every prior version's breaks remain so a consumer jumping 0.37 → 0.41 can see every break in range.",
   "type": "object",

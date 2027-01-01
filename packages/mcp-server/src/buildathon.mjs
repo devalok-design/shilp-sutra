@@ -28,7 +28,7 @@ const FORM_ID =
 
 const FORM_ACTION = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`
 
-export const PAGE_URL = 'https://shilp-sutra.devalok.in/buildathon'
+export const PAGE_URL = 'https://shilp-sutra.com/buildathon'
 
 // Announced close is 4 August 2026, 11:59 PM IST. The real cutoff sits at 05:00
 // IST the next morning so a timezone slip does not cost someone their entry.

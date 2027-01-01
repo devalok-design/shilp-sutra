@@ -3,8 +3,7 @@ import { getAllBlocks } from '@/lib/blocks-registry'
 import { getAllShowcases } from '@/lib/showcase-registry'
 import { getAllDocSlugs, getCategoryLabel, getDocMeta } from '@/lib/docs-registry'
 import { SHILP_SUTRA_MINOR } from '@/lib/version'
-
-const SITE_URL = 'https://shilp-sutra.devalok.in'
+import { SITE_URL } from '@/lib/site-url'
 
 /**
  * /llms.txt: the index AI agents and answer engines read (llmstxt.org).

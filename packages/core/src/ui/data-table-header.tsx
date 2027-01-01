@@ -16,6 +16,7 @@ import {
   useDataTableContext,
   usePinnedOffsets,
 } from './data-table-context'
+import { getMobileCellClass } from './data-table-mobile'
 import { Icon } from './icon'
 import { springs } from './lib/motion'
 import { cn } from './lib/utils'
@@ -26,8 +27,10 @@ import { TableHead, TableHeader, TableRow } from './table'
  * and optional per-column filter inputs. Internal — not exported to consumers.
  */
 function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
-  const { table, sortable, filterable, filterableColumns, columnPinningState } =
+  const { table, sortable, filterable: hasFilters, filterableColumns, columnPinningState, mobile } =
     useDataTableContext()
+  // On a phone the filters are in the panel.
+  const filterable = hasFilters && !mobile
   const headerRef = React.useRef<HTMLTableSectionElement>(null)
   usePinnedOffsets(headerRef, table, columnPinningState)
 
@@ -37,7 +40,8 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
       className={cn(
         // surface-panel, not base — the table lives on a card; a base-colored
         // sticky bar would read as a grey stripe over the white surface.
-        stickyHeader && 'sticky top-0 z-10 bg-surface-panel',
+        // Pinned cells are on the same layer and come later, so the rows are kept together below it.
+        stickyHeader && 'sticky top-0 z-raised bg-surface-panel [&~*]:isolate',
       )}
     >
       {table.getHeaderGroups().map((headerGroup) => (
@@ -63,8 +67,9 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                   })}
                   className={cn(
                     pinned.className,
+                    getMobileCellClass(mobile, header.column.id),
                     getColumnMetaClasses(
-                      header.column.columnDef.meta as Record<string, unknown>,
+                      header.column.columnDef.meta as Record<string, unknown>, !!mobile,
                     ),
                   )}
                   style={pinned.style}
@@ -85,8 +90,10 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                       className={cn(
                         'flex items-center gap-ds-01 font-medium',
                         'cursor-pointer select-none',
-                        '-ml-ds-01 rounded-control-inner px-ds-01 py-ds-01',
+                        !mobile ? '-ml-ds-01' : header.column.columnDef.meta?.align === 'right' ? '-me-ds-01 ms-auto' : '-ms-ds-01',
+                        'rounded-control-inner px-ds-01 py-ds-01',
                         'hover:bg-surface-panel-hover transition-colors',
+                        mobile && 'min-h-ds-sm',
                       )}
                       onClick={header.column.getToggleSortingHandler()}
                       aria-label={`Sort by ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}
@@ -179,7 +186,7 @@ function DataTableHeaderImpl({ stickyHeader }: { stickyHeader?: boolean }) {
                     'py-ds-01',
                     pinned.className,
                     getColumnMetaClasses(
-                      header.column.columnDef.meta as Record<string, unknown>,
+                      header.column.columnDef.meta as Record<string, unknown>, !!mobile,
                     ),
                   )}
                   style={pinned.style}

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect,it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import { BottomSheet } from '../bottom-sheet'
@@ -55,7 +55,52 @@ describe('BottomSheet', () => {
     expect(dialog).toHaveAttribute('aria-label', 'Test sheet')
   })
 
-  // Note: Swipe-to-dismiss via framer-motion drag is not testable in jsdom
+  it('gives the dialog a title that exists, and logs nothing', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <BottomSheet open onOpenChange={() => {}} title="Test sheet">
+        Content
+      </BottomSheet>,
+    )
+    const labelledBy = screen.getByRole('dialog').getAttribute('aria-labelledby')!
+    expect(document.getElementById(labelledBy)).toHaveTextContent('Test sheet')
+    expect(document.getElementById(labelledBy)).toHaveClass('sr-only')
+    expect(error).not.toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
+    error.mockRestore()
+    warn.mockRestore()
+  })
+
+  it('shows the title when asked', () => {
+    render(
+      <BottomSheet open onOpenChange={() => {}} title="Test sheet" showTitle>
+        Content
+      </BottomSheet>,
+    )
+    expect(screen.getByRole('heading', { name: 'Test sheet' })).not.toHaveClass('sr-only')
+  })
+
+  // The swipe itself is not testable in jsdom. `pan-x` on the sheet, which framer
+  // sets for a drag that starts anywhere, is what stopped a finger from scrolling it.
+  it('leaves the finger to the content, and drags from the handle only', () => {
+    render(
+      <BottomSheet open onOpenChange={() => {}} title="Test">
+        Content
+      </BottomSheet>,
+    )
+    expect(screen.getByRole('dialog').style.touchAction).toBe('')
+    expect(document.body.querySelector('.h-1.w-8')!.parentElement).toHaveClass('touch-none')
+  })
+
+  it('has no handle to grab when it is not swipeable', () => {
+    render(
+      <BottomSheet open onOpenChange={() => {}} title="Test" swipeable={false}>
+        Content
+      </BottomSheet>,
+    )
+    expect(document.body.querySelector('.h-1.w-8')!.parentElement).not.toHaveClass('touch-none')
+  })
 
   it('has no accessibility violations', async () => {
     const { container } = render(

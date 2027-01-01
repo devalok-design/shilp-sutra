@@ -1,8 +1,9 @@
 'use client'
 
-import { type ColumnPinningState, type Table } from '@tanstack/react-table'
+import { type Column, type ColumnPinningState, type Table } from '@tanstack/react-table'
 import React from 'react'
 
+import type { MobileTable } from './data-table-mobile'
 import { cn } from './lib/utils'
 
 // ── Shared types ────────────────────────────────────────────────
@@ -12,11 +13,13 @@ export type EditingCell = { rowIndex: number; columnId: string } | null
 
 // ── Utility functions ───────────────────────────────────────────
 
-export function getColumnMetaClasses(meta?: Record<string, unknown>): string {
+/** `isPhoneForm`: the form itself decides which columns show, so `hideBelow` is left out */
+export function getColumnMetaClasses(meta?: Record<string, unknown>, isPhoneForm = false): string {
   if (!meta) return ''
   const classes: string[] = []
   if (meta.align === 'right') classes.push('text-right tabular-nums')
   if (meta.align === 'center') classes.push('text-center')
+  if (isPhoneForm) return classes.join(' ')
   if (meta.hideBelow === 'sm') classes.push('hidden sm:table-cell')
   if (meta.hideBelow === 'md') classes.push('hidden md:table-cell')
   if (meta.hideBelow === 'lg') classes.push('hidden lg:table-cell')
@@ -28,6 +31,9 @@ export const INTERACTIVE_SELECTOR =
   'button, a, input, select, textarea, [role="checkbox"]'
 
 // ── Context ─────────────────────────────────────────────────────
+
+/** What the table becomes below the `sm` breakpoint */
+export type MobileView = 'card' | 'choose' | 'list' | 'open' | 'slide' | 'table'
 
 export interface DataTableContextValue<TData = unknown> {
   table: Table<TData>
@@ -52,7 +58,9 @@ export interface DataTableContextValue<TData = unknown> {
   /** Unique per table: prefix for the ids that name the row checkboxes */
   rowNamePrefix: string
   /** Mobile view mode */
-  mobileView: 'card' | 'table'
+  mobileView: MobileView
+  /** Set while the table shows one of its phone forms */
+  mobile?: MobileTable
   /** Current editing cell */
   editingCell: EditingCell
   /** Set editing cell */
@@ -246,9 +254,17 @@ export function getRowNameIds(prefix: string, rowIndex: number) {
   }
 }
 
+/** The column's name in words: its header when that is text, else its id. After the name of its group: "Q1, Actual" */
+export function getColumnLabel<TData>(column: Column<TData, unknown>): string {
+  const { header } = column.columnDef
+  const label = typeof header === 'string' && header ? header : column.id
+  const hasGroupName = typeof column.parent?.columnDef.header === 'string' && !!column.parent.columnDef.header
+  return hasGroupName ? `${getColumnLabel(column.parent!)}, ${label}` : label
+}
+
 /** The first column a person reads as data: not the checkbox, not the expander */
 export function isDataColumn(columnId: string) {
-  return columnId !== '_select' && columnId !== '_expand'
+  return columnId !== '_select' && columnId !== '_expand' && columnId !== '_row'
 }
 
 /**
@@ -294,7 +310,7 @@ export function isColumnEditable<TData>(
 ): boolean {
   if (!editable) return false
   // Internal columns are never editable
-  if (columnId === '_select' || columnId === '_expand') return false
+  if (!isDataColumn(columnId)) return false
   const col = table.getColumn(columnId)
   if (!col) return false
   const meta = col.columnDef.meta as

@@ -6,11 +6,11 @@ import {
   IconSearch,
   IconTextResize,
 } from '@tabler/icons-react'
-import { type Table } from '@tanstack/react-table'
+import { type Column, type Table } from '@tanstack/react-table'
 import * as React from 'react'
 
 import { Button } from './button'
-import { SearchResultsStatus } from './data-table-context'
+import { isDataColumn, SearchResultsStatus } from './data-table-context'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -58,20 +58,15 @@ export interface DataTableToolbarProps<TData> extends Omit<React.HTMLAttributes<
 
 const toolbarIconClass = 'text-surface-fg-subtle'
 
-function exportToCsv<TData>(table: Table<TData>) {
-  const headers = table
-    .getAllLeafColumns()
-    .filter((col) => col.getIsVisible() && col.id !== '_select')
-    .map((col) => {
+function exportToCsv<TData>(table: Table<TData>, isExported: (column: Column<TData, unknown>) => boolean) {
+  const columns = table.getAllLeafColumns().filter((col) => isDataColumn(col.id) && isExported(col))
+  const headers = columns.map((col) => {
       const header = col.columnDef.header
       return typeof header === 'string' ? header : col.id
     })
 
   const rows = table.getFilteredRowModel().rows.map((row) =>
-    table
-      .getAllLeafColumns()
-      .filter((col) => col.getIsVisible() && col.id !== '_select')
-      .map((col) => {
+    columns.map((col) => {
         const value = row.getValue(col.id)
         const str = String(value ?? '')
         // Escape CSV: wrap in quotes if it contains comma, quote, or newline
@@ -93,6 +88,16 @@ function exportToCsv<TData>(table: Table<TData>) {
   link.download = 'table-export.csv'
   link.click()
   URL.revokeObjectURL(url)
+}
+
+/** Runs the caller's export, or downloads the filtered rows as CSV */
+export function runTableExport<TData>(
+  table: Table<TData>,
+  onExport?: (visibleRows: TData[]) => void,
+  isExported = (column: Column<TData, unknown>) => column.getIsVisible(),
+) {
+  if (onExport) onExport(table.getFilteredRowModel().rows.map((row) => row.original))
+  else exportToCsv(table, isExported)
 }
 
 export function DataTableToolbar<TData>({
@@ -208,13 +213,7 @@ export function DataTableToolbar<TData>({
             variant="outline"
             color="neutral"
             size="sm"
-            onClick={() =>
-              onExport
-                ? onExport(
-                    table.getFilteredRowModel().rows.map((r) => r.original),
-                  )
-                : exportToCsv(table)
-            }
+            onClick={() => runTableExport(table, onExport)}
             aria-label="Export table as CSV"
           >
             <Icon icon={IconDownload} size="sm" className={toolbarIconClass} />

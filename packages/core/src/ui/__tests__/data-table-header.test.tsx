@@ -182,7 +182,7 @@ describe('DataTableHeader — stickyHeader', () => {
     const thead = document.querySelector('thead')!
     expect(thead).toHaveClass('sticky')
     expect(thead).toHaveClass('top-0')
-    expect(thead).toHaveClass('z-10')
+    expect(thead).toHaveClass('z-raised')
     expect(thead).toHaveClass('bg-surface-panel')
   })
 
@@ -191,7 +191,7 @@ describe('DataTableHeader — stickyHeader', () => {
     const thead = document.querySelector('thead')!
     expect(thead).not.toHaveClass('sticky')
     expect(thead).not.toHaveClass('top-0')
-    expect(thead).not.toHaveClass('z-10')
+    expect(thead).not.toHaveClass('z-raised')
   })
 
   it('does not apply sticky classes when stickyHeader is explicitly false', () => {

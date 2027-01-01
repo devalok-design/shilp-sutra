@@ -3,8 +3,9 @@ import { within, userEvent, expect, waitFor } from 'storybook/test'
 import { useState } from 'react'
 import { IconArchive } from '@tabler/icons-react'
 import { DataTable } from './data-table'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef, Table as TableInstance } from '@tanstack/react-table'
 import { Badge } from './badge'
+import { IconButton } from './icon-button'
 
 type Task = {
   id: string
@@ -1150,4 +1151,330 @@ export const MobileCardView: Story = {
       />
     </div>
   ),
+}
+
+type Invoice = { id: string; client: string; number: string; amount: number; due: string; status: 'Paid' | 'Due' | 'Overdue' }
+
+const invoices: Invoice[] = [
+  { id: 'i1', client: 'Asha Textiles', number: 'INV-1042', amount: 184500, due: '2026-12-04', status: 'Paid' },
+  { id: 'i2', client: 'कस्तूरी हस्तशिल्प सहकारी समिति, जयपुर', number: 'INV-1043', amount: 1234567, due: '2026-12-18', status: 'Due' },
+  { id: 'i3', client: 'North Ridge Hospitality and Resorts Private Limited', number: 'INV-1044', amount: 48200, due: '2026-11-30', status: 'Overdue' },
+  { id: 'i4', client: 'Meru Foods', number: 'INV-1045', amount: 9900, due: '2027-01-09', status: 'Due' },
+  { id: 'i5', client: 'Lotus Clinics', number: 'INV-1046', amount: 320000, due: '2027-01-15', status: 'Due' },
+]
+
+const rupees = (value: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value)
+const statusColor = { Paid: 'success', Due: 'neutral', Overdue: 'error' } as const
+const sumOfAmounts = ({ table }: { table: TableInstance<Invoice> }) =>
+  rupees(table.getFilteredRowModel().rows.reduce((sum, row) => sum + row.original.amount, 0))
+
+const invoiceColumns: ColumnDef<Invoice>[] = [
+  { accessorKey: 'client', header: 'Client', footer: 'Total' },
+  { accessorKey: 'number', header: 'Number', enableSorting: false },
+  {
+    accessorKey: 'due',
+    header: 'Due date',
+    cell: ({ row }) =>
+      new Date(row.original.due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => <Badge size="sm" color={statusColor[row.original.status]}>{row.original.status}</Badge>,
+  },
+  {
+    accessorKey: 'amount',
+    header: 'Amount',
+    cell: ({ row }) => rupees(row.original.amount),
+    footer: sumOfAmounts,
+    meta: { align: 'right' },
+  },
+]
+
+function InvoiceListDemo({ mobileView = 'list' }: { mobileView?: 'choose' | 'list' | 'open' | 'slide' }) {
+  const [rows, setRows] = useState(invoices)
+  return (
+    <DataTable
+      columns={invoiceColumns}
+      data={rows}
+      getRowId={(row) => row.id}
+      mobileView={mobileView}
+      sortable
+      filterable
+      filterableColumns={['client', 'status']}
+      globalFilter
+      totals
+      selectable
+      bulkActions={[{ label: 'Archive', icon: <IconArchive />, onClick: () => {} }]}
+      editable
+      onCellEdit={(rowIndex, columnId, value) =>
+        setRows(rows.map((row, i) => (i === rowIndex ? { ...row, [columnId]: columnId === 'amount' ? Number(value) : value } : row)))
+      }
+    />
+  )
+}
+
+/**
+ * `mobileView="list"` below the `sm` breakpoint: one row each, with the name, one
+ * value on the right and small details below. Sorting and filters move into a
+ * panel, and Select shows the checkboxes. Wider screens keep the table.
+ */
+export const MobileListView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo />,
+}
+
+/** A tap on a row opens its details. */
+export const MobileListDetails: Story = {
+  globals: { viewport: 'mobile' },
+  // The test runner ignores the global above and takes the size from here.
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone390',
+      options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '760px' } } },
+    },
+  },
+  render: () => (
+    <DataTable
+      columns={invoiceColumns}
+      data={invoices}
+      getRowId={(row) => row.id}
+      mobileView="list"
+      sortable
+      expandable
+      renderExpanded={(row) => <p className="text-body-sm">Sent to {row.client} with 15 days to pay.</p>}
+      paginated
+      pageSize={3}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const row = await within(canvasElement).findByRole('button', { name: 'Asha Textiles' })
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(row).toHaveFocus()
+    await expect(getComputedStyle(row).outlineStyle).toBe('solid')
+  },
+}
+
+/** The total ends where the figures of the rows end, whatever stands after them. */
+export const MobileListTotals: Story = {
+  name: 'Test: the total of a list lines up with the rows',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => {
+    const details = { expandable: true, renderExpanded: () => <p>15 days to pay</p> }
+    const menu: ColumnDef<(typeof invoices)[number]> = {
+      id: 'menu',
+      header: '',
+      cell: () => <IconButton size="sm" variant="ghost" aria-label="More" icon={<IconArchive />} />,
+      meta: { mobile: 'action' },
+    }
+    return (
+      <div className="grid gap-ds-07">
+        {[
+          {},
+          { editable: true, onCellEdit: () => {} },
+          details,
+          { ...details, onRowClick: () => {} },
+          { ...details, editable: true, onCellEdit: () => {}, onRowClick: () => {}, columns: [...invoiceColumns, menu] },
+        ].map((props, i) => (
+          <DataTable key={i} columns={invoiceColumns} data={invoices.slice(0, 2)} mobileView="list" totals {...props} />
+        ))}
+      </div>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const totals = [...canvasElement.querySelectorAll('dd')]
+    await expect(totals).toHaveLength(5)
+    for (const total of totals) {
+      const rows = total.closest('dl')!.parentElement!.parentElement!.parentElement!.querySelectorAll('[id$="-value"]')
+      await expect(rows).toHaveLength(2)
+      for (const row of rows) await expect(row.getBoundingClientRect().right).toBeCloseTo(total.getBoundingClientRect().right, 0)
+    }
+  },
+}
+
+/** The chosen mark on picked rows of a list. The ticked box needs no second tick. */
+export const MobileListMarks: Story = {
+  name: 'Test: picked rows of a list show the chosen mark',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => (
+    <div className="grid gap-ds-07">
+      {(['icon', 'block', 'dot', 'tick'] as const).map((mark) => (
+        <DataTable
+          key={mark}
+          columns={invoiceColumns}
+          data={invoices.slice(0, 4)}
+          getRowId={(row) => row.id}
+          mobileView="list"
+          selectable
+          selectedMark={mark}
+          selectedColor={mark === 'dot' ? 'accent' : undefined}
+          selectedIds={new Set(['i2', 'i3'])}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const list of canvasElement.querySelectorAll('[data-selected-mark]')) {
+      const mark = list.getAttribute('data-selected-mark')
+      const rows = [...list.querySelectorAll('li:has([data-row-name])')]
+      // The mark stands at the end of this box, so the box ends with a short name, not at the amount.
+      await expect(rows[0]!.querySelector('[data-row-name]')!.getBoundingClientRect().width).toBeLessThan(110)
+      await expect(rows).toHaveLength(4)
+      const [notPicked, picked] = rows.map((row) => getComputedStyle(row.querySelector('[data-row-name]')!).color)
+      await expect(picked === notPicked).toBe(mark !== 'dot')
+      for (const [index, row] of rows.entries()) {
+        const picked = index === 1 || index === 2
+        const name = row.querySelector('[data-row-name]')!
+        const fill = getComputedStyle(row).backgroundImage
+        await expect(row.getAttribute('data-state') === 'selected').toBe(picked)
+        await expect(getComputedStyle(name).webkitTextStrokeWidth !== '0px').toBe(picked)
+        await expect(getComputedStyle(name, '::before').content !== 'none', `${mark} row ${index} dot`).toBe(picked && mark === 'dot')
+        await expect(/gradient/.test(fill) && !/, 0\)|\/ 0\)/.test(fill), `${mark} row ${index} fill`).toBe(picked && mark === 'block')
+        await expect(getComputedStyle(row).boxShadow).toBe('none')
+      }
+    }
+  },
+}
+
+const manyInvoices = Array.from({ length: 5000 }, (_, i) => ({ ...invoices[i % 5], id: `m${i}`, number: `INV-${i + 1}` }))
+
+/** Only the rows in view are drawn. */
+export const MobileListVirtualized: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => (
+    <DataTable columns={invoiceColumns} data={manyInvoices} getRowId={(row) => row.id} mobileView="list" virtualRows maxHeight={480} globalFilter totals />
+  ),
+}
+
+export const MobileListLoading: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <DataTable columns={invoiceColumns} data={[]} mobileView="list" loading sortable globalFilter />,
+}
+
+export const MobileListEmpty: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <DataTable columns={invoiceColumns} data={[]} mobileView="list" sortable globalFilter noResultsText="No invoices yet." />,
+}
+
+/**
+ * `mobileView="slide"`: the whole table. The name stays while the rest slides
+ * sideways. For comparing many figures.
+ */
+export const MobileSlideView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo mobileView="slide" />,
+}
+
+/**
+ * `mobileView="choose"`: the name and one or two columns, with arrows and a menu
+ * to change them. For comparing one figure down the rows.
+ */
+export const MobileChooseView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo mobileView="choose" />,
+}
+
+/**
+ * `mobileView="open"`: the name and the value. A tap opens the rest of the row in
+ * place. For reading a few rows in full.
+ */
+export const MobileOpenView: Story = {
+  globals: { viewport: 'mobile' },
+  render: () => <InvoiceListDemo mobileView="open" />,
+}
+
+/** On a small phone the name gives way first, so the Edit button stays on the screen. */
+export const MobileChooseNarrow: Story = {
+  name: 'Test: choose keeps Edit on a small screen',
+  globals: { viewport: 'mobile' },
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '568px' } } },
+    },
+  },
+  render: () => (
+    // The story frame is wider than this phone.
+    <div style={{ width: 288 }}>
+      <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="choose" selectable editable onCellEdit={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const edit = await within(canvasElement).findByRole('button', { name: 'Edit Asha Textiles' })
+    const box = canvasElement.querySelector('table')!.parentElement!
+    await expect(edit.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().right)
+  },
+}
+
+/** Also with a checkbox, a menu and the arrow beside the name. */
+export const MobileOpenNarrow: Story = {
+  name: 'Test: open keeps the arrow on a small screen',
+  globals: { viewport: 'mobile' },
+  parameters: MobileChooseNarrow.parameters,
+  render: () => (
+    // The story frame is wider than this phone.
+    <div style={{ width: 288 }}>
+      <DataTable columns={invoiceColumns} data={invoices.map((row) => ({ ...row, amount: 12345678 }))} getRowId={(row) => row.id} mobileView="open" selectable />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const arrow = await within(canvasElement).findByRole('button', { name: 'Details Asha Textiles' })
+    const box = canvasElement.querySelector('table')!.parentElement!
+    await expect(box.scrollWidth).toBe(box.clientWidth)
+    await expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().right)
+  },
+}
+
+/** Scrolled down, every heading is still in front of the rows. */
+export const MobileSlideStickyHeader: Story = {
+  name: 'Test: the pinned heading stays in front of the rows',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => (
+    <div className="grid gap-ds-06">
+      <DataTable columns={invoiceColumns} data={manyInvoices.slice(0, 40)} getRowId={(row) => row.id} mobileView="slide" selectable stickyHeader maxHeight={260} />
+      <DataTable columns={invoiceColumns} data={manyInvoices} getRowId={(row) => row.id} mobileView="slide" selectable totals stickyHeader virtualRows maxHeight={260} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const table of canvasElement.querySelectorAll('table')) {
+      const box = table.parentElement!
+      box.scrollTop = 500
+      await waitFor(() => expect(box.scrollTop).toBe(500))
+      box.scrollIntoView({ block: 'nearest' })
+      await waitFor(async () => {
+        const heads = [...table.querySelectorAll('thead th')].slice(0, 3)
+        await expect(heads).toHaveLength(3)
+        for (const head of heads) {
+          const { left, top, width, height } = head.getBoundingClientRect()
+          const front = document.elementFromPoint(left + Math.min(width, 60) / 2, top + height / 2)
+          await expect(head.contains(front), head.textContent ?? '').toBe(true)
+        }
+      })
+    }
+  },
+}
+
+/** The pinned cells cover the ring of the row, so they draw their own part of it. */
+export const MobileSlideFocusRing: Story = {
+  name: 'Test: the focus ring of a sliding row goes around the pinned name',
+  globals: { viewport: 'mobile' },
+  parameters: MobileListDetails.parameters,
+  render: () => (
+    <DataTable columns={invoiceColumns} data={invoices} getRowId={(row) => row.id} mobileView="slide" selectable onRowClick={() => {}} />
+  ),
+  play: async ({ canvasElement }) => {
+    const row = (await within(canvasElement).findByText('Asha Textiles')).closest('tr')!
+    const rings = () => [...row.querySelectorAll('[data-pinned] > [aria-hidden]')].map((ring) => getComputedStyle(ring).display)
+    await expect(rings()).toEqual(['none', 'none'])
+    // The box in the header, then the row.
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(row).toHaveFocus()
+    await expect(rings()).toEqual(['block', 'block'])
+  },
 }

@@ -694,7 +694,7 @@ describe('DataTable — stickyHeader', () => {
   it('caps Table\'s own scroll wrapper, the header\'s nearest scrollport, when maxHeight is given', () => {
     render(<DataTable columns={columns} data={data} stickyHeader maxHeight={300} />)
     const thead = document.querySelector('thead')!
-    expect(thead).toHaveClass('sticky', 'top-0', 'z-10')
+    expect(thead).toHaveClass('sticky', 'top-0', 'z-raised')
     // raised, not base — the sticky bar must match the card surface the table lives on
     expect(thead).toHaveClass('bg-surface-panel')
     const wrapper = thead.closest('table')!.parentElement!

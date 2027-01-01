@@ -7,10 +7,12 @@
  * prize changes, change BOTH.
  */
 
+import { SITE_URL } from './site-url'
+
 export const FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSfijBdWqmhBC7EbxVEuqZ9PCJMiXltfeKxUNRMKhy_ce4DAog/viewform'
 
-export const MCP_URL = 'https://shilp-sutra.devalok.in/mcp'
+export const MCP_URL = `${SITE_URL}/mcp`
 export const CONTACT_EMAIL = 'hello@devalok.in'
 
 export const DATES = '25 July - 4 August, 2026'

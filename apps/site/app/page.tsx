@@ -3,6 +3,7 @@ import { Hero } from '@/components/hero'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/lib/site-url'
 import { SHILP_SUTRA_VERSION } from '@/lib/version'
 
 // The home page's own canonical. The root layout no longer sets one, because
@@ -19,12 +20,12 @@ export const metadata: Metadata = {
 const SOURCE_CODE_LD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareSourceCode',
-  '@id': 'https://shilp-sutra.devalok.in/#source',
+  '@id': `${SITE_URL}/#source`,
   name: 'Shilp Sutra',
   alternateName: ['shilp-sutra', 'ShilpSutra'],
   description:
     'Devalok Design System — accessible React components, OKLCH design tokens, and Tailwind 4 CSS-first setup. Ships with AI-agent setup recipes.',
-  url: 'https://shilp-sutra.devalok.in/',
+  url: `${SITE_URL}/`,
   codeRepository: 'https://github.com/devalok-design/shilp-sutra',
   programmingLanguage: 'TypeScript',
   runtimePlatform: 'React',
@@ -43,10 +44,10 @@ const SOURCE_CODE_LD = {
 const WEBSITE_LD = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  '@id': 'https://shilp-sutra.devalok.in/#website',
+  '@id': `${SITE_URL}/#website`,
   name: 'Shilp Sutra',
   alternateName: ['shilp-sutra', 'ShilpSutra'],
-  url: 'https://shilp-sutra.devalok.in/',
+  url: `${SITE_URL}/`,
   publisher: { '@id': 'https://devalok.in/#organization' },
 }
 

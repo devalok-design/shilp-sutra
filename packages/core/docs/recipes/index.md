@@ -35,7 +35,7 @@ If the framework is not listed, start with [install-vite.md](./install-vite.md) 
 
 ### The fast path: Themer
 
-Don't want to write CSS variables by hand? Use **[shilp-sutra.devalok.in/themer](https://shilp-sutra.devalok.in/themer)** — one funnel, four doors (pick an archetype, paste your brand color, take a wizard, or just explore). Every door drops you at a result page with a CSS snippet to paste, install commands, and a share URL.
+Don't want to write CSS variables by hand? Use **[shilp-sutra.com/themer](https://shilp-sutra.com/themer)** — one funnel, four doors (pick an archetype, paste your brand color, take a wizard, or just explore). Every door drops you at a result page with a CSS snippet to paste, install commands, and a share URL.
 
 ## Diagnostics
 
@@ -53,4 +53,4 @@ Don't want to write CSS variables by hand? Use **[shilp-sutra.devalok.in/themer]
 
 - Database/auth/state-management setup — out of scope. Shilp Sutra is presentation-only.
 - IDE configuration — your call.
-- Testing setup — see [packages/core/CONTRIBUTING.md](../../CONTRIBUTING.md) if contributing to the design system itself.
+- Testing setup — see [CONTRIBUTING.md](https://github.com/devalok-design/shilp-sutra/blob/main/CONTRIBUTING.md) if contributing to the design system itself.

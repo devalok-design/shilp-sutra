@@ -6,7 +6,7 @@
  *
  * For sidebars, compose the `Sidebar` primitives from `@devalok/shilp-sutra/ui/sidebar`,
  * or start from a ready-made preset (e.g. `sidebar-app`) at
- * https://shilp-sutra.devalok.in/presets.
+ * https://shilp-sutra.com/presets.
  *
  * @example
  * import { TopBar } from '@devalok/shilp-sutra/shell/top-bar'

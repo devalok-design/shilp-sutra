@@ -3,12 +3,12 @@
 Devalok Design System -- tokens, components, and patterns for React & Next.js.
 
 [![npm](https://img.shields.io/npm/v/@devalok/shilp-sutra)](https://www.npmjs.com/package/@devalok/shilp-sutra)
-[![Themer](https://img.shields.io/badge/Themer-shilp--sutra.devalok.in%2Fthemer-d946a6)](https://shilp-sutra.devalok.in/themer)
+[![Themer](https://img.shields.io/badge/Themer-shilp--sutra.com%2Fthemer-d946a6)](https://shilp-sutra.com/themer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 For full documentation, setup guides, and architecture details, see the [monorepo README](https://github.com/devalok-design/shilp-sutra#readme).
 
-> **Want to brand it?** Skip the CSS cookbook — open **[the Themer](https://shilp-sutra.devalok.in/themer)**. Pick an archetype (Linear / Stripe / Apple / Material / Notion / Vercel / Devalok), or paste your brand hex, or take a 5-question wizard. Lands you at a result page with install commands + a CSS block to paste.
+> **Want to brand it?** Skip the CSS cookbook — open **[the Themer](https://shilp-sutra.com/themer)**. Pick an archetype (Linear / Stripe / Apple / Material / Notion / Vercel / Devalok), or paste your brand hex, or take a 5-question wizard. Lands you at a result page with install commands + a CSS block to paste.
 
 ## Install
 
@@ -47,7 +47,7 @@ No `tailwind.config.ts` required from us. Your own plugins or content globs go i
 Live docs MCP — version-exact component/token/migration answers for any MCP-capable agent:
 
 ```sh
-claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp
+claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp
 ```
 
 Six read-only tools: `find_component`, `get_component`, `get_tokens`, `get_setup`, `upgrade`, `search_docs`. Every tool takes a `version` param — pass your installed version (from `node_modules/@devalok/shilp-sutra/package.json`) so answers match your prop surface exactly.
@@ -98,7 +98,7 @@ Install only what you use:
 
 ## Links
 
-- [Component docs](https://shilp-sutra.devalok.in/components) -- props and live examples
+- [Component docs](https://shilp-sutra.com/components) -- props and live examples
 - [Monorepo README](https://github.com/devalok-design/shilp-sutra#readme) -- full docs, architecture, component list
 - [Changelog](https://github.com/devalok-design/shilp-sutra/blob/main/CHANGELOG.md)
 - [Migration Guide](https://github.com/devalok-design/shilp-sutra/blob/main/MIGRATION.md)

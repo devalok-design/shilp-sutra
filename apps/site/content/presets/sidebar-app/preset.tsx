@@ -70,7 +70,7 @@ export function SidebarApp() {
       <Sidebar collapsible="none" className="border-r border-surface-border-subtle bg-surface-panel">
         <SidebarHeader className="px-ds-05 py-ds-05">
           <div className="flex items-center gap-ds-03">
-            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-accent-9 font-semibold text-accent-contrast">
+            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-accent-9 font-semibold text-accent-fg">
               K
             </div>
             <div className="flex flex-col leading-tight">

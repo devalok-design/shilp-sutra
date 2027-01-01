@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SITE_URL } from '@/lib/site-url'
 
 // AI search and assistants, named so the policy reads as deliberate (the
 // devalok.in robots.txt pattern).
@@ -49,7 +50,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: '/',
       },
     ],
-    sitemap: 'https://shilp-sutra.devalok.in/sitemap.xml',
-    host: 'https://shilp-sutra.devalok.in',
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   }
 }

@@ -1,6 +1,5 @@
 import Link from 'next/link'
-
-const SITE_URL = 'https://shilp-sutra.devalok.in'
+import { SITE_URL } from '@/lib/site-url'
 
 export type Crumb = { label: string; href: string }
 

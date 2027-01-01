@@ -113,7 +113,7 @@ function CodeBlock({ language, code, mb }: { language: string; code: string; mb:
         customStyle={{
           margin: 0,
           borderRadius: 'var(--radius-ds-md)',
-          fontSize: 'var(--text-body-sm)',
+          fontSize: 'var(--typo-body-sm-size)',
           padding: 'var(--spacing-ds-04)',
         }}
       >

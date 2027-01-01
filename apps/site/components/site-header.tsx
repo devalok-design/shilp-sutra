@@ -8,6 +8,7 @@ import { Button } from '@devalok/shilp-sutra/ui/button'
 import { SHILP_SUTRA_MINOR } from '@/lib/version'
 import { track } from '@/lib/analytics'
 import { BrandSwitcher } from './brand-switcher'
+import { SiteSearch } from './site-search'
 import { ThemeToggle } from './theme-toggle'
 
 const navLinks = [
@@ -127,11 +128,12 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          {/* Order: github → light/dark → hamburger(mobile) → brand (rightmost).
+          {/* Order: search → github → light/dark → hamburger(mobile) → brand (rightmost).
               Everything except BrandSwitcher is ghost — no chip background —
               so the corner is the single coloured anchor. Hover-state on ghost
               still surfaces a subtle bg, signalling tap. */}
           <div className="flex items-center gap-ds-01">
+            <SiteSearch />
             <a
               href="https://github.com/devalok-design/shilp-sutra"
               target="_blank"

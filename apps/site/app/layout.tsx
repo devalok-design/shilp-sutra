@@ -3,9 +3,9 @@ import { BrandInit } from '@/components/brand-init'
 import { ThemeInit } from '@/components/theme-init'
 import { PostHogProvider } from '@/components/posthog-provider'
 import { SHILP_SUTRA_MINOR } from '@/lib/version'
+import { SITE_URL } from '@/lib/site-url'
 import './globals.css'
 
-const SITE_URL = 'https://shilp-sutra.devalok.in'
 const SITE_TITLE = 'Shilp Sutra: React design system by Devalok'
 const SITE_DESCRIPTION =
   `Shilp Sutra is a React design system from Devalok: 120+ accessible components, Tailwind 4 and OKLCH tokens that take your brand colour. Public beta v${SHILP_SUTRA_MINOR}.`

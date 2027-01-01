@@ -84,7 +84,7 @@ const surfaces: { name: string; what: string; href?: string; current?: boolean }
   { name: 'Manas', what: 'Devalok publication', href: 'https://manas.devalok.in' },
   { name: 'Sahayak', what: 'Studio newsletter', href: 'https://sahayak.devalok.in' },
   { name: 'Patrika', what: 'Print + editorial', href: 'https://patrika.devalok.in' },
-  { name: 'shilp-sutra.devalok.in', what: 'The site you are reading', current: true },
+  { name: 'shilp-sutra.com', what: 'The site you are reading', current: true },
 ]
 
 const ramp: { token: string; label: string; role: string }[] = [

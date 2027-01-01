@@ -82,7 +82,7 @@ const meta: Meta<typeof BottomNavbar> = {
           height: '100vh',
           position: 'relative',
           margin: '0 auto',
-          background: 'var(--color-background, #f5f5f5)',
+          background: 'var(--color-surface-sunken)',
           /** Container query context — navbar uses md:hidden so we constrain width */
           containerType: 'inline-size',
         }}

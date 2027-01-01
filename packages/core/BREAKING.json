@@ -225,7 +225,7 @@
       ]
     },
     "0.45.0": {
-      "summary": "AI doc surface: llms-full.txt and llms-quick.txt removed from the tarball. Replaced by the hosted MCP (https://shilp-sutra.devalok.in/mcp), the llms.txt router, per-component docs, and mcp-manifest.json. No TypeScript-level breaks.",
+      "summary": "AI doc surface: llms-full.txt and llms-quick.txt removed from the tarball. Replaced by the hosted MCP (https://shilp-sutra.com/mcp), the llms.txt router, per-component docs, and mcp-manifest.json. No TypeScript-level breaks.",
       "migrationDoc": "MIGRATION.md#v0450--card-spacing-variable-table-overhaul-ai-docs-switch-to-mcp",
       "removed": [
         {
@@ -240,7 +240,7 @@
         }
       ],
       "notes": [
-        "New hosted MCP at https://shilp-sutra.devalok.in/mcp — six read-only tools, version param on every tool; upgrade(from,to) accepts pre-0.45 versions.",
+        "New hosted MCP at https://shilp-sutra.com/mcp — six read-only tools, version param on every tool; upgrade(from,to) accepts pre-0.45 versions.",
         "New mcp-manifest.json ships at the package root (schema: mcp-manifest.schema.json)."
       ]
     },
@@ -329,7 +329,7 @@
         {
           "symbol": "AppSidebar",
           "where": "@devalok/shilp-sutra/shell/sidebar and the /shell barrel",
-          "replacement": "Compose the Sidebar primitives from @devalok/shilp-sutra/ui/sidebar, or install the sidebar-app preset (npx shadcn@latest add @devalok/sidebar-app; gallery at https://shilp-sutra.devalok.in/presets). The preset reproduces AppSidebar's shape as ownable source."
+          "replacement": "Compose the Sidebar primitives from @devalok/shilp-sutra/ui/sidebar, or install the sidebar-app preset (npx shadcn@latest add @devalok/sidebar-app; gallery at https://shilp-sutra.com/presets). The preset reproduces AppSidebar's shape as ownable source."
         },
         {
           "symbol": "AppSidebarProps",
@@ -361,7 +361,7 @@
         "NOT breaking: every component outside RichTextEditor / RichChatInput is untouched. No exported symbol, prop type, or subpath export changed in this release — no widening and no narrowing.",
         "use-sync-external-store is no longer a dependency. React 18+ has useSyncExternalStore built in and our own code always called it directly (primitives/_internal/react-use-is-hydrated.ts); the dep existed only to feed the bundled TipTap chunk. Runtime dependencies are now class-variance-authority, clsx, tailwind-merge, tw-animate-css.",
         "clsx / class-variance-authority / tailwind-merge are now externalized rather than bundled. All three leak into our published .d.ts (25 files reference VariantProps, cva's return type embeds class-variance-authority/types#ClassProp, utils.d.ts imports ClassValue), so consumers already had to resolve them for tsc; bundling a second copy shipped the same code twice and blocked dedupe with the consumer's own copies. tailwind-merge moves devDependency -> dependency (it was already shipping, hidden inside our bundle). All auto-installed with us — no consumer action.",
-        "The postinstall script is REMOVED — this package now runs no lifecycle scripts at all on install. It previously printed a welcome banner and wrote a project-scoped .mcp.json into the consumer's repo pointing at our hosted docs MCP. Nothing is required when upgrading. To clean up after the old behaviour: remove the `shilp-sutra` entry from .mcp.json and delete the node_modules/.shilp-sutra-welcomed and .shilp-sutra-mcp-written sentinels. Add the MCP deliberately with `claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp`."
+        "The postinstall script is REMOVED — this package now runs no lifecycle scripts at all on install. It previously printed a welcome banner and wrote a project-scoped .mcp.json into the consumer's repo pointing at our hosted docs MCP. Nothing is required when upgrading. To clean up after the old behaviour: remove the `shilp-sutra` entry from .mcp.json and delete the node_modules/.shilp-sutra-welcomed and .shilp-sutra-mcp-written sentinels. Add the MCP deliberately with `claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp`."
       ]
     }
   }

@@ -345,7 +345,7 @@ rm -f node_modules/.shilp-sutra-welcomed node_modules/.shilp-sutra-mcp-written
 To add the MCP deliberately:
 
 ```bash
-claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp
+claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp
 ```
 
 ## v0.55.0 — additive; one optional step if you use the editors
@@ -398,7 +398,7 @@ action, user footer) as source you own and edit.
 Register the registry once in `components.json`:
 
 ```json
-{ "registries": { "@devalok": "https://shilp-sutra.devalok.in/r/{name}.json" } }
+{ "registries": { "@devalok": "https://shilp-sutra.com/r/{name}.json" } }
 ```
 
 Then:
@@ -421,7 +421,7 @@ import { SidebarApp } from '@/components/devalok/sidebar-app/sidebar-app'
 ```
 
 Other shapes: `@devalok/sidebar-projects`, `@devalok/sidebar-client`,
-`@devalok/sidebar-minimal`. Gallery: <https://shilp-sutra.devalok.in/presets>.
+`@devalok/sidebar-minimal`. Gallery: <https://shilp-sutra.com/presets>.
 
 **Migrate — option B: compose the primitives directly** from
 `@devalok/shilp-sutra/ui/sidebar` (`Sidebar`, `SidebarProvider`, `SidebarMenu`,
@@ -546,7 +546,7 @@ Nothing breaks at the TypeScript level. One doc-surface removal + two visual thi
 
 The concatenated doc dumps no longer ship in the tarball. Replacements, in priority order:
 
-1. **Hosted MCP** (new): `claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp` — six tools (`find_component`, `get_component`, `get_tokens`, `get_setup`, `upgrade`, `search_docs`), every one takes a `version` param; pass your installed version for version-exact answers.
+1. **Hosted MCP** (new): `claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp` — six tools (`find_component`, `get_component`, `get_tokens`, `get_setup`, `upgrade`, `search_docs`), every one takes a `version` param; pass your installed version for version-exact answers.
 2. `llms.txt` — now a ~2.5K-token router (what exists + where to get detail), not a cheatsheet.
 3. `docs/components/<tier>/<name>.md` — per-component reference (~3K tokens each), unchanged.
 4. `mcp-manifest.json` (new, package root) — all props/tokens/composition as JSON (react-docgen shape, schema in `mcp-manifest.schema.json`).

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { IconCheck, IconCode, IconCopy, IconEye, IconSparkles, IconTerminal2 } from '@tabler/icons-react'
 import { Button } from '@devalok/shilp-sutra/ui/button'
 import { Text } from '@devalok/shilp-sutra/ui/text'
+import { SITE_URL } from '@/lib/site-url'
 
 type Tab = 'preview' | 'code'
 
@@ -63,7 +64,7 @@ export function PresetDetailShell({
   const { copied, copy } = useCopy()
 
   const addCmd = `npx shadcn@latest add ${installName}`
-  const registrySnippet = `"registries": {\n  "@devalok": "https://shilp-sutra.devalok.in/r/{name}.json"\n}`
+  const registrySnippet = `"registries": {\n  "@devalok": "${SITE_URL}/r/{name}.json"\n}`
   const mcpPrompt = `add the ${installName} preset`
 
   return (

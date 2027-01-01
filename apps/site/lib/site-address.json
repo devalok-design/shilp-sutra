@@ -1,0 +1,11 @@
+{
+  "host": "shilp-sutra.com",
+  "redirectHosts": [
+    "www.shilp-sutra.com",
+    "shilp-sutra.in",
+    "www.shilp-sutra.in",
+    "shilpsutra.dev",
+    "www.shilpsutra.dev",
+    "shilp-sutra.devalok.in"
+  ]
+}

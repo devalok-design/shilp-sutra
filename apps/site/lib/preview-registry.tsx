@@ -38,6 +38,7 @@ import { CommandBarHero, CommandBarVariants } from "@/content/components/command
 import { CommandPaletteHero } from "@/content/components/command-palette.preview"
 import { CommandRegistryHero } from "@/content/components/command-registry.preview"
 import { ConfirmDialogHero, ConfirmDialogVariants } from "@/content/components/confirm-dialog.preview"
+import { ConsentHero } from "@/content/components/consent.preview"
 import { ContainerHero } from "@/content/components/container.preview"
 import { ContentCardHero, ContentCardVariants } from "@/content/components/content-card.preview"
 import { ContextMenuHero, ContextMenuVariants } from "@/content/components/context-menu.preview"
@@ -165,6 +166,7 @@ const PREVIEW_MAP: Record<string, ComponentPreview> = {
   "command-palette": { Hero: CommandPaletteHero },
   "command-registry": { Hero: CommandRegistryHero },
   "confirm-dialog": { Hero: ConfirmDialogHero, Variants: ConfirmDialogVariants },
+  consent: { Hero: ConsentHero },
   container: { Hero: ContainerHero },
   "content-card": { Hero: ContentCardHero, Variants: ContentCardVariants },
   "context-menu": { Hero: ContextMenuHero, Variants: ContextMenuVariants },

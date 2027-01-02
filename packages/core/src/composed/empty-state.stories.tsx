@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
 import { EmptyState } from './empty-state'
 import {
   IconInbox,
@@ -220,4 +222,55 @@ export const LargeIcon: Story = {
     description: 'iconSize="lg" — prominent empty states.',
     iconSize: 'lg',
   },
+}
+
+/** The list did not load. The message stands where the list would be, and does not say "nothing found". */
+export const InPlaceOfAList: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div>
+      <h2 className="mb-ds-04 text-heading-sm">Letters</h2>
+      <Input startSection={<IconSearch />} placeholder="Search ref, person, type or title" aria-label="Search letters" />
+      <EmptyState
+        align="start"
+        role="alert"
+        icon={IconFileText}
+        iconSize="lg"
+        title="Your letters didn’t load"
+        description="They are safe. The server took too long to answer."
+        action={<Button size="sm" variant="soft" color="neutral">Try again</Button>}
+      />
+    </div>
+  ),
+}
+
+/** The page is the message: its title says it, and the button is the way out. */
+export const ThePageSaysIt: Story = {
+  render: () => (
+    <EmptyState
+      align="start"
+      headingLevel={1}
+      className="mx-auto max-w-sm"
+      title="That isn’t your Devalok account"
+      description={
+        <>
+          You used <strong>asha@example.com</strong>. Karm opens with your @devalok.in email. यह आपका ऑफ़िस का ईमेल है।
+        </>
+      }
+      action={<Button fullWidth>Choose another account</Button>}
+    />
+  ),
+}
+
+export const StartCompact: Story = {
+  render: () => (
+    <EmptyState
+      compact
+      align="start"
+      icon={IconBell}
+      title="Your alerts didn’t load"
+      description="Check your connection."
+      action={<Button size="sm" variant="soft" color="neutral">Try again</Button>}
+    />
+  ),
 }

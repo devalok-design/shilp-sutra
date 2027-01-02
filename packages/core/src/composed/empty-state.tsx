@@ -10,15 +10,30 @@ import { normalizeIcon } from '../ui/lib/normalize-icon'
 import { cn } from '../ui/lib/utils'
 
 export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Icon. Accepts any `IconInput`. Falls back to the Devalok chakra glyph. */
+  /**
+   * Icon. Accepts any `IconInput`. Falls back to the Devalok chakra glyph when centred.
+   * With `align="start"` there is no icon unless you pass one.
+   */
   icon?: IconInput
   title: string
-  description?: string
+  /** The text. It sits in a paragraph, so pass words, `<strong>` or a `Link`, not blocks. A plain `<a>` looks like the words around it. */
+  description?: React.ReactNode
   action?: React.ReactNode
   compact?: boolean
   /** Icon size. Defaults to 'sm' when compact, 'md' otherwise. */
   iconSize?: 'sm' | 'md' | 'lg'
+  /**
+   * `start` puts the message where the content would begin, in line with the heading and
+   * fields above it. Use it when something did not load, and when the page itself is the
+   * message. @default 'center'
+   */
+  align?: 'center' | 'start'
+  /** Level of the title in the page's headings. `1` when it is the page's own title. @default 3 */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
 }
+
+/** `0` is text. Nothing, `''` and `false` are not, and would leave an empty paragraph. */
+const hasText = (node: React.ReactNode) => node != null && node !== '' && typeof node !== 'boolean'
 
 const ICON_SIZE_TO_TOKEN: Record<'sm' | 'md' | 'lg', IconSize> = {
   sm: 'md',
@@ -47,6 +62,8 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
       action,
       compact = false,
       iconSize,
+      align = 'center',
+      headingLevel = 3,
       className,
       ...props
     },
@@ -60,47 +77,65 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
     }[resolvedIconSize]
     const iconToken = ICON_SIZE_TO_TOKEN[resolvedIconSize]
     const normalized = normalizeIcon(icon, iconToken)
-    const resolvedIcon = normalized ?? (
-      <DevalokChakraIcon className={cn('text-surface-fg-subtle', iconSizeClass)} />
-    )
+    const start = align === 'start'
+    const resolvedIcon =
+      normalized ??
+      (start ? null : <DevalokChakraIcon className={cn('text-surface-fg-subtle', iconSizeClass)} />)
+    const Heading = `h${headingLevel}` as const
+    const startTitle = headingLevel === 1 ? 'text-heading-md' : 'text-heading-sm'
 
     return (
       <div
         ref={ref}
         className={cn(
-          'flex flex-col items-center justify-center text-center',
-          compact ? 'gap-ds-04 py-ds-07' : 'gap-ds-05 py-ds-10',
+          'flex flex-col justify-center',
+          start ? 'items-start text-start' : 'items-center text-center',
+          start
+            ? compact ? 'gap-ds-03 py-ds-05' : 'gap-ds-04 py-ds-07'
+            : compact ? 'gap-ds-04 py-ds-07' : 'gap-ds-05 py-ds-10',
           className,
         )}
         {...props}
       >
-        <div
-          className={cn(
-            'flex items-center justify-center text-surface-fg-subtle',
-            compact ? 'h-ds-md w-ds-md' : 'h-ds-lg w-ds-lg',
-          )}
-        >
-          <IconProvider size={iconToken}>{resolvedIcon}</IconProvider>
-        </div>
+        {resolvedIcon && (
+          <div
+            className={cn(
+              'flex items-center justify-center text-surface-fg-subtle',
+              // Centred, the icon sits in a square. At the start it is only as wide as itself.
+              !start && (compact ? 'h-ds-md w-ds-md' : 'h-ds-lg w-ds-lg'),
+            )}
+          >
+            <IconProvider size={iconToken} stroke={start ? 'light' : undefined}>{resolvedIcon}</IconProvider>
+          </div>
+        )}
 
         <motion.div
-          className="flex max-w-[280px] flex-col gap-ds-02"
+          className={cn(
+            'flex flex-col gap-ds-02',
+            // Not `wrap-anywhere`: in a table column that sizes itself it breaks short words.
+            'w-full wrap-break-word',
+            start ? 'max-w-prose' : 'max-w-[280px]',
+          )}
           initial={false}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, ...tweens.fade }}
         >
-          <h3
+          <Heading
             className={cn(
               'text-surface-fg',
-              compact ? 'text-body-md font-semibold' : 'text-body-lg font-semibold',
+              start && !compact
+                ? startTitle
+                : compact ? 'text-body-md font-semibold' : 'text-body-lg font-semibold',
             )}
           >
             {title}
-          </h3>
-          {description && (
+          </Heading>
+          {hasText(description) && (
             <p
               className={cn(
-                'text-surface-fg-subtle',
+                start
+                  ? 'text-surface-fg-muted [&_strong]:font-semibold [&_strong]:text-surface-fg'
+                  : 'text-surface-fg-subtle',
                 compact ? 'text-body-sm' : 'text-body-md',
               )}
             >
@@ -109,7 +144,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           )}
         </motion.div>
 
-        {action && <div className="mt-ds-02">{action}</div>}
+        {action && <div className={cn('mt-ds-02', start && 'w-full max-w-prose')}>{action}</div>}
       </div>
     )
   },

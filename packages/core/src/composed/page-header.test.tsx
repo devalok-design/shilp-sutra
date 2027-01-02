@@ -134,4 +134,18 @@ describe('PageHeader', () => {
     )
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Custom Title')
   })
+
+  it('shows a note under the title, never cut', () => {
+    render(<PageHeader title="Studio facts" note={<><strong>Personal.</strong> Keep the mark.</>} />)
+    const note = screen.getByText(/Keep the mark/)
+    expect(note.tagName).toBe('P')
+    expect(note.className).not.toContain('line-clamp')
+    expect(screen.getByText('Personal.').tagName).toBe('STRONG')
+  })
+
+  it('without a note the title row stands on its own', () => {
+    const { container } = render(<PageHeader title="Studio facts" note="" />)
+    expect(container.querySelector('h1')?.parentElement?.parentElement?.parentElement).toBe(container.firstElementChild)
+    expect(container.querySelector('p')).toBeNull()
+  })
 })

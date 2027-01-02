@@ -51,7 +51,7 @@ the dev-only stack-trace block.
 - **Auto-detects HTTP status codes** (404, 403, 500) when the `error` object has a `status` field — shows appropriate icon + message.
 - **Dev-only stack trace:** Renders the stack trace only when `process.env.NODE_ENV === 'development'`. Production users see a clean error page.
 - **onReset for retry:** Pass a callback that re-fetches / resets state. Commonly wired to a react-query `refetch` or router `replace(...)`.
-- Composes with EmptyState for "no data" states (which aren't really errors) — use EmptyState for empty, ErrorDisplay for failed.
+- Composes with EmptyState for "no data" states (which aren't really errors) — use EmptyState for empty, and with `align="start"` for a list or panel that did not load. Use ErrorDisplay when a whole page or a crashed part failed.
 
 ## Gotchas
 - Auto-detects HTTP status codes (404, 403, 500) and shows appropriate icon/message

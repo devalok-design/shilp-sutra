@@ -125,4 +125,46 @@ describe('EmptyState', () => {
       expect(screen.getByTestId('node-icon')).toBeInTheDocument()
     })
   })
+
+  describe('align="start" and headingLevel', () => {
+    it('stays a centred level 3 heading with the chakra by default', () => {
+      const { container } = render(<EmptyState title="Empty" />)
+      expect(screen.getByRole('heading', { level: 3, name: 'Empty' })).toBeInTheDocument()
+      expect(container.firstElementChild).toHaveClass('items-center', 'text-center')
+      expect(container.querySelector('svg')).toBeInTheDocument()
+    })
+
+    it.each([1, 2, 4] as const)('takes heading level %i', (level) => {
+      render(<EmptyState title="Gone" headingLevel={level} />)
+      expect(screen.getByRole('heading', { level })).toHaveTextContent('Gone')
+    })
+
+    it('has no icon at the start unless one is passed', () => {
+      const { container, rerender } = render(<EmptyState align="start" title="Gone" />)
+      expect(container.querySelector('svg')).toBeNull()
+      expect(container.firstElementChild).toHaveClass('items-start', 'text-start')
+      expect(container.firstElementChild?.children).toHaveLength(1)
+      rerender(<EmptyState align="start" title="Gone" icon={<svg data-testid="own" />} />)
+      expect(screen.getByTestId('own')).toBeInTheDocument()
+    })
+
+    it('takes bold words in the description', () => {
+      render(<EmptyState title="Gone" description={<>You used <strong>asha@example.com</strong>.</>} />)
+      expect(screen.getByText('asha@example.com').tagName).toBe('STRONG')
+    })
+  })
+
+  it('puts a 0 in the paragraph, and leaves no paragraph without text', () => {
+    const { container, rerender } = render(<EmptyState title="Letters" description={0} />)
+    expect(container.querySelector('p')).toHaveTextContent('0')
+    for (const nothing of ['', null, false]) {
+      rerender(<EmptyState title="Letters" description={nothing} />)
+      expect(container.querySelector('p')).toBeNull()
+    }
+  })
+
+  it('a full-width action at the start is no wider than the text', () => {
+    render(<EmptyState align="start" title="Gone" action={<button>Try again</button>} />)
+    expect(screen.getByRole('button').parentElement).toHaveClass('w-full', 'max-w-prose')
+  })
 })

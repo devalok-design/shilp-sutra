@@ -4,7 +4,8 @@
  * TopBar v2 — Composition-based application top bar.
  *
  * Subcomponents: TopBar.Left, TopBar.Center, TopBar.Right,
- * TopBar.Section, TopBar.IconButton, TopBar.Title, TopBar.UserMenu.
+ * TopBar.Section, TopBar.IconButton, TopBar.Title, TopBar.Status,
+ * TopBar.UserMenu.
  */
 import { IconLogout, IconMoon, IconSun,IconUser } from '@tabler/icons-react'
 import * as React from 'react'
@@ -68,6 +69,9 @@ interface TopBarRootProps extends React.HTMLAttributes<HTMLElement> {
   className?: string
 }
 
+/** Whether something stands in the middle of the bar, which leaves little room beside it. */
+const HasCenterContext = React.createContext(false)
+
 const TopBarRoot = React.forwardRef<HTMLElement, TopBarRootProps>(
   ({ className, children, ...props }, ref) => {
     // Detect if a Center zone is present to switch to grid layout
@@ -87,7 +91,7 @@ const TopBarRoot = React.forwardRef<HTMLElement, TopBarRootProps>(
           className,
         )}
       >
-        {children}
+        <HasCenterContext.Provider value={hasCenter}>{children}</HasCenterContext.Provider>
       </header>
     )
   },
@@ -246,6 +250,76 @@ const TopBarTitle = React.forwardRef<HTMLHeadingElement, TopBarTitleProps>(
   ),
 )
 TopBarTitle.displayName = 'TopBar.Title'
+
+// -----------------------------------------------------------------------
+// TopBar.Status
+// -----------------------------------------------------------------------
+
+/**
+ * A few words about the whole app that stay in the bar until it is over, such as being
+ * offline. Put it last in `TopBar.Left`, and keep it mounted: turn it on and off with
+ * `show`, so that a screen reader reads the words out when they appear.
+ *
+ * In a bar with a `TopBar.Center` it shows only the icon and the title. A screen reader
+ * still gets all the words.
+ */
+export interface TopBarStatusProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** Whether it is happening now. @default true */
+  show?: boolean
+  /** Icon before the words. Accepts any `IconInput`. */
+  icon?: IconInput
+  /** The state, in a word or two, with its full stop: "Offline." */
+  title: string
+  /** What it means for the person: "You can read, but not save yet". */
+  children?: React.ReactNode
+  /** Shorter words for screens under 768px. Without it, phones show `children`. */
+  short?: React.ReactNode
+}
+
+const TopBarStatus = React.forwardRef<HTMLDivElement, TopBarStatusProps>(
+  ({ show = true, icon, title, children, short, className, ...props }, ref) => {
+    const hasCenter = React.useContext(HasCenterContext)
+    return (
+      <div
+        ref={ref}
+        role="status"
+        {...props}
+        className={
+          show
+            ? // Two lines of body-sm are as tall as the buttons. The words give way before the
+              // page title does, down to their longest word.
+              cn('flex shrink-[99] items-center gap-ds-03 text-body-sm text-surface-fg md:me-ds-03 lg:text-body-md', className)
+            : 'sr-only'
+        }
+      >
+        {show && (
+          <>
+            {icon && (
+              <span className="flex shrink-0" aria-hidden="true">
+                <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
+              </span>
+            )}
+            <span>
+              <strong className="font-semibold">{title}</strong>
+              {hasCenter ? (
+                <span className="sr-only"> {children ?? short}</span>
+              ) : (
+                <>
+                  {short != null && <span className="md:hidden"> {short}</span>}
+                  {children != null && (
+                    <span className={cn(short != null && 'max-md:hidden')}> {children}</span>
+                  )}
+                </>
+              )}
+            </span>
+          </>
+        )}
+      </div>
+    )
+  },
+)
+TopBarStatus.displayName = 'TopBar.Status'
 
 // -----------------------------------------------------------------------
 // TopBar.UserMenu
@@ -413,6 +487,7 @@ const TopBar = Object.assign(TopBarRoot, {
   Section: TopBarSection,
   IconButton: TopBarIconButton,
   Title: TopBarTitle,
+  Status: TopBarStatus,
   UserMenu: TopBarUserMenu,
 })
 

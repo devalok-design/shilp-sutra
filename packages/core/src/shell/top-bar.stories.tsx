@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   IconBell,
+  IconCloudOff,
   IconDownload,
   IconFilter,
   IconKeyboard,
@@ -11,9 +12,17 @@ import {
   IconShare,
   IconSparkles,
 } from '@tabler/icons-react'
+import * as React from 'react'
 import { expect, fn, userEvent, within } from 'storybook/test'
 
+import { useOnline } from '../hooks/use-online'
+import { Alert } from '../ui/alert'
+import { Button } from '../ui/button'
+import { FormField } from '../ui/form'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
 import { SidebarProvider, SidebarTrigger } from '../ui/sidebar'
+import { Textarea } from '../ui/textarea'
 import { NotificationCenter } from './notification-center'
 import type { TopBarUser } from './top-bar'
 import { TopBar } from './top-bar'
@@ -283,4 +292,154 @@ export const WithUserMenuItems: Story = {
       </TopBar.Right>
     </TopBar>
   ),
+}
+
+function OfflineBar({ offline }: { offline: boolean }) {
+  return (
+    <TopBar>
+      <TopBar.Left>
+        <SidebarTrigger />
+        <TopBar.Title>My tasks</TopBar.Title>
+        <TopBar.Status show={offline} icon={IconCloudOff} title="Offline." short="Can’t save now">
+          You can read, but not save yet
+        </TopBar.Status>
+      </TopBar.Left>
+      <TopBar.Right>
+        <TopBar.IconButton icon={<IconSearch />} tooltip="Search" onClick={fn()} />
+        <TopBar.UserMenu user={mockUser} onNavigate={fn()} onLogout={fn()} />
+      </TopBar.Right>
+    </TopBar>
+  )
+}
+
+/** A few words that stay until it is over. The page below does not move, and nothing covers it. */
+export const Offline: Story = {
+  render: () => <OfflineBar offline />,
+  play: async ({ canvas }) => {
+    const status = canvas.getByRole('status')
+    await expect(status).toBeVisible()
+    await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth + 1)
+  },
+}
+
+const screenOf = (width: number) => ({
+  viewport: {
+    defaultViewport: `w${width}`,
+    options: { [`w${width}`]: { name: `${width} px`, styles: { width: `${width}px`, height: '640px' } } },
+  },
+})
+
+/** With shorter words and two buttons, the bar on a phone is as tall as without a status. */
+export const OfflineOnAPhone: Story = {
+  parameters: screenOf(360),
+  render: () => <OfflineBar offline />,
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBeLessThan(768)
+    // 36px buttons, 12px above and below, and the line.
+    await expect(canvasElement.querySelector('header')!.offsetHeight).toBe(61)
+  },
+}
+
+/** Without shorter words the text wraps on a phone. It is never cut and never leaves the screen. */
+export const StatusWithLongWords: Story = {
+  parameters: screenOf(360),
+  render: () => (
+    <TopBar>
+      <TopBar.Left>
+        <SidebarTrigger />
+        <TopBar.Status icon={IconCloudOff} title="ऑफ़लाइन।">
+          आप पढ़ सकते हैं, पर अभी कुछ सेव नहीं होगा
+        </TopBar.Status>
+      </TopBar.Left>
+      <TopBar.Right>
+        <TopBar.UserMenu user={mockUser} onNavigate={fn()} onLogout={fn()} />
+      </TopBar.Right>
+    </TopBar>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const bar = canvasElement.querySelector('header')!
+    await expect(window.innerWidth).toBeLessThan(768)
+    await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
+    const status = canvas.getByRole('status').getBoundingClientRect()
+    const avatar = canvas.getAllByRole('button').at(-1)!.getBoundingClientRect()
+    await expect(status.right).toBeLessThanOrEqual(avatar.left)
+  },
+}
+
+/** Beside a search field there is room for the title only. */
+const statusBesideSearch = (title?: string): Story => ({
+  render: () => (
+    <div className="flex flex-col gap-ds-06">
+      {[false, true].map((offline) => (
+        <TopBar key={String(offline)}>
+          <TopBar.Left>
+            <SidebarTrigger />
+            {title && <TopBar.Title>{title}</TopBar.Title>}
+            <TopBar.Status show={offline} icon={IconCloudOff} title="Offline." short="Can’t save now">
+              You can read, but not save yet
+            </TopBar.Status>
+          </TopBar.Left>
+          <TopBar.Center>
+            <Input aria-label="Search" placeholder="Search" className="w-full max-w-md" />
+          </TopBar.Center>
+          <TopBar.Right>
+            <TopBar.UserMenu user={mockUser} onNavigate={fn()} onLogout={fn()} />
+          </TopBar.Right>
+        </TopBar>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const [online, offline] = [...canvasElement.querySelectorAll('header')]
+    await expect(offline!.offsetHeight).toBe(online!.offsetHeight)
+    const [first, second] = canvas.getAllByRole('textbox', { name: 'Search' })
+    const trigger = online!.querySelector('button')!.getBoundingClientRect()
+    await expect(first!.getBoundingClientRect().left).toBeGreaterThanOrEqual(trigger.right)
+    const words = canvas.getAllByRole('status')[1]!.getBoundingClientRect()
+    await expect(second!.getBoundingClientRect().left).toBeGreaterThanOrEqual(words.right)
+  },
+})
+export const StatusBesideSearchWide: Story = { ...statusBesideSearch('Quarterly review of the office'), parameters: screenOf(1440) }
+export const StatusBesideSearchPhone: Story = { ...statusBesideSearch(), parameters: screenOf(360) }
+export const StatusBesideSearchTablet: Story = { ...statusBesideSearch(), parameters: screenOf(768) }
+
+function NoteForm({ startOffline }: { startOffline: boolean }) {
+  const online = useOnline() && !startOffline
+  const [refused, setRefused] = React.useState(false)
+  return (
+    <>
+      <OfflineBar offline={!online} />
+      <form
+        className="flex max-w-md flex-col gap-ds-05 p-ds-06"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setRefused(!online)
+        }}
+      >
+        <FormField>
+          <Label>Note for the printer</Label>
+          <Textarea defaultValue="Second label, lighter green" rows={3} />
+        </FormField>
+        <div className="flex flex-wrap items-center gap-ds-04 sm:flex-nowrap">
+          <Button type="submit">Save</Button>
+          {refused && !online && (
+            <Alert color="warning" size="sm" title="Not saved. You are offline.">
+              Your words stay here. Save again when you are back.
+            </Alert>
+          )}
+        </div>
+      </form>
+    </>
+  )
+}
+
+/** Someone tries to save while offline: say it again beside the button, and keep what they wrote. */
+export const OfflineBesideSave: Story = {
+  render: () => <NoteForm startOffline />,
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('alert')).toBeNull()
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('Not saved. You are offline.')
+    await expect(canvas.getByRole('textbox')).toHaveValue('Second label, lighter green')
+  },
 }

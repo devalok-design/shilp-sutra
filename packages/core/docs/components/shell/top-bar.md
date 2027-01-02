@@ -21,6 +21,7 @@ Composition-based application top bar. Uses dot-notation subcomponents for flexi
 | `TopBar.Section` | Groups items with configurable gap |
 | `TopBar.IconButton` | Circular icon button with tooltip (bg-surface-panel-hover, hover:bg-surface-panel-active) |
 | `TopBar.Title` | Page title heading, hidden on mobile |
+| `TopBar.Status` | A few words about the whole app that stay until it is over, such as "Offline." |
 | `TopBar.UserMenu` | Avatar dropdown with color mode toggle, profile, logout |
 
 ## Props
@@ -47,6 +48,14 @@ Gap values: tight = gap-ds-02, default = gap-ds-04, loose = gap-ds-06
 
 ### TopBar.Title
     children: ReactNode
+    className?: string
+
+### TopBar.Status
+    show?: boolean (default: true) — keep it mounted and switch this, so that the words are read out
+    icon?: ReactNode | ComponentType
+    title: string (REQUIRED) — the state with its full stop: "Offline."
+    children?: ReactNode — what it means for the person
+    short?: ReactNode — shorter words under 768px; without it, phones show children. Give it when the bar has more than two buttons
     className?: string
 
 ### TopBar.UserMenu
@@ -113,16 +122,43 @@ UserMenuItem fields:
 </TopBar>
 ```
 
+### Offline
+Put `TopBar.Status` last in `TopBar.Left`. When someone then tries to save, say it again beside the button and keep what they wrote.
+```jsx
+import { useOnline } from '@devalok/shilp-sutra/hooks/use-online'
+
+const online = useOnline()
+
+<TopBar.Left>
+  <SidebarTrigger />
+  <TopBar.Title>My tasks</TopBar.Title>
+  <TopBar.Status show={!online} icon={IconCloudOff} title="Offline." short="Can’t save now">
+    You can read, but not save yet
+  </TopBar.Status>
+</TopBar.Left>
+
+<Button type="submit">Save</Button>
+{triedToSave && !online && (
+  <Alert color="warning" size="sm" title="Not saved. You are offline.">
+    Your words stay here. Save again when you are back.
+  </Alert>
+)}
+```
+`useOnline()` returns `false` when the device has no network. `true` only means that there is a network, not that your server answers, so a failed save still needs its own message.
+
 ## Accessibility
 - Renders a `<header>`. `TopBar.Title` is an `<h2>` that is hidden below the `md` breakpoint, for screen readers too.
 - `TopBar.IconButton` takes its name from `tooltip`, which also shows on keyboard focus. The button is 36px.
 - `TopBar.UserMenu` opens with Enter and focus moves to the first item. Arrow keys, Home, End and typing a letter move between items. Escape closes it and focus goes back to the avatar.
+- `TopBar.Status` has the `status` role: a screen reader reads the words out when `show` turns on, without interrupting. Nothing is read out when it turns off.
 - With no `image`, the avatar button's name is only the first letter of the user's name. With one, the picture's alt text is the full name.
 - `badge: true` on a menu item is a red dot with no text, so a screen reader doesn't get it. Use a string such as "New".
 
 ## Do and don't
 - **Do** write `tooltip` as the action or place: "Search", "Assistant".
 - **Do** give the page its own `<h1>` in the content, since the title here is an `<h2>` and disappears on phones.
+- **Do** use `TopBar.Status` for a state of the whole app that will pass. With `short` and up to three buttons and the avatar, the bar keeps its height at 360px. More words or buttons make it taller.
+- **Don't** turn Save off while offline. Let people press it, then tell them why it did not save.
 - **Don't** fill the bar with icon buttons. Keep the few that people use on every page, and move the rest to `userMenuItems`.
 - **Don't** put page actions such as "Save" here. Use PageHeader.
 
@@ -141,7 +177,13 @@ UserMenuItem fields:
 - `TopBar.UserMenu` includes Profile link, color mode toggle, and logout automatically. `userMenuItems` are inserted between Profile and the toggle.
 - Requires SidebarProvider wrapper for SidebarTrigger to work.
 
+- With `TopBar.Center`, `TopBar.Status` shows only its icon and title. A screen reader still gets all the words. On a phone, keep such a bar to two buttons on the right: with a third one the search field has almost no room.
+
 ## Changes
+### Unreleased
+- **Added** `TopBar.Status`, a few words that stay in the bar until it is over
+- **Added** the `useOnline` hook
+
 ### v0.19.0
 - **BREAKING** Rewritten as composition API. Old props-based API removed (`pageTitle`, `onSearchClick`, `onAiChatClick`, `notificationSlot`, `mobileLogo` props).
 - **Added** `TopBar.Left`, `TopBar.Center`, `TopBar.Right` zone components

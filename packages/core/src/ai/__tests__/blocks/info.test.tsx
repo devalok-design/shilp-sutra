@@ -21,8 +21,8 @@ describe('InfoBlock', () => {
       <InfoBlock data={{ message: 'Info note' }} />,
     )
     const alert = container.querySelector('[role="status"]') as HTMLElement
-    // Alert's colour is a palette now; the tinted ground is a role.
+    // Alert's colour is a palette. Only its icon wears it.
     expect(alert).toHaveAttribute('data-palette', 'info')
-    expect(alert.className).toContain('bg-palette-subtle')
+    expect(alert.querySelector('.text-palette-solid svg')).toBeInTheDocument()
   })
 })

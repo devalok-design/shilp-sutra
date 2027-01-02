@@ -753,6 +753,11 @@
       "import": "./dist/hooks/use-mobile.js",
       "default": "./dist/hooks/use-mobile.js"
     },
+    "./hooks/use-online": {
+      "types": "./dist/hooks/use-online.d.ts",
+      "import": "./dist/hooks/use-online.js",
+      "default": "./dist/hooks/use-online.js"
+    },
     "./hooks/use-touch-device": {
       "types": "./dist/hooks/use-touch-device.d.ts",
       "import": "./dist/hooks/use-touch-device.js",

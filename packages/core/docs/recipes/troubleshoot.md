@@ -245,7 +245,7 @@ import { useIsMobile } from '@devalok/shilp-sutra/hooks'
 import { useIsMobile } from '@devalok/shilp-sutra/hooks/use-mobile'
 ```
 
-Every hook has its own subpath: `use-mobile`, `use-color-mode`, `use-touch-device`, `use-viewport-height`. Same rule applies across the library — a deep import never costs you more than that component needs.
+Every hook has its own subpath: `use-mobile`, `use-color-mode`, `use-touch-device`, `use-viewport-height`, `use-online`. Same rule applies across the library — a deep import never costs you more than that component needs.
 
 ## Symptom: `error TS2305: Module '"react"' has no exported member 'ReactSVG'`
 

@@ -1,5 +1,11 @@
 # @devalok/shilp-sutra-brand
 
+## 0.8.2
+
+### Patch Changes
+
+- [#523](https://github.com/devalok-design/shilp-sutra/pull/523) [`480bb10`](https://github.com/devalok-design/shilp-sutra/commit/480bb10c32945dcb87b8512d2315ddf1d3d8f600) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - The documentation moved to https://shilp-sutra.com. The README, AGENTS.md, llms.txt, recipes and the packages' homepage links use the new address. shilp-sutra.devalok.in redirects to the same page, so links in versions you already installed keep working.
+
 ## 0.8.1
 
 ### Patch Changes

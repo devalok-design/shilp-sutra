@@ -24,6 +24,10 @@ export interface ShilpSutraRuleDocs {
    * version.
    */
   appliesFrom?: string
+  /**
+   * Advisory rule that stays at `warn` in every preset, `strict` included.
+   */
+  warnOnly?: boolean
 }
 
 export const createRule = ESLintUtils.RuleCreator<ShilpSutraRuleDocs>(

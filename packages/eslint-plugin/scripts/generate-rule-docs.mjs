@@ -103,13 +103,14 @@ for (const file of files) {
   const appliesFrom = field(src, 'appliesFrom')
   const type = field(src, 'type')
   const fixable = field(src, 'fixable')
+  const warnOnly = /\bwarnOnly:\s*true\b/.test(src)
   const why = rationale(src)
   const msgs = messages(src)
 
   const presets = []
   if (category === 'migration') presets.push('`migration`', '`recommended` (error)', '`strict` (error)')
   else if (recommended === 'error') presets.push('`recommended` (error)', '`strict` (error)')
-  else if (recommended === 'warn') presets.push('`recommended` (warn)', '`strict` (error)')
+  else if (recommended === 'warn') presets.push('`recommended` (warn)', warnOnly ? '`strict` (warn)' : '`strict` (error)')
   else presets.push('`strict`')
 
   const lines = [
@@ -151,7 +152,7 @@ for (const file of files) {
     '```js',
     '{',
     "  plugins: { 'shilp-sutra': shilpSutra },",
-    `  rules: { 'shilp-sutra/${name}': 'error' },`,
+    `  rules: { 'shilp-sutra/${name}': '${warnOnly ? 'warn' : 'error'}' },`,
     '}',
     '```',
     '',

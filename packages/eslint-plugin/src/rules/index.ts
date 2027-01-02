@@ -9,7 +9,10 @@ import noDeprecatedButtonVariant from './no-deprecated-button-variant'
 import noDeprecatedChip from './no-deprecated-chip'
 import noDeprecatedShadowToken from './no-deprecated-shadow-token'
 import noDeprecatedSurfaceToken from './no-deprecated-surface-token'
+import noHeadingWeight from './no-heading-weight'
 import noIconButtonChildren from './no-iconbutton-children'
+import noRawSpacing from './no-raw-spacing'
+import noRawTypeSize from './no-raw-type-size'
 import noRenamedSurfaceToken from './no-renamed-surface-token'
 import noSubtleTextOnSunken from './no-subtle-text-on-sunken'
 import noTailwindConfigPreset from './no-tailwind-config-preset'
@@ -28,7 +31,10 @@ export const rules = {
   'no-deprecated-chip': noDeprecatedChip,
   'no-deprecated-shadow-token': noDeprecatedShadowToken,
   'no-deprecated-surface-token': noDeprecatedSurfaceToken,
+  'no-heading-weight': noHeadingWeight,
   'no-iconbutton-children': noIconButtonChildren,
+  'no-raw-spacing': noRawSpacing,
+  'no-raw-type-size': noRawTypeSize,
   'no-renamed-surface-token': noRenamedSurfaceToken,
   'no-subtle-text-on-sunken': noSubtleTextOnSunken,
   'no-tailwind-config-preset': noTailwindConfigPreset,

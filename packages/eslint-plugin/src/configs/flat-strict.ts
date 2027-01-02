@@ -1,5 +1,6 @@
 /**
- * `flat/strict` preset — every rule at `error`. ESLint 9+ flat config.
+ * `flat/strict` preset — every rule at `error`, except the warn-only layout
+ * advisories (no-raw-spacing, no-raw-type-size, no-heading-weight). ESLint 9+ flat config.
  */
 import { rules } from '../rules'
 
@@ -26,6 +27,10 @@ const config = {
     'shilp-sutra/require-mutation-annotation': 'error',
     'shilp-sutra/require-progress-label': 'error',
     'shilp-sutra/toast-object-syntax': 'error',
+    // Layout advisories stay at warn even here: never escalated to error.
+    'shilp-sutra/no-raw-spacing': 'warn',
+    'shilp-sutra/no-raw-type-size': 'warn',
+    'shilp-sutra/no-heading-weight': 'warn',
   } as const,
 }
 

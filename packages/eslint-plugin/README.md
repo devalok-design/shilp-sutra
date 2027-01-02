@@ -32,8 +32,30 @@ export default [
 | Preset | Use case |
 |---|---|
 | `recommended` | Daily: migration rules at `error`, advisory rules at `warn`. What most consumers want. |
-| `strict` | Every rule at `error`. CI gate for clean repos. |
+| `strict` | Every rule at `error`, except the three warn-only layout rules below, which stay at `warn`. CI gate for clean repos. |
 | `migration` | Migration rules only. Run once after a DS upgrade: `pnpm eslint --fix --config <plugin/flat-migration> src/`. Skip after the upgrade lands. |
+
+### The warn-only layout rules and `--max-warnings=0`
+
+`no-raw-spacing`, `no-raw-type-size` and `no-heading-weight` report at `warn` in both `recommended` and `strict`. On their own they do not fail a lint run, but they do add warnings: **a project that lints with `--max-warnings=0` (or any cap it now exceeds) will fail when it upgrades to the version that adds them.** To turn all three off:
+
+```js
+// eslint.config.js
+import shilpSutra from '@devalok/eslint-plugin-shilp-sutra'
+
+export default [
+  shilpSutra.configs['flat/recommended'], // or 'flat/strict'
+  {
+    rules: {
+      'shilp-sutra/no-raw-spacing': 'off',
+      'shilp-sutra/no-raw-type-size': 'off',
+      'shilp-sutra/no-heading-weight': 'off',
+    },
+  },
+]
+```
+
+In a legacy `.eslintrc`, put the same three entries under `rules`.
 
 ## The migration codemod loop
 
@@ -64,6 +86,9 @@ Most breaking changes from 0.23 → today fix themselves. Per-site judgment call
 | `no-iconbutton-children` | `<IconButton>{...}</IconButton>` → `<IconButton icon={...} />`. | ✅ (single child) | 0.1.0 |
 | `no-bare-shadow` | Bare `shadow` class — renders no shadow in TW4. Pick `shadow-raised` / `shadow-floating` / `shadow-overlay`. | ❌ (consumer chooses intent) | 0.37.0 |
 | `toast-object-syntax` | `toast.success({title})` or `toast({title})` — both are old shapes. Use positional `toast.success("message", { description })`. | ❌ (context-dependent rewrite) | 0.30.0 |
+| `no-raw-spacing` | `p-4` → `p-ds-05`, `gap-2` → `gap-ds-03`, `mt-6` → `mt-ds-06` (padding, margin, gap, space; only steps that have a `ds-*` token). The two are the same size at a 16px root font size; `p-4` is rem and scales with the root, `p-ds-05` is px and does not. Warn-only in every preset. | suggestion (per report) | 0.61.1 |
+| `no-raw-type-size` | `text-ds-xs` / `text-ds-2xs` outside a Badge/Chip element or badge/chip file. Warn-only in every preset. | ❌ | 0.61.1 |
+| `no-heading-weight` | `font-medium/semibold/bold` on `h1`–`h6`, or next to a `text-heading-*` composite with the same variant prefix (which already sets weight). Weights aimed at another element (`[&_span]:font-bold`) are skipped. Warn-only in every preset. | ❌ | 0.61.1 |
 
 ## Bail on dynamic class names
 
@@ -74,7 +99,9 @@ className={cn('bg-surface-1', maybe && 'bg-surface-2')}  // not linted
 className={`bg-surface-${n}`}                              // not linted
 ```
 
-False positives on dynamic class names are worse than false negatives. If you want stricter coverage, run a separate tailwind-merge audit OR migrate the cn() expressions to literals.
+False positives on dynamic class names are worse than false negatives.
+
+The three warn-only layout rules (`no-raw-spacing`, `no-raw-type-size`, `no-heading-weight`) read further: they also look at the static strings inside `cn()`, `clsx()`, `classnames()`, `twMerge()`, `cva()` and `tw()` calls (literals, fixed template text, both sides of `? :` and `&&`, array items, object keys and values). In `cva()` they read the base, the option values and the `class` / `className` of `compoundVariants`, not the variant and option names. Interpolated values are still never guessed, and a class that touches a `${}` with no space between (`gap-1${x}`) is skipped. If you want stricter coverage, run a separate tailwind-merge audit OR migrate the cn() expressions to literals.
 
 ## Peer dependencies
 

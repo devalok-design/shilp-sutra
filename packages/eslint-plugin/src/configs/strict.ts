@@ -1,5 +1,6 @@
 /**
- * `strict` preset — everything at `error`. Opt-in.
+ * `strict` preset — everything at `error`, except the warn-only layout
+ * advisories (no-raw-spacing, no-raw-type-size, no-heading-weight). Opt-in.
  */
 const config = {
   plugins: ['shilp-sutra'],
@@ -20,6 +21,10 @@ const config = {
     'shilp-sutra/require-mutation-annotation': 'error',
     'shilp-sutra/require-progress-label': 'error',
     'shilp-sutra/toast-object-syntax': 'error',
+    // Layout advisories stay at warn even here: never escalated to error.
+    'shilp-sutra/no-raw-spacing': 'warn',
+    'shilp-sutra/no-raw-type-size': 'warn',
+    'shilp-sutra/no-heading-weight': 'warn',
   },
 }
 

@@ -1,5 +1,338 @@
 # @devalok/shilp-sutra
 
+## 0.64.0
+
+### Minor Changes
+
+- [#427](https://github.com/devalok-design/shilp-sutra/pull/427) [`370bb8f`](https://github.com/devalok-design/shilp-sutra/commit/370bb8fbf785c143ea003df66c34432cf7800c14) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - AI `text` and `error` blocks now style markdown (lists, headings, code, links, tables, quotes) with the design system's own tokens instead of `prose` classes.
+
+  - **Apps without `@tailwindcss/typography`:** `prose` did nothing there, so bullets, numbers and heading weights were missing (`list-style-type: none`). They now show, and block text is `text-body-md` (14px) instead of inheriting the page size.
+  - **Apps with the plugin:** `prose` styles no longer apply to these two blocks. Headings are smaller, paragraph gaps go from 16px to 8px, line height from 24px to 21px, and code blocks use the light sunken panel in light mode. Error text is readable in dark mode, where it was dark on dark. Lines are still capped at 65 characters.
+
+- [#508](https://github.com/devalok-design/shilp-sutra/pull/508) [`cb81a5a`](https://github.com/devalok-design/shilp-sutra/commit/cb81a5aded1e1f403501dac41ffcbaddfbd2ab4b) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable` has four new forms for a phone. `mobileView="list"` gives one row each, `"slide"` keeps the title in place while the table slides, `"choose"` shows the title with one or two columns at a time, and `"open"` opens a row in place. Sorting, filters, picking, bulk actions, editing, totals, paging and export work in each. `meta.mobile` on a column says where it goes. New `totals` adds a last row with each column's `footer`. A table that sets none of these looks as before.
+
+  The CSV of an `expandable` table no longer has an empty `_expand` column.
+
+- [#497](https://github.com/devalok-design/shilp-sutra/pull/497) [`512c4b5`](https://github.com/devalok-design/shilp-sutra/commit/512c4b552cafd93b0f140934311cf13095277075) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - A picked or current item is no longer filled with pink, and nothing has a line at its left edge.
+
+  - Sidebar, MasterDetail, TreeView, vertical Tabs, Table and DataTable now mark it with heavier words. Pass a filled icon to go with them. The words take no more room than before, so picking a row moves nothing. A second line, a badge or a button in the row keeps its own weight.
+  - The mark's sizes and colours are tokens: set `--selected-dot-color`, `--selected-block-color` or another `--selected-*` token in your CSS to change them.
+  - New setting: `selectedMark="icon" | "block" | "dot" | "tick"` on each of these, or `data-selected-mark` on any element, such as `<html>` for a whole app. `block` is a grey block, `dot` a small accent dot at the end, and `tick` a tick at the end. The default is `icon`.
+  - New: `selectedIcon` on TreeItem and on TreeView's `items`, shown while the row is selected.
+  - MultiSelectPopover, MemberPicker and Combobox show a tick and heavier text. The row under the pointer or the arrow keys in Combobox and Autocomplete is grey, like in Select.
+  - BottomNavbar: `indicator` is now `none` by default, so the active item has its filled icon and heavier words. `pill` and `tint` are grey.
+  - An error toast and a chat SystemMessage with `variant="alert"` have a red outline in place of a red fill. The toast's `showAccent` draws nothing and is deprecated.
+  - Sidebar items set `aria-current` on the current one.
+
+- [#500](https://github.com/devalok-design/shilp-sutra/pull/500) [`23ba18d`](https://github.com/devalok-design/shilp-sutra/commit/23ba18d188173190e49a8a82e4111a13b34aadef) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `formatRelativeTime` takes `{ timeZone }`, so a server and a browser print the same day for dates older than a week. `ActivityFeed`, `groupItemsByTime` and `NotificationCenter` take `timeZone` too, for the printed days and the Today and Yesterday groups. Without it the device's own zone is used, as before. ActivityFeed also groups correctly in the days after a clock change, where a late item could show under Yesterday a day too long.
+
+- [#431](https://github.com/devalok-design/shilp-sutra/pull/431) [`dc027c5`](https://github.com/devalok-design/shilp-sutra/commit/dc027c53e59c11acec02f4af822c20434cac2487) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - feat(select): `SelectTrigger` gets two property-chip looks, `variant="chip"` and `variant="chip-soft"`.
+
+  For inline one-of-N task properties (status, priority) that apps hand-build today (Karm has three picker files with three looks each). Both are pill-shaped, size to their value (`w-fit`, also inside a grid or a column), use 8px inline padding, medium weight, an `xs` chevron, and press in to 97% (off under `prefers-reduced-motion`; no movement on hover).
+
+  - `chip-soft` (filled): soft fill and text from `data-palette` on the trigger or any ancestor (default accent). Measured text contrast 6.38:1 to 7.4:1 in light, 7.5:1 to 9.0:1 in dark across accent, info, success, warning, error and neutral.
+  - `chip` (plain): value on no fill (a dot or icon in the option carries the colour), grey fill on hover.
+
+  Keyboard and screen readers get the normal Select: opens on the current value, arrows move, typing a letter jumps. New values only; existing variants are unchanged.
+
+- [#506](https://github.com/devalok-design/shilp-sutra/pull/506) [`b21ec15`](https://github.com/devalok-design/shilp-sutra/commit/b21ec151cfa948ec397b5b06363991e7b2189c15) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - New setting: the current or picked item can have its words and icon in the accent colour of the theme.
+
+  - Set `data-selected-color="accent"` on any element, such as `<html>` for a whole app, or `selectedColor="accent"` on Sidebar, MasterDetail, TreeView, TabsList, Table or DataTable. BottomNavbar, Combobox, MultiSelectPopover and MemberPicker follow the attribute; the lists of the last three only when it is on `<html>` or `<body>`.
+  - It works with each `selectedMark`. The default is `neutral`, which looks as before.
+  - The colour is `--color-accent-11`. Set `--selected-text-color` to use another one.
+
+- [#502](https://github.com/devalok-design/shilp-sutra/pull/502) [`6f640ec`](https://github.com/devalok-design/shilp-sutra/commit/6f640ec9ad52e1fb818593bd2d4770ed6ed2cc42) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - AlertDialog and ConfirmDialog on a phone are a panel at the bottom edge, as tall as their text, in place of a full screen. Text that is too long for the screen now scrolls; it used to be cut off. Stacked buttons fill the row, also when they are a wrapped Button. Set `responsive={false}` on AlertDialogContent to centre it instead.
+
+- [#501](https://github.com/devalok-design/shilp-sutra/pull/501) [`219db6c`](https://github.com/devalok-design/shilp-sutra/commit/219db6cd428d64889b1a1efd056131844d64ad85) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `TabsTrigger` takes `startIcon`, which puts an icon beside the label at the size of the tab list. An icon passed among the children used to stack above the label.
+
+### Patch Changes
+
+- [#487](https://github.com/devalok-design/shilp-sutra/pull/487) [`d7e5678`](https://github.com/devalok-design/shilp-sutra/commit/d7e567873437536640b3827df768df2abd9a811c) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `asChild` works on every component that accepts it. TabsTrigger, PaginationPrevious, PaginationNext, Badge, Label, AccordionTrigger, NavigationMenuTrigger, SelectTrigger, SelectItem and the sub-menu, checkbox and radio items of DropdownMenu, ContextMenu and Menubar threw "React.Children.only expected to receive a single React element child"; Checkbox and RadioGroupItem dropped the element. The component's own arrow, tick or dot now goes inside your element. PaginationPrevious and PaginationNext use the text of the element you pass, so the label can be translated. Button with `asChild` no longer renders nothing when a Server Component passes a client link that is still loading.
+
+- [#464](https://github.com/devalok-design/shilp-sutra/pull/464) [`ad2f9aa`](https://github.com/devalok-design/shilp-sutra/commit/ad2f9aa64d740d283cc78bd3a673dd313d6d5881) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Autocomplete: `aria-label`, `aria-labelledby` and `aria-describedby` now go on the input, so screen readers announce them. They used to land on the wrapper, and the field was announced by its placeholder.
+
+- [#471](https://github.com/devalok-design/shilp-sutra/pull/471) [`6402f9e`](https://github.com/devalok-design/shilp-sutra/commit/6402f9ecfaabd46ae57fb786250ac621a21e6d4b) Thanks [@bastitva0-blip](https://github.com/bastitva0-blip)! - **AvatarGroup: avatar names now contain the visible initials (WCAG 2.5.3 Label in Name).** Each avatar button used `aria-label={user.name}`, so a button showing "AS" was named "Alice Smith" and a speech-input user saying "click AS" could not reach it. The default avatar now drops the `aria-label` and carries the full name as visually hidden text after the initials, so its name reads "AS Alice Smith" (just "Alice Smith" once the image loads). Avatars drawn through `renderAvatar` keep `aria-label={user.name}`, since their content is the consumer's.
+
+- [#499](https://github.com/devalok-design/shilp-sutra/pull/499) [`9295e14`](https://github.com/devalok-design/shilp-sutra/commit/9295e143dcc19d52d4cc756826c18bb7f8bebc53) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Button` and `IconButton` keep your own `aria-disabled` and `aria-busy`. They were dropped before, so a button that should stay focusable while it does nothing was not announced as unavailable.
+
+- [#492](https://github.com/devalok-design/shilp-sutra/pull/492) [`a5bd6ff`](https://github.com/devalok-design/shilp-sutra/commit/a5bd6ff25e44a56a5f1c230b559c8164441742bd) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - A corner, shadow, layer, line height, letter spacing, border width, opacity, animation or timing you pass in `className` now replaces the component's own. The class merge did not know these token classes, so both stayed and stylesheet order picked one: `rounded-none` on a `Card` kept its round corners. A text colour no longer disappears next to `text-ds-2xs` or `text-overline`. If you pass such a class today and it had no effect, it has one now.
+
+- [#423](https://github.com/devalok-design/shilp-sutra/pull/423) [`3aad50d`](https://github.com/devalok-design/shilp-sutra/commit/3aad50dc98c279e661e9fa72ac8ebbca24e347d3) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - ColorInput (inline): the hex label on the swatch is always readable (4.5:1 or better)
+
+  The inline swatch picked white or black text with a luminance cut-off of 0.4,
+  which is far from where black starts to beat white (0.179). Mid-tone colours
+  got white text: the Amber preset #DF911A read at 2.45:1, Green [#308639](https://github.com/devalok-design/shilp-sutra/issues/308639) at
+  4.29:1, and Blue #1479B0 at 4.47:1 because the white was also 95% opaque.
+  The cut-off is now the true crossover and both label colours are opaque, so
+  the label uses whichever of black or white contrasts more, and no colour falls
+  below 4.58:1. Measured after: Amber 8.2:1 (black), Green 4.6:1 (black),
+  Blue 4.78:1 (white). Dark text is now solid black instead of 80% black.
+
+- [#472](https://github.com/devalok-design/shilp-sutra/pull/472) [`1354067`](https://github.com/devalok-design/shilp-sutra/commit/13540673b3a5faedfc6232cce5b41948748ee407) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - **CommandPalette: Enter always runs the result you see highlighted.** Tab used to move focus into the results without moving the highlight, so Enter ran a different result from the focused one. Focus now stays in the search field, and the arrow keys move the highlight. Clicking a result works as before. AppCommandPalette gets the same fix.
+
+  A button in a custom `emptyState` now responds to Enter.
+
+- [#482](https://github.com/devalok-design/shilp-sutra/pull/482) [`d29b126`](https://github.com/devalok-design/shilp-sutra/commit/d29b126e2fb59969c60e3359f3ff2f44f52d35c6) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable`: `onPageChange` and `onSort` run once per click. They ran inside a React state updater, so in Strict Mode (the default in a Next.js dev build) one click called them twice and could fetch the same page twice. React also logged "Cannot update a component while rendering a different component".
+
+- [#467](https://github.com/devalok-design/shilp-sutra/pull/467) [`f9f1bad`](https://github.com/devalok-design/shilp-sutra/commit/f9f1bad984edd72a69d26cc9dc5884731e90f9b1) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable`: keyboard focus, names and announcements. Nothing changes on screen at rest, and there are no new props.
+
+  - **Pagination keeps focus.** Pressing Next up to the last page, or Previous back to the first, disabled the focused button and dropped focus to `<body>`. Focus now moves to the "Page 3 of 3" text, which a screen reader reads out. If your `onPageChange` moves focus, it stays there. That text has `tabIndex={-1}`, so it is not a Tab stop, and its focus ring shows for keyboard use only.
+  - **Row checkboxes are named after their row.** Every one was "Select row". Now it is "Select row" plus what the row's first data cell shows, for example "Select row EMP-001", in the table and in `mobileView="card"`. If that cell has no text, the name stays "Select row".
+  - **The Columns button's name contains its visible word**, so voice control can press it: "Columns: toggle column visibility" (was "Toggle column visibility").
+  - **Search results are announced.** With `globalFilter`, a screen reader hears "3 rows found" or "No rows found" after a pause in typing. With server-side `pagination` it says "on this page", because the search only sees the loaded page.
+  - **No more React missing-key error** from every `DataTable` header. Header cells also keep their identity when a column is hidden or shown.
+
+  Tests that look up these controls by their exact old names need a looser match, for example `getByRole('checkbox', { name: /^Select row/ })`. `getByLabelText('Select row')` still works. With `globalFilter`, the table adds an element with `role="status"`, so `getByRole('status')` may match more than one.
+
+- [#468](https://github.com/devalok-design/shilp-sutra/pull/468) [`83fae9d`](https://github.com/devalok-design/shilp-sutra/commit/83fae9d373e848a71ac4b408d6735e4a283bbce5) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable` toolbar: it fits a phone screen. The toolbar never wrapped, so with search it needed 584 to 605 px and pushed a 390 px page sideways, with Export off the screen.
+
+  - With `globalFilter`, the Columns, density and Export buttons move below the search field when both do not fit on one line. The field then gets the full width.
+  - In a container narrower than the three buttons, the buttons wrap too.
+  - Where everything fits on one line, nothing changes: the DataTable stories at 768 and 1280 px are pixel-identical.
+
+  The switch follows the width of the table's container, not the screen, so a table in a narrow desktop panel is fixed as well.
+
+- [#463](https://github.com/devalok-design/shilp-sutra/pull/463) [`e5686c2`](https://github.com/devalok-design/shilp-sutra/commit/e5686c29a48eb4c6e0821dbfef5fbc821cc2ff66) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - DeadlineIndicator: no more React hydration error (418) on server-rendered or prebuilt pages. The server's text stays until the page is ready, then the current time and colour replace it.
+
+- [#426](https://github.com/devalok-design/shilp-sutra/pull/426) [`09aa9ce`](https://github.com/devalok-design/shilp-sutra/commit/09aa9cea39f907ef8ae0dcb10f4d2b172b6c2138) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - DevadootIcon no longer fades out. Its three gradient stops had no starting colour, so the animation looped each one between transparent and the brand colour: on the idle icon, stop alpha measured 0.01 to 0.99 and back. Each stop now starts on a colour (alpha stays at 1) and breathes between the two brand colours.
+
+- [#519](https://github.com/devalok-design/shilp-sutra/pull/519) [`a8804df`](https://github.com/devalok-design/shilp-sutra/commit/a8804df8a37fab7df0f57a599c1d5302cc0c85b1) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Dialog` and `ResponsiveModal` stay on the screen when a phone is turned while they are open. Before, half of the panel was past the left edge after turning from landscape to portrait.
+
+- [#473](https://github.com/devalok-design/shilp-sutra/pull/473) [`4f5285e`](https://github.com/devalok-design/shilp-sutra/commit/4f5285e22c8ceb079ee05ff9e68f3b69ccc4716e) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Dialogs give keyboard focus back when they close, and ConfirmDialog keeps focus inside while open.
+
+  - **Dialog, AlertDialog, Sheet** opened without their Trigger (with `open` / `onOpenChange`) now return focus to what had it when they opened. It used to drop to the top of the page. This also fixes ConsentPreferences, CommandPalette, "Add Rule" in NotificationPreferences, and the phone sheet of Popover, SplitButton, ColorInput, EmojiPickerPopover, MultiSelectPopover, MemberPicker and DatePicker.
+    - On Dialog, AlertDialog and Sheet, your own `onCloseAutoFocus` still runs first and can still call `preventDefault()`. (Popover does not pass it to its phone sheet, as before.) Focus that you move from an effect or a timeout while the dialog closes is left alone.
+    - Focus still drops to the top of the page when the opener is gone or disabled by then (a menu item, for example), and when nothing was pressed between the last focus change and the opening. That second case covers a field that opens the dialog by gaining focus, where going back would open it again, and a dialog the app opens by itself right after moving focus.
+    - If the opener has a Tooltip, the tooltip shows when focus returns, as it already does with a Trigger.
+  - **ConfirmDialog** focuses Cancel when it opens, and Tab stays inside, also while `loading`. Focus used to stay on the page behind.
+  - **AlertDialog** without an `AlertDialogCancel`, or with a disabled one, focuses the dialog itself instead of nothing. Tab then goes to its first control.
+
+- [#448](https://github.com/devalok-design/shilp-sutra/pull/448) [`0abf342`](https://github.com/devalok-design/shilp-sutra/commit/0abf342ef0816dbd096c39c90e7f8fae572d6744) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: ten feedback and progress components have accessibility notes and do/don't advice, including where focus goes after a dismiss button is used. The RadioGroup doc now says that a FormField label names the group. The Slider, Sheet, Menubar, Stepper and MultiProgressRing docs describe the behaviour in 0.63.0.
+
+- [#453](https://github.com/devalok-design/shilp-sutra/pull/453) [`1e7edcb`](https://github.com/devalok-design/shilp-sutra/commit/1e7edcb9c0dc38fe07518957aaa493e0dba0da6f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: ten form and button components have accessibility notes and do/don't advice. The FormField and Label docs now say that a label inside a FormField is connected to its field without any ids, and the ColorInput doc says that its picker works with the arrow keys.
+
+- [#455](https://github.com/devalok-design/shilp-sutra/pull/455) [`d34f13b`](https://github.com/devalok-design/shilp-sutra/commit/d34f13ba04b6fa8d75e139d6fd7458d49b755a28) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the remaining ui components have accessibility notes and do/don't advice. The Card doc now says that an interactive card does not answer to Enter or Space and shows a stretched Link instead, and the Dialog docs explain how to return focus when there is no trigger.
+
+- [#456](https://github.com/devalok-design/shilp-sutra/pull/456) [`1d1d4cc`](https://github.com/devalok-design/shilp-sutra/commit/1d1d4cc1632daa004857d874c342d7827a466abd) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the remaining composed components have accessibility notes and do/don't advice. The ConfirmDialog, MarkdownViewer, RichChatInput and GlobalLoading docs no longer claim behaviour the components don't have.
+
+- [#457](https://github.com/devalok-design/shilp-sutra/pull/457) [`a658416`](https://github.com/devalok-design/shilp-sutra/commit/a658416c45975b87353ae77cde4ee6b2bae42eca) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the app shell and AI components have accessibility notes and do/don't advice. The docs now say which components use LinkProvider, and that MotionProvider is optional for the AI components.
+
+- [#475](https://github.com/devalok-design/shilp-sutra/pull/475) [`cdfaf8f`](https://github.com/devalok-design/shilp-sutra/commit/cdfaf8f5a16ba78b85aeade017037b2a5165b6cb) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the DataTable page describes the new row checkbox names, search announcements and pagination focus, and the DeadlineIndicator page no longer asks you to render it in the browser only.
+
+- [#496](https://github.com/devalok-design/shilp-sutra/pull/496) [`c1bc121`](https://github.com/devalok-design/shilp-sutra/commit/c1bc12133d6146a0f6aaa84f772ee2acdd21d085) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the dialog, sheet, command palette, consent and picker pages now say where focus goes when they close. The BulkActionBar and Progress pages say what happens when the text does not fit. The Pagination and Badge pages show how to use `asChild` with a link.
+
+- [#494](https://github.com/devalok-design/shilp-sutra/pull/494) [`bc50050`](https://github.com/devalok-design/shilp-sutra/commit/bc5005098e1e05426f2c6cefc38269a746709b94) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: Select, Table, DataTable, Tabs, charts, RichTextEditor and MarkdownViewer match their latest fixes.
+
+- [#478](https://github.com/devalok-design/shilp-sutra/pull/478) [`cbdc5d5`](https://github.com/devalok-design/shilp-sutra/commit/cbdc5d53492a309aeb78ec6a98e913cc7723d4b4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: LinkProvider, PageHeader and Consent list every component that uses the app's link. Autocomplete, ColorInput, EmojiPicker and NotificationPreferences match their latest fixes.
+
+- [#504](https://github.com/devalok-design/shilp-sutra/pull/504) [`05711c3`](https://github.com/devalok-design/shilp-sutra/commit/05711c3bc4447470cb63e48f9c36dc080e10058d) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Button and Tabs docs: what your own `aria-disabled` does and does not do, and how to pass an icon to `startIcon` so it follows the size of the list.
+
+- [#474](https://github.com/devalok-design/shilp-sutra/pull/474) [`99f1e1c`](https://github.com/devalok-design/shilp-sutra/commit/99f1e1c633bf60c235a6ed6a527c33d8c5fc0669) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: props and defaults for every part of Breadcrumb, ContextMenu, Dialog, DropdownMenu, HoverCard, Menubar, NavigationMenu, Pagination, Popover, SplitButton and Tooltip. Tooltip no longer says a provider is required.
+
+- [#507](https://github.com/devalok-design/shilp-sutra/pull/507) [`adf2daf`](https://github.com/devalok-design/shilp-sutra/commit/adf2dafc24ba3d7306ec1f38ec7dd455b412b1f5) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Recipes index: the link to the contributing guide works again.
+
+- [#466](https://github.com/devalok-design/shilp-sutra/pull/466) [`3164489`](https://github.com/devalok-design/shilp-sutra/commit/316448902de5b8198c474171998b471b11c8ae81) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: the AIConversation intro is two shorter sentences.
+
+- [#458](https://github.com/devalok-design/shilp-sutra/pull/458) [`1937fd5`](https://github.com/devalok-design/shilp-sutra/commit/1937fd59622e8d650c4f0ad1fa0f796e70e8d722) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: five setup guides no longer open with a line that only repeats their title.
+
+- [#483](https://github.com/devalok-design/shilp-sutra/pull/483) [`5676e72`](https://github.com/devalok-design/shilp-sutra/commit/5676e72e7d1c0ee53560e8f1947b4012b6a3e115) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: Card, Switch, StatCard, BottomNavbar, TreeView, CommandPalette, DataTable and NotificationCenter now describe the current keyboard behaviour. NotificationCenter also lists `unreadStyle`.
+
+- [#479](https://github.com/devalok-design/shilp-sutra/pull/479) [`b7aa645`](https://github.com/devalok-design/shilp-sutra/commit/b7aa645e85773d60a38909e70cfb71dda28bf63d) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Docs: `Select` has accessibility and do and don't sections, and `RichChatInput` describes how Enter works in the emoji list.
+
+- [#421](https://github.com/devalok-design/shilp-sutra/pull/421) [`b2280d2`](https://github.com/devalok-design/shilp-sutra/commit/b2280d24033187e957283d357a158d319d4fdadd) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - EmojiPicker: the emoji grid is reachable with Tab, and its row and column numbers are valid
+
+  The scrolling emoji area is now a real Tab stop named "Emoji" with the
+  design-system focus ring; from there the arrow keys move the highlight and
+  Enter picks it. Before, it had no tabindex and no name (axe
+  `scrollable-region-focusable`): Chrome and Firefox made it focusable on their
+  own (unnamed, browser outline), Safari skips scrollers, so there the grid was
+  only reachable by typing in the search field first.
+
+  The grid's rows and cells also told screen readers they were row 0 / column 0
+  (frimousse emits 0-based `aria-rowindex` / `aria-colindex`; ARIA requires
+  1-based, axe `aria-valid-attr-value`). Both now start at 1. A scroll margin on
+  each row keeps frimousse's arrow-key scrolling aligned with the shifted numbers:
+  in a test of 40 rows down and back up, the highlighted emoji stayed fully
+  inside the scroller (without the margin it slipped 15-37 px below the bottom).
+  The scroller is `role="group"` with the label "Emoji", so several pickers on
+  one page add no landmarks.
+  Only keyboard focus moves the highlight to the first emoji: clicking a category
+  header or empty space keeps the scroll position.
+
+- [#490](https://github.com/devalok-design/shilp-sutra/pull/490) [`aa49c0e`](https://github.com/devalok-design/shilp-sutra/commit/aa49c0ed2d55a4ee56080a806451fdde4e66ab86) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - AI text blocks: a long link, path or word breaks instead of widening the chat.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`943925e`](https://github.com/devalok-design/shilp-sutra/commit/943925e2fca4ab982f487b305fa984fae63b9fb0) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Badge`: a label that wraps no longer has its lines sliced. The badge had a fixed height; it now grows with its text. One line keeps the exact height of its size (16, 20, 24 or 28px), and so does a badge with only an icon.
+
+- [#490](https://github.com/devalok-design/shilp-sutra/pull/490) [`b63431f`](https://github.com/devalok-design/shilp-sutra/commit/b63431fbd17fa507c1df6a169e04a35ffa9eebe3) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `BulkActionBar`: the bar stays on the screen, also on a phone and in a right-to-left page. What fits keeps one row. Otherwise the actions move below the count, and the close button stays at the end of the first row. With `placement="inline"` the bar stays inside a narrow panel.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`8ff01cc`](https://github.com/devalok-design/shilp-sutra/commit/8ff01cc095facc1362c8f806ee3942b3795954e4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `CommandBar`: a hint that does not fit ends in an ellipsis instead of running over the button or past the bar.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`7ebc2e8`](https://github.com/devalok-design/shilp-sutra/commit/7ebc2e8c09f60b14c181b1ad6b42b56c487592d2) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `ConsentBanner`: "Manage preferences" is no longer cut on a phone. It takes the full width under the two buttons, as intended.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`72a8d5c`](https://github.com/devalok-design/shilp-sutra/commit/72a8d5c42c88539a6a9c211e838038a416f7dbb5) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DialogFooter`, `AlertDialogFooter` and `SheetFooter`: on a phone, a button with a long label wraps instead of running past the dialog. Buttons that fit on one line keep their height.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`5a10114`](https://github.com/devalok-design/shilp-sutra/commit/5a101145fb1c6106a562e2dfadb168014f4d310a) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Label`: the lines of a wrapped label no longer touch or overlap, which hit Hindi most. A label on one line takes the same space as before, and a label with its own text size is unchanged. Firefox keeps the old line spacing.
+
+- [#490](https://github.com/devalok-design/shilp-sutra/pull/490) [`58e3dd8`](https://github.com/devalok-design/shilp-sutra/commit/58e3dd875004fb220985291349b15b701f7cd402) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `TruncatedText` with `mode="middle"`: the shortened text fits its box. After a second measurement, the last text it had tried could stay on the page and be cut at the end.
+
+- [#490](https://github.com/devalok-design/shilp-sutra/pull/490) [`cfa5d87`](https://github.com/devalok-design/shilp-sutra/commit/cfa5d8753c1d3c6e8311c6c8437f9a105a93de1f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `NotificationPreferences`: on a phone the "Add Rule" button moves below the heading instead of sticking out of the card, and a long project name breaks.
+
+- [#490](https://github.com/devalok-design/shilp-sutra/pull/490) [`859eedb`](https://github.com/devalok-design/shilp-sutra/commit/859eedb487a6f51cefe93ff35a71de95b3c801f7) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `PageHeader`: a title or subtitle with one very long word breaks instead of running off a phone screen.
+
+- [#490](https://github.com/devalok-design/shilp-sutra/pull/490) [`7f49621`](https://github.com/devalok-design/shilp-sutra/commit/7f49621e5ff651e2a0595578e895840555debb48) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Progress`: a long `label` wraps at three fifths of the width, so the bar and the value stay visible. `Progress.Label` breaks a very long word.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`568aedf`](https://github.com/devalok-design/shilp-sutra/commit/568aedf8d0af3442cf070b33af05f90a78dbbe0f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `SegmentedControl`: long option names no longer print over each other. A name that does not fit wraps inside its own option, and the option grows.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`21d081e`](https://github.com/devalok-design/shilp-sutra/commit/21d081e32bdc5997e8f50cc7f9a914c1fffc08f1) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Select`: a list with long options no longer runs off a phone screen. It is never wider than the space it has, and a long option wraps instead of being cut after one line. The arrow of a narrow trigger keeps its size.
+
+- [#486](https://github.com/devalok-design/shilp-sutra/pull/486) [`f1ade8e`](https://github.com/devalok-design/shilp-sutra/commit/f1ade8e4f0a41a2b822735db37ad01a4ada53f53) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Tabs`: when there are more tabs than fit, the tab row scrolls and the page does not. A `line` list leaves room for a button beside it. The selected tab, and any tab reached with the arrow keys, is scrolled fully into view. The focus ring of a `line` tab is drawn inside the tab, so the scrolling row cannot cut it.
+
+- [#454](https://github.com/devalok-design/shilp-sutra/pull/454) [`3d5984a`](https://github.com/devalok-design/shilp-sutra/commit/3d5984ab066f8ce4a68294f227bf6f48d95c7fd9) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - A screen reader now reads the field label on date, time and one-time-code fields. Inside a `FormField`:
+
+  - `DatePicker`, `DateRangePicker`, `DateTimePicker` and `TimePicker` are named by the `Label` plus the chosen value ("Due date Jul 24, 2026", before: "Change date, Jul 24, 2026"), are described by the helper text, and report the error and required state. Nothing changes on screen: an error does not tint the trigger. Outside a `FormField` the names are unchanged.
+  - `InputOTP` takes the `Label` as its name. It had none. Clicking the label now focuses the code input.
+
+  `DateTimePicker` and `TimePicker` no longer overwrite an `aria-label` you pass. The chosen hour, minute, second and AM/PM in `TimePicker` are announced as pressed: they used `aria-selected`, which a button cannot carry.
+
+- [#310](https://github.com/devalok-design/shilp-sutra/pull/310) [`8ed3495`](https://github.com/devalok-design/shilp-sutra/commit/8ed349523ca6c804aa7d7c064410fe54e87f9eeb) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Teach the hover lint rule to read lookup tables, and stop NotificationCenter colouring whole rows
+
+  `no-ungated-hover-over-selection` only ever compared **string literals**. Any
+  conditional background resolving through a lookup table was invisible to it —
+  and `Record<Variant, string>` style tables are how dozens of components in this
+  library spell their variants.
+
+  **Three gaps are closed:**
+
+  1. **Lookup tables now resolve.** `MAP[key]` is checked against _every_ string
+     value in `MAP`, when `MAP` is a module-scoped object of string literals.
+     `MAP.key` resolves to that one entry, `a ? b : c` to both branches, and
+     `as Record<…>` / `satisfies` wrappers are seen through. A table whose entries
+     disagree about carrying a hover is exactly the shape that ships the bug on
+     some values and not others, so each value is judged on its own.
+
+     Deliberately shallow — no cross-file resolution, no spreads, no computed
+     keys. A table it cannot read resolves to nothing and the rule stays quiet,
+     which is the right failure direction for a lint rule.
+
+  2. **Negations unwrap.** `!isRead && '…'` is the same shape as `isUnread && '…'`,
+     and the negated form is how half this codebase spells the interesting state.
+
+  3. **`read` and `unread` joined the state vocabulary.** Semantically neither is
+     "selection", but both mark a row out and both lose to a shared hover in
+     exactly the same way. `readOnly`, `readonly` and `disabled` are explicitly
+     disqualified — a read-only field is disabled-ish, and a shared hover over it
+     is intended.
+
+  The reported message no longer suggests `!!isRead`; it flips an existing
+  negation instead of stacking a second one.
+
+  **Known limit:** the rule judges `flag && '…'` arguments against a hover with no
+  condition on it. It does not judge a ternary on the flag itself
+  (`isRead ? READ[style] : UNREAD[style]`), or a hover that is gated on something
+  other than the flag. NotificationCenter used both, so its own tests cover it.
+
+  ## NotificationCenter no longer colours whole rows
+
+  A state is now a small mark, never a coloured row. The tier dot and the bold
+  title say "unread", in every `unreadStyle`.
+
+  - `recede` (default): an unread row turned pink under the pointer. It now takes
+    the same neutral grey as every other row. Read rows keep their light grey.
+  - `tint` and `strong` no longer fill unread rows with an accent wash, and draw
+    the same as `none`. The names stay, so existing code keeps working.
+
+  ## Also
+
+  **Four of seventeen rule doc pages were publishing a private helper's
+  implementation note as their "Why".** `generate-rule-docs.mjs` took the _last_
+  JSDoc before `createRule(` rather than the file's leading comment, so it lifted
+  whichever helper happened to sit closest to the export.
+  `prefer-per-component-import` documented its rationale as
+  "Symbol → per-component subpath" — a map's type annotation. Now takes the first
+  block, as the generator's own header always said it did.
+
+- [#416](https://github.com/devalok-design/shilp-sutra/pull/416) [`691a581`](https://github.com/devalok-design/shilp-sutra/commit/691a5817b960a52a364347e713a1473b21440225) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(inline-edit): an empty, editable `InlineEdit` now shows its placeholder. Before, the text-sync effect wrote `textContent = value` (an empty string) after mount and after every blur, wiping the rendered placeholder, so an empty field was invisible. The placeholder is now painted with CSS from `data-placeholder`, so it is never part of the editable text and cannot be saved as the value. It hides while the field is focused, returns after Escape, an untouched blur or a failed save, and does not show on a `readOnly` field.
+
+- [#480](https://github.com/devalok-design/shilp-sutra/pull/480) [`d891a55`](https://github.com/devalok-design/shilp-sutra/commit/d891a553067b0362a6e99dc578d42cf9ee0f5498) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `InlineEdit`: typing right after focus no longer loses the first character. The field selects its text one frame after focus, so a character typed before that frame was selected too and the next one replaced it: "Call back" saved as "all back". The first key now selects the old text before it types.
+
+- [#401](https://github.com/devalok-design/shilp-sutra/pull/401) [`a3507c1`](https://github.com/devalok-design/shilp-sutra/commit/a3507c1e928debac0257a0641712bff03ae676cc) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(input): an Input with an icon or label section no longer paints as read-only
+
+  The wrapper's read-only fill was keyed on `has-[:read-only]`. CSS `:read-only`
+  matches every element that is not editable, including the `<span>` that holds a
+  section, so every Input with a `startSection` or `endSection` rendered with the
+  sunken read-only fill and an arrow cursor while it was fully editable. That
+  covered every `SearchInput`, icon fields, prefix and suffix fields, and
+  `Autocomplete` while loading. Measured in Chromium before the fix: an editable
+  field with a search icon filled `oklch(0.95 0 0)` against `oklch(0.99 0 0)` for
+  the same field without one.
+
+  The selector is now `has-[input:read-only]`, so only a read-only or disabled
+  `<input>` sets it. Bare fields, read-only fields and disabled fields look exactly
+  as before.
+
+- [#469](https://github.com/devalok-design/shilp-sutra/pull/469) [`429e17f`](https://github.com/devalok-design/shilp-sutra/commit/429e17f2e044b017e5bb158caad1361617419566) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `PageHeader` breadcrumbs and the policy links in the consent banner and preferences dialog now use the link component from `LinkProvider`. They were plain `<a>` tags, so a click reloaded the whole page instead of navigating inside the app. The preferences dialog closes when its policy link is clicked, so it does not stay open over the policy page. Without a `LinkProvider` nothing changes. `PageHeader` still renders in Server Components.
+
+- [#418](https://github.com/devalok-design/shilp-sutra/pull/418) [`d1fe7e4`](https://github.com/devalok-design/shilp-sutra/commit/d1fe7e4425deb491e283f419baa300737611a7a8) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - fix(multi-select-popover): a disabled option in `MultiSelectPopover` now looks disabled. The row's entrance animation ended on an inline `opacity: 1` that beat `disabled:opacity-action-disabled`: measured in Chromium, a disabled row's computed opacity was `1`; it is now `0.45` (`--action-disabled-opacity`), enabled rows stay `1`. Also moves the list `key` to the element the map returns (`MotionPreference`), which removes React's "Each child in a list should have a unique key" warning when the list opens. Rows are now matched by id, so a row that stays in the list while you search no longer replays its entrance animation; `MemberPicker` and `FilterMultiSelect`, which render through it, get this too.
+
+- [#493](https://github.com/devalok-design/shilp-sutra/pull/493) [`f67e1fc`](https://github.com/devalok-design/shilp-sutra/commit/f67e1fc0d9e6c28e78ea2e311af9c3356cd4f099) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Better for screen readers and the keyboard:
+
+  - `RichTextEditor`: the text field has a name. It comes from `aria-label`, from the label of the `FormField` around it, or from the placeholder. It also takes the help text, error and required state of the `FormField`. An `aria-label` you pass now goes on the text field instead of the box around it. Read-only text and `RichTextViewer` are no longer announced as a field.
+  - `RichTextEditor`: changing `editable` after the first render works. Before, the toolbar went away but the text could still be edited.
+  - `RadarChart` with `onAxisClick`: Enter and Space on an axis label work, and screen readers can reach the labels.
+  - `MarkdownViewer`: the Tab key no longer stops on the invisible link beside each heading.
+  - `FileUpload`: the progress bar has a name.
+
+- [#428](https://github.com/devalok-design/shilp-sutra/pull/428) [`f00e9a1`](https://github.com/devalok-design/shilp-sutra/commit/f00e9a1244a69815f3aca978897fc29c4149c3e3) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - NotificationPreferences rule rows now wrap in narrow cards: phones, and narrow dialogs or side panels on desktop. The row could not wrap, so the tier select, switch and delete button ran past the card and the rule name was squeezed to 0px wide (measured in a 294px card: 315px of content in a 252px row). The controls now move under the name when they do not fit beside it. Cards wider than about 550px look the same as before.
+
+- [#491](https://github.com/devalok-design/shilp-sutra/pull/491) [`6c37d95`](https://github.com/devalok-design/shilp-sutra/commit/6c37d95e8e7b1106cafd5146aaf834e7224bc72f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable`: two or more pinned columns on one side stand next to each other. The offset came from declared column widths (150px when a column has none), so a column pinned after the checkbox covered its neighbours. The filter fields of a pinned column stay with it, and in a right-to-left table pinned columns stick to the correct side.
+
+- [#508](https://github.com/devalok-design/shilp-sutra/pull/508) [`730f3cc`](https://github.com/devalok-design/shilp-sutra/commit/730f3cc7fc68d27b13f8637cc5fe7193e716bae4) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `Popover` on a phone: content longer than the bottom sheet scrolls with a finger. The whole sheet listened for the swipe that closes it, so the content did not move and a swipe down closed the sheet. Now only the handle at the top starts that swipe, and it is a little taller. The sheet also has a real title for a screen reader, so Radix no longer logs a missing `DialogTitle`.
+
+- [#503](https://github.com/devalok-design/shilp-sutra/pull/503) [`92aee2f`](https://github.com/devalok-design/shilp-sutra/commit/92aee2fe7a97ef45de95df062b24771b09193fdb) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - A quote in MarkdownViewer, RichTextEditor, RichTextViewer, RichChatInput and AI replies has a quotation mark and a small indent. The line down its side is gone, and so are the italics, which Hindi letters have no true form of. The new `quote-mark` utility gives your own quotes the same look.
+
+- [#465](https://github.com/devalok-design/shilp-sutra/pull/465) [`7121f2e`](https://github.com/devalok-design/shilp-sutra/commit/7121f2e4717ea9cc73594c0f23073593ad72c11f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `RichChatInput`: Enter now works in the emoji list, and the Quote button works.
+
+  - **Emoji list.** With the `:` list open, Enter picks the highlighted emoji. Before, it sent the message with the half-typed `:name` in it. Ctrl/Cmd+Enter still sends and Shift+Enter still adds a line.
+  - **Nothing to pick.** When the `@` or `:` list has no match, Enter sends the message (or adds a line with `enterBehavior="newline"`). Before, a message such as `Ask @nobody` could not be sent with Enter. While `onMentionSearch` is still running, Enter waits. `RichTextEditor` gets the same fix: Enter adds a line there.
+  - **Text smileys.** `:)`, `:(` and `:-D` no longer open the emoji list, where they matched flags or picked an emoji. `:-1` still does. This also applies to `RichTextEditor`. In `RichChatInput`, one letter after the colon highlights nothing, so `:D` and `:p` are sent as typed; press an arrow key to pick from the list. `createEmojiSuggestion` takes an optional `minQueryToPick` for this (default `0`, as before).
+  - **Quote button.** It threw `toggleBlockquote is not a function`. It now turns the line into a quote, and `onSubmit` receives a `<blockquote>` in `html`, which `RichTextViewer` renders. As in `RichTextEditor`, typing `> ` at the start of a line also starts a quote. If you clean the HTML before you store or show it, allow `blockquote`.
+
+- [#508](https://github.com/devalok-design/shilp-sutra/pull/508) [`84fa71e`](https://github.com/devalok-design/shilp-sutra/commit/84fa71e503b5b63738300f69444db97c3b47e9c0) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable`: with `stickyHeader` and a pinned column, the heading of that column no longer disappears behind the rows when the table is scrolled down.
+
+  `Popover` on a phone: a sheet that is dragged down a little and let go moves back up. Before, it stayed there with its last lines below the screen.
+
+- [#520](https://github.com/devalok-design/shilp-sutra/pull/520) [`565bf0b`](https://github.com/devalok-design/shilp-sutra/commit/565bf0bf8f6afb5bd28fc755aa1c8833db9e76b9) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `ResponsiveModal`: `snapPoints` and `defaultSnapPoint` work on a phone. The sheet always opened at the tallest stop, and any drag down closed it. It now opens at the stop you set and moves between the stops. When Tab reaches something below the screen, the sheet opens up. A sheet that is dragged a little and let go moves back, with and without snap points, and so does one that your app does not let close.
+
+  A modal with a `defaultSnapPoint` below the last one opens lower than before, as the docs say. With `dismissable={false}` or reduced motion the sheet cannot be dragged, so there it still opens at the tallest stop.
+
+- [#523](https://github.com/devalok-design/shilp-sutra/pull/523) [`480bb10`](https://github.com/devalok-design/shilp-sutra/commit/480bb10c32945dcb87b8512d2315ddf1d3d8f600) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - The documentation moved to https://shilp-sutra.com. The README, AGENTS.md, llms.txt, recipes and the packages' homepage links use the new address. shilp-sutra.devalok.in redirects to the same page, so links in versions you already installed keep working.
+
+- [#489](https://github.com/devalok-design/shilp-sutra/pull/489) [`2b1a02a`](https://github.com/devalok-design/shilp-sutra/commit/2b1a02aba99708a3aa52bbdce563b53b72929bcc) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - A size you pass in `className` now replaces a component's own size every time. The class merge did not know the `ds-xs` to `ds-xl`, `ico-*`, `page-*` and gap sizes, so both classes stayed and stylesheet order picked one. On screen: the Previous and Next arrows in `Pagination` show again, avatars in `ActivityFeed` are 20px instead of 40px, and an `Avatar` with a class such as `h-6 w-6` or `h-20 w-20` gets that size instead of its default 40px. Check screens where you set an avatar or button size this way.
+
+- [#481](https://github.com/devalok-design/shilp-sutra/pull/481) [`c8d7e21`](https://github.com/devalok-design/shilp-sutra/commit/c8d7e21c48179b81fbd136d086c9217a692615e2) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `StatCard`: a long amount is never cut. In a narrow card the end of the value was clipped with no sign of it, so ₹12,34,56,78,901.50 could read as a smaller amount. It now wraps onto a second line, after a comma. Values that fit look the same.
+
+- [#498](https://github.com/devalok-design/shilp-sutra/pull/498) [`949c8ef`](https://github.com/devalok-design/shilp-sutra/commit/949c8ef96c44717e2a67168efa0bbc6ac97b3b50) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - `DataTable`: the line beside a pinned column stays visible while the table scrolls sideways. A grouped header spans its columns and no longer gets a filter field of its own. A column hidden with `meta.hideBelow` also hides its filter field.
+
+- [`bf554ac`](https://github.com/devalok-design/shilp-sutra/commit/bf554acc9932d2be628525b39e8c2384cab1dc42) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - **Code blocks and axis titles have the text size they were meant to have.** They asked for a size under a name that does not exist, so the browser used another one. Code blocks in `MarkdownViewer` go from 16px to 12px, the size they already had until the colours of the code were loaded, so a block no longer grows while the page loads. Axis titles of charts go from 10px to 12px. The numbers on the axes had the same fault and stay at 10px. A test now fails on a CSS variable that no stylesheet sets.
+
+- [#470](https://github.com/devalok-design/shilp-sutra/pull/470) [`bbd8475`](https://github.com/devalok-design/shilp-sutra/commit/bbd847504716f280b6d962e831a2ad427056397a) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - **TreeView works properly from the keyboard.**
+
+  - Enter and Space on a button in a row's `actions` press that button. Before, they selected the row and the button did nothing. Buttons and fields inside a row now keep all their own keys, so a field in a `label` accepts spaces and arrow keys.
+  - The tree is one Tab stop. Tab lands on the row you used last (at first, the selected row or the first one), arrow keys move between rows, and the next Tab goes to that row's own buttons and then out of the tree. Before, every row was a Tab stop, including rows inside closed branches. Rows in closed branches are now out of reach for the keyboard and for screen readers.
+  - With `multiSelect`, Enter, Space and the checkboxes add a row to the selection or remove it. Before, they replaced the whole selection. Cmd+click on a Mac does the same as Ctrl+click. A plain click still replaces the selection.
+  - Checkboxes are named after their row's label.
+  - Arrow keys carry on from the row whose arrow or checkbox you clicked, and they keep working when you pass your own `onKeyDown`.
+
+- [#495](https://github.com/devalok-design/shilp-sutra/pull/495) [`a3dcdb6`](https://github.com/devalok-design/shilp-sutra/commit/a3dcdb62a5cd121c0af19db5eba953302813cb2f) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - **Hindi, Japanese and other typing helpers (IME) no longer trigger fields halfway through a word.** The Enter that accepts a suggested word also saved InlineEdit and DataTable cells, picked an option in Combobox, Autocomplete and MultiSelectPopover, ran a command in CommandPalette, picked an emoji in EmojiPicker, and sent CommandBar. The Escape that drops the word also closed the dialog, popover, menu or emoji panel around the field, and the link field in RichTextEditor. These keys now stay with the typing helper. Chat inputs already worked this way.
+
+- [#462](https://github.com/devalok-design/shilp-sutra/pull/462) [`efe34e4`](https://github.com/devalok-design/shilp-sutra/commit/efe34e44a89a2c41ae29836da6e7f57bbf7d971b) Thanks [@Mudit-Lal](https://github.com/Mudit-Lal)! - Fix extra and dead Tab stops on Switch, BottomNavbar and interactive Card.
+
+  - **Switch** is one Tab stop. The thumb was a second one with no name, and a disabled switch could be reached through it.
+  - **BottomNavbar** items are one Tab stop each. Every link had an extra stop before it where Enter did nothing.
+  - **Card** with `interactive` and `onClick` now works from the keyboard: Enter and Space click it, and it is announced as a button unless it holds, or sits inside, another control. With one clickable Card inside another, the inner one is the button. An `interactive` card with no handler, such as one inside a link, is no longer a Tab stop. Your own `role`, `tabIndex` and `onKeyDown` still win.
+
+  If a test looks for the only button on a page, a clickable Card may now match too.
+
 ## 0.63.0
 
 ### Minor Changes

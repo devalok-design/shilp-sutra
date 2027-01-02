@@ -10,6 +10,7 @@
 import { promises as fs } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { categoryForSlug, type FunctionCategoryKey } from './component-categories'
+import { resolveDocLinks } from './doc-links'
 
 const REPO_ROOT = resolve(process.cwd(), '..', '..')
 const DOCS_DIR = join(REPO_ROOT, 'packages', 'core', 'docs', 'components')
@@ -152,11 +153,13 @@ export function groupByFunction(items: ComponentMeta[]): Record<FunctionCategory
  * without re-parsing.
  */
 export async function getComponentDocRaw(layer: Layer, slug: string): Promise<string | null> {
+  let source: string
   try {
-    return await fs.readFile(join(DOCS_DIR, layer, `${slug}.md`), 'utf8')
+    source = await fs.readFile(join(DOCS_DIR, layer, `${slug}.md`), 'utf8')
   } catch {
     return null
   }
+  return resolveDocLinks(source, `components/${layer}/${slug}.md`)
 }
 
 /**

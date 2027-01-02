@@ -9,10 +9,10 @@ All of these say the same thing; pick the file that matches where you are pastin
 
 | Surface | File | How to load it |
 | --- | --- | --- |
-| claude.ai / Claude Desktop | `SKILL.md` | Add as a skill, or connect the MCP directly: `claude mcp add --transport http shilp-sutra https://shilp-sutra.devalok.in/mcp` |
+| claude.ai / Claude Desktop | `SKILL.md` | Add as a skill, or connect the MCP directly: `claude mcp add --transport http shilp-sutra https://shilp-sutra.com/mcp` |
 | ChatGPT (Custom GPT or Custom Instructions) | `chatgpt-instructions.md` | Paste the block into the GPT's Instructions field |
 | Gemini (Gem) | `gemini-instructions.md` | Paste the block into the Gem's Instructions field |
 | Copilot Chat / other | `SKILL.md` | Paste the body into the system or context prompt |
 
-The heavy lifting lives in the MCP server at https://shilp-sutra.devalok.in/mcp. These
+The heavy lifting lives in the MCP server at https://shilp-sutra.com/mcp. These
 files only orient the model and point it there; they do not duplicate component docs.

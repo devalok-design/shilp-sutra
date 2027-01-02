@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
-import { fn } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import {
   RichChatInput,
   type SlashCommandGroup,
@@ -403,5 +403,45 @@ export const CustomToolbar: Story = {
         </ToolbarButton>
       </>
     ),
+  },
+}
+
+// ── 20. Emoji list: Enter picks, then Enter sends ─────────────────
+
+export const EmojiListEnter: Story = {
+  args: {
+    onSubmit: fn(),
+    placeholder: 'Type : and a name for an emoji...',
+  },
+  play: async ({ canvas, canvasElement, args }) => {
+    const editor = await canvas.findByRole('textbox')
+    await userEvent.click(editor)
+    await userEvent.type(editor, 'Nice work :smile')
+    // The list is rendered on document.body, outside the story root.
+    const options = await within(canvasElement.ownerDocument.body).findAllByRole('option')
+    const picked = options[0].textContent!.split(':')[0]
+
+    await userEvent.keyboard('{Enter}')
+    await expect(args.onSubmit).not.toHaveBeenCalled()
+    await waitFor(() => expect(editor).toHaveTextContent(`Nice work ${picked}`))
+  },
+}
+
+// ── 21. Quote ─────────────────────────────────────────────────────
+
+export const Quote: Story = {
+  args: {
+    onSubmit: fn(),
+    variant: 'expanded',
+    placeholder: 'Describe what you need...',
+  },
+  play: async ({ canvas }) => {
+    const editor = await canvas.findByRole('textbox')
+    await userEvent.click(editor)
+    await userEvent.type(editor, 'We ship on Friday')
+    const quote = canvas.getByRole('button', { name: 'Quote' })
+    await userEvent.click(quote)
+    await expect(editor.querySelector('blockquote')).toHaveTextContent('We ship on Friday')
+    await waitFor(() => expect(quote).toHaveAttribute('aria-pressed', 'true'))
   },
 }

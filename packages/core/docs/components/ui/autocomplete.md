@@ -39,7 +39,7 @@ A text field that suggests options as you type and still accepts free text. Use 
 ## Accessibility
 - The field has the `combobox` role. Focus stays in it while the arrow keys move through the list, and each option is announced as you reach it.
 - The list opens as soon as the field gets focus. ArrowDown and ArrowUp move and stop at the ends, Home and End jump, Enter picks, and Escape closes the list and keeps what was typed.
-- Inside FormField, the `<Label>` names the field. Elsewhere, give the field an `id` and a `<Label htmlFor>` with the same value. Without a label, the placeholder is the name.
+- Inside FormField, the `<Label>` names the field. Elsewhere, give the field an `id` and a `<Label htmlFor>` with the same value, or pass `aria-label`. Without a name, the placeholder is read instead.
 - The number of matches is not announced.
 
 ## Do and don't

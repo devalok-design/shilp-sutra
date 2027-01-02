@@ -22,6 +22,7 @@ import {
 import { Icon } from '../ui/icon'
 import { IconProvider } from '../ui/icon-context'
 import type { IconInput } from '../ui/lib/icon-input'
+import { isComposing } from '../ui/lib/is-composing'
 import { springs,tweens } from '../ui/lib/motion'
 import { normalizeIcon } from '../ui/lib/normalize-icon'
 import { cn } from '../ui/lib/utils'
@@ -235,6 +236,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
 
   // Keyboard navigation inside the palette
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isComposing(e)) return
     switch (e.key) {
       case 'ArrowDown': {
         e.preventDefault()
@@ -251,6 +253,9 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
         break
       }
       case 'Enter': {
+        // A control the app added (say, a button in `emptyState`) takes its own Enter.
+        const target = e.target as HTMLElement
+        if (target !== inputRef.current && target.tabIndex >= 0) break
         e.preventDefault()
         const item = filteredItems[activeIndex]
         if (item) {
@@ -427,6 +432,11 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
                       id={`command-item-${instanceId}-${item.id}`}
                       type="button"
                       role="option"
+                      // Focus stays in the field, which points here with
+                      // `aria-activedescendant`. A focused result could differ
+                      // from the highlighted one, and Enter runs the highlighted one.
+                      tabIndex={-1}
+                      onMouseDown={(e) => e.preventDefault()}
                       aria-selected={isActive}
                       data-command-index={itemIndex}
                       initial={noInit ?? { opacity: 0, y: 4 }}

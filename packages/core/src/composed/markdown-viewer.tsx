@@ -113,7 +113,7 @@ function CodeBlock({ language, code, mb }: { language: string; code: string; mb:
         customStyle={{
           margin: 0,
           borderRadius: 'var(--radius-ds-md)',
-          fontSize: 'var(--text-body-sm)',
+          fontSize: 'var(--typo-body-sm-size)',
           padding: 'var(--spacing-ds-04)',
         }}
       >
@@ -145,7 +145,7 @@ const MarkdownViewer = React.forwardRef<HTMLDivElement, MarkdownViewerProps>(({
             const slug = slugify(extractText(children))
             return (
               <h1 id={slug} className={cn('group', compact ? 'text-body-md' : 'text-heading-xs', 'font-semibold text-surface-fg', mt, mb)}>
-                <a href={`#${slug}`} className="opacity-0 group-hover:opacity-100 text-surface-fg-subtle mr-ds-02 no-underline" aria-hidden="true">
+                <a href={`#${slug}`} className="opacity-0 group-hover:opacity-100 text-surface-fg-subtle mr-ds-02 no-underline" aria-hidden="true" tabIndex={-1}>
                   #
                 </a>
                 {children}
@@ -156,7 +156,7 @@ const MarkdownViewer = React.forwardRef<HTMLDivElement, MarkdownViewerProps>(({
             const slug = slugify(extractText(children))
             return (
               <h2 id={slug} className={cn('group', 'text-body-md font-semibold text-surface-fg', compact ? 'mt-ds-03' : 'mt-ds-04', mb)}>
-                <a href={`#${slug}`} className="opacity-0 group-hover:opacity-100 text-surface-fg-subtle mr-ds-02 no-underline" aria-hidden="true">
+                <a href={`#${slug}`} className="opacity-0 group-hover:opacity-100 text-surface-fg-subtle mr-ds-02 no-underline" aria-hidden="true" tabIndex={-1}>
                   #
                 </a>
                 {children}
@@ -167,7 +167,7 @@ const MarkdownViewer = React.forwardRef<HTMLDivElement, MarkdownViewerProps>(({
             const slug = slugify(extractText(children))
             return (
               <h3 id={slug} className={cn('group', 'text-body-md font-semibold text-surface-fg', 'mt-ds-03', mb)}>
-                <a href={`#${slug}`} className="opacity-0 group-hover:opacity-100 text-surface-fg-subtle mr-ds-02 no-underline" aria-hidden="true">
+                <a href={`#${slug}`} className="opacity-0 group-hover:opacity-100 text-surface-fg-subtle mr-ds-02 no-underline" aria-hidden="true" tabIndex={-1}>
                   #
                 </a>
                 {children}
@@ -208,7 +208,7 @@ const MarkdownViewer = React.forwardRef<HTMLDivElement, MarkdownViewerProps>(({
             <>{children}</>
           ),
           blockquote: ({ children }) => (
-            <blockquote className={cn('border-l-2 border-surface-border-subtle pl-ds-04 text-surface-fg-muted italic', mb)}>
+            <blockquote className={cn('quote-mark text-surface-fg-muted', mb)}>
               {children}
             </blockquote>
           ),

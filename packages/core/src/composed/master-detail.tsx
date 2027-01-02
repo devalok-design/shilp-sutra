@@ -7,6 +7,7 @@ import * as React from 'react'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { springs } from '../ui/lib/motion'
+import type { SelectedColor, SelectedMark } from '../ui/lib/selected-mark'
 import { cn } from '../ui/lib/utils'
 
 /**
@@ -39,6 +40,10 @@ export interface MasterDetailProps
   emptyState?: React.ReactNode
   /** Called when the user presses ArrowUp/ArrowDown while the list has focus. */
   onNavigate?: (direction: 'up' | 'down') => void
+  /** How the open item is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
 }
 
 interface MasterDetailListProps extends React.HTMLAttributes<HTMLDivElement> {}
@@ -69,6 +74,8 @@ interface MasterDetailContextValue {
   selected: string | null
   onSelect?: (value: string) => void
   label: string
+  selectedMark?: SelectedMark
+  selectedColor?: SelectedColor
   isMobile: boolean
   onBack?: () => void
   emptyState?: React.ReactNode
@@ -94,7 +101,7 @@ function itemIsActive(child: React.ReactNode, selected: string | null): boolean 
 }
 
 function MasterDetailList({ children, className, 'aria-label': ariaLabel, ...props }: MasterDetailListProps) {
-  const { selected, label, isMobile, onNavigate, activeIndex, setActiveIndex, registerItemRef } =
+  const { selected, label, selectedMark, selectedColor, isMobile, onNavigate, activeIndex, setActiveIndex, registerItemRef } =
     React.useContext(MasterDetailContext)
   const itemRefsLocal = React.useRef<(HTMLButtonElement | null)[]>([])
   const childCount = React.Children.count(children)
@@ -135,6 +142,9 @@ function MasterDetailList({ children, className, 'aria-label': ariaLabel, ...pro
     <div
       role="listbox"
       aria-label={ariaLabel ?? label}
+      // On the list, not the root: a table in the detail pane has its own mark.
+      data-selected-mark={selectedMark}
+      data-selected-color={selectedColor}
       tabIndex={-1}
       className={cn('overflow-y-auto focus-visible:outline-hidden', !isMobile && 'border-e border-surface-border', className)}
       onKeyDown={handleKeyDown}
@@ -211,19 +221,13 @@ const MasterDetailListItem = React.forwardRef<HTMLButtonElement, MasterDetailLis
         onKeyDown={handleKeyDown}
         onClick={handleClick}
         className={cn(
-          'flex w-full items-center px-ds-04 py-ds-03 text-left text-body-md font-sans text-surface-fg',
+          'relative flex w-full items-center px-ds-04 py-ds-03 text-left text-body-md font-sans text-surface-fg',
           'transition-colors duration-fast-01 ease-productive-standard',
-          // Gated on !isActive. `hover:bg-*` is (0,2,0) and a plain
-          // `bg-accent-4` is (0,1,0), so an ungated hover WINS over the active
-          // tint and pointing at the selected row turned it grey. TreeItem and
-          // TableRow already carry this guard; this was the third instance.
-          !isActive && 'hover:bg-surface-panel-hover',
+          'hover:bg-surface-panel-hover',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-7 focus-visible:ring-inset',
-          // accent-4, not accent-2: in dark the pale steps sit BELOW the panel
-          // while the grey hover sits above it, so a merely hovered row read
-          // stronger than the selected one (1.03:1 vs 1.30:1) and in the
-          // opposite direction.
-          isActive && 'bg-accent-4 text-accent-11 font-medium hover:bg-accent-5',
+          // The mark sits in the end padding, so opening a row does not re-wrap its name.
+          // It is as far from the end as in a side menu, clear of the line beside the list.
+          "pe-ds-07 [--selected-inset:var(--spacing-ds-05)] data-[active=true]:selected-mark [--selected-end-position:absolute] [--selected-arrow:''] rtl:[--selected-arrow-turn:-135deg]",
           className,
         )}
         {...props}
@@ -244,6 +248,8 @@ function MasterDetailRoot({
   breakpoint = 'md',
   emptyState,
   onNavigate,
+  selectedMark,
+  selectedColor,
   children,
   className,
   style,
@@ -272,7 +278,7 @@ function MasterDetailRoot({
 
   return (
     <MasterDetailContext.Provider
-      value={{ selected: resolvedSelected, onSelect: handleSelect, label, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
+      value={{ selected: resolvedSelected, onSelect: handleSelect, label, selectedMark, selectedColor, isMobile, onBack, emptyState, onNavigate, activeIndex, setActiveIndex, registerItemRef }}
     >
       <div
         className={cn('flex h-full', !isMobile && 'grid', className)}

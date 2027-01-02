@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { IconArrowRight, IconSparkles } from '@tabler/icons-react'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getAllPresets } from '@/lib/presets-registry'
@@ -20,12 +21,13 @@ export default function PresetsIndexPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Preset Library', href: '/presets' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">
           <PageHeader
-            eyebrow="Preset Library"
-            title="Screens, pre-assembled from the system"
+            title="The Preset Library"
+            subtitle="Screens, pre-assembled from the system."
             description="Real-world compositions built from shilp-sutra components. Copy the source and own it, or point your AI agent at our registry and let it install one for you."
           />
 
@@ -51,14 +53,14 @@ export default function PresetsIndexPage() {
                 className="group flex flex-col gap-ds-03 rounded-control border border-surface-border bg-surface-panel p-ds-05 transition-colors duration-fast-01 hover:border-surface-border-strong hover:bg-surface-panel-hover"
               >
                 <div className="flex items-start justify-between gap-ds-03">
-                  <Text variant="heading-xs" className="text-surface-fg">{preset.title}</Text>
+                  <Text variant="heading-xs" as="h2" className="text-surface-fg">{preset.title}</Text>
                   <IconArrowRight
                     size={16}
-                    className="mt-1 shrink-0 text-surface-fg-subtle transition-transform duration-fast-01 group-hover:translate-x-0.5"
+                    className="mt-1 shrink-0 text-surface-fg-subtle transition-colors duration-fast-01 group-hover:text-surface-fg"
                   />
                 </div>
                 <Text variant="body-sm" className="text-surface-fg-muted">{preset.description}</Text>
-                <code className="mt-auto w-fit rounded-control-inner bg-surface-overlay px-ds-02 py-[2px] text-ds-xs font-mono text-surface-fg-subtle">
+                <code className="mt-auto w-fit rounded-control-inner bg-surface-overlay px-ds-02 py-ds-01 text-ds-xs font-mono text-surface-fg-subtle">
                   {preset.installName}
                 </code>
               </Link>

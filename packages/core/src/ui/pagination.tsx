@@ -5,6 +5,7 @@ import { IconChevronLeft, IconChevronRight, IconDots } from '@tabler/icons-react
 import * as React from 'react'
 
 import { Icon } from './icon'
+import { resolveSlotChild, slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 const PaginationRoot = React.forwardRef<
@@ -82,35 +83,63 @@ const PaginationLink = React.forwardRef<HTMLButtonElement, PaginationLinkProps>(
 )
 PaginationLink.displayName = 'PaginationLink'
 
+/**
+ * Previous and Next. With `asChild` the caller's link is used, and so is its
+ * text: that is how the label gets translated. An empty link gets the default.
+ */
+const stepProps = (
+  asChild: boolean | undefined,
+  children: React.ReactNode,
+  name: string,
+  render: (label?: React.ReactNode) => React.ReactNode,
+) => {
+  if (!asChild) return { 'aria-label': name, children: render() }
+  const child = resolveSlotChild(children)
+  const hasText =
+    React.isValidElement<{ children?: React.ReactNode }>(child) &&
+    (typeof child.props.children === 'function' ||
+      // toArray leaves out false and null, so `{cond && 'Next'}` counts as empty.
+      React.Children.toArray(child.props.children).some((part) => part !== ''))
+  return {
+    asChild,
+    'aria-label': hasText ? undefined : name,
+    children: slotContent(asChild, child, (label) => render(hasText ? label : undefined)),
+  }
+}
+
 const PaginationPrevious = React.forwardRef<
   HTMLButtonElement,
   PaginationLinkProps
->(({ className, ...props }, ref) => (
+>(({ className, asChild, children, ...props }, ref) => (
   <PaginationLink
     ref={ref}
-    aria-label="Go to previous page"
     className={cn('w-auto gap-ds-02 pl-ds-03 pr-ds-04', className)}
+    {...stepProps(asChild, children, 'Go to previous page', (label) => (
+      <>
+        <Icon icon={IconChevronLeft} size="sm" />
+        <span>{label ?? 'Previous'}</span>
+      </>
+    ))}
     {...props}
-  >
-    <Icon icon={IconChevronLeft} size="sm" />
-    <span>Previous</span>
-  </PaginationLink>
+  />
 ))
 PaginationPrevious.displayName = 'PaginationPrevious'
 
 const PaginationNext = React.forwardRef<
   HTMLButtonElement,
   PaginationLinkProps
->(({ className, ...props }, ref) => (
+>(({ className, asChild, children, ...props }, ref) => (
   <PaginationLink
     ref={ref}
-    aria-label="Go to next page"
     className={cn('w-auto gap-ds-02 pl-ds-04 pr-ds-03', className)}
+    {...stepProps(asChild, children, 'Go to next page', (label) => (
+      <>
+        <span>{label ?? 'Next'}</span>
+        <Icon icon={IconChevronRight} size="sm" />
+      </>
+    ))}
     {...props}
-  >
-    <span>Next</span>
-    <Icon icon={IconChevronRight} size="sm" />
-  </PaginationLink>
+  />
 ))
 PaginationNext.displayName = 'PaginationNext'
 

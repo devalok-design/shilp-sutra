@@ -7,6 +7,7 @@ import { Button } from '@devalok/shilp-sutra/ui/button'
 import { PageHeader } from '@/components/page-header'
 import { ShowcaseCanvas } from '@/components/showcase-canvas'
 import { ShowcasePicker } from '@/components/showcase-picker'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { generateRamp } from '@/lib/ramp-generator'
@@ -24,7 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({
     path: `/showcase/${slug}`,
     title: `${entry.product} · ${entry.industry}`,
-    description: `${entry.tagline} ${entry.premise}`,
+    description: `${
+      slug === 'devalok' ? 'The Devalok studio page' : `${entry.product}, a sample ${entry.industry.split(' · ')[0]} brand`
+    } built with Shilp Sutra. ${entry.tagline} Uses: ${entry.uses.slice(0, 3).join(', ')}.`,
   })
 }
 
@@ -48,6 +51,7 @@ export default async function ShowcaseDetailPage({ params }: { params: Promise<{
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Showcase', href: '/showcase' }, { label: entry.product, href: `/showcase/${slug}` }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">
@@ -61,25 +65,27 @@ export default async function ShowcaseDetailPage({ params }: { params: Promise<{
           </nav>
 
           <PageHeader
-            eyebrow={entry.industry}
             title={<span style={{ color: `oklch(0.55 ${entry.chroma} ${entry.hue})` }}>{entry.product}</span>}
             subtitle={entry.tagline}
             description={entry.premise}
             meta={
-              <div className="flex flex-wrap items-center gap-ds-02">
-                <Link href={`/theming?hue=${entry.hue}&chroma=${entry.chroma}`}>
-                  <Button variant="soft" size="sm" startIcon={<IconPalette size={14} />}>
-                    Take this brand into the editor
-                  </Button>
-                </Link>
-                {entry.uses.map((u) => (
-                  <span
-                    key={u}
-                    className="inline-flex items-center px-ds-02 py-[1px] rounded-control-inner bg-surface-panel border border-surface-border-subtle text-ds-xs font-mono text-surface-fg-muted"
-                  >
-                    {u}
-                  </span>
-                ))}
+              <div className="flex flex-col gap-ds-03">
+                <span className="text-ds-sm text-surface-fg-muted">{entry.industry}</span>
+                <div className="flex flex-wrap items-center gap-ds-02">
+                  <Link href={`/theming?hue=${entry.hue}&chroma=${entry.chroma}`}>
+                    <Button variant="soft" size="sm" startIcon={<IconPalette size={14} />}>
+                      Take this brand into the editor
+                    </Button>
+                  </Link>
+                  {entry.uses.map((u) => (
+                    <span
+                      key={u}
+                      className="inline-flex items-center px-ds-02 py-px rounded-control-inner bg-surface-panel border border-surface-border-subtle text-ds-xs font-mono text-surface-fg-muted"
+                    >
+                      {u}
+                    </span>
+                  ))}
+                </div>
               </div>
             }
           />

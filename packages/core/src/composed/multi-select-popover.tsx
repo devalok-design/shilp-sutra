@@ -6,6 +6,7 @@ import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
 import { Icon } from '../ui/icon'
+import { isComposing } from '../ui/lib/is-composing'
 import { springs } from '../ui/lib/motion'
 import { cn } from '../ui/lib/utils'
 import {
@@ -176,7 +177,7 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
 
     function handleSearchKeyDown(e: React.KeyboardEvent) {
       const count = filteredItems.length
-      if (count === 0) return
+      if (count === 0 || isComposing(e)) return
 
       if (e.key === 'ArrowDown') {
         e.preventDefault()
@@ -198,9 +199,9 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
       const index = itemCounter++
       const isFocused = index === focusedIndex
       return (
-        <MotionPreference>
+        // The key sits on the outermost element the map returns.
+        <MotionPreference key={item.id}>
           <motion.button
-            key={item.id}
             id={`msp-item-${index}`}
             type="button"
             role="option"
@@ -209,26 +210,17 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
             data-multiselect-item=""
             data-focused={isFocused ? '' : undefined}
             initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
+            // Motion leaves the final opacity inline, which beats the
+            // disabled:opacity-action-disabled class, so a disabled row
+            // animates to the disabled token itself.
+            animate={{ opacity: item.disabled ? 'var(--action-disabled-opacity)' : 1, x: 0 }}
             transition={{ ...springs.snappy, delay: index * 0.02 }}
             onClick={() => toggle(item.id)}
             className={cn(
               'flex w-full items-center gap-ds-03 px-ds-04 py-ds-02b text-left transition-colors duration-fast-01 ease-productive-standard',
               'disabled:opacity-action-disabled disabled:cursor-not-allowed',
-              // Both greys are gated on !isSelected, and the selected row
-              // carries its own hover. Two separate faults lived here:
-              //   hover:bg-surface-panel-hover is (0,2,0) and beat the selected
-              //   (0,1,0) outright, so pointing at a selected row greyed it;
-              //   and isFocused is also (0,1,0) but declared LATER, so arrowing
-              //   onto a selected row greyed it too.
-              !isSelected && 'hover:bg-surface-panel-hover',
-              !isSelected && isFocused && 'bg-surface-panel-hover',
-              // accent-4 so the selection stays above the focus ring's
-              // panel-hover fill in dark; accent-2 sat below the panel.
-              isSelected && 'bg-accent-4 text-accent-11 hover:bg-accent-5',
-              // Keyboard focus on a selected row advances within the accent
-              // ramp rather than dropping to grey.
-              isSelected && isFocused && 'bg-accent-5',
+              'hover:bg-surface-panel-hover',
+              isFocused && 'bg-surface-panel-hover',
             )}
           >
             {renderItem ? (
@@ -243,7 +235,8 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
                   />
                 )}
                 <span className="flex-1 min-w-0">
-                  <span className="block truncate text-body-md font-body text-surface-fg">{item.label}</span>
+                  {/* The tick and the weight mark a picked row. No fill. */}
+                  <span className={cn('block truncate text-body-md font-body', isSelected ? 'selected-text selected-color' : 'text-surface-fg')}>{item.label}</span>
                   {item.description && (
                     <span className="block truncate text-caption text-surface-fg-subtle">{item.description}</span>
                   )}
@@ -257,7 +250,7 @@ const MultiSelectPopover = React.forwardRef<HTMLDivElement, MultiSelectPopoverPr
                 transition={springs.snappy}
                 className="inline-flex shrink-0"
               >
-                <Icon icon={IconCheck} size="sm" className="text-accent-11" />
+                <Icon icon={IconCheck} size="sm" />
               </motion.span>
             )}
           </motion.button>

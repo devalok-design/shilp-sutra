@@ -59,7 +59,7 @@ A dashboard tile for one metric: its label, value, change since last period and 
 ## Accessibility
 - A plain card is read as text: label, value, then change. The icon, the arrow and the sparkline are hidden from screen readers.
 - With `onClick` or `href`, the card is a button or link named "View" plus the label, and the value is left out of that name. Pass `aria-label` with both: "Active users, 8,420, down 3%".
-- Enter opens the card. Space also works with `onClick`, but not with `href`.
+- A clickable card is one Tab stop. Enter opens it. Space also works with `onClick`, but not with `href`.
 - The progress bar is named by the label plus "progress".
 
 ## Do and don't

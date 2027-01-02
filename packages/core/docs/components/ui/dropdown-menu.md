@@ -6,6 +6,60 @@
 
 A menu of actions that opens from a button, with groups, submenus, checkboxes, radio items and shortcut hints.
 
+## Props
+### DropdownMenu (root)
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+    modal: boolean (default: true)
+
+### DropdownMenuTrigger
+    disabled: boolean (default: false)
+    asChild: boolean (default: false)
+
+### DropdownMenuContent
+    side: "top" | "right" | "bottom" | "left" (default: "bottom")
+    align: "start" | "center" | "end" (default: "center")
+    sideOffset: number (default: 4)
+    alignOffset: number (default: 0)
+    collisionPadding: number | { top, right, bottom, left } (default: 0)
+    loop: boolean (default: false)
+
+### DropdownMenuItem
+    onSelect: (event: Event) => void
+    disabled: boolean (default: false)
+    inset: boolean (lines the text up with items that have an icon)
+    textValue: string (what typing to find the item matches, when its text is not enough)
+    asChild: boolean (default: false)
+
+### DropdownMenuCheckboxItem
+    checked: boolean | "indeterminate" (default: false)
+    onCheckedChange: (checked: boolean) => void
+    onSelect: (event: Event) => void
+    disabled: boolean (default: false)
+
+### DropdownMenuRadioGroup
+    value: string
+    onValueChange: (value: string) => void
+
+### DropdownMenuRadioItem
+    value: string (REQUIRED)
+    disabled: boolean (default: false)
+
+### DropdownMenuLabel
+    inset: boolean
+
+### DropdownMenuSub
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+
+### DropdownMenuSubTrigger
+    disabled: boolean (default: false)
+    inset: boolean
+
+Call `event.preventDefault()` in `onSelect` to keep the menu open after a choice.
+
 ## Compound Components
     DropdownMenu (root)
       DropdownMenuTrigger
@@ -19,7 +73,7 @@ A menu of actions that opens from a button, with groups, submenus, checkboxes, r
         DropdownMenuSub > DropdownMenuSubTrigger, DropdownMenuSubContent
 
 ## Defaults
-    none
+    modal=true
 
 ## Example
 ```jsx

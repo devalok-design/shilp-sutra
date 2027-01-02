@@ -154,7 +154,7 @@ const NotificationPreferences = React.forwardRef<HTMLDivElement, NotificationPre
   return (
     <>
       <Card ref={ref} className={className} {...(props as Omit<typeof props, 'color'>)}>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-ds-03">
           <CardTitle className="text-body-md font-semibold">
             Notification Preferences
           </CardTitle>
@@ -188,7 +188,7 @@ const NotificationPreferences = React.forwardRef<HTMLDivElement, NotificationPre
                   <div
                     key={pref.id}
                     className={cn(
-                      'flex items-center gap-ds-05 py-ds-04',
+                      'flex flex-wrap items-center gap-ds-05 py-ds-04',
                       i < preferences.length - 1 &&
                         'border-b border-surface-border-strong',
                     )}
@@ -199,57 +199,63 @@ const NotificationPreferences = React.forwardRef<HTMLDivElement, NotificationPre
                     </div>
 
                     {/* Info */}
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[10rem] flex-1">
                       <p className="text-body-md font-medium text-surface-fg">
                         {channelInfo.label}
                       </p>
-                      <p className="text-body-sm text-surface-fg-subtle">
+                      <p className="text-body-sm break-words text-surface-fg-subtle">
                         {getProjectName(pref.projectId)}
                       </p>
                     </div>
 
-                    {/* Min tier */}
-                    <Select
-                      value={pref.minTier}
-                      onValueChange={(v) => onUpdateTier?.(pref, v)}
-                    >
-                      <SelectTrigger
-                        aria-label={`Minimum notification tier for ${channelInfo.label} on ${getProjectName(pref.projectId)}`}
-                        className="h-ds-xs-plus w-[130px] text-body-sm"
+                    {/* Controls move together to their own line on narrow screens */}
+                    <div className="ml-auto flex flex-wrap items-center justify-end gap-ds-05">
+                      {/* Min tier */}
+                      <Select
+                        value={pref.minTier}
+                        onValueChange={(v) => onUpdateTier?.(pref, v)}
                       >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(TIER_LABELS).map(([key, label]) => (
-                          <SelectItem key={key} value={key}>
-                            {label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                        <SelectTrigger
+                          aria-label={`Minimum notification tier for ${channelInfo.label} on ${getProjectName(pref.projectId)}`}
+                          className="h-ds-xs-plus w-[130px] text-body-sm"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(TIER_LABELS).map(([key, label]) => (
+                            <SelectItem key={key} value={key}>
+                              {label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
 
-                    {/* Muted toggle */}
-                    <div className="flex items-center gap-ds-02b">
-                      <span className="text-body-sm text-surface-fg-subtle">
-                        {pref.muted ? 'Muted' : 'Active'}
-                      </span>
-                      <Switch
-                        aria-label={`${pref.muted ? 'Unmute' : 'Mute'} ${channelInfo.label} for ${getProjectName(pref.projectId)}`}
-                        checked={!pref.muted}
-                        onCheckedChange={() => onToggleMute?.(pref)}
-                      />
+                      {/* Toggle and delete never split across lines */}
+                      <div className="flex items-center gap-ds-05">
+                        {/* Muted toggle */}
+                        <div className="flex items-center gap-ds-02b">
+                          <span className="text-body-sm text-surface-fg-subtle">
+                            {pref.muted ? 'Muted' : 'Active'}
+                          </span>
+                          <Switch
+                            aria-label={`${pref.muted ? 'Unmute' : 'Mute'} ${channelInfo.label} for ${getProjectName(pref.projectId)}`}
+                            checked={!pref.muted}
+                            onCheckedChange={() => onToggleMute?.(pref)}
+                          />
+                        </div>
+
+                        {/* Delete */}
+                        <IconButton
+                          aria-label={`Delete ${channelInfo.label} notification rule`}
+                          icon={<Icon icon={IconTrash} />}
+                          variant="ghost"
+                          color="error"
+                          size="sm"
+                          onClick={() => onDelete?.(pref.id)}
+                          className="shrink-0"
+                        />
+                      </div>
                     </div>
-
-                    {/* Delete */}
-                    <IconButton
-                      aria-label={`Delete ${channelInfo.label} notification rule`}
-                      icon={<Icon icon={IconTrash} />}
-                      variant="ghost"
-                      color="error"
-                      size="sm"
-                      onClick={() => onDelete?.(pref.id)}
-                      className="shrink-0"
-                    />
                   </div>
                 )
               })}

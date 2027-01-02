@@ -6,6 +6,29 @@
 
 Top-level site navigation with links and panels that open to show more. For app sidebars, use Sidebar.
 
+## Props
+### NavigationMenu (root)
+    value: string (the open item, controlled)
+    defaultValue: string
+    onValueChange: (value: string) => void
+    delayDuration: number (default: 200)
+    skipDelayDuration: number (default: 300)
+    orientation: "horizontal" | "vertical" (default: "horizontal")
+
+### NavigationMenuItem
+    value: string (needed only when you control the root)
+
+### NavigationMenuTrigger
+    disabled: boolean (default: false)
+
+### NavigationMenuLink
+    href: string
+    active: boolean (default: false)
+    onSelect: (event: Event) => void
+    asChild: boolean (default: false)
+
+Delays are in milliseconds. `active` marks the current page with `aria-current="page"`.
+
 ## Compound Components
     NavigationMenu (root)
       NavigationMenuList

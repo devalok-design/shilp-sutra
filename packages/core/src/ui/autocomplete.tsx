@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { useMotion } from '../motion/motion-provider'
 import { useFormField } from './form'
 import { Input, type InputProps } from './input'
+import { isComposing } from './lib/is-composing'
 import { tweens } from './lib/motion'
 import { cn } from './lib/utils'
 import { Spinner } from './spinner'
@@ -78,6 +79,11 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
       renderOption,
       className,
       id: externalId,
+      // These name and describe the field, so they go on the input, not on the
+      // wrapper that takes the rest of the props.
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref,
@@ -171,7 +177,7 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
 
     const handleKeyDown = React.useCallback(
       (e: React.KeyboardEvent) => {
-        if (disabled) return
+        if (disabled || isComposing(e)) return
         if (!isOpen) {
           if (e.key === 'ArrowDown' || e.key === 'Enter') setIsOpen(true)
           return
@@ -228,7 +234,10 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
           aria-autocomplete="list"
           aria-controls={isOpen ? listboxId : undefined}
           aria-activedescendant={highlightedOptionId}
-          aria-label={hasFieldName ? undefined : placeholder}
+          aria-label={ariaLabel ?? (hasFieldName || ariaLabelledBy ? undefined : placeholder)}
+          aria-labelledby={ariaLabelledBy}
+          // Input spreads its props last, so undefined here would erase FormField's.
+          aria-describedby={ariaDescribedBy ?? fieldCtx.helperTextId}
           endSection={isLoading ? <Spinner size="sm" /> : undefined}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -277,7 +286,7 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
                         title={option.label}
                         className={cn(
                           'cursor-pointer truncate px-ds-04 py-ds-03 text-body-md text-surface-fg transition-colors duration-fast-01',
-                          highlightedIndex === index && 'bg-accent-4',
+                          highlightedIndex === index && 'bg-surface-panel-hover',
                           selected?.value === option.value && 'font-semibold',
                         )}
                         onMouseDown={(e) => e.preventDefault()}

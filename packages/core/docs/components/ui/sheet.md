@@ -40,7 +40,7 @@ A panel that slides in from an edge of the screen for a side task. On mobile it 
 ## Accessibility
 - Has the `dialog` role. `SheetTitle` gives it its name and `SheetDescription` its description.
 - Opening it moves focus to the first control inside. Tab stays within the sheet.
-- Escape closes it, and focus goes back to the trigger.
+- Escape closes it, and focus goes back to the trigger. Without one, it goes back to the control that had focus when the sheet opened. If that control is gone or disabled by then, focus is lost: move it with `onCloseAutoFocus` on `SheetContent`.
 - The close button in the corner is announced as "Close".
 - When someone has asked for reduced motion, the sheet appears in place without sliding.
 

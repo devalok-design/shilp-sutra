@@ -15,11 +15,12 @@ import { IconProvider } from './icon-context'
 import type { IconInput } from './lib/icon-input'
 import { motionProps,springs, tweens } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
+import { resolveSlotChild } from './lib/slot-content'
 import { cn } from './lib/utils'
 import { Spinner } from './spinner'
 
 export const buttonVariants = cva(
-  'relative inline-flex items-center justify-center whitespace-nowrap font-sans select-none overflow-hidden isolate focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-action-disabled disabled:cursor-not-allowed disabled:saturate-[0.3] [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2]',
+  'keep-text-weight relative inline-flex items-center justify-center whitespace-nowrap font-sans select-none overflow-hidden isolate focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-action-disabled disabled:cursor-not-allowed disabled:saturate-[0.3] [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2]',
   {
     variants: {
       // Colour comes from the palette roles, not from the colour name. The
@@ -390,7 +391,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       } as React.ComponentPropsWithRef<typeof Slot>
       return (
         <Slot {...slotProps}>
-          <Slottable>{children}</Slottable>
+          <Slottable>{resolveSlotChild(children)}</Slottable>
         </Slot>
       )
     }
@@ -515,8 +516,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }}
         data-palette={paletteAttr}
         disabled={resolvedDisabled || (loading && !isProcessing)}
-        aria-busy={loading || isProcessing || undefined}
-        aria-disabled={isProcessing && processingDisabled || undefined}
+        // Rendered after `...props`, so the caller's own value has to be kept here.
+        aria-busy={loading || isProcessing || props['aria-busy']}
+        aria-disabled={(isProcessing && processingDisabled) || props['aria-disabled']}
         onClick={isAsync ? handleAsyncClick : (isProcessing && processingDisabled ? undefined : onClick)}
       >
         {/* Grain layers render as direct children (need absolute positioning) */}

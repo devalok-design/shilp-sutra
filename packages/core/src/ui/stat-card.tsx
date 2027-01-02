@@ -215,6 +215,33 @@ function ProgressBar({ progress, label }: { progress: number; label: string }) {
   )
 }
 
+/**
+ * The value. An amount that does not fit wraps between its digit groups
+ * ("₹1,23,45," then "67,890.00"); without break points it would split inside a group.
+ *
+ * Break points cut the text into pieces, and a screen reader may read each piece as
+ * its own number. So the pieces are visual only, and the whole amount is there once
+ * as hidden text.
+ */
+function StatValue({ value }: { value: string | number }) {
+  const text = String(value)
+  const groups = text.split(/,(?=\d)/)
+  if (groups.length === 1) return <span className="tabular-nums">{value}</span>
+  return (
+    <>
+      <span className="sr-only select-none">{text}</span>
+      <span aria-hidden="true" className="tabular-nums">
+        {groups.map((group, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <wbr />}
+            <span>{i < groups.length - 1 ? `${group},` : group}</span>
+          </React.Fragment>
+        ))}
+      </span>
+    </>
+  )
+}
+
 const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
   (
     {
@@ -359,10 +386,11 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
         </div>
         <div className="flex flex-col gap-ds-01">
           <div className={cn(deltaPlacement === 'inline' && delta && 'flex items-baseline gap-ds-03')}>
-            <div className="overflow-hidden">
+            {/* Clip only while the reveal slides in: a clipped amount can look complete and be wrong. */}
+            <div className={cn('min-w-0', reveal && 'overflow-hidden')}>
               <motion.p
                 className={cn(
-                  'inline-block font-semibold',
+                  'inline-block max-w-full break-words font-semibold',
                   size === 'sm' ? 'text-heading-md' : 'text-heading-lg',
                   accentStyle === 'tint' ? 'text-accent-11' : 'text-surface-fg',
                 )}
@@ -371,7 +399,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
                 {prefix && (
                   <span className={cn('text-surface-fg-muted', size === 'sm' ? 'text-body-md' : 'text-heading-xs')}>{prefix}</span>
                 )}
-                <span className="tabular-nums">{value}</span>
+                <StatValue value={value} />
                 {suffix && (
                   <span className={cn('text-surface-fg-muted', size === 'sm' ? 'text-body-md' : 'text-heading-xs')}>{suffix}</span>
                 )}

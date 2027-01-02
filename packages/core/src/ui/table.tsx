@@ -1,6 +1,7 @@
 // @server-safe
 import * as React from "react"
 
+import type { SelectedColor, SelectedMark } from "./lib/selected-mark"
 import { cn } from "./lib/utils"
 
 /** Row density — sets --table-py, which header and body cells both read. */
@@ -34,6 +35,10 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
    * for very wide/dense tables; hairline separators are the default row cue.
    */
   striped?: boolean
+  /** How a selected row is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
   /**
    * Props for the wrapper `<div>` that owns the table's scrolling
    * (`relative w-full overflow-auto`); `className` and `style` merge in. Give it a
@@ -46,7 +51,7 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, density = 'standard', striped, containerProps, containerRef, ...props }, ref) => (
+  ({ className, density = 'standard', striped, selectedMark, selectedColor, containerProps, containerRef, ...props }, ref) => (
     <div
       ref={containerRef}
       {...containerProps}
@@ -54,28 +59,22 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     >
       <table
         ref={ref}
+        data-selected-mark={selectedMark}
+        data-selected-color={selectedColor}
         className={cn(
           // overflow-x-clip contains TableRowLink's 100vw stretch pseudo-element
           // without creating a horizontal scrollbar (the wrapper owns scrolling).
           "w-full caption-bottom text-body-md overflow-x-clip [--table-edge:var(--card-spacing,var(--spacing-ds-04))]",
           densityClasses[density],
-          // `:not([data-state=selected])` is load-bearing, not defensive. The
-          // stripe selector compiles to (0,2,2) and TableRow's own
-          // `data-[state=selected]:bg-accent-4` to (0,2,0), so the stripe WON
-          // and a selected even row rendered grey — selection was invisible on
-          // half the rows, revealing itself only on hover where (0,3,0) took
-          // over. Excluding selected rows from the match makes the contest moot
-          // rather than escalating specificity, which the next stripe variant
-          // would only have to escalate again.
           striped &&
-            "[&_tbody_tr:nth-child(even):not([data-state=selected])]:bg-surface-panel-hover",
+            "[&_tbody_tr:nth-child(even)]:bg-surface-panel-hover",
           // A pinned cell is opaque by necessity (it occludes scrolled content),
           // so the row's stripe cannot show through it — the cell has to be
           // striped too or a striped table shows a white notch in the pinned
           // column. Keyed off `data-pinned` so this repaints only those cells,
           // not every cell in the row.
           striped &&
-            "[&_tbody_tr:nth-child(even):not([data-state=selected])_[data-pinned]]:bg-surface-panel-hover",
+            "[&_tbody_tr:nth-child(even)_[data-pinned]]:bg-surface-panel-hover",
           className,
         )}
         {...props}
@@ -132,12 +131,12 @@ const TableRow = React.forwardRef<
     className={cn(
       // panel-hover, NOT panel — tables live on cards (surface-panel), so a
       // surface-panel hover would be invisible (the 0.44-era port bug).
-      // selected+hover gets its own explicit step — without it the hover and
-      // selected classes tie on specificity and stylesheet order decides.
+      // A selected row has no fill of its own: `selected-row` makes the name heavier
+      // and adds the mark that `data-selected-mark` asks for.
       // `group/row` lets TableRowActions reveal on row hover/focus; the has-[]
       // rule draws a row-level focus ring when a TableRowLink inside is
       // keyboard-focused (the anchor itself suppresses its own ring).
-      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:bg-accent-4 data-[state=selected]:hover:bg-accent-5 data-[state=selected]:forced-colors:outline data-[state=selected]:forced-colors:outline-1",
+      "group/row border-b border-surface-border-subtle transition-colors hover:bg-surface-panel-hover data-[state=selected]:selected-row",
       "has-[[data-slot=row-link]:focus-visible]:outline-2 has-[[data-slot=row-link]:focus-visible]:outline-accent-9 has-[[data-slot=row-link]:focus-visible]:-outline-offset-2",
       className,
     )}

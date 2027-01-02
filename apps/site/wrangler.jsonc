@@ -1,7 +1,8 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "shilp-sutra-site",
-	"main": ".open-next/worker.js",
+	// worker.mjs redirects the other hosts and hands the rest to OpenNext.
+	"main": "worker.mjs",
 	"compatibility_date": "2026-10-01",
 
 	// OpenNext runs the Next server on workerd, which needs the Node built-ins.
@@ -11,7 +12,14 @@
 
 	"assets": {
 		"directory": ".open-next/assets",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
+		// The worker runs before the files, so /r/*.json and images redirect on
+		// the other hosts too. Hashed build files are the same on every host, and
+		// a tab left open on an old address still needs them, so they skip it.
+		"run_worker_first": ["/*", "!/_next/static/*"],
+		// OpenNext requires these two when the worker runs first.
+		"html_handling": "none",
+		"not_found_handling": "none"
 	},
 
 	"observability": {
@@ -22,7 +30,17 @@
 	// disables it and takes the site down.
 	"workers_dev": true,
 
-	// The stale Railway CNAME on this hostname was deleted, so Cloudflare
-	// now owns the record and manages it as a real custom domain.
-	"routes": [{ "pattern": "shilp-sutra.devalok.in", "custom_domain": true }]
+	// The site is the first one; the others redirect to it (lib/site-address.json,
+	// kept in step by tests/site-address.test.mjs). A deploy detaches any domain
+	// that is not in this list, so shilp-sutra.devalok.in must stay: published
+	// npm versions link to it.
+	"routes": [
+		{ "pattern": "shilp-sutra.com", "custom_domain": true },
+		{ "pattern": "www.shilp-sutra.com", "custom_domain": true },
+		{ "pattern": "shilp-sutra.in", "custom_domain": true },
+		{ "pattern": "www.shilp-sutra.in", "custom_domain": true },
+		{ "pattern": "shilpsutra.dev", "custom_domain": true },
+		{ "pattern": "www.shilpsutra.dev", "custom_domain": true },
+		{ "pattern": "shilp-sutra.devalok.in", "custom_domain": true }
+	]
 }

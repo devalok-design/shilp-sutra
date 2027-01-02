@@ -182,7 +182,7 @@ describe('DataTableHeader — stickyHeader', () => {
     const thead = document.querySelector('thead')!
     expect(thead).toHaveClass('sticky')
     expect(thead).toHaveClass('top-0')
-    expect(thead).toHaveClass('z-10')
+    expect(thead).toHaveClass('z-raised')
     expect(thead).toHaveClass('bg-surface-panel')
   })
 
@@ -191,7 +191,7 @@ describe('DataTableHeader — stickyHeader', () => {
     const thead = document.querySelector('thead')!
     expect(thead).not.toHaveClass('sticky')
     expect(thead).not.toHaveClass('top-0')
-    expect(thead).not.toHaveClass('z-10')
+    expect(thead).not.toHaveClass('z-raised')
   })
 
   it('does not apply sticky classes when stickyHeader is explicitly false', () => {
@@ -305,4 +305,71 @@ describe('DataTableHeader — accessibility', () => {
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })
+})
+
+// ============================================================
+// Header cell identity
+// ============================================================
+
+describe('DataTableHeader — column identity', () => {
+  it('keeps each remaining column on its own <th> when an earlier column is hidden', async () => {
+    render(<DataTable columns={columns} data={data} toolbar />)
+    const user = userEvent.setup()
+    const emailCell = screen.getByRole('columnheader', { name: 'Email' })
+
+    await user.click(screen.getByRole('button', { name: /column/i }))
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Name' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('columnheader', { name: 'Name', hidden: true })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('columnheader', { name: 'Email', hidden: true })).toBe(emailCell)
+  })
+})
+
+describe('grouped headers', () => {
+  const grouped: ColumnDef<Person, unknown>[] = [
+    { accessorKey: 'name', header: 'Name' },
+    {
+      id: 'contact',
+      header: 'Contact',
+      columns: [
+        { accessorKey: 'email', header: 'Email' },
+        { accessorKey: 'role', header: 'Role' },
+      ],
+    },
+  ]
+
+  it('spans a group heading over its columns', () => {
+    render(<DataTable columns={grouped} data={data} />)
+    const heading = screen.getByRole('columnheader', { name: 'Contact' })
+    expect(heading).toHaveAttribute('colspan', '2')
+    expect(heading).toHaveAttribute('scope', 'colgroup')
+    expect(screen.getByRole('columnheader', { name: 'Email' })).not.toHaveAttribute('colspan')
+    expect(screen.getByRole('columnheader', { name: 'Email' })).toHaveAttribute('scope', 'col')
+  })
+
+  it('shows one filter per column and none for the group', () => {
+    render(<DataTable columns={grouped} data={data} filterable />)
+    expect(screen.getAllByRole('textbox').map((box) => box.getAttribute('aria-label'))).toEqual([
+      'Filter Name',
+      'Filter Email',
+      'Filter Role',
+    ])
+  })
+})
+
+it('hides the filter together with its column', () => {
+  render(
+    <DataTable
+      columns={[
+        { accessorKey: 'name', header: 'Name' },
+        { accessorKey: 'email', header: 'Email', meta: { hideBelow: 'md' } },
+      ]}
+      data={data}
+      filterable
+    />,
+  )
+  const cell = screen.getByRole('textbox', { name: 'Filter Email', hidden: true }).closest('th')
+  expect(cell).toHaveClass('hidden', 'md:table-cell')
 })

@@ -4,6 +4,7 @@
   "remoteCache": {
     "enabled": true
   },
+  "globalDependencies": ["eslint.config.js"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

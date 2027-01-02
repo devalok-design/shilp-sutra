@@ -56,10 +56,10 @@ export interface BottomNavItem {
 
 /**
  * Active-item indicator, animated between items on selection:
- * - `pill` (default) — Material-3 tonal pill behind the icon
+ * - `none` (default) — no shape: the filled `activeIcon`, heavier words, and the other items step back
+ * - `pill` — grey pill behind the icon
  * - `underline` — top accent bar (Material-2 tab style)
- * - `tint` — subtle background tint on the whole active cell
- * - `none` — no shape; rely on the filled `activeIcon` + accent color (iOS)
+ * - `tint` — grey block over the whole active cell
  */
 export type BottomNavIndicator = 'pill' | 'underline' | 'tint' | 'none'
 /** Show labels always (default) or only for the selected item (narrow viewports). */
@@ -74,7 +74,7 @@ export interface BottomNavbarProps extends React.HTMLAttributes<HTMLElement> {
   primaryItems?: BottomNavItem[]
   /** Additional items shown in the "More" overflow sheet */
   moreItems?: BottomNavItem[]
-  /** Active-indicator style. @default 'pill' */
+  /** Active-indicator style. @default 'none' */
   indicator?: BottomNavIndicator
   /** Label visibility. @default 'always' */
   labelVisibility?: BottomNavLabelVisibility
@@ -122,7 +122,7 @@ function NavBadge({ count }: { count: number }) {
 /**
  * The active-item indicator. A single shared-element (`layoutId`) that SLIDES
  * to the selected item and fades in on first appearance. `none` renders
- * nothing (the filled `activeIcon` + accent color carry the state).
+ * nothing (the filled `activeIcon` and heavier words carry the state).
  */
 function ActiveIndicator({
   indicator,
@@ -145,10 +145,10 @@ function ActiveIndicator({
     return <motion.span {...common} className="absolute top-0 h-[3px] w-full rounded-b-control-inner bg-accent-9" />
   }
   if (indicator === 'tint') {
-    return <motion.span {...common} className="absolute inset-0 rounded-control bg-accent-4" />
+    return <motion.span {...common} className="absolute inset-0 rounded-control bg-surface-panel-active" />
   }
-  // pill (default) — Material-3 tonal pill behind the icon
-  return <motion.span {...common} className="absolute inset-0 rounded-pill bg-accent-4" />
+  // pill — grey pill behind the icon
+  return <motion.span {...common} className="absolute inset-0 rounded-pill bg-surface-panel-active" />
 }
 
 // -----------------------------------------------------------------------
@@ -176,6 +176,9 @@ function BottomNavLink({
   const Link = useLink()
   return (
     <motion.div
+      // framer-motion gives an element with whileTap tabIndex=0. This wrapper only
+      // animates the press; the link inside is the one Tab stop.
+      tabIndex={-1}
       whileTap={reduced ? undefined : { scale: 0.96 }}
       transition={reduced ? { duration: 0 } : springs.snappy}
       className="flex min-w-0 flex-1 basis-0"
@@ -184,7 +187,7 @@ function BottomNavLink({
         href={item.href}
         aria-label={item.title}
         aria-current={isActive ? 'page' : undefined}
-        className={cn(itemClass, isActive ? 'font-semibold text-accent-10' : 'text-surface-fg-subtle')}
+        className={cn(itemClass, isActive ? 'font-semibold selected-color' : 'text-surface-fg-subtle')}
       >
         {/* tint covers the whole cell — sits behind the content */}
         {isActive && indicator === 'tint' && (
@@ -223,7 +226,7 @@ const BottomNavbar = React.forwardRef<HTMLElement, BottomNavbarProps>(
       user = null,
       primaryItems = [],
       moreItems = [],
-      indicator = 'pill',
+      indicator = 'none',
       labelVisibility = 'always',
       className,
       ...props
@@ -283,7 +286,7 @@ const BottomNavbar = React.forwardRef<HTMLElement, BottomNavbarProps>(
                 className={cn(
                   itemClass,
                   'min-w-0 flex-1 basis-0',
-                  moreSelected ? 'font-semibold text-accent-10' : 'text-surface-fg-subtle',
+                  moreSelected ? 'font-semibold selected-color' : 'text-surface-fg-subtle',
                 )}
               >
                 {moreSelected && indicator === 'tint' && (
@@ -320,12 +323,12 @@ const BottomNavbar = React.forwardRef<HTMLElement, BottomNavbarProps>(
                       className={cn(
                         'flex min-w-0 flex-col items-center gap-ds-02b rounded-overlay-lg p-ds-04 text-body-sm transition-colors ease-productive-standard',
                         active
-                          ? 'bg-surface-panel-hover text-accent-11'
+                          ? 'font-semibold selected-color'
                           : 'text-surface-fg-subtle hover:bg-surface-panel-hover',
                       )}
                     >
                       <span className="[&>svg]:h-ico-md [&>svg]:w-ico-md" aria-hidden="true">
-                        <IconProvider size="md">{normalizeIcon(item.icon)}</IconProvider>
+                        <IconProvider size="md">{normalizeIcon(active && item.activeIcon ? item.activeIcon : item.icon)}</IconProvider>
                       </span>
                       <span className="max-w-full truncate text-center">{item.title}</span>
                     </Link>

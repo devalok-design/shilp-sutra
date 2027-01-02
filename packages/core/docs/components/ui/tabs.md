@@ -16,11 +16,14 @@ Switches between panels of related content in the same place, with line and cont
 ### TabsList
     variant: "line" | "contained"
     size: "sm" | "md" | "lg"
-    color: "accent" | "neutral"
+    color: "accent" | "neutral" (horizontal lists)
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the selected tab of a vertical line list is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+    selectedColor: "neutral" | "accent" (the colour of its words and icon, only with orientation="vertical" and variant="line"; default: the nearest `data-selected-color` above it, else "neutral")
 
 ### TabsTrigger
     value: string (REQUIRED)
     variant: (inherits from TabsList)
+    startIcon: IconInput — icon before the label, sized to match the list. Hidden from screen readers
 
 ### TabsContent
     value: string (REQUIRED)
@@ -68,9 +71,16 @@ Switches between panels of related content in the same place, with line and cont
 
 ## Gotchas
 - `variant`, `size` and `color` go on TabsList. `orientation` goes on Tabs, and does nothing on TabsList
+- When there are more tabs than fit, the tab row scrolls sideways and the page does not. The selected tab is scrolled into view
+- Put an icon in `startIcon`, not in the children. An svg among the children stacks above the label
+- Pass the icon component, `startIcon={IconBell}`, or `<Icon icon={IconBell} />`. A plain `<IconBell />` keeps its own size, 24px, whatever the size of the list
 - Normally omit `variant` on TabsTrigger — it inherits from TabsList via context. You CAN set it per-trigger to override.
 
 ## Changes
+### Unreleased
+- **Changed** A vertical line list has no line down its side. The selected tab has heavier words, and `selectedMark` can add a grey block, a dot or a tick.
+- **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
+
 ### v0.31.0
 - **Added** `size` prop on TabsList: `sm | md | lg`. Scales height and trigger padding.
 - **Added** `color` prop on TabsList: `accent | neutral`. Affects line variant indicator.

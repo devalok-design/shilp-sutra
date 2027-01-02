@@ -4,12 +4,12 @@ import * as React from 'react'
 import {
   Breadcrumb as BreadcrumbNav,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '../ui/breadcrumb'
 import { cn } from '../ui/lib/utils'
+import { PageHeaderLink } from './lib/page-header-link'
 
 export interface Breadcrumb {
   label: string
@@ -51,7 +51,7 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
                     {index > 0 && <BreadcrumbSeparator />}
                     <BreadcrumbItem>
                       {crumb.href && !isLast ? (
-                        <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+                        <PageHeaderLink href={crumb.href}>{crumb.label}</PageHeaderLink>
                       ) : (
                         <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
                       )}
@@ -69,7 +69,7 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
               {resolvedTitle && (
                 <h1
                   className={cn(
-                    'text-heading-md font-semibold text-surface-fg',
+                    'text-heading-md font-semibold break-words text-surface-fg',
                     titleClassName,
                   )}
                 >
@@ -77,7 +77,7 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
                 </h1>
               )}
               {subtitle && (
-                <p className="text-body-md text-surface-fg-subtle line-clamp-2">
+                <p className="text-body-md text-surface-fg-subtle line-clamp-2 break-words">
                   {subtitle}
                 </p>
               )}

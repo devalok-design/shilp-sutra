@@ -14,7 +14,7 @@ import { useCallback,useRef } from 'react'
 import { useIsMobile } from '../hooks/use-mobile'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
-import { formatRelativeTime } from '../ui/lib/date-utils'
+import { addDays, formatRelativeTime, todayIn } from '../ui/lib/date-utils'
 import { durations } from '../ui/lib/motion'
 import { cn } from '../ui/lib/utils'
 import {
@@ -100,24 +100,23 @@ export interface NotificationCenterProps
   /** Called when the user dismisses a notification. Renders an X button per row when provided. */
   onDismiss?: (id: string) => void
   /**
-   * How the list separates read from unread.
+   * How the list separates read from unread. In every style the tier dot (full
+   * strength when unread, faded once read) and the bold title carry the state.
+   * No style puts a colour behind a row.
    *
-   * - `recede` (default) — read rows step back instead of unread stepping
-   *   forward. Unread keeps the plain ground and a bold title; read takes a
-   *   grey wash. The calmest of the four in a busy inbox, and the design the
-   *   studio settled on.
-   * - `tint` — an accent wash on unread plus a bold title. The conventional
-   *   look, and the quietest fill that still reads louder than a hovered
-   *   already-read row in both themes. This was the default before `recede`.
-   * - `strong` — a heavier wash, for inboxes where unread has to carry across
-   *   a long list at a glance.
-   * - `none` — no wash at all. The tier dot (which already fades to 20% once
-   *   read) and the bold title carry the state on their own. The calmest
-   *   option, and the one that scales best down a long list.
+   * - `recede` (default): read rows also take a light grey, so they step back.
+   * - `none`: the dot and the bold title only.
+   * - `tint`, `strong`: draw the same as `none`. They used to fill the unread
+   *   row with an accent wash; the names stay so existing code keeps working.
    *
    * @default 'recede'
    */
   unreadStyle?: NotificationUnreadStyle
+  /**
+   * Time zone for the printed days and the Today, Yesterday and Earlier groups:
+   * an IANA name such as `'Asia/Kolkata'`. Without it, the device's own.
+   */
+  timeZone?: string
   /** Additional className for the popover content container */
   popoverClassName?: string
   /** Additional className */
@@ -129,68 +128,37 @@ export interface NotificationCenterProps
 // -----------------------------------------------------------------------
 
 
-function isSameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  )
-}
-
-function getDateGroup(dateStr: string): string {
+function getDateGroup(dateStr: string, timeZone?: string): string {
   const date = new Date(dateStr)
-  const today = new Date()
-  const yesterday = new Date()
-  yesterday.setDate(today.getDate() - 1)
+  if (Number.isNaN(date.getTime())) return 'Earlier'
+  const day = todayIn(timeZone, date)
+  const today = todayIn(timeZone)
 
-  if (isSameDay(date, today)) return 'Today'
-  if (isSameDay(date, yesterday)) return 'Yesterday'
+  if (day === today) return 'Today'
+  if (day === addDays(today, -1)) return 'Yesterday'
   return 'Earlier'
 }
 
-// The comparison that matters is against a HOVERED READ row, not against the
-// panel. Rows hover to `surface-panel-hover`, so an unread wash has to beat that
-// or a row you have already read looks more urgent than one you have not.
+// State is a small mark, never a coloured row: the tier dot and the bold title
+// say "unread", and hover is the same neutral grey for every row. `recede` also
+// greys READ rows, the design from the Figma `Updated Components` page.
 //
-// Measured on a panel, unread vs hovered-read (1.091:1 light / 1.173:1 dark):
-//
-//   accent-3   1.246 light / 1.042 dark   <- LOSES in dark
-//   accent-4   1.422 light / 1.231 dark
-//   accent-5   1.690 light / 1.458 dark
-//
-// So step 4 is the floor, not step 3 — for the wash-based styles below, where
-// unread is the thing carrying the weight.
-//
-// `recede` inverts that premise and so is not bound by it. Designed on the
-// Figma `Updated Components` page (2026-08/09) and adopted as the default:
-// instead of unread shouting, READ rows step back. Unread keeps the plain
-// ground, read takes a grey, and every row gets a divider. Measured against
-// the overlay the list sits in:
-//
-//   unread rest   surface-base           1.000 light / 1.111 dark
-//   unread hover  accent-3               1.244 light / 1.040 dark
-//   read rest     neutral-2              1.090 light / 1.000 dark
-//   read hover    surface-panel-active   1.230 light / 1.445 dark
-//
-// Two of those are 1.000 — unread is the same white as the panel in light, and
-// read is the same grey as the panel in dark. That is deliberate to the model:
-// the row that matches the panel is the one meant to disappear into it, and in
-// light that is unread-as-clean while in dark it is read-as-absorbed. The
-// dividers carry the row structure in both cases, which is why they are
-// unconditional rather than part of this style.
+// Each entry carries its own hover. A shared ungated `hover:bg-*` is (0,2,0) and
+// a resting background is (0,1,0), so a shared hover would beat the read grey.
+const PLAIN_ROW = 'hover:bg-surface-panel-hover'
+
 const UNREAD_STYLES: Record<NotificationUnreadStyle, string> = {
-  recede: 'bg-surface-base hover:bg-accent-3',
-  tint: 'bg-accent-4',
-  strong: 'bg-accent-5',
-  none: '',
+  recede: `bg-surface-base ${PLAIN_ROW}`,
+  tint: PLAIN_ROW,
+  strong: PLAIN_ROW,
+  none: PLAIN_ROW,
 }
 
-/**
- * Read-row treatment. Only `recede` styles read rows — the wash-based styles
- * leave them on the panel ground, which is how they have always worked.
- */
-const READ_STYLES: Partial<Record<NotificationUnreadStyle, string>> = {
+const READ_STYLES: Record<NotificationUnreadStyle, string> = {
   recede: 'bg-neutral-2 hover:bg-surface-panel-active',
+  tint: PLAIN_ROW,
+  strong: PLAIN_ROW,
+  none: PLAIN_ROW,
 }
 
 const TIER_COLORS: Record<string, string> = {
@@ -210,6 +178,7 @@ function NotificationItem({
   getRoute,
   onDismiss,
   unreadStyle,
+  timeZone,
 }: {
   notification: Notification
   onRead: (id: string) => void
@@ -217,6 +186,7 @@ function NotificationItem({
   getRoute: (notification: Notification) => string | null
   onDismiss?: (id: string) => void
   unreadStyle: NotificationUnreadStyle
+  timeZone?: string
 }) {
   const route = getRoute(notification)
 
@@ -244,10 +214,6 @@ function NotificationItem({
       onKeyDown={handleKeyDown}
       className={cn(
         'group relative flex w-full cursor-pointer items-start gap-ds-04 border-b border-surface-border px-ds-05 py-ds-04 text-left transition-colors duration-fast-02 ease-productive-standard',
-        // `recede` paints its own hover for both states; the wash styles share
-        // this one. Ungated, it would beat a conditional wash on specificity
-        // and grey out the row you are pointing at.
-        unreadStyle !== 'recede' && 'hover:bg-surface-panel-hover',
         notification.isRead
           ? READ_STYLES[unreadStyle]
           : UNREAD_STYLES[unreadStyle],
@@ -282,7 +248,7 @@ function NotificationItem({
         )}
         <div className="mt-ds-02 flex items-center gap-ds-03">
           <span className="text-body-sm text-surface-fg-subtle">
-            {formatRelativeTime(notification.createdAt)}
+            {formatRelativeTime(notification.createdAt, { timeZone })}
           </span>
           {notification.project && (
             <>
@@ -347,6 +313,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
       notifications = [],
       unreadCount: unreadCountProp,
       unreadStyle = 'recede',
+      timeZone,
       open,
       onOpenChange,
       isLoading = false,
@@ -401,7 +368,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
   // Group notifications by date
   const grouped = notifications.reduce<Record<string, Notification[]>>(
     (acc, n) => {
-      const group = getDateGroup(n.createdAt)
+      const group = getDateGroup(n.createdAt, timeZone)
       if (!acc[group]) acc[group] = []
       acc[group].push(n)
       return acc
@@ -490,6 +457,7 @@ const NotificationCenter = React.forwardRef<HTMLButtonElement, NotificationCente
                       getRoute={getRoute}
                       onDismiss={onDismiss}
                       unreadStyle={unreadStyle}
+                      timeZone={timeZone}
                     />
                   </motion.div>
                 ))}

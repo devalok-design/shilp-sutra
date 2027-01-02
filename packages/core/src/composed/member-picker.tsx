@@ -7,6 +7,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from '../ui/avatar'
+import { cn } from '../ui/lib/utils'
 import { getInitials } from './lib/string-utils'
 import { type MultiSelectItem,MultiSelectPopover } from './multi-select-popover'
 
@@ -67,7 +68,7 @@ const MemberPicker = React.forwardRef<HTMLDivElement, MemberPickerProps>(
         onValueChange={handleChange}
         searchPlaceholder={placeholder}
         maxSelections={multiple ? undefined : 1}
-        renderItem={(item) => (
+        renderItem={(item, isSelected) => (
           <div className="flex items-center gap-ds-03">
             <Avatar className="h-ico-md w-ico-md">
               {item.image && <AvatarImage src={item.image} alt={item.label} />}
@@ -75,7 +76,7 @@ const MemberPicker = React.forwardRef<HTMLDivElement, MemberPickerProps>(
                 {getInitials(item.label)}
               </AvatarFallback>
             </Avatar>
-            <span className="flex-1 truncate text-body-md font-body text-surface-fg">
+            <span className={cn('flex-1 truncate text-body-md font-body', isSelected ? 'selected-text selected-color' : 'text-surface-fg')}>
               {item.label}
             </span>
           </div>

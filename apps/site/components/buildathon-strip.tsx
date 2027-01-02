@@ -85,7 +85,7 @@ export function BuildathonStrip() {
         href="/buildathon"
         event="cta_click"
         eventProps={{ cta: 'buildathon-strip', location: 'home-hero' }}
-        className="group flex flex-col items-center gap-ds-03 text-center lg:items-start lg:text-left"
+        className="flex flex-col items-center gap-ds-03 text-center lg:items-start lg:text-left"
       >
         <Text variant="label-sm" as="span" className="text-surface-fg-subtle">
           Build with Shilp Sutra · an open buildathon
@@ -107,11 +107,7 @@ export function BuildathonStrip() {
 
         <span className="mt-ds-01 inline-flex items-center gap-ds-02 text-ds-md font-semibold text-accent-11">
           See how to enter
-          <IconArrowRight
-            size={18}
-            aria-hidden
-            className="transition-transform duration-fast-02 group-hover:translate-x-[3px]"
-          />
+          <IconArrowRight size={18} aria-hidden />
         </span>
       </TrackedLink>
     </div>

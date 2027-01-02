@@ -6,6 +6,26 @@
 
 A card of extra detail that appears when the pointer rests on a trigger. Keyboard users cannot open it, so keep essentials elsewhere.
 
+## Props
+### HoverCard (root)
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+    openDelay: number (default: 700)
+    closeDelay: number (default: 300)
+
+### HoverCardTrigger
+    asChild: boolean (default: false)
+
+### HoverCardContent
+    side: "top" | "right" | "bottom" | "left" (default: "bottom")
+    align: "start" | "center" | "end" (default: "center")
+    sideOffset: number (default: 4)
+    alignOffset: number (default: 0)
+    collisionPadding: number | { top, right, bottom, left } (default: 0)
+
+Delays are in milliseconds.
+
 ## Compound Components
     HoverCard (root)
       HoverCardTrigger

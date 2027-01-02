@@ -12,6 +12,7 @@ import { Icon } from './icon'
 import { IconProvider, type IconSize } from './icon-context'
 import { type FieldState, resolveFieldState } from './lib/field-state'
 import type { IconInput } from './lib/icon-input'
+import { isComposing } from './lib/is-composing'
 import { springs, tweens } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
 import { cn } from './lib/utils'
@@ -328,6 +329,7 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
 
     const handleKeyDown = React.useCallback(
       (e: React.KeyboardEvent) => {
+        if (isComposing(e)) return
         switch (e.key) {
           case 'ArrowDown': {
             e.preventDefault()
@@ -596,8 +598,8 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
                                 'relative flex cursor-pointer select-none items-center gap-ds-03 rounded-control px-ds-04 py-ds-03 text-body-md outline-hidden',
                                 'transition-colors duration-fast-01 ease-productive-standard',
                                 highlightedIndex === index &&
-                                  'bg-accent-4',
-                                selected && 'text-accent-11',
+                                  'bg-surface-panel-hover',
+                                selected && 'selected-text selected-color',
                                 option.disabled &&
                                   'pointer-events-none opacity-action-disabled',
                               )}

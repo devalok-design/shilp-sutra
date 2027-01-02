@@ -6,8 +6,13 @@ import { LayoutGroup,motion } from 'framer-motion'
 import * as React from 'react'
 
 import { MotionPreference } from '../motion/motion-preference'
+import { IconProvider, type IconSize } from './icon-context'
+import type { IconInput } from './lib/icon-input'
 import { springs, tweens } from './lib/motion'
-import { cn } from './lib/utils'
+import { normalizeIcon } from './lib/normalize-icon'
+import { slotContent } from './lib/slot-content'
+import type { SelectedColor, SelectedMark } from './lib/selected-mark'
+import { cn, setsHeight } from './lib/utils'
 
 /* ── Active-value context (drives layoutId indicator) ────── */
 type TabsOrientation = 'horizontal' | 'vertical'
@@ -137,18 +142,24 @@ const tabsListVariants = cva('inline-flex items-center', {
       lg: 'h-12',
     },
     orientation: {
-      horizontal: '',
+      // More tabs than fit: the list scrolls, not the page. A scrolling box has no
+      // minimum size, so a flex parent could squash it. `contained` is as wide as
+      // its tabs and does not shrink. `line` takes the full row, so it has to
+      // shrink beside a button, and `lineMinHeight` keeps its height in a column.
+      horizontal: 'max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]',
       vertical: 'flex-col',
     },
   },
   compoundVariants: [
-    // Vertical line: left border instead of bottom, fixed width, auto height
-    { variant: 'line', orientation: 'vertical', class: 'border-b-0 border-l border-surface-border-strong w-48 shrink-0 h-auto gap-0' },
+    { variant: 'contained', orientation: 'horizontal', class: 'shrink-0' },
+    { variant: 'line', orientation: 'vertical', class: 'border-b-0 w-48 shrink-0 h-auto gap-0' },
     // Vertical contained: column layout, fixed width, auto height
     { variant: 'contained', orientation: 'vertical', class: 'h-auto w-48 shrink-0' },
   ],
   defaultVariants: { variant: 'line', size: 'md', orientation: 'horizontal' },
 })
+
+const lineMinHeight: Record<string, string> = { sm: 'min-h-8', md: 'min-h-10', lg: 'min-h-12' }
 
 const tabsTriggerVariants = cva(
   'relative inline-flex items-center justify-center gap-ds-02 whitespace-nowrap font-sans font-medium transition-colors duration-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-action-disabled',
@@ -198,13 +209,41 @@ export interface TabsListProps
     VariantProps<typeof tabsListVariants> {
   /** Color axis — affects active tab indicator and text color. @default "accent" */
   color?: TabsColor
+  /** How the open tab of a vertical `line` list is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
+}
+
+/**
+ * Scrolls a horizontal list until the whole tab shows. On focus a browser does this
+ * only for a tab that is fully out of sight, so a half-hidden one would stay cut.
+ * The 4px leave room for the focus ring around a contained tab.
+ */
+function revealTab(list: HTMLElement | null, tab: Element | null | undefined) {
+  if (!list || !tab || list.scrollWidth <= list.clientWidth) return
+  const frame = list.getBoundingClientRect()
+  const { left, right } = tab.getBoundingClientRect()
+  if (left - 4 < frame.left) list.scrollLeft -= frame.left - left + 4
+  else if (right + 4 > frame.right) list.scrollLeft += Math.ceil(right + 4 - frame.right)
 }
 
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
->(({ className, variant, size, color, ...props }, ref) => {
+>(({ className, variant, size, color, selectedMark, selectedColor, onFocus, onClick, ...props }, ref) => {
   const orientation = React.useContext(TabsOrientationContext)
+  const activeValue = React.useContext(TabsValueContext)
+  const listRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => listRef.current as HTMLDivElement, [])
+
+  // The first tab shown, or one chosen from outside. Not while the mouse is down:
+  // the tab would move away from the pointer and miss its click. onClick does it then.
+  React.useEffect(() => {
+    const list = listRef.current
+    if (list && !list.matches(':active')) revealTab(list, list.querySelector('[role="tab"][data-state="active"]'))
+  }, [activeValue])
+
   const resolvedVariant: TabsVariant = variant ?? 'line'
   const resolvedSize: TabsSize = size ?? 'md'
   const resolvedColor: TabsColor = color ?? 'accent'
@@ -222,8 +261,22 @@ const TabsList = React.forwardRef<
     <TabsListContext.Provider value={contextValue}>
       <LayoutGroup>
         <TabsPrimitive.List
-          ref={ref}
-          className={cn(tabsListVariants({ variant: resolvedVariant, size: resolvedSize, orientation }), className)}
+          ref={listRef}
+          data-selected-mark={selectedMark}
+          data-selected-color={selectedColor}
+          onFocus={(e) => {
+            onFocus?.(e)
+            if (e.target.matches(':focus-visible')) revealTab(e.currentTarget, e.target.closest('[role="tab"]'))
+          }}
+          onClick={(e) => {
+            onClick?.(e)
+            revealTab(e.currentTarget, (e.target as Element).closest('[role="tab"]'))
+          }}
+          className={cn(
+            tabsListVariants({ variant: resolvedVariant, size: resolvedSize, orientation }),
+            resolvedVariant === 'line' && orientation === 'horizontal' && !setsHeight(className) && lineMinHeight[resolvedSize],
+            className,
+          )}
           {...props}
         />
       </LayoutGroup>
@@ -234,7 +287,15 @@ TabsList.displayName = TabsPrimitive.List.displayName
 
 export interface TabsTriggerProps
   extends React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>,
-    VariantProps<typeof tabsTriggerVariants> {}
+    VariantProps<typeof tabsTriggerVariants> {
+  /**
+   * Icon before the label, sized to match `size` on TabsList. It is hidden from
+   * screen readers, so the label still names the tab.
+   */
+  startIcon?: IconInput
+}
+
+const TAB_ICON_SIZE: Record<TabsSize, IconSize> = { sm: 'xs', md: 'sm', lg: 'md' }
 
 /* ── Color classes for active state ────── */
 const lineActiveColorMap: Record<TabsColor, string> = {
@@ -250,7 +311,7 @@ const lineIndicatorColorMap: Record<TabsColor, string> = {
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(({ className, variant: variantProp, children, ...props }, ref) => {
+>(({ className, variant: variantProp, startIcon, children, asChild, ...props }, ref) => {
   const listContext = React.useContext(TabsListContext)
   const activeValue = React.useContext(TabsValueContext)
   const orientation = React.useContext(TabsOrientationContext)
@@ -266,40 +327,46 @@ const TabsTrigger = React.forwardRef<
         ref={ref}
         className={cn(
           tabsTriggerVariants({ variant, size }),
-          variant === 'line' && lineActiveColorMap[color],
-          // Vertical: full width triggers, left margin instead of bottom
-          isVertical && 'w-full justify-start',
-          variant === 'line' && isVertical && '-ml-px -mb-0',
+          variant === 'line' && !isVertical && lineActiveColorMap[color],
+          isVertical ? 'w-full justify-start' : 'shrink-0',
+          // The scrolling list would clip a ring around a line tab, so draw it inside.
+          // A contained list has padding for it, and the pill would cover an inner ring.
+          variant === 'line' && !isVertical && 'focus-visible:ring-inset focus-visible:ring-offset-0',
+          variant === 'line' && isVertical && 'mb-0 rounded-control data-[state=active]:selected-mark',
           className,
         )}
+        asChild={asChild}
         {...props}
       >
-        {/* Contained variant: sliding pill background */}
-        {variant === 'contained' && isActive && (
-          <motion.span
-            layoutId={`${listContext.layoutId}-contained`}
-            className="absolute inset-0 rounded-control bg-segment-thumb shadow-segment"
-            transition={springs.smooth}
-          />
-        )}
-        {/* Content sits above the indicator */}
-        <span className="relative z-[1] inline-flex min-w-0 items-center gap-ds-02">
-          <span className="truncate">{children}</span>
-        </span>
-        {/* Line variant: sliding indicator -- bottom underline (horizontal) or left bar (vertical) */}
-        {variant === 'line' && isActive && (
-          <motion.span
-            layoutId={`${listContext.layoutId}-line`}
-            className={cn(
-              'absolute',
-              isVertical
-                ? 'left-0 top-0 bottom-0 w-0.5'
-                : 'bottom-0 left-0 right-0 h-0.5',
-              lineIndicatorColorMap[color],
+        {slotContent(asChild, children, (content) => (
+          <>
+            {/* Contained variant: sliding pill background */}
+            {variant === 'contained' && isActive && (
+              <motion.span
+                layoutId={`${listContext.layoutId}-contained`}
+                className="absolute inset-0 rounded-control bg-segment-thumb shadow-segment"
+                transition={springs.smooth}
+              />
             )}
-            transition={springs.smooth}
-          />
-        )}
+            {/* Content sits above the indicator */}
+            <span className="relative z-[1] inline-flex min-w-0 items-center gap-ds-02">
+              {startIcon && (
+                <span aria-hidden="true" className="pointer-events-none inline-flex shrink-0 items-center">
+                  <IconProvider size={TAB_ICON_SIZE[size]}>{normalizeIcon(startIcon)}</IconProvider>
+                </span>
+              )}
+              <span className="truncate">{content}</span>
+            </span>
+            {/* The sliding underline. A vertical list has the selected mark instead. */}
+            {variant === 'line' && !isVertical && isActive && (
+              <motion.span
+                layoutId={`${listContext.layoutId}-line`}
+                className={cn('absolute bottom-0 left-0 right-0 h-0.5', lineIndicatorColorMap[color])}
+                transition={springs.smooth}
+              />
+            )}
+          </>
+        ))}
       </TabsPrimitive.Trigger>
     </MotionPreference>
   )
@@ -318,7 +385,7 @@ const TabsContent = React.forwardRef<
       <TabsPrimitive.Content
         ref={ref}
         className={cn(
-          'ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
           isVertical ? 'mt-0 flex-1 min-w-0' : 'mt-ds-05',
           className,
         )}

@@ -6,7 +6,7 @@ Override colors, radius, fonts, and spacing without forking the package. All cus
 
 ## The fast path: use the Themer
 
-Before hand-writing variables, try **[shilp-sutra.devalok.in/themer](https://shilp-sutra.devalok.in/themer)**. It is one funnel with four entry doors:
+Before hand-writing variables, try **[shilp-sutra.com/themer](https://shilp-sutra.com/themer)**. It is one funnel with four entry doors:
 
 - **Pick an archetype** — Linear, Stripe, Apple, Material, Notion, Vercel, or Devalok. Click → result page.
 - **Use my brand color** — paste a hex or dial OKLCH. Auto-generates the 12-step ramp and suggests an archetype.
@@ -242,6 +242,60 @@ Most consumers should not touch this. The DS scale is tuned for the typography r
 ```
 
 Available shadows: `--shadow-raised`, `--shadow-overlay`, `--shadow-floating`, `--shadow-brand`. Each is a multi-layer composite — overriding one without considering its layers usually produces flat-looking shadows.
+
+## Choose how the current item is marked
+
+Side menus, lists, folder trees, vertical tabs and table rows mark the current or picked item in the same way. Its words are always heavier, and they take no more room than before, so nothing moves. One setting adds more:
+
+| Value | What people see | Use it when | Weak side |
+|---|---|---|---|
+| `icon` (default) | Heavier words, plus the filled icon you pass | Most apps. It is the calmest | An item without an icon has only its heavier words |
+| `block` | A grey block | People must find their place at a glance, or the menu has no icons | Pointing at another item also turns that item grey |
+| `dot` | A small dot at the end, in your accent colour | Quiet screens with short names | A dot often means unread, or a status. Don't use it where items also show those |
+| `tick` | A tick at the end | People pick things: options, files, rows | In a menu or beside a task, it can read as done |
+
+Set it once for the whole app, on `<html>`:
+
+```html
+<html data-selected-mark="block">
+```
+
+Or for one part of a page, on any element. The nearest one counts. `Sidebar`, `MasterDetail`, `TreeView`, `TabsList`, `Table` and `DataTable` also take it as a prop:
+
+```jsx
+<TreeView selectedMark="tick" items={files} />
+```
+
+### Add the accent colour
+
+The words and the icon of the current item are in the normal text colour. To give them the accent colour of your theme, set `data-selected-color`. It works with each of the four marks:
+
+```html
+<html data-selected-color="accent">
+```
+
+The same components take it as a prop, and `neutral` takes the colour away again for one place:
+
+```jsx
+<Sidebar selectedColor="accent" />
+```
+
+- The colour is `--color-accent-11`, so change step 11 too when you change your accent. The palettes that come with the package have a contrast of at least 4.5:1 on the page, on a panel, under the pointer and on the grey block, in light and dark.
+- With an accent, links have this same colour. Keep `neutral` where the current item stands among links.
+- BottomNavbar, Combobox, MultiSelectPopover and MemberPicker have no prop, but follow the attribute. The lists of the last three open directly inside `<body>`, so they follow it only on `<html>` or `<body>`, not on a part of the page.
+- In a table, only the name takes the colour. A cell with a colour of its own keeps it.
+- In Windows high contrast the setting does nothing.
+
+### Good to know
+
+- Filled icons are yours to pass. TreeView has `selectedIcon` and BottomNavbar has `activeIcon`. In a `SidebarMenuButton`, choose the icon yourself: `<Icon icon={isActive ? IconHomeFilled : IconHome} />`.
+- With `icon`, the open row in a `MasterDetail` list also ends in a small arrow. The other marks replace it.
+- A table row that starts with a checkbox gets no second tick.
+- In a table, the mark is on the name: the first column of your data. Don't hide that column on small screens.
+- Its colours and sizes are tokens, such as `--selected-dot-color`, `--selected-block-color` and `--selected-text-color`. Set them in your own CSS to change every mark at once.
+- In a sidebar collapsed to icons, `icon` shows only the filled icon. With an outline icon there would be nothing to see, so that item gets the grey block. This works with Tabler's filled icons. Icons from another set always get the block.
+- With Windows high contrast on, every mark also has an outline.
+- The mark is only for the eye. The components set `aria-current` or `aria-selected` themselves. In a plain `Table`, show a ticked checkbox in the row.
 
 ## Light + dark in lockstep
 

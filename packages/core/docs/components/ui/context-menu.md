@@ -6,11 +6,60 @@
 
 A menu that opens on right-click, or on long-press for touch screens.
 
+## Props
+### ContextMenu (root)
+    onOpenChange: (open: boolean) => void
+    modal: boolean (default: true)
+
+### ContextMenuTrigger
+    disabled: boolean (default: false)
+    asChild: boolean (default: false)
+
+### ContextMenuContent
+    alignOffset: number (default: 0)
+    collisionPadding: number | { top, right, bottom, left } (default: 0)
+    loop: boolean (default: false)
+
+### ContextMenuItem
+    onSelect: (event: Event) => void
+    disabled: boolean (default: false)
+    inset: boolean (lines the text up with items that have an icon)
+    textValue: string (what typing to find the item matches, when its text is not enough)
+    asChild: boolean (default: false)
+
+### ContextMenuCheckboxItem
+    checked: boolean | "indeterminate" (default: false)
+    onCheckedChange: (checked: boolean) => void
+    onSelect: (event: Event) => void
+    disabled: boolean (default: false)
+
+### ContextMenuRadioGroup
+    value: string
+    onValueChange: (value: string) => void
+
+### ContextMenuRadioItem
+    value: string (REQUIRED)
+    disabled: boolean (default: false)
+
+### ContextMenuLabel
+    inset: boolean
+
+### ContextMenuSub
+    open: boolean (controlled)
+    defaultOpen: boolean (default: false)
+    onOpenChange: (open: boolean) => void
+
+### ContextMenuSubTrigger
+    disabled: boolean (default: false)
+    inset: boolean
+
+The menu opens at the pointer, so the root has no `open` prop and the content has no `side` or `align`. Call `event.preventDefault()` in `onSelect` to keep the menu open after a choice.
+
 ## Compound Components
     ContextMenu (root)
       ContextMenuTrigger (right-click target)
       ContextMenuContent
-        ContextMenuItem
+        ContextMenuItem (+ ContextMenuShortcut for keyboard hints)
         ContextMenuCheckboxItem
         ContextMenuRadioGroup > ContextMenuRadioItem
         ContextMenuLabel
@@ -18,7 +67,7 @@ A menu that opens on right-click, or on long-press for touch screens.
         ContextMenuSub > ContextMenuSubTrigger, ContextMenuSubContent
 
 ## Defaults
-    none
+    modal=true
 
 ## Example
 ```jsx

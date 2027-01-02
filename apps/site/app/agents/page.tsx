@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@deva
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { CodeBlock } from '@/components/code-block'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CLOSES, PRIZE, isOpen as isBuildathonOpen } from '@/lib/buildathon'
@@ -23,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/agents',
   title: 'For AI editors',
   description:
-    'Claude Code, Cursor, Codex, Aider. Install the shilp-sutra Agent Skill once and the library lives inside your editor. Current shape, current props, current gotchas. Built on the agentskills.io standard.',
+    'Install the Shilp Sutra Agent Skill once, and Claude Code, Cursor, Codex or Aider writes code with the current components and props.',
 })
 
 const tools = [
@@ -83,11 +84,11 @@ const chatSurfaces = [
 export default function AgentsPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'For AI editors', href: '/agents' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-5xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">
           <PageHeader
-            eyebrow="For your AI editor"
             title="Your AI editor already knows shilp-sutra."
             subtitle="One install. Every release."
             description="We ship an installable skill, an llms.txt router, and AGENTS.md with every release so your coding agent doesn't guess at the library. Install once, never paste docs into chat again."
@@ -112,10 +113,7 @@ export default function AgentsPage() {
 
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Works with
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Every tool that speaks Agent Skills.
               </Text>
             </header>
@@ -138,10 +136,7 @@ export default function AgentsPage() {
 
           <section>
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                What ships in the box
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Four files. Pick the one your tool reads.
               </Text>
             </header>
@@ -161,7 +156,7 @@ export default function AgentsPage() {
                       <code>{r.cmd}</code>
                     </pre>
                     <Link href={r.href} target="_blank" rel="noreferrer">
-                      <Button variant="ghost" size="sm" startIcon={<IconBrandGithub size={14} />}>
+                      <Button variant="soft" size="sm" startIcon={<IconBrandGithub size={14} />}>
                         View on GitHub
                       </Button>
                     </Link>
@@ -173,10 +168,7 @@ export default function AgentsPage() {
 
           <section className="mt-ds-12 pt-ds-08 border-t border-surface-border-subtle mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Not in an editor?
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Building in claude.ai, ChatGPT, or Gemini? Point it here first.
               </Text>
               <Text variant="body-sm" className="text-surface-fg-muted">
@@ -202,7 +194,7 @@ export default function AgentsPage() {
                       </pre>
                     ) : null}
                     <Link href={c.href} target="_blank" rel="noreferrer">
-                      <Button variant="ghost" size="sm" startIcon={<IconBrandGithub size={14} />}>
+                      <Button variant="soft" size="sm" startIcon={<IconBrandGithub size={14} />}>
                         Get the instructions
                       </Button>
                     </Link>
@@ -215,23 +207,18 @@ export default function AgentsPage() {
           <section className="mt-ds-12 pt-ds-08 border-t border-surface-border-subtle">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-ds-06">
               <div className="flex flex-col gap-ds-02">
-                <Text variant="label-sm" className="text-surface-fg-subtle">
+                <Text as="h2" variant="heading-sm" className="text-surface-fg">
                   Why this exists
                 </Text>
-                <Text variant="heading-sm" className="text-surface-fg">
-                  The library outpaces training data.
-                </Text>
                 <Text variant="body-sm" className="text-surface-fg-muted">
+                  The library outpaces training data.
                   Coding agents trained pre-2026 hallucinate component APIs that never existed.
                   Skill + llms.txt give your agent the current shape of the library, including
                   what changed in the last release.
                 </Text>
               </div>
               <div className="flex flex-col gap-ds-02">
-                <Text variant="label-sm" className="text-surface-fg-subtle">
-                  Spec
-                </Text>
-                <Text variant="heading-sm" className="text-surface-fg">
+                <Text as="h2" variant="heading-sm" className="text-surface-fg">
                   Built on the open standard.
                 </Text>
                 <Text variant="body-sm" className="text-surface-fg-muted">
@@ -255,10 +242,7 @@ export default function AgentsPage() {
               frozen at whatever it evaluated to at build time. */}
           {isBuildathonOpen() && (
             <section className="mt-ds-12 border-t border-surface-border-subtle pt-ds-09">
-              <Text variant="label-sm" className="mb-ds-02 text-surface-fg-subtle">
-                Running now
-              </Text>
-              <Text variant="heading-md" className="mb-ds-03 text-surface-fg">
+              <Text variant="heading-md" as="h2" className="mb-ds-03 text-surface-fg">
                 Your agent can enter you into the buildathon.
               </Text>
               <Text variant="body-md" className="mb-ds-05 max-w-2xl text-pretty text-surface-fg-muted">

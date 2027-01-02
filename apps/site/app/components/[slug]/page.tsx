@@ -4,8 +4,12 @@ import { IconShieldCheck } from '@tabler/icons-react'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
+import { ChangesDetails } from '@/components/changes-details'
 import { Markdown } from '@/components/markdown'
+import { OnThisPage, OnThisPageMenu } from '@/components/on-this-page'
 import { PageHeader } from '@/components/page-header'
+import { PageMarkdownActions } from '@/components/page-markdown-actions'
+import { PropsSection } from '@/components/props-section'
 import { PreviewCodeTabs } from '@/components/preview-code-tabs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -19,6 +23,7 @@ import {
   groupByFunction,
   type Layer,
 } from '@/lib/component-registry'
+import { sectionsOf, type Section } from '@/lib/doc-sections'
 import { getPreview, hasPreview } from '@/lib/preview-registry'
 import { pageMetadata } from '@/lib/page-metadata'
 
@@ -56,6 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/components/${slug}`,
     title: item.name,
     description: metaDescription(item.summary),
+    markdown: true,
   })
 }
 
@@ -77,9 +83,22 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
   // The version history runs longer than the reference on many pages, so it
   // sits in a closed <details> at the end instead of the reading flow.
   const [reference, changes] = stripped.split(/^## Changes\s*$/m)
+  const [beforeProps, fromProps] = reference.split(/^## Props\s*$/m)
+  const afterPropsAt = fromProps?.search(/^## /m) ?? -1
+  const props = afterPropsAt < 0 ? fromProps : fromProps.slice(0, afterPropsAt)
+  const afterProps = afterPropsAt < 0 ? '' : fromProps.slice(afterPropsAt)
+  const defaults = reference.match(/^## Defaults\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? ''
 
   const preview = hasPreview(slug) ? getPreview(slug) : null
   const exampleCode = extractExampleCode(raw)
+
+  const sections: Section[] = [
+    ...(preview ? [{ id: 'preview', label: 'Preview' }] : []),
+    ...(preview?.Variants ? [{ id: 'variants', label: 'Variants' }] : []),
+    // Two docs have a Variants heading of their own, below the live ones.
+    ...sectionsOf(reference).filter((s) => !(s.id === 'variants' && preview?.Variants)),
+    ...(changes ? [{ id: 'changes', label: 'Changes by version' }] : []),
+  ]
 
   const grouped = groupByFunction(items)
   const sidebarGroups: CategorySidebarGroup[] = FUNCTION_CATEGORIES.map(({ key, label }) => ({
@@ -92,7 +111,7 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
     <>
       <SiteHeader />
       <main id="main" className="flex-1">
-        <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09 grid grid-cols-1 lg:grid-cols-[14rem_1fr] gap-ds-06 lg:gap-ds-09">
+        <div className="mx-auto max-w-6xl xl:max-w-7xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09 grid grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_11rem] gap-ds-06 lg:gap-ds-09">
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <CategorySidebar
               basePath="/components"
@@ -100,6 +119,7 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
               groups={sidebarGroups}
               currentCategory={item.functionCategory}
               navLabel="Component categories"
+              listLabel="All components"
             />
           </aside>
           <div className="min-w-0">
@@ -111,38 +131,41 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
           />
 
           <PageHeader
-            eyebrow={
-              <span className="inline-flex flex-wrap items-center gap-ds-02">
-                <span>
-                  {item.layer} · {LAYER_LABELS[item.layer]}
-                </span>
-                {item.serverSafe && (
-                  <span className="inline-flex items-center gap-ds-01 rounded-control-inner bg-success-3 text-success-11 px-ds-02 py-[1px] font-mono normal-case tracking-normal">
-                    <IconShieldCheck size={12} /> rsc-safe
-                  </span>
-                )}
-              </span>
-            }
             title={item.name}
             subtitle={item.summary}
             meta={
+              <div className="flex flex-col gap-ds-04">
               <div className="flex flex-wrap items-center gap-ds-04">
+                <span className="inline-flex flex-wrap items-center gap-ds-02 text-ds-sm text-surface-fg-muted">
+                  <span>
+                    {item.layer} · {LAYER_LABELS[item.layer]}
+                  </span>
+                  {item.serverSafe && (
+                    <span className="inline-flex items-center gap-ds-01 rounded-control-inner bg-success-3 text-success-11 px-ds-02 py-px font-mono">
+                      <IconShieldCheck size={12} /> rsc-safe
+                    </span>
+                  )}
+                </span>
                 <code className="text-ds-sm font-mono text-surface-fg-muted">{item.importPath}</code>
+              </div>
+              <PageMarkdownActions href={`/components/${slug}.md`} />
               </div>
             }
           />
 
+          <OnThisPageMenu sections={sections} />
+
           {preview ? (
             <>
               <section aria-labelledby="preview" className="mb-ds-09">
-                <Text as="h2" id="preview" variant="heading-md" className="text-surface-fg mb-ds-04">
+                <Text as="h2" id="preview" variant="heading-md" className="scroll-mt-24 text-surface-fg mb-ds-04">
                   Preview
                 </Text>
                 <PreviewCodeTabs preview={<preview.Hero />} code={exampleCode} />
               </section>
               {preview.Variants && (
                 <section aria-labelledby="variants" className="mb-ds-09">
-                  <Text as="h2" id="variants" variant="heading-md" className="text-surface-fg mb-ds-04">
+                  <Text as="h2" id="variants" variant="heading-md" className="scroll-mt-24 text-surface-fg mb-ds-04">
                     Variants
                   </Text>
                   <preview.Variants />
@@ -160,20 +183,19 @@ export default async function ComponentDetailPage({ params }: { params: Promise<
             </section>
           )}
 
-          <section aria-labelledby="reference">
-            <Text as="h2" id="reference" variant="heading-md" className="text-surface-fg mb-ds-04">
-              Reference
-            </Text>
-            <Markdown source={reference} />
+          <section id="reference" aria-label="Reference" className="scroll-mt-24">
+            <Markdown source={beforeProps} />
+            {props && <PropsSection body={props} defaults={defaults} name={item.name} />}
+            <Markdown source={afterProps} />
           </section>
 
           {changes && (
-            <details className="mt-ds-09 rounded-control border border-surface-border-subtle px-ds-05 py-ds-04">
-              <summary className="cursor-pointer text-ds-md font-semibold text-surface-fg">Changes by version</summary>
+            <ChangesDetails>
               <Markdown source={changes} />
-            </details>
+            </ChangesDetails>
           )}
           </div>
+          <OnThisPage sections={sections} />
         </div>
       </main>
       <SiteFooter />

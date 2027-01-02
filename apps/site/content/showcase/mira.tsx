@@ -229,12 +229,12 @@ export function MiraShowcase() {
               />
             </AnimatePresence>
 
-            <div className="relative z-[1] p-ds-05 flex items-end justify-between gap-ds-03 w-full text-surface-fg-inverted">
+            <div className="relative z-[1] p-ds-05 flex items-end justify-between gap-ds-03 w-full text-white">
               <div className="flex flex-col gap-ds-02 min-w-0 flex-1">
                 <Badge variant="solid" color="accent" size="sm">
                   <span className="truncate">Slow-made · {activeColour.name}</span>
                 </Badge>
-                <span className="text-ds-xs text-surface-fg-inverted/80 line-clamp-2">{activeColour.story}</span>
+                <span className="text-ds-xs text-white/80 line-clamp-2">{activeColour.story}</span>
               </div>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -253,7 +253,7 @@ export function MiraShowcase() {
                     >
                       <IconHeart
                         size={20}
-                        className={favourite ? 'fill-accent-9 text-accent-9' : 'text-surface-fg-inverted'}
+                        className={favourite ? 'fill-accent-9 text-accent-9' : 'text-white'}
                       />
                     </Button>
                   </motion.span>
@@ -266,8 +266,23 @@ export function MiraShowcase() {
           {/* Product details */}
           <div className="flex flex-col gap-ds-05">
             <header className="flex flex-col gap-ds-02">
+              <Text variant="heading-xl" className="text-surface-fg text-balance">
+                The khadi shirt, in{' '}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={activeColour.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                    className="inline-block text-accent-11"
+                  >
+                    {activeColour.name}.
+                  </motion.span>
+                </AnimatePresence>
+              </Text>
               <div className="flex items-center gap-ds-02">
-                <Text variant="label-sm" className="text-surface-fg-subtle uppercase tracking-wide">
+                <Text variant="label-plain-sm" className="text-surface-fg-subtle">
                   Mira-001 · The everyday kurta
                 </Text>
                 <Tooltip>
@@ -287,23 +302,8 @@ export function MiraShowcase() {
                   <TooltipContent>Fair Trade certified weavers</TooltipContent>
                 </Tooltip>
               </div>
-              <Text variant="heading-xl" className="text-surface-fg text-balance">
-                The khadi shirt, in{' '}
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={activeColour.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="inline-block text-accent-11"
-                  >
-                    {activeColour.name}.
-                  </motion.span>
-                </AnimatePresence>
-              </Text>
               <div className="flex items-center flex-wrap gap-ds-03 mt-ds-01">
-                <Text variant="heading-md" className="text-surface-fg tabular-nums">
+                <Text variant="heading-md" as="p" className="text-surface-fg tabular-nums">
                   {formatInr(activeBlend.priceInr)}
                 </Text>
                 <Text variant="body-sm" className="text-surface-fg-subtle tabular-nums">
@@ -353,7 +353,7 @@ export function MiraShowcase() {
                           aria-label={`${c.name}: ${c.story}`}
                           aria-pressed={active}
                           onClick={() => setColour(c.id)}
-                          className="relative w-9 h-9 shrink-0 rounded-pill border border-surface-border-subtle transition-transform duration-fast-01 hover:scale-105 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base"
+                          className="relative w-9 h-9 shrink-0 rounded-pill border border-surface-border-subtle transition-transform duration-fast-01 active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base"
                           style={{ background: c.value }}
                         >
                           {active && (
@@ -493,7 +493,7 @@ export function MiraShowcase() {
                           <Text variant="label-sm" className="text-surface-fg-muted">
                             Subtotal
                           </Text>
-                          <Text variant="heading-sm" className="text-surface-fg tabular-nums">
+                          <Text variant="heading-sm" as="p" className="text-surface-fg tabular-nums">
                             {formatInr(cart.reduce((sum, l) => sum + l.priceInr, 0))}
                           </Text>
                         </div>
@@ -638,7 +638,7 @@ export function MiraShowcase() {
                 decoding="async"
               />
               <div className="flex flex-col gap-ds-03">
-                <Text variant="heading-sm" className="text-surface-fg text-balance">
+                <Text variant="heading-sm" as="h3" className="text-surface-fg text-balance">
                   Three hands made this piece.
                 </Text>
                 <Text variant="body-md" className="text-surface-fg-muted max-w-prose">
@@ -686,7 +686,7 @@ export function MiraShowcase() {
         {/* Related products */}
         <div>
           <div className="flex items-end justify-between mb-ds-04">
-            <Text variant="heading-md" className="text-surface-fg">
+            <Text variant="heading-md" as="h2" className="text-surface-fg">
               Worn together
             </Text>
             <Text variant="body-sm" className="text-surface-fg-subtle">

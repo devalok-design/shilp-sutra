@@ -149,7 +149,7 @@ function MetricTile({
       {/* whitespace-nowrap so values never silently overflow-truncate mid-
           digit (Amal's #9: ₹2,50,00, was getting cut). tabular-nums keeps
           amounts dance-free during sorting. */}
-      <Text variant="heading-md" className="text-surface-fg tabular-nums whitespace-nowrap">
+      <Text variant="heading-md" as="p" className="text-surface-fg tabular-nums whitespace-nowrap">
         {value}
       </Text>
       {raw ? (
@@ -422,7 +422,6 @@ export function LendisShowcase() {
               </CardHeader>
               <CardContent>
                 <DataTable
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   columns={columns}
                   data={filteredTxns}
                   sortable
@@ -604,7 +603,7 @@ export function LendisShowcase() {
                         </dd>
                       </dl>
                       <div className="flex items-center gap-ds-02">
-                        <Button variant="ghost" size="sm" onClick={() => setReviewOpen(false)}>
+                        <Button variant="soft" size="sm" onClick={() => setReviewOpen(false)}>
                           Cancel
                         </Button>
                         <Button size="sm" fullWidth onClickAsync={confirmSend}>

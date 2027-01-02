@@ -10,6 +10,7 @@ export function InlineEditHero() {
 
 export function InlineEditVariants() {
   const [name, setName] = useState('Takes a second to save')
+  const [note, setNote] = useState('')
   return (
     <div className="grid grid-cols-1 gap-ds-06 sm:grid-cols-2">
       <Block title="async onSave">
@@ -21,6 +22,9 @@ export function InlineEditVariants() {
             setName(next)
           }}
         />
+      </Block>
+      <Block title="empty, with a placeholder">
+        <InlineEdit aria-label="Note" value={note} onSave={setNote} placeholder="Add a note" />
       </Block>
       <Block title="readOnly">
         <InlineEdit value="Locked title" onSave={() => {}} readOnly />

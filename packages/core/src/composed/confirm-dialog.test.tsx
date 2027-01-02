@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { ConfirmDialog } from './confirm-dialog'
 
@@ -56,6 +58,7 @@ describe('ConfirmDialog', () => {
     const { onOpenChange } = renderDialog()
     await user.click(screen.getByText('Cancel'))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
   })
 
   it('shows a loading spinner and disables buttons when loading', () => {
@@ -71,5 +74,76 @@ describe('ConfirmDialog', () => {
   it('does not render when open is false', () => {
     renderDialog({ open: false })
     expect(screen.queryByText('Delete item?')).not.toBeInTheDocument()
+  })
+
+  describe('keyboard', () => {
+    function Demo({ loading }: { loading?: boolean }) {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Opener</button>
+          <button type="button">Behind</button>
+          <ConfirmDialog
+            open={open}
+            onOpenChange={setOpen}
+            title="Delete item?"
+            description="This action cannot be undone."
+            loading={loading}
+            onConfirm={() => {}}
+          />
+        </>
+      )
+    }
+
+    it('focuses Cancel, keeps Tab inside, closes on Escape and returns focus', async () => {
+      const user = userEvent.setup()
+      render(<Demo />)
+      screen.getByRole('button', { name: 'Opener' }).focus()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus())
+      expect(await axe(document.body)).toHaveNoViolations()
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus()
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus())
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+
+    it('keeps focus inside while the confirm is running', async () => {
+      const user = userEvent.setup()
+      function Saving() {
+        const [loading, setLoading] = React.useState(false)
+        return (
+          <>
+            <button type="button">Behind</button>
+            <ConfirmDialog
+              open
+              onOpenChange={() => {}}
+              title="Delete item?"
+              description="This action cannot be undone."
+              loading={loading}
+              onConfirm={() => setLoading(true)}
+            />
+          </>
+        )
+      }
+      render(<Saving />)
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveFocus())
+      await user.tab()
+      expect(screen.getByRole('alertdialog')).toHaveFocus()
+    })
+
+    it('opened while loading, both buttons disabled: the dialog itself holds focus', async () => {
+      const user = userEvent.setup()
+      render(<Demo loading />)
+      screen.getByRole('button', { name: 'Opener' }).focus()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveFocus())
+      await user.tab()
+      expect(screen.getByRole('alertdialog')).toHaveFocus()
+    })
   })
 })

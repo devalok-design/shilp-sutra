@@ -81,6 +81,7 @@ overlay:
 ## Gotchas
 - `placement="bottom"` / `"top"` render via `createPortal` into `document.body`, so they do not appear during SSR — they mount client-side only. `placement="inline"` has no portal and renders server-side normally.
 - **A portal escapes its ancestors' stacking context.** Inside a Dialog or Sheet, a portalled bar floats over the page instead of belonging to the overlay — use `placement="inline"` there. This is why placement and portalling are one prop rather than two.
+- **A bar that does not fit wraps.** The actions move below the count, and the close button stays at the end of the first row. One very long action label can still be wider than a phone, so keep labels to a word or two.
 - Pinned placements use `z-sticky`; ensure no other fixed element conflicts.
 - Follows the ARIA toolbar model: one tab stop, roving focus on Arrow / Home / End (mirrored under `dir="rtl"`), Escape to clear or to cancel a pending confirmation. If you wrap the actions in anything that also handles arrow keys, the two will fight.
 - Uses Framer Motion AnimatePresence; respects `prefers-reduced-motion`.

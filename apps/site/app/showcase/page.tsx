@@ -4,6 +4,7 @@ import { Text } from '@devalok/shilp-sutra/ui/text'
 
 import { BlocksCanvas } from '@/components/blocks-canvas'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { UnifiedCanvas } from '@/components/unified-canvas'
@@ -14,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/showcase',
   title: 'Showcase',
   description:
-    'Full pages you can copy and ship, plus the same shilp-sutra library shown across six different industry brands: SaaS, fintech, D2C, healthcare, editorial, and studio.',
+    'Full pages you can copy and ship, plus Shilp Sutra shown in six brands: SaaS, fintech, D2C, healthcare, editorial and studio.',
 })
 
 export default async function ShowcaseIndexPage() {
@@ -24,6 +25,7 @@ export default async function ShowcaseIndexPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Showcase', href: '/showcase' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem]">
@@ -35,7 +37,7 @@ export default async function ShowcaseIndexPage() {
 
             <section className="flex flex-col gap-ds-05">
               <header className="flex flex-col gap-ds-02 max-w-2xl">
-                <h2 className="font-display text-[length:var(--typo-heading-md-size)] font-[number:var(--typo-heading-md-weight)] leading-[var(--typo-heading-md-leading)] text-surface-fg">
+                <h2 className="text-heading-md text-surface-fg">
                   Full pages, not toys.
                 </h2>
                 <Text variant="body-sm" className="text-surface-fg-muted">

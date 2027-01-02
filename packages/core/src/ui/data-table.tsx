@@ -1,7 +1,8 @@
 'use client'
 
-import { IconChevronRight, IconSearch } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight, IconPencil, IconSearch } from '@tabler/icons-react'
 import {
+  type Column,
   type ColumnDef,
   type ColumnFiltersState,
   type ColumnPinningState,
@@ -22,7 +23,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { Checkbox } from './checkbox'
 import { DataTableBody } from './data-table-body'
@@ -31,11 +32,27 @@ import { DataTableCards } from './data-table-card'
 import {
   DataTableProvider,
   type EditingCell,
+  getRowNameIds,
+  isColumnEditable,
+  SearchResultsStatus,
 } from './data-table-context'
+import { DataTableFooter } from './data-table-footer'
 import { DataTableHeader } from './data-table-header'
+import { DataTableList, DataTableListTotals } from './data-table-list'
+import {
+  ColumnSwitcher,
+  DataTableEditSheet,
+  getColumnTurns,
+  getMobileSlots,
+  type MobileTable,
+  SlideFrame,
+} from './data-table-mobile'
+import { DataTableMobileBar } from './data-table-mobile-bar'
 import { DataTablePagination } from './data-table-pagination'
-import { DataTableToolbar, type Density } from './data-table-toolbar'
+import { DataTableToolbar, type Density, runTableExport } from './data-table-toolbar'
 import { Icon } from './icon'
+import { IconButton } from './icon-button'
+import type { SelectedColor, SelectedMark } from './lib/selected-mark'
 import { cn } from './lib/utils'
 import { Table } from './table'
 
@@ -47,6 +64,10 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData extends RowData, TValue> {
     align?: 'left' | 'center' | 'right'
     hideBelow?: 'sm' | 'md' | 'lg'
+    /** Where the column goes with `mobileView="list"` */
+    mobile?: 'title' | 'value' | 'detail' | 'action' | 'hide'
+    /** Show the column's name beside its value on a phone. Default: only for right-aligned details */
+    mobileLabel?: boolean
   }
 }
 
@@ -143,6 +164,10 @@ export interface DataTableProps<TData, TValue> {
   toolbar?: boolean
   /** Row density — controls cell vertical padding */
   density?: Density
+  /** How a selected row is marked. Unset, it follows the nearest `data-selected-mark`. */
+  selectedMark?: SelectedMark
+  /** The colour of the current item's words and icon. Unset, it follows the nearest `data-selected-color`. */
+  selectedColor?: SelectedColor
   /** Initial column pinning configuration */
   columnPinning?: { left?: string[]; right?: string[] }
 
@@ -230,8 +255,20 @@ export interface DataTableProps<TData, TValue> {
   bulkActionsPosition?: BulkActionsPosition
 
   // --- Mobile view ---
-  /** Render rows as stacked cards on small screens (below sm breakpoint). Default 'table'. */
-  mobileView?: 'card' | 'table'
+  /**
+   * What the table becomes below the `sm` breakpoint. Place columns with `meta.mobile`.
+   * - `list`: one row each. To find, read or pick a row.
+   * - `slide`: the whole table, and the title column stays. To compare many figures.
+   * - `choose`: the title and one or two columns, with a switcher. To compare one figure.
+   * - `open`: the title and the value. A tap opens the rest of the row.
+   * - `card`: every field in a box.
+   * - `table` (default): the wide table, which slides sideways.
+   */
+  mobileView?: 'card' | 'choose' | 'list' | 'open' | 'slide' | 'table'
+
+  // --- Totals ---
+  /** Show the columns' `footer` under the rows. Off by default. */
+  totals?: boolean
 
   // --- Toolbar export ---
   /**
@@ -265,7 +302,7 @@ export interface DataTableProps<TData, TValue> {
   // --- Conditional row styling ---
   /**
    * Return a className string for a given row — applied to the `<tr>` in table
-   * layout and to the `Card` in `mobileView="card"` layout.
+   * layout, to the `<li>` with `mobileView="list"` and to the `Card` with `mobileView="card"`.
    *
    * The return value is passed through `cn()` verbatim, so an invented class
    * silently does nothing. Use real token steps (`bg-error-3`, `bg-warning-3`).
@@ -275,6 +312,9 @@ export interface DataTableProps<TData, TValue> {
    */
   rowClassName?: (row: TData) => string | undefined
 }
+
+// The server has no layout, and React warns about useLayoutEffect there.
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export function DataTable<TData, TValue>({
   columns,
@@ -291,6 +331,8 @@ export function DataTable<TData, TValue>({
   onSelectionChange,
   toolbar = false,
   density: initialDensity = 'standard',
+  selectedMark,
+  selectedColor,
   columnPinning: initialColumnPinning,
   editable = false,
   onCellEdit,
@@ -312,6 +354,7 @@ export function DataTable<TData, TValue>({
   bulkActions,
   bulkActionsPosition = 'bottom',
   mobileView = 'table',
+  totals = false,
   enableExport,
   onExport,
   filterableColumns,
@@ -319,7 +362,8 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   // Detect below-sm viewport (640px) for card mode — separate from useIsMobile (768px)
   const [isBelowSm, setIsBelowSm] = useState(false)
-  useEffect(() => {
+  // Before paint, so a table opened on a phone does not show its wide form first.
+  useBrowserLayoutEffect(() => {
     const mql = window.matchMedia('(max-width: 639px)')
     const onChange = () => setIsBelowSm(mql.matches)
     mql.addEventListener('change', onChange)
@@ -328,6 +372,17 @@ export function DataTable<TData, TValue>({
   }, [])
 
   const showCards = mobileView === 'card' && isBelowSm
+  const showList = mobileView === 'list' && isBelowSm
+  // The checkboxes wait for the Select button when picking exists for actions.
+  const [selecting, setSelecting] = useState(false)
+  const picksForActions = selectable && !!bulkActions?.length
+  const mobileMode =
+    isBelowSm && (mobileView === 'slide' || mobileView === 'choose' || mobileView === 'open') ? mobileView : undefined
+  const isPhoneForm = showList || !!mobileMode
+  const [editingRowId, setEditingRowId] = useState<string | null>(null)
+  const panelButtonRef = useRef<HTMLButtonElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [turnIndex, setTurnIndex] = useState(0)
 
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -381,20 +436,19 @@ export function DataTable<TData, TValue>({
   // Server-side sorting handler
   const handleSortingChange = useCallback(
     (updater: Updater<SortingState>) => {
-      setSorting((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater
-        if (onSort) {
-          if (next.length === 0 && prev.length > 0) {
-            // Sorting cleared
-            onSort(prev[0].id, false)
-          } else if (next.length > 0) {
-            onSort(next[0].id, next[0].desc ? 'desc' : 'asc')
-          }
-        }
-        return next
-      })
+      // onSort runs here, not inside the setSorting updater: React may run an
+      // updater twice, or during a render.
+      setSorting(updater)
+      if (!onSort) return
+      const next = typeof updater === 'function' ? updater(sorting) : updater
+      if (next.length === 0 && sorting.length > 0) {
+        // Sorting cleared
+        onSort(sorting[0].id, false)
+      } else if (next.length > 0) {
+        onSort(next[0].id, next[0].desc ? 'desc' : 'asc')
+      }
     },
-    [onSort],
+    [onSort, sorting],
   )
 
   // Single-expand handler
@@ -431,19 +485,18 @@ export function DataTable<TData, TValue>({
   // Server-side pagination handler
   const handlePaginationChange = useCallback(
     (updater: Updater<PaginationState>) => {
-      setPaginationState((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater
-        if (onPageChangeRef.current) {
-          // Only call onPageChange if the page actually changed
-          if (next.pageIndex !== prev.pageIndex) {
-            onPageChangeRef.current(next.pageIndex + 1)
-          }
-        }
-        return next
-      })
+      // onPageChange runs outside the updater, for the same reason as onSort.
+      setPaginationState(updater)
+      const next = typeof updater === 'function' ? updater(paginationState) : updater
+      // Only call onPageChange if the page actually changed
+      if (next.pageIndex !== paginationState.pageIndex) {
+        onPageChangeRef.current?.(next.pageIndex + 1)
+      }
     },
-    [],
+    [paginationState],
   )
+
+  const rowNamePrefix = React.useId()
 
   // Checkbox column prepended when selectable is enabled.
   // Memoized (like expandColumn below): flexRender mounts a function cell as a
@@ -460,19 +513,24 @@ export function DataTable<TData, TValue>({
         aria-label="Select all rows"
       />
     ),
-    cell: ({ row }) => (
-      <Checkbox
-        size="sm"
-        checked={row.getIsSelected()}
-        disabled={!row.getCanSelect()}
-        onCheckedChange={(v) => row.toggleSelected(!!v)}
-        aria-label="Select row"
-      />
-    ),
+    cell: ({ row }) => {
+      const { checkboxId, cellId } = getRowNameIds(rowNamePrefix, row.index)
+      return (
+        <Checkbox
+          id={checkboxId}
+          size="sm"
+          checked={row.getIsSelected()}
+          disabled={!row.getCanSelect()}
+          onCheckedChange={(v) => row.toggleSelected(!!v)}
+          aria-label="Select row"
+          aria-labelledby={`${checkboxId} ${cellId}`}
+        />
+      )
+    },
     enableSorting: false,
     enableColumnFilter: false,
     enableHiding: false,
-  }), [])
+  }), [rowNamePrefix])
 
   // Expand toggle column — aria-expanded lives on the BUTTON (not the row),
   // in a dedicated column with a visually-hidden header (Roselli expando spec).
@@ -502,11 +560,42 @@ export function DataTable<TData, TValue>({
     enableHiding: false,
   }), [])
 
+  // The last column on a phone: opens the row, or its edit panel.
+  const mobileRowColumn = useMemo<ColumnDef<TData, unknown>>(() => {
+    const opens = mobileMode === 'open'
+    return {
+      id: '_row',
+      header: () => <span className="sr-only">{opens ? 'Details' : 'Edit'}</span>,
+      cell: ({ row }) => {
+        const { cellId } = getRowNameIds(rowNamePrefix, row.index)
+        return (
+          <div className="-my-1 flex justify-end">
+          <IconButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            icon={opens ? <IconChevronDown className={cn('transition-transform duration-fast-02', row.getIsExpanded() && 'rotate-180')} /> : <IconPencil />}
+            id={`${cellId}-row`}
+            aria-label={opens ? 'Details' : 'Edit'}
+            aria-labelledby={`${cellId}-row ${cellId}`}
+            aria-expanded={opens ? row.getIsExpanded() : undefined}
+            onClick={() => (opens ? row.toggleExpanded() : setEditingRowId(row.id))}
+          />
+          </div>
+        )
+      },
+      enableSorting: false,
+      enableColumnFilter: false,
+      enableHiding: false,
+    }
+  }, [mobileMode, rowNamePrefix])
+
   // Assemble all columns in order: select?, expand?, ...user columns
   const allColumns = [
     ...(selectable ? [selectColumn] : []),
-    ...(expandable ? [expandColumn] : []),
+    ...(expandable && mobileMode !== 'open' ? [expandColumn] : []),
     ...columns,
+    ...(mobileMode ? [mobileRowColumn] : []),
   ]
 
   // Determine if using server-side pagination
@@ -525,7 +614,7 @@ export function DataTable<TData, TValue>({
   }
   if (showPagination) tableState.pagination = paginationState
   if (selectable) tableState.rowSelection = rowSelection
-  if (expandable) tableState.expanded = expanded
+  if (expandable || mobileMode === 'open') tableState.expanded = expanded
 
   // Determine server-side sort mode
   const isServerSort = sortable && !!onSort
@@ -567,7 +656,9 @@ export function DataTable<TData, TValue>({
         ? (row: Row<TData>) => selectableFilter(row.original)
         : true,
     }),
-    ...(expandable && {
+    // Always set: TanStack keeps an option that a later render leaves out.
+    getRowCanExpand: mobileMode === 'open' ? () => true : undefined,
+    ...((expandable || mobileMode === 'open') && {
       onExpandedChange: singleExpand ? handleExpandedChange : setExpanded,
       getExpandedRowModel: getExpandedRowModel(),
     }),
@@ -575,6 +666,76 @@ export function DataTable<TData, TValue>({
       getRowId: (row: TData) => getRowIdProp(row),
     }),
   })
+
+  // Get selected rows for bulk actions (derived from rowSelection + data, not table instance)
+  const selectedRows = useMemo(() => {
+    if (!bulkActions || !selectable) return []
+    const selectedRowIds = Object.keys(rowSelection).filter((k) => rowSelection[k])
+    return data.filter((_, i) => {
+      const id = getRowIdProp ? getRowIdProp(data[i]) : String(i)
+      return selectedRowIds.includes(id)
+    })
+  }, [bulkActions, selectable, rowSelection, data, getRowIdProp])
+
+  const hasSelectedRows = selectedRows.length > 0
+  const isSelecting = picksForActions && (selecting || hasSelectedRows)
+  // Rows picked from outside start it too. Without this, unticking the last one
+  // would take away the box that has the focus.
+  useEffect(() => {
+    if (isPhoneForm && picksForActions && hasSelectedRows) setSelecting(true)
+  }, [isPhoneForm, picksForActions, hasSelectedRows])
+
+  // On a phone the same table shows fewer columns, and only the title is pinned.
+  // In `choose` and `open` nothing slides under it: there it only comes first.
+  // Laid over the state instead of set in it: the person's own choice of columns
+  // comes back on a wider screen.
+  const canEditRows =
+    isPhoneForm &&
+    editable &&
+    table.getAllLeafColumns().some((column) => !!column.accessorFn && isColumnEditable(column.id, editable, table))
+  let mobile: MobileTable | undefined
+  let turns: Column<TData, unknown>[][] = []
+  let turn = 0
+  let pinnedCells = columnPinningState
+  if (mobileMode) {
+    const available = table.getAllLeafColumns().filter((column) => columnVisibility[column.id] !== false)
+    const slots = getMobileSlots(available)
+    if (mobileMode === 'choose') turns = getColumnTurns(available, slots)
+    turn = Math.min(turnIndex, Math.max(0, turns.length - 1))
+    const hasRowColumn =
+      mobileMode === 'open'
+        ? canEditRows || (expandable && !!renderExpanded) || !!onRowClick || [...slots.values()].some((slot) => slot === 'detail' || slot === 'action')
+        : canEditRows
+    mobile = {
+      mode: mobileMode,
+      slots,
+      selecting: isSelecting,
+      canOpen: mobileMode === 'open' && hasRowColumn,
+      onEdit: canEditRows ? setEditingRowId : undefined,
+    }
+    const visibility: VisibilityState = {}
+    for (const { id } of table.getAllLeafColumns()) {
+      const slot = slots.get(id)
+      visibility[id] =
+        id === '_select' ? !picksForActions || isSelecting
+        : id === '_expand' ? expandable
+        : id === '_row' ? hasRowColumn
+        : mobileMode === 'slide' ? !!slot && slot !== 'hide'
+        : slot === 'title' ? true
+        : mobileMode === 'choose' ? slot === 'action' || !!turns[turn]?.some((column) => column.id === id)
+        : slot === 'value'
+    }
+    const title = available.find((column) => slots.get(column.id) === 'title')
+    const pinning = {
+      left: title ? ['_select', ...(mobileMode === 'choose' ? ['_expand'] : []), title.id].filter((id) => visibility[id]) : [],
+      right: [],
+    }
+    pinnedCells = mobileMode === 'slide' ? pinning : { left: [], right: [] }
+    table.setOptions((prev) => ({
+      ...prev,
+      state: { ...prev.state, columnVisibility: visibility, columnPinning: pinning },
+    }))
+  }
 
   // Stable refs to avoid effect re-fires from inline callbacks
   const onSelectionChangeRef = useRef(onSelectionChange)
@@ -610,13 +771,20 @@ export function DataTable<TData, TValue>({
 
   const rows = table.getRowModel().rows
 
+  // The panel closes with its row or with the phone form. Forget the row then, or
+  // the panel would open again by itself when they come back.
+  const isEditedRowGone = editingRowId !== null && !(canEditRows && rows.some((row) => row.id === editingRowId))
+  useEffect(() => {
+    if (isEditedRowGone) setEditingRowId(null)
+  }, [isEditedRowGone])
+
   // Virtualizer — always called but only active when virtualRows is true.
   // `virtualRowHeight` is only the ESTIMATE: each rendered row group carries
   // `virtualizer.measureElement` as its ref, so real heights (including an
   // expanded row's detail panel) are measured and folded into `getTotalSize()`.
   // Without that, an expanded panel and the row after it resolve to the same
   // offset and paint on top of each other.
-  const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableSectionElement>({
+  const virtualizer = useVirtualizer<HTMLDivElement, Element>({
     count: virtualRows ? rows.length : 0,
     getScrollElement: () => scrollContainerRef.current,
     estimateSize: () => virtualRowHeight,
@@ -625,18 +793,6 @@ export function DataTable<TData, TValue>({
 
   // Number of skeleton rows for loading state
   const skeletonRowCount = serverPagination?.pageSize ?? initialPageSize ?? 5
-
-  // Get selected rows for bulk actions (derived from rowSelection + data, not table instance)
-  const selectedRows = useMemo(() => {
-    if (!bulkActions || !selectable) return []
-    const selectedRowIds = Object.keys(rowSelection).filter((k) => rowSelection[k])
-    return data.filter((_, i) => {
-      const id = getRowIdProp ? getRowIdProp(data[i]) : String(i)
-      return selectedRowIds.includes(id)
-    })
-  }, [bulkActions, selectable, rowSelection, data, getRowIdProp])
-
-  const hasSelectedRows = selectedRows.length > 0
 
   // Total rows for pagination display
   const totalRowCount = useServerPagination
@@ -651,7 +807,7 @@ export function DataTable<TData, TValue>({
         id: (col as { id?: string }).id,
         header: (col as { header?: unknown }).header,
       })),
-      columnPinningState,
+      columnPinningState: pinnedCells,
       sortable,
       filterable,
       filterableColumns,
@@ -659,7 +815,9 @@ export function DataTable<TData, TValue>({
       expandable,
       virtualRows,
       selectable,
+      rowNamePrefix,
       mobileView,
+      mobile,
       editingCell,
       setEditingCell,
       onCellEdit,
@@ -679,7 +837,9 @@ export function DataTable<TData, TValue>({
       expandable,
       virtualRows,
       selectable,
+      rowNamePrefix,
       mobileView,
+      mobile,
       editingCell,
       onCellEdit,
       renderExpanded,
@@ -696,7 +856,8 @@ export function DataTable<TData, TValue>({
   // Determine if we need a scroll wrapper for virtualization
   const tableContent = (
     <Table
-      density={density}
+      // A tap opens the row, so the row is the target of a finger.
+      density={mobileMode === 'open' ? 'comfortable' : density}
       aria-busy={loading || undefined}
       // Table's own wrapper is the scroll container: a sticky header sticks to
       // its nearest scrollport, and this wrapper always is one (overflow-auto,
@@ -705,11 +866,12 @@ export function DataTable<TData, TValue>({
       containerRef={scrollContainerRef}
       // virtualRows always had a 600px box; stickyHeader is capped only when
       // the caller asks for a height, so no existing table changes size.
-      containerProps={
-        virtualRows || (stickyHeader && maxHeight !== undefined)
-          ? { style: { maxHeight: `${maxHeight ?? 600}px` } }
-          : undefined
-      }
+      containerProps={{
+        className: mobileMode && '@container',
+        ...((virtualRows || (stickyHeader && maxHeight !== undefined)) && {
+          style: { maxHeight: `${maxHeight ?? 600}px` },
+        }),
+      }}
     >
       <DataTableHeader stickyHeader={stickyHeader} />
       <DataTableBody
@@ -721,14 +883,15 @@ export function DataTable<TData, TValue>({
         totalVirtualSize={totalVirtualSize}
         measureRow={measureRow}
       />
+      {totals && !loading && rows.length > 0 && <DataTableFooter />}
     </Table>
   )
 
   return (
     <DataTableProvider value={contextValue}>
-      <div className={cn(className)}>
+      <div ref={rootRef} data-selected-mark={selectedMark} data-selected-color={selectedColor} className={cn(className)}>
         {/* Toolbar */}
-        {toolbar && (
+        {toolbar && !isPhoneForm && (
           <DataTableToolbar
             table={table}
             globalFilter={globalFilter}
@@ -746,7 +909,7 @@ export function DataTable<TData, TValue>({
         )}
 
         {/* Global search input — only show standalone when toolbar is disabled */}
-        {globalFilter && !toolbar && (
+        {globalFilter && !toolbar && !isPhoneForm && (
           <div className="flex items-center gap-ds-03 pb-ds-04 border-b border-surface-border mb-ds-04">
             <Icon icon={IconSearch} size="sm" className="text-surface-fg-subtle" />
             <input
@@ -763,17 +926,60 @@ export function DataTable<TData, TValue>({
                 'focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-offset-2',
               )}
             />
+            <SearchResultsStatus
+              query={globalFilterValue}
+              rowCount={table.getFilteredRowModel().rows.length}
+              onePage={table.options.manualPagination}
+            />
           </div>
         )}
 
-        {/* Card view on small screens, or standard table */}
-        {showCards ? (
-          <DataTableCards
+        {isPhoneForm && (
+          <DataTableMobileBar<TData>
+            globalFilter={globalFilter}
+            globalFilterValue={globalFilterValue}
+            onGlobalFilterChange={setGlobalFilterValue}
+            showColumns={toolbar}
+            columnVisibility={columnVisibility}
+            onExport={toolbar && (enableExport ?? true) ? () => runTableExport(table, onExport, (column) => columnVisibility[column.id] !== false) : undefined}
+            canSelect={picksForActions}
+            selecting={isSelecting}
+            onSelectingChange={setSelecting}
+            panelButtonRef={panelButtonRef}
+          />
+        )}
+
+        {turns.length > 1 && <ColumnSwitcher turns={turns} index={turn} onIndexChange={setTurnIndex} />}
+
+        {/* List or cards on small screens, or standard table */}
+        {showList ? (
+          <DataTableList<TData>
             loading={loading}
             skeletonRowCount={skeletonRowCount}
             noResultsText={noResultsText}
             emptyState={emptyState}
+            showCheckboxes={selectable && (isSelecting || !picksForActions)}
+            selecting={isSelecting}
+            totals={totals}
+            scrollRef={scrollContainerRef}
+            maxHeight={maxHeight ?? 600}
+            virtualItems={virtualItems}
+            totalVirtualSize={totalVirtualSize}
+            measureRow={measureRow}
+            onEdit={canEditRows ? setEditingRowId : undefined}
           />
+        ) : showCards ? (
+          <>
+            <DataTableCards
+              loading={loading}
+              skeletonRowCount={skeletonRowCount}
+              noResultsText={noResultsText}
+              emptyState={emptyState}
+            />
+            {totals && !loading && rows.length > 0 && <DataTableListTotals />}
+          </>
+        ) : mobileMode ? (
+          <SlideFrame scrollRef={scrollContainerRef}>{tableContent}</SlideFrame>
         ) : (
           tableContent
         )}
@@ -786,6 +992,10 @@ export function DataTable<TData, TValue>({
             useServerPagination={useServerPagination}
             pageSizeOptions={pageSizeOptions}
           />
+        )}
+
+        {isPhoneForm && editable && (
+          <DataTableEditSheet<TData> rowId={editingRowId} onClose={() => setEditingRowId(null)} panelButtonRef={panelButtonRef} rootRef={rootRef} />
         )}
 
         {/* Bulk action bar */}

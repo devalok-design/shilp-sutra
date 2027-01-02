@@ -282,7 +282,7 @@ export function VaidyaShowcase() {
                 <Text variant="label-sm" className="text-surface-fg-subtle">
                   Patient, MRN 4382-019
                 </Text>
-                <Text variant="heading-md" className="text-surface-fg text-balance truncate">
+                <Text variant="heading-md" as="h2" className="text-surface-fg text-balance truncate">
                   Rohan Suri
                 </Text>
                 <div className="flex flex-wrap items-center gap-ds-02">
@@ -408,7 +408,6 @@ export function VaidyaShowcase() {
               </TabsContent>
 
               <TabsContent value="labs" className="mt-ds-04">
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 <DataTable columns={labColumns} data={labRows} density="compact" />
               </TabsContent>
 

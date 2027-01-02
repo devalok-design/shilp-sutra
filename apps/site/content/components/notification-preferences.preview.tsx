@@ -14,9 +14,8 @@ export function NotificationPreferencesHero() {
   const change = (id: string, next: Partial<NotificationPreference>) =>
     setPrefs((all) => all.map((p) => (p.id === id ? { ...p, ...next } : p)))
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
       <NotificationPreferences
-        className="min-w-[520px]"
         preferences={prefs}
         projects={[
           { id: 'web', title: 'Website redesign' },

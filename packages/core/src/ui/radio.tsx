@@ -11,6 +11,7 @@ import { type IconSize, useIconContext } from './icon-context'
 import { type FieldState, resolveFieldState } from './lib/field-state'
 import { ICON_STROKE_WIDTH } from './lib/icon-stroke'
 import { springs } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 // Thread the group's resolved state to items so they show the matching border tint.
@@ -88,11 +89,23 @@ const radioIndicatorIconTier: Record<'sm' | 'md' | 'lg', IconSize> = {
 const RadioGroupItem = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   RadioGroupItemProps
->(({ className, size = 'md', ...props }, ref) => {
+>(({ className, size = 'md', asChild, children, ...props }, ref) => {
   const state = React.useContext(RadioStateContext)
   // Follow an ancestor IconProvider's stroke; without one, keep Tabler's 2.
   const iconStroke = useIconContext().stroke
   const indicatorStroke = iconStroke ? ICON_STROKE_WIDTH[iconStroke][radioIndicatorIconTier[size]] : undefined
+  const dot = (
+    <RadioGroupPrimitive.Indicator asChild className="flex items-center justify-center">
+      <motion.span
+        className="flex items-center justify-center"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={springs.snappy}
+      >
+        <IconCircle stroke={indicatorStroke} className={cn(radioIndicatorClasses[size], 'fill-accent-9 text-accent-11')} />
+      </motion.span>
+    </RadioGroupPrimitive.Indicator>
+  )
   return (
     <MotionPreference>
       <RadioGroupPrimitive.Item
@@ -113,18 +126,17 @@ const RadioGroupItem = React.forwardRef<
           state && stateBorderClasses[state],
           className,
         )}
+        asChild={asChild}
         {...props}
       >
-        <RadioGroupPrimitive.Indicator asChild className="flex items-center justify-center">
-          <motion.span
-            className="flex items-center justify-center"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={springs.snappy}
-          >
-            <IconCircle stroke={indicatorStroke} className={cn(radioIndicatorClasses[size], 'fill-accent-9 text-accent-11')} />
-          </motion.span>
-        </RadioGroupPrimitive.Indicator>
+        {asChild
+          ? slotContent(asChild, children, (content) => (
+              <>
+                {content}
+                {dot}
+              </>
+            ))
+          : dot}
       </RadioGroupPrimitive.Item>
     </MotionPreference>
   )

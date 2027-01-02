@@ -194,3 +194,33 @@ export const HeadlessWithUseConsent: Story = {
     </ConsentProvider>
   ),
 }
+
+/** On a phone "Manage preferences" is readable from the first letter to the last. */
+export const FirstVisitOnPhone: Story = {
+  name: 'Test: "Manage preferences" is not cut on a phone',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  render: FirstVisit.render,
+  play: async ({ canvasElement }) => {
+    const button = await within(canvasElement).findByRole('button', { name: 'Manage preferences' })
+    await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth)
+  },
+}
+
+/** On a phone the dialog is as tall as the screen. Its buttons keep their own height. */
+export const PreferencesOnPhone: Story = {
+  name: 'Test: the preferences buttons keep their height on a phone',
+  parameters: FirstVisitOnPhone.parameters,
+  render: FirstVisit.render,
+  play: async (context) => {
+    await PreferencesOpen.play!(context)
+    const dialog = within(within(context.canvasElement.ownerDocument.body).getByRole('dialog', { name: 'Cookie preferences' }))
+    for (const name of ['Reject all', 'Accept all', 'Save choices']) {
+      await waitFor(() => expect(dialog.getByRole('button', { name }).offsetHeight).toBe(40))
+    }
+  },
+}

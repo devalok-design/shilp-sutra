@@ -23,7 +23,7 @@ Renders Markdown with the design system's typography, including tables, task lis
 
 ## Accessibility
 - Headings keep the level in the source, so `#` becomes an `h1`. On a page that already has a title, start the Markdown at `##`.
-- Heading levels 1 to 3 include a "#" link that shows on hover. It is hidden from screen readers but still takes a Tab stop, and it stays invisible when focused.
+- Heading levels 1 to 3 include a "#" link that shows on hover. It is for the mouse only: Tab skips it, and it is hidden from screen readers.
 - Links open a new tab without saying so, and are underlined on hover only. Pass `linkTarget="_self"` for links within your own site.
 - The "Copy code" button works with Tab and Enter, but it shows on mouse hover only. It stays invisible on keyboard focus and on touch screens.
 - Tables are real tables with header cells. Wide ones scroll sideways.
@@ -48,3 +48,8 @@ Renders Markdown with the design system's typography, including tables, task lis
 - GFM (tables, strikethrough, task lists) is supported via `remark-gfm`
 - Raw HTML is stripped by default — `allowHtml` shows the tags as text and does not render them
 - Links open in a new tab by default (`target="_blank"` with `rel="noopener noreferrer"`)
+
+## Changes
+### Unreleased
+- **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.
+

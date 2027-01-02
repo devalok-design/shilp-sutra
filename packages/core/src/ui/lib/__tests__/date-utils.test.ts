@@ -1,6 +1,6 @@
 import { afterEach,describe, expect, it, vi } from 'vitest'
 
-import { formatRelativeTime } from '../date-utils'
+import { formatRelativeTime, todayIn } from '../date-utils'
 
 describe('formatRelativeTime', () => {
   afterEach(() => {
@@ -77,6 +77,15 @@ describe('formatRelativeTime', () => {
     expect(result).toMatch(/25/)
   })
 
+  // ── Time zone ─────────────────────────────────────────────────────────
+  it('prints the day of the given time zone', () => {
+    fakeNow('2026-04-30T12:00:00Z')
+    // 20:00 UTC on the 5th is already the 6th in India.
+    const late = '2026-04-05T20:00:00Z'
+    expect(formatRelativeTime(late, { timeZone: 'UTC' })).toBe('5 Apr')
+    expect(formatRelativeTime(late, { timeZone: 'Asia/Kolkata' })).toBe('6 Apr')
+  })
+
   // ── ISO string input ──────────────────────────────────────────────────
   it('handles ISO string input', () => {
     fakeNow('2026-04-12T12:05:00Z')
@@ -103,5 +112,42 @@ describe('formatRelativeTime', () => {
   it('handles boundary: exactly 24 hours becomes 1d', () => {
     fakeNow('2026-04-13T12:00:00Z')
     expect(formatRelativeTime(new Date('2026-04-12T12:00:00Z'))).toBe('1d ago')
+  })
+})
+
+describe('todayIn', () => {
+  it('builds one formatter per time zone, however many days a list asks for', () => {
+    let built = 0
+    vi.stubGlobal('Intl', {
+      DateTimeFormat: class extends Intl.DateTimeFormat {
+        constructor(...args: ConstructorParameters<typeof Intl.DateTimeFormat>) {
+          super(...args)
+          built++
+        }
+      },
+    })
+    try {
+      for (let i = 0; i < 50; i++) {
+        todayIn()
+        todayIn('Pacific/Chatham')
+      }
+      expect(built).toBe(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("follows the device's own zone when that changes", () => {
+    const tz = process.env.TZ
+    const late = new Date('2026-04-05T20:00:00Z')
+    try {
+      process.env.TZ = 'UTC'
+      expect(todayIn(undefined, late)).toBe('2026-04-05')
+      process.env.TZ = 'Asia/Kolkata'
+      expect(todayIn(undefined, late)).toBe('2026-04-06')
+    } finally {
+      if (tz === undefined) delete process.env.TZ
+      else process.env.TZ = tz
+    }
   })
 })

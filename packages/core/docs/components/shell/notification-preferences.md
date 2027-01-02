@@ -37,13 +37,13 @@ NotificationProject: { id: string, title: string }
 ## Accessibility
 - The tier picker and the switch on each row are named by channel and project, such as "Mute In-App for Global (all projects)".
 - The switch is on when the channel is active. Its name changes between "Mute" and "Unmute" as it is pressed, and the text beside it reads "Active" or "Muted".
-- "Add Rule" opens a dialog with focus on the first field. Escape closes it, but focus does not go back to "Add Rule".
+- "Add Rule" opens a dialog with focus on the first field. Escape closes it, and focus goes back to "Add Rule".
 - The delete button is named by channel only, so two rules for the same channel sound the same. Deleting a rule also drops focus to the page.
 - If `onSave` fails, the dialog stays open and shows no message. Show the error yourself.
 
 ## Do and don't
 - **Do** confirm a save, a delete or a failure with a Toast.
-- **Do** let the row scroll sideways or give it the full width on small screens.
+- **Do** give it the full width on small screens. The tier picker, switch and delete button move below the channel name there.
 - **Don't** delete a rule at once if it is hard to set up again. Ask first with ConfirmDialog.
 - **Don't** use it for a single on or off setting. Use Switch with a Label.
 

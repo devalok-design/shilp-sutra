@@ -7,6 +7,7 @@ import * as React from 'react'
 import { useFormField } from './form'
 import { type FieldState, resolveFieldState } from './lib/field-state'
 import { durations } from './lib/motion'
+import { slotContent } from './lib/slot-content'
 import { cn } from './lib/utils'
 
 /** Border + background tint per validation state (checked state uses accent regardless). */
@@ -66,7 +67,7 @@ const checkboxIconClasses = {
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
   CheckboxProps
->(({ className, state: stateProp, indeterminate, size = 'md', checked, onCheckedChange, defaultChecked, ...props }, ref) => {
+>(({ className, state: stateProp, indeterminate, size = 'md', checked, onCheckedChange, defaultChecked, asChild, children, ...props }, ref) => {
   // Track internal state so AnimatePresence works for both controlled & uncontrolled usage
   const isControlled = checked !== undefined
   const [internalChecked, setInternalChecked] = React.useState<boolean | 'indeterminate'>(
@@ -87,6 +88,59 @@ const Checkbox = React.forwardRef<
       onCheckedChange?.(value)
     },
     [isControlled, onCheckedChange],
+  )
+
+  const tick = (
+    <AnimatePresence>
+      {isActive && (
+        <CheckboxPrimitive.Indicator forceMount asChild>
+          <motion.span
+            className="flex items-center justify-center text-current"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: durations.fast01 }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              className={checkboxIconClasses[size]}
+            >
+              {actualChecked === 'indeterminate' ? (
+                <motion.line
+                  x1="4"
+                  y1="8"
+                  x2="12"
+                  y2="8"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  exit={{ pathLength: 0 }}
+                  transition={{ duration: durations.moderate02, ease: 'easeOut' }}
+                />
+              ) : (
+                <motion.path
+                  d="M3.5 8.5l3 3 6-6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  exit={{ pathLength: 0 }}
+                  transition={{ duration: durations.moderate02, ease: 'easeOut' }}
+                />
+              )}
+            </svg>
+          </motion.span>
+        </CheckboxPrimitive.Indicator>
+      )}
+    </AnimatePresence>
   )
 
   return (
@@ -121,57 +175,16 @@ const Checkbox = React.forwardRef<
       // control has NO accessible name — a screen reader announces an unnamed
       // checkbox even though the consumer wrote FormField + Label correctly.
       id={props.id ?? fieldCtx.inputId}
+      asChild={asChild}
     >
-      <AnimatePresence>
-        {isActive && (
-          <CheckboxPrimitive.Indicator forceMount asChild>
-            <motion.span
-              className="flex items-center justify-center text-current"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: durations.fast01 }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                className={checkboxIconClasses[size]}
-              >
-                {actualChecked === 'indeterminate' ? (
-                  <motion.line
-                    x1="4"
-                    y1="8"
-                    x2="12"
-                    y2="8"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    exit={{ pathLength: 0 }}
-                    transition={{ duration: durations.moderate02, ease: 'easeOut' }}
-                  />
-                ) : (
-                  <motion.path
-                    d="M3.5 8.5l3 3 6-6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    exit={{ pathLength: 0 }}
-                    transition={{ duration: durations.moderate02, ease: 'easeOut' }}
-                  />
-                )}
-              </svg>
-            </motion.span>
-          </CheckboxPrimitive.Indicator>
-        )}
-      </AnimatePresence>
+      {asChild
+        ? slotContent(asChild, children, (content) => (
+            <>
+              {content}
+              {tick}
+            </>
+          ))
+        : tick}
     </CheckboxPrimitive.Root>
   )
 })

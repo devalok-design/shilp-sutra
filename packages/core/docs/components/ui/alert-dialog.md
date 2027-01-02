@@ -11,6 +11,9 @@ A modal that asks for a decision and stays open until the person picks an action
     onOpenChange: (open: boolean) => void
     defaultOpen: boolean
 
+### AlertDialogContent
+    responsive: boolean (default: true) — below 768px, a panel at the bottom edge as tall as its content. Set false to centre it there too
+
 ## Compound Components
     AlertDialog (root)
       AlertDialogTrigger
@@ -46,9 +49,9 @@ A modal that asks for a decision and stays open until the person picks an action
 
 ## Accessibility
 - Has the `alertdialog` role. `AlertDialogTitle` gives it its name and `AlertDialogDescription` its description.
-- Opening it moves focus to `AlertDialogCancel`, so pressing Enter by mistake does no harm. Tab stays within the dialog.
+- Opening it moves focus to `AlertDialogCancel`, so pressing Enter by mistake does no harm. Without a Cancel, the dialog itself takes focus. Tab stays within the dialog.
 - Escape closes it, the same as choosing Cancel, and focus goes back to the `AlertDialogTrigger`. A click outside does nothing.
-- Without a trigger, focus is lost when it closes. Use `onCloseAutoFocus` on `AlertDialogContent` to move it back to the control that opened it.
+- Without a trigger, focus goes back to the control that had it when the dialog opened. If that control is gone or disabled by then, focus is lost: move it with `onCloseAutoFocus` on `AlertDialogContent`.
 - Always include a title and a description. Screen readers read both when it opens.
 
 ## Do and don't
@@ -66,7 +69,9 @@ A modal that asks for a decision and stays open until the person picks an action
 - Use AlertDialog for destructive / irreversible actions; use Dialog for everything else.
 
 ## Gotchas
+- Below 768 px the dialog is a panel at the bottom. A class of your own that changes its shape there needs the same prefix, such as `max-md:max-h-[50vh]`
 - AlertDialogAction does NOT have color="error" styling — add it yourself via className or wrap a Button with `asChild`. With `asChild`, Action and Cancel drop their own button classes, so the wrapped Button's `variant`, `color` and `size` apply as written
+- On a phone it stops at 85% of the screen height and scrolls from there. Keep the text short enough that the buttons show without scrolling
 - Do NOT add a close-on-outside-click handler. Staying open is the point
 - AlertDialogCancel receives initial focus; don't flip the convention
 

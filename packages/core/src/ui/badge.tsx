@@ -13,7 +13,8 @@ import { Icon } from './icon'
 import type { IconInput } from './lib/icon-input'
 import { durations,springs } from './lib/motion'
 import { normalizeIcon } from './lib/normalize-icon'
-import { cn } from './lib/utils'
+import { slotContent } from './lib/slot-content'
+import { cn, setsHeight } from './lib/utils'
 
 // ── Color map — single source of truth for all badge color × variant combos ──
 const colorMap = {
@@ -62,7 +63,7 @@ function getColorClasses(variant: 'subtle' | 'solid' | 'outline' | 'soft', color
 }
 
 const badgeVariants = cva(
-  'relative inline-flex items-center rounded-pill font-sans font-medium overflow-hidden isolate transition-[color,background-color,border-color,padding] duration-fast-02 ease-productive-standard select-none [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2]',
+  'keep-text-weight relative inline-flex h-fit items-center font-sans font-medium overflow-hidden isolate transition-[color,background-color,border-color,padding] duration-fast-02 ease-productive-standard select-none [&>span:not([data-grain])]:relative [&>span:not([data-grain])]:z-[2] [&>svg]:-my-ds-03',
   {
     variants: {
       variant: {
@@ -72,10 +73,15 @@ const badgeVariants = cva(
         soft: 'border border-transparent',
       },
       size: {
-        xs: 'h-4 px-ds-02b text-body-xs gap-ds-02',
-        sm: 'h-5 px-ds-03 text-body-xs gap-ds-02',
-        md: 'h-6 px-2.5 text-body-xs gap-ds-02b', /* px-2.5=10px — no exact DS token */
-        lg: 'h-7 px-ds-04 text-body-sm gap-ds-02b',
+        // `min-h-*` is for a badge without text.
+        // One line is exactly 16, 20, 24 or 28px high: the padding fills what the
+        // line and the border leave. A label that wraps makes the badge taller
+        // instead of being cut, and the corners keep the radius of one line.
+        // xs has no room for the normal line, so its line is 14px.
+        xs: 'min-h-4 rounded-[0.5rem] px-ds-02b text-body-xs leading-[0.875rem] gap-ds-02',
+        sm: 'min-h-5 py-[calc((1.25rem-1lh)/2-1px)] rounded-[0.625rem] px-ds-03 text-body-xs gap-ds-02',
+        md: 'min-h-6 py-[calc((1.5rem-1lh)/2-1px)] rounded-[0.75rem] px-2.5 text-body-xs gap-ds-02b', /* px-2.5=10px — no exact DS token */
+        lg: 'min-h-7 py-[calc((1.75rem-1lh)/2-1px)] rounded-[0.875rem] px-ds-04 text-body-sm gap-ds-02b',
       },
     },
     defaultVariants: {
@@ -84,6 +90,9 @@ const badgeVariants = cva(
     },
   },
 )
+
+/** A circle does not grow. */
+const oneLineHeight: Record<string, string> = { xs: 'h-4', sm: 'h-5', md: 'h-6', lg: 'h-7' }
 
 /** Icon sizing per badge size */
 const iconSizeMap: Record<string, string> = {
@@ -231,7 +240,7 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
     const hasLeading = !!(dot || startIcon || (onClick && selected && !startIcon && !dot))
     const hasTrailing = !!(onDismiss || endIcon)
 
-    const content = (
+    const renderContent = (label: React.ReactNode) => (
       <>
           {/* Dot indicator — animated entrance, uses the shared <Dot> (current colour + pulse) */}
           <AnimatePresence>
@@ -274,12 +283,12 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
           {truncate || maxWidth ? (
             <span
               className="truncate"
-              title={typeof children === 'string' ? children : undefined}
+              title={typeof label === 'string' ? label : undefined}
             >
-              {children}
+              {label}
             </span>
           ) : (
-            children
+            label
           )}
 
           {/* End icon */}
@@ -287,6 +296,30 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
             <span className={cn('shrink-0', iconSizeMap[resolvedSize])}>{normalizeIcon(endIcon)}</span>
           )}
       </>
+    )
+
+    const renderDismiss = (label: React.ReactNode) => (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          // With `asChild` the badge can be a link, and removing it must not follow it.
+          e.preventDefault()
+          onDismiss?.()
+        }}
+        className={cn(
+          // -my-px: the button is 1px taller than the line and must not grow the badge.
+          '-my-px shrink-0 rounded-pill text-current/60 hover:text-current hover:bg-current/10 transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-accent-9',
+          resolvedSize === 'xs'
+            ? 'p-0 -mr-0.5 min-w-ds-05 min-h-ds-05'
+            : 'p-px',
+        )}
+        aria-label={
+          `Remove ${typeof label === 'string' ? label : ''}`.trim() || 'Remove'
+        }
+      >
+        <Icon icon={IconX} size="xs" />
+      </button>
     )
 
     return (
@@ -306,7 +339,9 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
             split && 'has-[>button:first-of-type:focus-visible]:ring-2 has-[>button:first-of-type:focus-visible]:ring-accent-9 has-[>button:first-of-type:focus-visible]:ring-offset-1',
             selected && 'ring-1 ring-current/20 transition-shadow duration-fast-02',
             disabled && 'opacity-action-disabled pointer-events-none saturate-[0.3]',
-            circle && 'justify-center px-0 aspect-square',
+            circle && oneLineHeight[resolvedSize],
+            setsHeight(className) && 'h-auto min-h-0',
+            circle && 'justify-center rounded-pill p-0 aspect-square',
             className,
           )}
           style={{ ...style, ...customStyles, ...(maxWidth ? { maxWidth } : undefined) }}
@@ -315,41 +350,24 @@ const Badge = React.forwardRef<HTMLElement, BadgeProps>(
           {...(Comp === 'button' && disabled ? { disabled: true } : {})}
           {...props}
         >
-          {split ? (
-            <button
-              type="button"
-              aria-pressed={pressed}
-              disabled={disabled}
-              onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
-              className="inline-flex items-center gap-[inherit] bg-transparent p-0 text-inherit outline-hidden"
-            >
-              {content}
-            </button>
-          ) : (
-            content
-          )}
-
-          {/* Dismiss button */}
-          {onDismiss && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDismiss()
-              }}
-              className={cn(
-                'shrink-0 rounded-pill text-current/60 hover:text-current hover:bg-current/10 transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-accent-9',
-                resolvedSize === 'xs'
-                  ? 'p-0 -mr-0.5 min-w-ds-05 min-h-ds-05'
-                  : 'p-px',
+          {slotContent(asChild, children, (label) => (
+            <>
+              {split ? (
+                <button
+                  type="button"
+                  aria-pressed={pressed}
+                  disabled={disabled}
+                  onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
+                  className="inline-flex items-center gap-[inherit] bg-transparent p-0 text-inherit outline-hidden"
+                >
+                  {renderContent(label)}
+                </button>
+              ) : (
+                renderContent(label)
               )}
-              aria-label={
-                `Remove ${typeof children === 'string' ? children : ''}`.trim() || 'Remove'
-              }
-            >
-              <Icon icon={IconX} size="xs" />
-            </button>
-          )}
+              {onDismiss && renderDismiss(label)}
+            </>
+          ))}
         </Comp>
       </MotionPreference>
     )

@@ -13,6 +13,7 @@ import {
 import { Text } from '@devalok/shilp-sutra/ui/text'
 
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CARD_INTERACTIVE, CARD_TITLE } from '@/lib/card-recipe'
@@ -101,6 +102,7 @@ const TROUBLESHOOT: DocCard[] = [
 export default function DocsIndexPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Docs', href: '/docs' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">
@@ -112,14 +114,9 @@ export default function DocsIndexPage() {
 
             <section className="flex flex-col gap-ds-05">
               <header className="flex flex-col gap-ds-02 max-w-3xl">
-                <span className="text-ds-xs text-surface-fg-subtle">
-                  Install
-                </span>
-                <h2 className="font-display text-[length:var(--typo-heading-md-size)] font-[number:var(--typo-heading-md-weight)] leading-[var(--typo-heading-md-leading)] text-surface-fg">
-                  Pick your framework.
-                </h2>
+                <h2 className="text-heading-md text-surface-fg">Install</h2>
                 <Text variant="body-sm" className="text-surface-fg-muted">
-                  All six recipes assume Tailwind 4 CSS-first, React 18+, TypeScript optional.
+                  Pick your framework. All six recipes assume Tailwind 4 CSS-first, React 18+, TypeScript optional.
                 </Text>
               </header>
 
@@ -131,9 +128,9 @@ export default function DocsIndexPage() {
             </section>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-ds-06">
-              <DocsSection eyebrow="Customize" title="Make it yours." items={CUSTOMIZE} />
-              <DocsSection eyebrow="Reference" title="Deeper context." items={REFERENCE} />
-              <DocsSection eyebrow="Troubleshoot" title="When things break." items={TROUBLESHOOT} />
+              <DocsSection title="Customize" blurb="Make it yours." items={CUSTOMIZE} />
+              <DocsSection title="Reference" blurb="Deeper context." items={REFERENCE} />
+              <DocsSection title="Troubleshoot" blurb="When things break." items={TROUBLESHOOT} />
             </div>
 
           </div>
@@ -144,20 +141,27 @@ export default function DocsIndexPage() {
   )
 }
 
+/**
+ * No eyebrow slot. The category used to sit above the heading as a small
+ * subtle label, which the house bans outright — a heading is what signposts
+ * a section. So the category IS the heading now, and the line it used to
+ * introduce sits below it as the section's blurb, which is where the rule
+ * says a secondary string belongs.
+ */
 function DocsSection({
-  eyebrow,
   title,
+  blurb,
   items,
 }: {
-  eyebrow: string
   title: string
+  blurb: string
   items: DocCard[]
 }) {
   return (
     <section className="flex flex-col gap-ds-04">
       <header className="flex flex-col gap-ds-01">
-        <span className="text-ds-xs text-surface-fg-subtle">{eyebrow}</span>
         <h2 className="text-ds-lg text-surface-fg font-semibold">{title}</h2>
+        <p className="text-ds-sm text-surface-fg-muted">{blurb}</p>
       </header>
       <ul className="flex flex-col gap-ds-03">
         {items.map((item) => (
@@ -179,7 +183,7 @@ function DocLinkCard({ item }: { item: DocCard }) {
           <item.Icon size={18} className="text-accent-11 shrink-0 mt-1" />
           <IconArrowRight
             size={16}
-            className="text-surface-fg-subtle group-hover:translate-x-1 group-hover:text-surface-fg transition-transform duration-fast-02 ease-productive-standard shrink-0 mt-1"
+            className="text-surface-fg-subtle group-hover:text-surface-fg transition-colors duration-fast-02 ease-productive-standard shrink-0 mt-1"
           />
         </div>
         <h3 className={CARD_TITLE}>{item.name}</h3>

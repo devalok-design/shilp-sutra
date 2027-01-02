@@ -1,8 +1,17 @@
 // @server-safe
 /**
- * Shared relative-time formatting utility.
+ * How long ago a moment was: "Just now", "5m ago", "3h ago", "6d ago". From
+ * seven days on it prints the day, such as "5 Apr".
+ *
+ * That day depends on the time zone. Without `timeZone` it is the device's, so
+ * a server on UTC and a reader in India can print different days for the same
+ * moment. Pass `timeZone` (an IANA name such as `'Asia/Kolkata'`) and both
+ * print the same one.
  */
-export function formatRelativeTime(dateInput: Date | string): string {
+export function formatRelativeTime(
+  dateInput: Date | string,
+  { timeZone }: { timeZone?: string } = {},
+): string {
   const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
   const now = new Date()
   const diffMs = now.getTime() - date.getTime()
@@ -17,7 +26,7 @@ export function formatRelativeTime(dateInput: Date | string): string {
   const diffDay = Math.floor(diffHour / 24)
   if (diffDay < 7) return `${diffDay}d ago`
 
-  return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone })
 }
 
 // ── Date-only values ('YYYY-MM-DD') ──────────────────────────────────────────
@@ -66,18 +75,28 @@ export function toDateOnly(date: Date): DateOnly {
   return fromUTC(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())))
 }
 
+// Building a formatter costs far more than using one, and lists ask for a day per
+// row on every render. An app uses one zone or a few, so this stays small.
+const dayFormatters = new Map<string, Intl.DateTimeFormat>()
+
 /**
  * Today's calendar day in `timeZone` (an IANA name such as `'Asia/Kolkata'`).
  * Without a time zone it uses the device's. `now` is for tests.
  */
 export function todayIn(timeZone?: string, now: Date = new Date()): DateOnly {
-  // en-CA prints YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
+  if (timeZone === undefined) return toDateOnly(now)
+  let formatter = dayFormatters.get(timeZone)
+  if (!formatter) {
+    // en-CA prints YYYY-MM-DD.
+    formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+    dayFormatters.set(timeZone, formatter)
+  }
+  return formatter.format(now)
 }
 
 /** `d` moved by `n` days (negative goes back). */

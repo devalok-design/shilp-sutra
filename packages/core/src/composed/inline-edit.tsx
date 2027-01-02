@@ -4,6 +4,7 @@ import { IconPencil } from '@tabler/icons-react'
 import * as React from 'react'
 
 import { Icon } from '../ui/icon'
+import { isComposing } from '../ui/lib/is-composing'
 import { cn } from '../ui/lib/utils'
 import { Spinner } from '../ui/spinner'
 
@@ -51,11 +52,14 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
   const [focused, setFocused] = React.useState(false)
   const editRef = React.useRef<HTMLSpanElement>(null)
   const snapshotRef = React.useRef(value)
+  const selectPendingRef = React.useRef(false)
 
   const isSaving = savingProp || saving
   const isEmpty = !value
 
-  // Sync DOM text when value changes externally (and not focused)
+  // Sync DOM text when value changes externally (and not focused).
+  // The placeholder never goes into the text: commit() reads the text back on
+  // every blur, so it would be saved as the value. CSS paints it instead.
   React.useEffect(() => {
     if (!focused && editRef.current) {
       editRef.current.textContent = value
@@ -67,18 +71,27 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
     setFocused(true)
     snapshotRef.current = value
 
-    // Select all text on focus (like clicking a file name in Finder)
-    requestAnimationFrame(() => {
-      if (!editRef.current) return
-      const range = document.createRange()
-      range.selectNodeContents(editRef.current)
-      const sel = window.getSelection()
-      sel?.removeAllRanges()
-      sel?.addRange(range)
-    })
+    // Select all text on focus (like clicking a file name in Finder). It waits a
+    // frame because a click places the caret after the focus event.
+    selectPendingRef.current = true
+    requestAnimationFrame(selectAllIfPending)
+  }
+
+  // A key pressed before that frame runs this first. Otherwise the typed
+  // character would be selected too, and the next one would replace it.
+  function selectAllIfPending() {
+    if (!selectPendingRef.current) return
+    selectPendingRef.current = false
+    if (!editRef.current) return
+    const range = document.createRange()
+    range.selectNodeContents(editRef.current)
+    const sel = window.getSelection()
+    sel?.removeAllRanges()
+    sel?.addRange(range)
   }
 
   async function commit() {
+    selectPendingRef.current = false
     if (!editRef.current) return
     setFocused(false)
     const raw = editRef.current.textContent ?? ''
@@ -113,6 +126,8 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
+    selectAllIfPending()
+    if (isComposing(e)) return
     if (e.key === 'Escape') {
       e.preventDefault()
       cancel()
@@ -171,12 +186,13 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(({
           focused && 'rounded-control-inner -mx-ds-01 px-ds-01 bg-surface-panel-hover ring-1 ring-accent-7',
           // Empty: show placeholder styling
           isEmpty && !focused && 'text-surface-fg-subtle italic',
+          isEmpty && !focused && !readOnly && 'empty:before:content-[attr(data-placeholder)]',
           // Read-only
           readOnly && 'cursor-default',
         )}
         data-placeholder={placeholder}
       >
-        {value || (focused ? '' : placeholder)}
+        {value}
       </span>
       {!readOnly && !focused && !isSaving && (
         <Icon icon={IconPencil} size="xs" className="text-surface-fg-subtle opacity-0 group-hover:opacity-100 transition-opacity duration-fast-01 shrink-0" />

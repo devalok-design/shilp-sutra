@@ -174,7 +174,8 @@ export const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
           <svg
             width={containerWidth}
             height={height}
-            role="img"
+            // An image hides what is inside it, so clickable labels need a group.
+            role={onAxisClick ? 'group' : 'img'}
             aria-label={ariaLabel ?? 'Radar chart'}
           >
             <g transform={`translate(${containerWidth / 2},${height / 2})`}>
@@ -232,6 +233,13 @@ export const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
                   onClick: clickable ? () => onAxisClick(label, i) : undefined,
                   role: clickable ? 'button' : undefined,
                   tabIndex: clickable ? 0 : undefined,
+                  onKeyDown: clickable
+                    ? (e: React.KeyboardEvent<SVGTextElement>) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') return
+                        e.preventDefault()
+                        if (!e.repeat) onAxisClick(label, i)
+                      }
+                    : undefined,
                   onMouseMove: desc
                     ? (e: React.MouseEvent<SVGTextElement>) => {
                         const rect = e.currentTarget.closest('div')?.getBoundingClientRect()

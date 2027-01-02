@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { Banner } from '../../ui/banner'
 import { Button } from '../../ui/button'
+import { useLink } from '../../ui/lib/link-context'
 import { cn } from '../../ui/lib/utils'
 import { Link } from '../../ui/link'
 import { useConsent } from './consent-context'
@@ -28,6 +29,7 @@ export interface ConsentBannerProps {
 export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps>(
   ({ className }, ref) => {
     const { engine, status, copy, policyHref, save, openPreferences, announce } = useConsent()
+    const PolicyLink = useLink()
     const textId = React.useId()
     const cardRef = React.useRef<HTMLDivElement | null>(null)
     const [spacer, setSpacer] = React.useState(0)
@@ -90,7 +92,9 @@ export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps
                 {policyHref && (
                   <>
                     {' '}
-                    <Link href={policyHref}>{copy.policyLinkText}</Link>
+                    <Link asChild>
+                      <PolicyLink href={policyHref}>{copy.policyLinkText}</PolicyLink>
+                    </Link>
                   </>
                 )}
               </p>
@@ -101,14 +105,12 @@ export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps
                 <Button variant="soft" fullWidth onClick={decide(true)}>
                   {copy.acceptAll}
                 </Button>
-                <Button
-                  variant="link"
-                  className="col-span-2 justify-self-center"
-                  aria-haspopup="dialog"
-                  onClick={openPreferences}
-                >
-                  {copy.managePreferences}
-                </Button>
+                {/* The span is on a wrapper: Button puts its className inside its own wrapper. */}
+                <div className="col-span-2 flex justify-center">
+                  <Button variant="link" aria-haspopup="dialog" onClick={openPreferences}>
+                    {copy.managePreferences}
+                  </Button>
+                </div>
               </div>
             </div>
           </Banner>

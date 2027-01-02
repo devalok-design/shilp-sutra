@@ -4,6 +4,8 @@ import { Button } from '@devalok/shilp-sutra/ui/button'
 import { Text } from '@devalok/shilp-sutra/ui/text'
 import { CodeBlock } from '@/components/code-block'
 import { BuildathonHero } from '@/components/buildathon-hero'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
+import { pageMetadata } from '@/lib/page-metadata'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { TrackedLink } from '@/components/tracked-link'
@@ -35,13 +37,13 @@ export const revalidate = 900
 export async function generateMetadata(): Promise<Metadata> {
   const open = isOpen()
 
-  return {
-    title: 'Build with Shilp Sutra',
+  return pageMetadata({
+    path: '/buildathon',
+    title: 'Buildathon',
     description: open
       ? `An online buildathon by Devalok, ${DATES}. Open to everyone, solo or team. Build anything that runs on Shilp Sutra and solves a problem with real cause. The winner receives ${PRIZE} worth of brand identity, GTM strategy, and ongoing support from Devalok. Entries close ${CLOSES}.`
       : `An online buildathon by Devalok, ${DATES}. Entries closed ${CLOSES} and judging is under way. The winner receives ${PRIZE} worth of brand identity, GTM strategy, and ongoing support from Devalok.`,
-    alternates: { canonical: 'https://shilp-sutra.devalok.in/buildathon' },
-  }
+  })
 }
 
 /**
@@ -58,6 +60,7 @@ export default function BuildathonPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Build with Shilp Sutra', href: '/buildathon' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <BuildathonHero open={open} />

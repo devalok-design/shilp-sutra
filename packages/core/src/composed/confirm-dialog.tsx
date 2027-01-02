@@ -1,9 +1,11 @@
 'use client'
 
+import { useComposedRefs } from '@primitives/_internal/react-compose-refs'
 import * as React from 'react'
 
 import {
   AlertDialog,
+  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -51,21 +53,29 @@ const ConfirmDialog = React.forwardRef<HTMLDivElement, ConfirmDialogProps>(
     },
     ref,
   ) => {
+    const contentRef = React.useRef<HTMLDivElement>(null)
+    const composedRef = useComposedRefs(ref, contentRef)
+
+    // Loading disables both buttons, so the pressed one loses focus and Tab would
+    // walk through the page behind. The dialog itself holds focus instead.
+    React.useEffect(() => {
+      if (open && loading) contentRef.current?.focus({ preventScroll: true })
+    }, [open, loading])
+
     return (
       <AlertDialog open={open} onOpenChange={onOpenChange}>
-        <AlertDialogContent ref={ref} className={className} {...props}>
+        <AlertDialogContent ref={composedRef} className={className} {...props}>
           <AlertDialogHeader>
             <AlertDialogTitle>{title}</AlertDialogTitle>
             <AlertDialogDescription>{description}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <Button
-              variant="soft"
-              disabled={loading}
-              onClick={() => onOpenChange(false)}
-            >
-              {cancelText}
-            </Button>
+            {/* AlertDialogCancel closes through onOpenChange and takes the first focus. */}
+            <AlertDialogCancel asChild>
+              <Button variant="soft" disabled={loading}>
+                {cancelText}
+              </Button>
+            </AlertDialogCancel>
             <Button
               variant="solid"
               color={color}

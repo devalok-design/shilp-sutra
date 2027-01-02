@@ -17,6 +17,17 @@ describe('StatCard', () => {
     expect(screen.getByText('$48,200')).toBeInTheDocument()
   })
 
+  it('gives a screen reader a long amount once, in one piece', () => {
+    const { container } = render(<StatCard label="Billed" value="₹12,34,56,78,901.50" />)
+    // The visible pieces are hidden from assistive technology; the whole amount is not.
+    const amount = screen.getByText('₹12,34,56,78,901.50')
+    expect(amount.closest('[aria-hidden]')).toBeNull()
+    const pieces = container.querySelector('.tabular-nums')
+    expect(pieces).toHaveAttribute('aria-hidden', 'true')
+    expect(pieces).toHaveTextContent('₹12,34,56,78,901.50')
+    expect(pieces?.querySelectorAll('wbr')).toHaveLength(4)
+  })
+
   it('renders title as alias for label', () => {
     render(<StatCard title="Users" value={142} />)
     expect(screen.getByText('Users')).toBeInTheDocument()

@@ -81,10 +81,7 @@ export function PricingBlock() {
   return (
     <div className="flex flex-col gap-ds-12 py-ds-09">
       <header className="text-center max-w-2xl mx-auto flex flex-col gap-ds-03 px-page-x">
-        <Text variant="label-md" className="text-surface-fg-subtle">
-          Pricing
-        </Text>
-        <Text variant="heading-2xl" className="text-surface-fg">
+        <Text variant="heading-2xl" as="h2" className="text-surface-fg">
           Start free. Pay only when the studio scales with you.
         </Text>
         <Text variant="body-md" className="text-surface-fg-muted">
@@ -104,10 +101,10 @@ export function PricingBlock() {
               </div>
             )}
             <CardHeader>
-              <CardTitle>{tier.name}</CardTitle>
+              <CardTitle><h3 className="font-sans">{tier.name}</h3></CardTitle>
               <CardDescription>{tier.blurb}</CardDescription>
               <div className="flex items-baseline gap-ds-02 mt-ds-04">
-                <Text variant="heading-xl" className="text-surface-fg">
+                <Text variant="heading-xl" as="p" className="text-surface-fg">
                   {tier.price}
                 </Text>
                 <Text variant="body-sm" className="text-surface-fg-subtle">
@@ -139,14 +136,14 @@ export function PricingBlock() {
       </div>
 
       <section className="max-w-2xl mx-auto px-page-x flex flex-col gap-ds-05">
-        <Text variant="heading-md" className="text-surface-fg text-center">
+        <Text variant="heading-md" as="h2" className="text-surface-fg text-center">
           Common questions.
         </Text>
         <dl className="flex flex-col gap-ds-04">
           {faqs.map((f) => (
             <div
               key={f.q}
-              className="p-ds-05 rounded-ds-md border border-surface-border-subtle bg-surface-panel"
+              className="p-ds-05 rounded-control border border-surface-border-subtle bg-surface-panel"
             >
               <dt>
                 <Text variant="label-md" className="text-surface-fg">

@@ -76,7 +76,13 @@ var AlertDialogContent = React.forwardRef(
             ref: composedRefs,
             onOpenAutoFocus: composeEventHandlers(contentProps.onOpenAutoFocus, (event) => {
               event.preventDefault();
-              cancelRef.current?.focus({ preventScroll: true });
+              const cancel = cancelRef.current;
+              cancel?.focus({ preventScroll: true });
+              // shilp-sutra: with no AlertDialogCancel, or a disabled one, focus used
+              // to stay on the page behind and Tab was not trapped. Focus the dialog
+              // itself, not its first button: that may be the destructive one, and
+              // the key that opened the dialog may still be repeating.
+              if (!cancel || document.activeElement !== cancel) contentRef.current?.focus({ preventScroll: true });
             }),
             onPointerDownOutside: (event) => event.preventDefault(),
             onInteractOutside: (event) => event.preventDefault(),

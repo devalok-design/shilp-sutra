@@ -152,13 +152,13 @@ const hours = [
 - In BarChart, Tab stops on every bar. In LineChart, it stops on every point along the x axis. Focus shows the tooltip, and each stop has a name such as "Jan, Design: 120". `showTooltip={false}` removes these stops.
 - AreaChart, PieChart and RadarChart show exact values on hover only. Put the numbers in a Table nearby.
 - GaugeChart reports the plain number, not your `valueLabel`. Pass `aria-valuetext` when the unit matters.
+- With `onAxisClick`, each RadarChart axis label is a button that works with Tab, Enter and Space, and the chart is announced as a group instead of an image.
 - Series and slices are told apart by colour alone, in the legend too.
 
 ## Do and don't
 - **Do** say what the chart shows in `ariaLabel`: "Hours on design and build, January to May".
 - **Do** give a Sparkline its own `aria-label`, or `aria-hidden` when the figure is already in text beside it.
 - **Don't** plot many series in one chart. Use a few, or one small chart for each.
-- **Don't** depend on `onAxisClick` in RadarChart. The axis labels take focus, but Enter does nothing. Add a Button for the same action.
 
 ## Composability
 - **Charts size themselves.** Each fills the width of its parent and takes `height` in pixels. Use `ChartContainer` only to draw a chart of your own: it measures the width and passes the inner size to a render function.

@@ -2,8 +2,6 @@
 
 # Install: Astro
 
-> Setup recipe for adding `@devalok/shilp-sutra` to an Astro project with React islands.
-
 ## 1. Detect
 
 You are in this recipe if:

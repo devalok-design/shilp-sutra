@@ -59,6 +59,10 @@ const config: NextConfig = {
       },
     ]
   },
+  // The markdown of a component or guide page is at its address plus .md.
+  async rewrites() {
+    return [{ source: '/:section(components|docs)/:slug.md', destination: '/markdown/:section/:slug' }]
+  },
   // The Preset Library registry lives as static files in public/r/ (generated
   // by scripts/build-registry.mjs at prebuild). Open CORS so the shadcn CLI,
   // the shilp-sutra MCP, and browser-based registry viewers can fetch it.

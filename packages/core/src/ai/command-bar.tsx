@@ -34,6 +34,7 @@ import {
 } from '../ui/dialog'
 import { Icon } from '../ui/icon'
 import { IconProvider } from '../ui/icon-context'
+import { isComposing } from '../ui/lib/is-composing'
 import { getIsMac, getModifierDisplay,matchesKeybinding } from '../ui/lib/keybinding'
 import { springs,tweens } from '../ui/lib/motion'
 import { normalizeIcon } from '../ui/lib/normalize-icon'
@@ -197,7 +198,7 @@ function RotatingPlaceholder({
 
   if (reducedMotion) {
     return (
-      <span className="pointer-events-none absolute text-surface-fg-subtle">
+      <span className="pointer-events-none absolute inset-x-0 truncate text-surface-fg-subtle">
         {placeholders[currentIndex]}
       </span>
     )
@@ -211,7 +212,7 @@ function RotatingPlaceholder({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 4 }}
         transition={tweens.fade}
-        className="pointer-events-none absolute text-surface-fg-subtle"
+        className="pointer-events-none absolute inset-x-0 truncate text-surface-fg-subtle"
       >
         {placeholders[currentIndex]}
       </motion.span>
@@ -391,6 +392,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
 
     // -- Keyboard handler --
     const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (isComposing(e)) return
       switch (e.key) {
         case 'ArrowDown': {
           if (!hasGroups || filteredItems.length === 0) return
@@ -506,7 +508,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
         />
 
         {/* Input wrapper */}
-        <div className="relative flex flex-1 items-center">
+        <div className="relative flex min-w-0 flex-1 items-center">
           {!query && !isFocused && placeholders.length > 1 && (
             <RotatingPlaceholder
               placeholders={placeholders}
@@ -537,7 +539,7 @@ const CommandBar = React.forwardRef<HTMLDivElement, CommandBarProps>(
             aria-autocomplete={hasGroups ? 'list' : undefined}
             aria-label={agentName ? `Ask ${agentName}` : 'AI Command Bar'}
             className={cn(
-              'flex-1 bg-transparent text-surface-fg outline-hidden',
+              'min-w-0 flex-1 bg-transparent text-surface-fg text-ellipsis outline-hidden',
               'placeholder:text-surface-fg-subtle',
               isCompact ? 'h-9 text-body-sm' : 'h-12 text-body-lg',
               isProcessing && 'cursor-wait',

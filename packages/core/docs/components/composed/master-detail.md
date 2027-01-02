@@ -20,6 +20,8 @@ MasterDetail (root), MasterDetail.List, MasterDetail.Detail, MasterDetail.ListIt
     masterWidth: string (master panel width on desktop)
     breakpoint: "sm" | "md" | "lg" (below this, stacked mobile mode activates)
     emptyState: ReactNode (shown in the detail pane when nothing is selected)
+    selectedMark: "icon" | "block" | "dot" | "tick" (how the open row is marked; default: the nearest `data-selected-mark` above it, else "icon". See [Choose how the current item is marked](../../recipes/customize-brand.md#choose-how-the-current-item-is-marked))
+    selectedColor: "neutral" | "accent" (the colour of its words and icon; default: the nearest `data-selected-color` above it, else "neutral")
     onNavigate: (direction: "up" | "down") => void
 
 Selection can be controlled (`selected`) or owned by the component
@@ -78,3 +80,10 @@ Selection can be controlled (`selected`) or owned by the component
 - On mobile (below breakpoint), List and Detail are mutually exclusive — selecting an item hides the list
 - The `onBack` callback is required for the mobile back button to appear in the Detail pane
 - Uses `window.matchMedia` — SSR renders desktop layout initially, then hydrates to correct mode
+
+## Changes
+### Unreleased
+- **Changed** The open row has heavier words and an arrow at its end, and no fill.
+- **Added** `selectedMark`, to use a grey block, a dot or a tick instead of the arrow.
+- **Added** `selectedColor`, to give its words and icon the accent colour of the theme.
+

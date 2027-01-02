@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { NotificationPreferences } from './notification-preferences'
+import { expect } from 'storybook/test'
+
 import type {
   NotificationPreference,
   NotificationProject,
 } from './notification-preferences'
+import { NotificationPreferences } from './notification-preferences'
 
 // ── Mock Data ────────────────────────────────────────────────
 
@@ -195,5 +197,47 @@ export const CriticalOnlySetup: Story = {
       },
     ],
     projects: mockProjects,
+  },
+}
+
+/** On a phone the controls wrap under the rule name instead of leaving the card. */
+export const Narrow: Story = {
+  args: {
+    preferences: mockPreferences,
+    projects: mockProjects,
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 294 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    for (const toggle of canvasElement.querySelectorAll('[role="switch"]')) {
+      const row = toggle.closest('.py-ds-04') as HTMLElement
+      await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth)
+      await expect(row.querySelector('p')!.getBoundingClientRect().width).toBeGreaterThan(100)
+    }
+  },
+}
+
+/** A project name without spaces breaks inside its row. */
+export const LongProjectNameOnPhone: Story = {
+  name: 'Test: a long project name stays inside its row',
+  parameters: {
+    viewport: {
+      defaultViewport: 'phone320',
+      options: { phone320: { name: 'Phone 320', styles: { width: '320px', height: '720px' } } },
+    },
+  },
+  args: {
+    preferences: [{ ...mockPreferences[2], projectId: 'long' }],
+    projects: [{ id: 'long', title: 'Devalok_Brand_Guidelines_Final_v3_approved_by_client_2026' }],
+  },
+  play: async ({ canvasElement }) => {
+    const name = Array.from(canvasElement.querySelectorAll('p')).find((p) => p.textContent?.startsWith('Devalok_Brand'))!
+    await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth)
+    await expect(name.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
 }

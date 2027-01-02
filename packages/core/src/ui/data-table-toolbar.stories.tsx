@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, within } from 'storybook/test'
 import { DataTable } from './data-table'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Badge } from './badge'
@@ -221,4 +222,70 @@ export const AllDensities: Story = {
       </div>
     </div>
   ),
+}
+
+const phone390 = {
+  layout: 'fullscreen',
+  viewport: {
+    defaultViewport: 'phone390',
+    options: { phone390: { name: 'Phone 390', styles: { width: '390px', height: '844px' } } },
+  },
+}
+
+/** The page must not scroll sideways, and every control must stay inside the table's width. */
+async function expectToolbarFits(canvasElement: HTMLElement) {
+  const root = document.documentElement
+  await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+  const canvas = within(canvasElement)
+  // The table's scroll box is as wide as the space the DataTable has.
+  const space = canvas.getByRole('table').parentElement!.getBoundingClientRect()
+  const controls = [
+    ...canvas.queryAllByRole('textbox', { name: 'Search all columns' }),
+    canvas.getByRole('button', { name: /column visibility/i }),
+    canvas.getByRole('button', { name: /table density/i }),
+    canvas.getByRole('button', { name: /export/i }),
+  ]
+  for (const control of controls) {
+    const box = control.getBoundingClientRect()
+    await expect(box.left).toBeGreaterThanOrEqual(space.left - 1)
+    await expect(box.right).toBeLessThanOrEqual(space.right + 1)
+  }
+}
+
+/**
+ * Search plus buttons on a 390 px phone. The buttons move to a second line, so
+ * the search field gets the full width and the page does not scroll sideways.
+ */
+export const SearchOnPhone: Story = {
+  parameters: phone390,
+  render: () => (
+    <DataTable columns={columns} data={data.slice(0, 4)} toolbar globalFilter />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectToolbarFits(canvasElement)
+    const search = within(canvasElement).getByRole('textbox', { name: 'Search all columns' })
+    // Wide enough to show its whole placeholder.
+    await expect(search.scrollWidth).toBeLessThanOrEqual(search.clientWidth)
+  },
+}
+
+/**
+ * The same phone with the table inside a padded container, where the three
+ * buttons alone are wider than the space left. They wrap, right-aligned.
+ */
+export const NarrowContainerOnPhone: Story = {
+  parameters: phone390,
+  render: () => (
+    <div className="p-ds-05">
+      <DataTable
+        columns={columns}
+        data={data.slice(0, 4)}
+        toolbar
+        density="comfortable"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectToolbarFits(canvasElement)
+  },
 }

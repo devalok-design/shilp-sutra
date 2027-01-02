@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import {
   IconGitCommit,
   IconMessageCircle,
@@ -312,5 +312,16 @@ export const CustomRenderItem: Story = {
         story: 'Use `renderItem` to render specific items with a custom card. Return `undefined` to fall back to the default `ActivityEntry`.',
       },
     },
+  },
+}
+
+/** The avatar has the size its 9px initials are made for, not the 40px default. */
+export const SmallAvatars: Story = {
+  name: 'Test: avatars are 20px',
+  args: Default.args,
+  play: async ({ canvas }) => {
+    const avatar = canvas.getByText('AM').parentElement!
+    await expect(avatar.getBoundingClientRect().width).toBe(20)
+    await expect(avatar.getBoundingClientRect().height).toBe(20)
   },
 }

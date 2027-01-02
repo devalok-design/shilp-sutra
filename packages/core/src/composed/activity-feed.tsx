@@ -8,7 +8,7 @@ import { MotionPreference } from '../motion/motion-preference'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
-import { formatRelativeTime } from '../ui/lib/date-utils'
+import { addDays, formatRelativeTime, todayIn, weekdayOf } from '../ui/lib/date-utils'
 import type { IconInput } from '../ui/lib/icon-input'
 import { tweens } from '../ui/lib/motion'
 import { cn } from '../ui/lib/utils'
@@ -42,6 +42,12 @@ export interface ActivityFeedProps extends React.HTMLAttributes<HTMLDivElement> 
   maxInitialItems?: number
   groupBy?: 'time' | 'none'
   groupLabels?: GroupLabels
+  /**
+   * Time zone for the printed days and the time groups: an IANA name such as
+   * `'Asia/Kolkata'`. Set it on server-rendered pages, so the server and the
+   * browser print the same day. Without it, the device's own.
+   */
+  timeZone?: string
   /** Custom renderer per item. Return ReactNode for custom rendering, undefined to use default ActivityEntry. */
   renderItem?: (item: ActivityItem, index: number) => React.ReactNode | undefined
 }
@@ -63,25 +69,18 @@ const DEFAULT_GROUP_LABELS: Required<GroupLabels> = {
 
 /**
  * Buckets items into time-based groups: today, yesterday, earlier this week (since Monday), older.
- * Skips empty groups.
+ * Skips empty groups. Days are the device's own, or those of `timeZone`.
  */
 export function groupItemsByTime(
   items: ActivityItem[],
   labels?: GroupLabels,
+  { timeZone }: { timeZone?: string } = {},
 ): { label: string; items: ActivityItem[] }[] {
   const l = { ...DEFAULT_GROUP_LABELS, ...labels }
-  const now = new Date()
-
-  // Start of today (midnight local)
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  // Start of yesterday
-  const startOfYesterday = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000)
-  // Start of this week (Monday)
-  const dayOfWeek = now.getDay() // 0=Sun, 1=Mon, ...
-  const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1
-  const startOfWeek = new Date(
-    startOfToday.getTime() - daysSinceMonday * 24 * 60 * 60 * 1000,
-  )
+  // Calendar days as 'YYYY-MM-DD', which sort as text.
+  const todayDay = todayIn(timeZone)
+  const yesterdayDay = addDays(todayDay, -1)
+  const mondayDay = addDays(todayDay, -((weekdayOf(todayDay) + 6) % 7))
 
   const today: ActivityItem[] = []
   const yesterday: ActivityItem[] = []
@@ -93,13 +92,14 @@ export function groupItemsByTime(
       typeof item.timestamp === 'string'
         ? new Date(item.timestamp)
         : item.timestamp
-    const t = ts.getTime()
+    // An unreadable timestamp has no day, so it goes last.
+    const day = Number.isNaN(ts.getTime()) ? '' : todayIn(timeZone, ts)
 
-    if (t >= startOfToday.getTime()) {
+    if (day >= todayDay) {
       today.push(item)
-    } else if (t >= startOfYesterday.getTime()) {
+    } else if (day >= yesterdayDay) {
       yesterday.push(item)
-    } else if (t >= startOfWeek.getTime()) {
+    } else if (day >= mondayDay) {
       thisWeek.push(item)
     } else {
       older.push(item)
@@ -133,9 +133,11 @@ function LoadingSkeleton({ compact }: { compact: boolean }) {
 function ActivityEntry({
   item,
   compact,
+  timeZone,
 }: {
   item: ActivityItem
   compact: boolean
+  timeZone?: string
 }) {
   const [expandedDetail, setExpandedDetail] = React.useState(false)
   const detailId = React.useId()
@@ -206,7 +208,7 @@ function ActivityEntry({
               ).toISOString()
             }
           >
-            {formatRelativeTime(item.timestamp)}
+            {formatRelativeTime(item.timestamp, { timeZone })}
           </time>
         </div>
 
@@ -291,6 +293,7 @@ const ActivityFeed = React.forwardRef<HTMLDivElement, ActivityFeedProps>(
       maxInitialItems,
       groupBy = 'none',
       groupLabels,
+      timeZone,
       renderItem,
       className,
       ...props
@@ -333,7 +336,7 @@ const ActivityFeed = React.forwardRef<HTMLDivElement, ActivityFeedProps>(
           return <CustomEntry item={item} compact={compact}>{custom}</CustomEntry>
         }
       }
-      return <ActivityEntry item={item} compact={compact} />
+      return <ActivityEntry item={item} compact={compact} timeZone={timeZone} />
     }
 
     return (
@@ -342,7 +345,7 @@ const ActivityFeed = React.forwardRef<HTMLDivElement, ActivityFeedProps>(
           {/* Items */}
           {useGrouping ? (
             <div>
-              {groupItemsByTime(visibleItems, groupLabels).map((group, gi) => (
+              {groupItemsByTime(visibleItems, groupLabels, { timeZone }).map((group, gi) => (
                 <div key={group.label}>
                   <GroupHeader label={group.label} isFirst={gi === 0} />
                   {/* Timeline line scoped to this group */}

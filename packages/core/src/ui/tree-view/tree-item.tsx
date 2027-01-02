@@ -9,6 +9,7 @@ import { IconProvider } from '../icon-context'
 import type { IconInput } from '../lib/icon-input'
 import { normalizeIcon } from '../lib/normalize-icon'
 import { cn } from '../lib/utils'
+import { getKeyboardRow } from './tab-stop'
 import { useTreeContext } from './tree-view'
 
 export interface TreeItemProps {
@@ -18,6 +19,8 @@ export interface TreeItemProps {
   label: React.ReactNode
   /** Optional icon rendered before the label. Accepts any `IconInput`. */
   icon?: IconInput
+  /** Shown in place of `icon` while the item is chosen, such as a filled folder. */
+  selectedIcon?: IconInput
   /** Secondary label rendered after the primary label */
   secondaryLabel?: React.ReactNode
   /** Action buttons rendered at the end of the row */
@@ -32,12 +35,16 @@ export interface TreeItemProps {
   className?: string
 }
 
+/** Keys and checkboxes toggle one row under `multiSelect`; without it, `select` ignores this. */
+const ADD_TO_SELECTION = { ctrlKey: true }
+
 const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
   (
     {
       itemId,
       label,
       icon,
+      selectedIcon,
       secondaryLabel,
       actions,
       disabled = false,
@@ -48,6 +55,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
     ref,
   ) => {
     const ctx = useTreeContext()
+    const labelId = React.useId()
     const hasChildren = React.Children.count(children) > 0
     const isExpanded = ctx.tree.isExpanded(itemId)
     const isSelected = ctx.tree.isSelected(itemId)
@@ -64,10 +72,11 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (disabled) return
+      // A button or field the app put in the row keeps its own keys.
+      if (disabled || getKeyboardRow(e.target as Element) !== e.currentTarget) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
-        ctx.tree.select(itemId)
+        ctx.tree.select(itemId, ADD_TO_SELECTION)
       }
       if (e.key === 'ArrowRight' && hasChildren && !isExpanded) {
         e.preventDefault()
@@ -125,23 +134,24 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
         <div
           role="presentation"
           data-tree-item={itemId}
-          tabIndex={disabled ? -1 : 0}
+          // The tree is one Tab stop: `syncTabStop` puts one row at 0.
+          tabIndex={-1}
           onClick={handleRowClick}
           onKeyDown={handleKeyDown}
           style={{ paddingLeft: `calc(${depth} * var(--spacing-ds-05b) + var(--spacing-ds-03))` }}
           className={cn(
             'flex items-center gap-ds-02 py-ds-02 px-ds-02 rounded-control cursor-pointer transition-colors duration-fast-01',
-            // Hover only applies when NOT selected. `hover:bg-…` is specificity
-            // (0,2,0) while the conditional `bg-accent-4` below compiles to a
-            // plain (0,1,0) class, so an unqualified hover won every time and
-            // pointing at a selected row visibly deselected it. Table solves the
-            // same problem with `data-[state=selected]:hover:…`.
-            !isSelected && 'hover:bg-surface-panel-hover',
+            'hover:bg-surface-panel-hover',
             // Inset: nested rows live inside the collapse wrapper's `overflow-hidden`,
             // which cut an outside ring on three sides.
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-9',
-            isSelected &&
-              'bg-accent-4 text-accent-11 hover:bg-accent-5',
+            isSelected && [
+              'selected-mark',
+              // The checkbox is the tick already.
+              ctx.checkboxes && '[--selected-end:var(--selected-end-boxed,none)]',
+              // These push themselves to the end; the mark then follows them.
+              (secondaryLabel || actions) && '[--selected-end-gap:var(--spacing-ds-02)]',
+            ],
             disabled && 'opacity-action-disabled cursor-not-allowed pointer-events-none',
             className,
           )}
@@ -152,6 +162,7 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
               type="button"
               tabIndex={-1}
               aria-hidden="true"
+              data-tree-control=""
               onClick={handleChevronClick}
               className="flex shrink-0 items-center justify-center p-0 border-0 bg-transparent cursor-pointer"
             >
@@ -175,9 +186,11 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
               indeterminate={checkboxState.indeterminate}
               disabled={disabled}
               tabIndex={-1}
+              aria-labelledby={labelId}
+              data-tree-control=""
               onClick={(e) => e.stopPropagation()}
               onCheckedChange={() => {
-                if (!disabled) ctx.tree.select(itemId)
+                if (!disabled) ctx.tree.select(itemId, ADD_TO_SELECTION)
               }}
               className="shrink-0"
             />
@@ -185,17 +198,17 @@ const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(
 
           {/* Icon */}
           {icon && (
-            <span className="flex shrink-0 items-center text-surface-fg-subtle">
-              <IconProvider size="sm">{normalizeIcon(icon)}</IconProvider>
+            <span className={cn('flex shrink-0 items-center', !isSelected && 'text-surface-fg-subtle')}>
+              <IconProvider size="sm">{normalizeIcon(isSelected && selectedIcon ? selectedIcon : icon)}</IconProvider>
             </span>
           )}
 
           {/* Label */}
-          <span className="min-w-0 truncate text-body-sm">{label}</span>
+          <span id={labelId} className={'min-w-0 truncate text-body-sm'}>{label}</span>
 
           {/* Secondary label */}
           {secondaryLabel && (
-            <span className="ml-auto truncate text-caption text-surface-fg-muted">
+            <span className="ml-auto truncate text-caption font-normal text-surface-fg-muted">
               {secondaryLabel}
             </span>
           )}

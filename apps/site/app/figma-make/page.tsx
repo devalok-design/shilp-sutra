@@ -20,6 +20,7 @@ import { SHILP_SUTRA_VERSION } from '@/lib/version'
 import { CodeBlock } from '@/components/code-block'
 import { MakeKitPaster } from '@/components/make-kit-paster'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { concatGroup, fileCount, getGuidelineGroups } from '@/lib/make-kit-content'
@@ -29,7 +30,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/figma-make',
   title: 'Figma Make kit',
   description:
-    'Generate apps in Figma Make against the production shilp-sutra design system. Register the npm package as a Make kit, paste twenty-six guideline files, and ship prototypes that match the same conventions as production code.',
+    'Figma Make kit for Shilp Sutra. Register the npm package as a Make kit, paste the guideline files, and Figma Make builds with the real React components.',
 })
 
 const KIT_VERSION = SHILP_SUTRA_VERSION
@@ -114,11 +115,11 @@ export default function FigmaMakePage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Figma Make kit', href: '/figma-make' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-5xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">
           <PageHeader
-            eyebrow="For Figma Make"
             title="Generate apps in Figma against the real design system."
             subtitle={`One npm version. ${fileCount()} guideline files. Same conventions as production.`}
             description="Figma Make turns prompts into React. shilp-sutra-as-a-Make-kit teaches it which Button to reach for, which surface a card sits on, why soft beats outline. The Buttons your team already ships, applied to AI-generated screens."
@@ -160,10 +161,10 @@ export default function FigmaMakePage() {
           {/* Steps */}
           <section id="setup" className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 Setup
               </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text variant="body-md" className="text-surface-fg-muted">
                 Six steps. Fifteen minutes, mostly pasting.
               </Text>
             </header>
@@ -199,10 +200,7 @@ export default function FigmaMakePage() {
           {/* Guideline paster */}
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Guidelines
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 {`Paste these ${fileCount()} files into the kit's guideline editor.`}
               </Text>
               <Text variant="body-md" className="text-fg-muted">
@@ -231,15 +229,12 @@ export default function FigmaMakePage() {
           {/* Update cadence */}
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
-                Update cadence
-              </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 When to refresh the kit in your Figma org.
               </Text>
             </header>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-ds-04">
-              <Card variant="outline" color="warning">
+              <Card variant="default" color="warning">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-ds-03">
                     <IconClockExclamation size={18} className="text-warning-11" />
@@ -279,10 +274,10 @@ export default function FigmaMakePage() {
           {/* FAQ */}
           <section className="mb-ds-12">
             <header className="flex flex-col gap-ds-02 max-w-2xl mb-ds-06">
-              <Text variant="label-sm" className="text-surface-fg-subtle">
+              <Text as="h2" variant="heading-md" className="text-surface-fg">
                 FAQ
               </Text>
-              <Text variant="heading-md" className="text-surface-fg">
+              <Text variant="body-md" className="text-surface-fg-muted">
                 Things people ask before they hit publish.
               </Text>
             </header>
@@ -315,7 +310,7 @@ export default function FigmaMakePage() {
                 rel="noreferrer"
                 className="group"
               >
-                <Card variant="outline" interactive>
+                <Card variant="default" interactive>
                   <CardHeader>
                     <CardTitle className="text-ds-md flex items-center gap-ds-02">
                       <IconPackage size={16} className="text-fg-muted" />
@@ -334,7 +329,7 @@ export default function FigmaMakePage() {
                 rel="noreferrer"
                 className="group"
               >
-                <Card variant="outline" interactive>
+                <Card variant="default" interactive>
                   <CardHeader>
                     <CardTitle className="text-ds-md flex items-center gap-ds-02">
                       <IconBrandGithub size={16} className="text-fg-muted" />
@@ -353,7 +348,7 @@ export default function FigmaMakePage() {
                 rel="noreferrer"
                 className="group"
               >
-                <Card variant="outline" interactive>
+                <Card variant="default" interactive>
                   <CardHeader>
                     <CardTitle className="text-ds-md flex items-center gap-ds-02">
                       <IconBrandFigma size={16} className="text-fg-muted" />

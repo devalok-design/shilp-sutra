@@ -6,9 +6,12 @@ import { Text } from '@devalok/shilp-sutra/ui/text'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategorySidebar, type CategorySidebarGroup } from '@/components/category-sidebar'
 import { Markdown } from '@/components/markdown'
+import { OnThisPage, OnThisPageMenu } from '@/components/on-this-page'
 import { PageHeader } from '@/components/page-header'
+import { PageMarkdownActions } from '@/components/page-markdown-actions'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { sectionsOf } from '@/lib/doc-sections'
 import { getAllDocSlugs, getCategoryLabel, getDoc, getDocMeta, groupedDocs } from '@/lib/docs-registry'
 import { pageMetadata } from '@/lib/page-metadata'
 
@@ -22,8 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!meta) return { title: 'Not found' }
   return pageMetadata({
     path: `/docs/${slug}`,
-    title: meta.title,
-    description: `${getCategoryLabel(meta.category)} guide for shilp-sutra: ${meta.title}.`,
+    title: meta.searchTitle,
+    description: meta.description,
+    markdown: true,
   })
 }
 
@@ -32,6 +36,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
   const doc = await getDoc(slug)
   if (!doc) notFound()
 
+  const sections = sectionsOf(doc.source)
   const slugs = getAllDocSlugs()
   const idx = slugs.indexOf(slug)
   const prev = idx > 0 ? slugs[idx - 1] : null
@@ -53,7 +58,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
     <>
       <SiteHeader />
       <main id="main" className="flex-1">
-        <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09 grid grid-cols-1 lg:grid-cols-[14rem_1fr] gap-ds-06 lg:gap-ds-09">
+        <div className="mx-auto max-w-6xl xl:max-w-7xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09 grid grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_11rem] gap-ds-06 lg:gap-ds-09">
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <CategorySidebar
               basePath="/docs"
@@ -61,6 +66,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
               groups={sidebarGroups}
               currentCategory={doc.category}
               navLabel="Docs navigation"
+              listLabel="All guides"
             />
           </aside>
           <article className="min-w-0">
@@ -70,7 +76,14 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
                 { label: doc.title, href: `/docs/${slug}` },
               ]}
             />
-            <PageHeader eyebrow={getCategoryLabel(doc.category)} title={doc.title} />
+            <PageHeader
+              title={doc.title}
+              subtitle={doc.description}
+              meta={
+                <PageMarkdownActions href={`/docs/${slug}.md`} />
+              }
+            />
+            <OnThisPageMenu sections={sections} />
             <Markdown source={doc.source.replace(/^#\s+.+\n/, '')} />
 
             <nav className="mt-ds-12 pt-ds-06 border-t border-surface-border-subtle grid grid-cols-2 gap-ds-04">
@@ -106,6 +119,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
               )}
             </nav>
           </article>
+          <OnThisPage sections={sections} />
         </div>
       </main>
       <SiteFooter />

@@ -133,9 +133,46 @@ var DialogContent = React.forwardRef(
   }
 );
 DialogContent.displayName = CONTENT_NAME;
+// shilp-sutra: a dialog opened without a DialogTrigger (controlled `open`) has an
+// empty triggerRef, so closing it dropped focus on <body>. Remember what had focus
+// when it opened and go back there. FocusScope remembers it too, but only after
+// mount, when a field with autoFocus inside has already taken focus.
+// If the app or the person moved focus while the dialog was closing, leave it there.
+//
+// A field that opens the dialog when it gains focus is no place to return to: the
+// dialog would open again, and could never be closed. `justFocused` is the element
+// whose focus is the last thing that happened, with no key press or click since.
+// A key going up does not count: it ends an earlier press. Escape closes the dialog,
+// focus goes back to the field, and only then does Escape come up.
+let justFocused = null;
+if (typeof document !== "undefined") {
+  document.addEventListener("focusin", (event) => { justFocused = event.target; }, true);
+  for (const type of ["keydown", "pointerdown", "pointerup", "click"]) {
+    document.addEventListener(type, () => { justFocused = null; }, true);
+  }
+}
+function readOpener() {
+  if (typeof document === "undefined") return null;
+  const active = document.activeElement;
+  return active === justFocused ? null : active;
+}
+function useOpener(open, contentRef) {
+  const [state, setState] = React.useState(() => ({ open, opener: readOpener() }));
+  if (state.open !== open) {
+    // Opened again during the closing animation, maybe by another button.
+    const reopened = open && !contentRef.current?.contains(document.activeElement);
+    setState({ open, opener: reopened ? readOpener() : state.opener });
+  }
+  return state.opener;
+}
+function focusTriggerOrOpener(trigger, opener) {
+  if (trigger) trigger.focus();
+  else if (!document.activeElement || document.activeElement === document.body) opener?.focus({ preventScroll: true });
+}
 var DialogContentModal = React.forwardRef(
   (props, forwardedRef) => {
     const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+    const opener = useOpener(context.open, context.contentRef);
     const contentRef = React.useRef(null);
     const composedRefs = useComposedRefs(forwardedRef, context.contentRef, contentRef);
     React.useEffect(() => {
@@ -151,7 +188,7 @@ var DialogContentModal = React.forwardRef(
         disableOutsidePointerEvents: true,
         onCloseAutoFocus: composeEventHandlers(props.onCloseAutoFocus, (event) => {
           event.preventDefault();
-          context.triggerRef.current?.focus();
+          focusTriggerOrOpener(context.triggerRef.current, opener);
         }),
         onPointerDownOutside: composeEventHandlers(props.onPointerDownOutside, (event) => {
           const originalEvent = event.detail.originalEvent;
@@ -170,19 +207,21 @@ var DialogContentModal = React.forwardRef(
 var DialogContentNonModal = React.forwardRef(
   (props, forwardedRef) => {
     const context = useDialogContext(CONTENT_NAME, props.__scopeDialog);
+    const opener = useOpener(context.open, context.contentRef);
+    const composedRefs = useComposedRefs(forwardedRef, context.contentRef);
     const hasInteractedOutsideRef = React.useRef(false);
     const hasPointerDownOutsideRef = React.useRef(false);
     return /* @__PURE__ */ jsx(
       DialogContentImpl,
       {
         ...props,
-        ref: forwardedRef,
+        ref: composedRefs,
         trapFocus: false,
         disableOutsidePointerEvents: false,
         onCloseAutoFocus: (event) => {
           props.onCloseAutoFocus?.(event);
           if (!event.defaultPrevented) {
-            if (!hasInteractedOutsideRef.current) context.triggerRef.current?.focus();
+            if (!hasInteractedOutsideRef.current) focusTriggerOrOpener(context.triggerRef.current, opener);
             event.preventDefault();
           }
           hasInteractedOutsideRef.current = false;

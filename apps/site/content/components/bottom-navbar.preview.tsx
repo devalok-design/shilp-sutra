@@ -1,13 +1,20 @@
 'use client'
 
 import { type MouseEvent, useState } from 'react'
-import { IconCalendar, IconChecklist, IconHome } from '@tabler/icons-react'
+import {
+  IconCalendar,
+  IconCalendarFilled,
+  IconHome,
+  IconHomeFilled,
+  IconSquareCheck,
+  IconSquareCheckFilled,
+} from '@tabler/icons-react'
 import { BottomNavbar } from '@devalok/shilp-sutra/shell/bottom-navbar'
 
 const ITEMS = [
-  { title: 'Home', href: '#/home', icon: <IconHome /> },
-  { title: 'Tasks', href: '#/tasks', icon: <IconChecklist />, badge: 3 },
-  { title: 'Calendar', href: '#/calendar', icon: <IconCalendar /> },
+  { title: 'Home', href: '#/home', icon: <IconHome />, activeIcon: <IconHomeFilled /> },
+  { title: 'Tasks', href: '#/tasks', icon: <IconSquareCheck />, activeIcon: <IconSquareCheckFilled />, badge: 3 },
+  { title: 'Calendar', href: '#/calendar', icon: <IconCalendar />, activeIcon: <IconCalendarFilled /> },
 ]
 
 /** Keeps a click on a demo link inside the frame. */
@@ -38,7 +45,7 @@ export function BottomNavbarHero() {
 export function BottomNavbarVariants() {
   return (
     <div className="grid grid-cols-1 gap-ds-06 sm:grid-cols-2">
-      {(['pill', 'underline', 'tint', 'none'] as const).map((indicator) => (
+      {(['none', 'underline', 'pill', 'tint'] as const).map((indicator) => (
         <Block key={indicator} title={`indicator="${indicator}"`}>
           <Bar indicator={indicator} />
         </Block>

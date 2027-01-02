@@ -103,7 +103,7 @@ if (choice.analytics) { /* … */ }
 - The banner is a region named "Cookie choices". Its text is announced when it appears. It does not take focus, and it comes at the end of the provider's content in the Tab order.
 - "Reject all" and "Accept all" are the same size and style, 40px high, with Reject first.
 - The preferences open in a dialog. Tab stays inside it, and Escape closes it without saving.
-- Focus drops to the page body after a choice in the banner and after the dialog closes. If you open the dialog from your own button, move focus back to it.
+- When the dialog closes, focus goes back to the control that opened it. After a choice in the banner, focus drops to the page body.
 - Saved choices are announced. With `ui={false}` there is no live region, so add your own `role="status"` message.
 
 ## Do and don't
@@ -113,7 +113,7 @@ if (choice.analytics) { /* … */ }
 - **Don't** set `ui={false}` just to change the wording. Use `copy`.
 
 ## Composability
-- **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy).
+- **Composes:** Banner (the first-visit card), Dialog (preferences), Switch (one per category), Button (Reject all / Accept all are the same soft Button, Reject first), Badge ("Always on"), Link (policy; uses your router's link when ConsentProvider sits inside LinkProvider).
 - **Context:** `useConsent()` and `useConsentPreferences()` read the provider. `ConsentBanner` and `ConsentPreferences` are exported for custom placement with `ui={false}`.
 - **Part:** `createConsentEngine` is plain TypeScript — no React, no DOM access until `start()`. Import it from `@devalok/shilp-sutra/composed/consent/engine` on a site without React.
 - **Cookie format is devalok.in's:** `dv_consent=<version>.a<0|1>.m<0|1>.<unix seconds>`, Max-Age 15552000 (180 days), Path=/, SameSite=Lax, Secure on https. **Host-only — one choice per site.** There is no Domain attribute and no option to add one: a shared cookie would let an Accept on one site turn on tools another site runs and never disclosed, so the consent would not be informed. Same name and format as devalok.in's gate, so the two are interchangeable on one host.

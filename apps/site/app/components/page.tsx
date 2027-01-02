@@ -3,6 +3,7 @@ import { CategorySidebar, type CategorySidebarGroup } from '@/components/categor
 import { ComponentGrid } from '@/components/component-grid'
 import { FeaturedComponents } from '@/components/featured-components'
 import { PageHeader } from '@/components/page-header'
+import { BreadcrumbJsonLd } from '@/components/breadcrumbs'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { FUNCTION_CATEGORIES } from '@/lib/component-categories'
@@ -33,14 +34,19 @@ export default async function ComponentsPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ label: 'Shilp Sutra', href: '/' }, { label: 'Components', href: '/components' }]} />
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-6xl px-page-x pt-[5.5rem] sm:pt-[5rem] pb-ds-09">
           <div className="flex flex-col gap-ds-09">
             <PageHeader
-              eyebrow={`Components · v${SHILP_SUTRA_MINOR}`}
               title={`${items.length} pieces. Every one yours.`}
               subtitle="Accessible. Themeable. Animated with intention. Ship the same components your favourite Devalok products ship."
+              meta={
+                <span className="text-ds-sm text-surface-fg-muted">
+                  Components · v{SHILP_SUTRA_MINOR}
+                </span>
+              }
             />
             <FeaturedComponents />
             <div className="grid grid-cols-1 lg:grid-cols-[14rem_1fr] gap-ds-06 lg:gap-ds-09">
@@ -50,16 +56,15 @@ export default async function ComponentsPage() {
                   currentSlug=""
                   groups={sidebarGroups}
                   navLabel="Component categories"
+                  listLabel="All components"
                 />
               </aside>
               <div className="flex flex-col gap-ds-04 min-w-0">
                 <header className="flex flex-col gap-ds-02 max-w-3xl">
-                  <span className="text-ds-xs text-surface-fg-subtle">
-                    Browse all
-                  </span>
-                  <h2 className="font-display text-[length:var(--typo-heading-md-size)] font-[number:var(--typo-heading-md-weight)] leading-[var(--typo-heading-md-leading)] text-surface-fg">
+                  <h2 className="text-heading-md text-surface-fg">Browse all</h2>
+                  <p className="text-ds-sm text-surface-fg-muted">
                     {items.length} components · browse by category or search by name.
-                  </h2>
+                  </p>
                 </header>
                 <ComponentGrid items={items} previewSlugs={getPreviewSlugs()} />
               </div>

@@ -116,7 +116,7 @@ Top of every page?
   → <TopBar> (shell)
 
 Side nav (product)?
-  → <Sidebar> primitives (ui) — or the sidebar-app preset (shilp-sutra.devalok.in/presets)
+  → <Sidebar> primitives (ui) — or the sidebar-app preset (shilp-sutra.com/presets)
 
 Tabs within a page?
   → <Tabs>            — horizontal default

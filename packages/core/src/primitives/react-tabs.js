@@ -133,6 +133,8 @@ var TabsTrigger = React.forwardRef(
             }),
             onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
               if ([" ", "Enter"].includes(event.key)) context.onValueChange(value);
+              // shilp-sutra: Space on a tab that is a link (asChild) would also scroll the page.
+              if (event.key === " " && event.currentTarget.tagName === "A") event.preventDefault();
             }),
             onFocus: composeEventHandlers(props.onFocus, () => {
               const isAutomaticActivation = context.activationMode !== "manual";

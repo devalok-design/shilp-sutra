@@ -85,7 +85,9 @@ SlashCommandGroup: { label: string; commands: SlashCommand[] }
 - The composer is a region named "Message composer". Pass `aria-label` or `aria-labelledby` when a page has more than one. The text box inside is named by `placeholder`.
 - Enter sends and Shift+Enter starts a new line. With `enterBehavior="newline"`, Ctrl+Enter or Cmd+Enter sends.
 - Typing `@` opens the mention list. Up and Down arrows move, Enter picks and Escape closes. The highlighted name is not announced.
-- Typing `:` and a few letters lists emoji, but with `enterBehavior="send"` Enter sends the message instead of picking one. The Emoji button opens a picker and leaves focus in the text box, so the picker is hard to reach by keyboard.
+- Typing `:` and two or more letters lists emoji and highlights the first match, and Enter picks it. After one letter nothing is highlighted, so `:D` is sent as typed; an arrow key moves into the list. The highlighted emoji is not announced.
+- When the `@` or `:` list has no match, Enter does what it normally does.
+- The Emoji button opens a picker and leaves focus in the text box, so the picker is hard to reach by keyboard.
 - Except in `expanded`, the formatting buttons stay in the Tab order while they are hidden. Pass `toolbar={false}` if you don't need them.
 
 ## Do and don't
@@ -115,6 +117,9 @@ SlashCommandGroup: { label: string; commands: SlashCommand[] }
 - Mention button only appears when `mentions` or `onMentionSearch` is provided
 
 ## Changes
+### Unreleased
+- **Changed** A quote has a quotation mark and a small indent. The line down its side and the italics are gone.
+
 ### v0.33.0
 - **Added** Custom EmojiNode with spritesheet rendering — `emojiSet` prop
 - **Added** `onSchedule` prop — schedule send with smart presets + DateTimePicker, SplitButton UX

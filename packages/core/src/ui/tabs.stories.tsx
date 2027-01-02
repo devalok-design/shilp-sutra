@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { within, userEvent, expect, waitFor } from 'storybook/test'
+import { IconBell, IconSettings } from '@tabler/icons-react'
+import * as React from 'react'
+import { expect, userEvent, waitFor,within } from 'storybook/test'
+
+import { Icon } from './icon'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
 
 const meta: Meta<typeof Tabs> = {
@@ -228,6 +232,31 @@ export const Colors: Story = {
   ),
 }
 
+export const WithIcons: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-ds-06">
+      {(['line', 'contained'] as const).flatMap((variant) =>
+        (['sm', 'md', 'lg'] as const).map((size) => (
+          <Tabs key={variant + size} defaultValue="notifications">
+            <TabsList variant={variant} size={size} aria-label={`${variant} ${size}`}>
+              <TabsTrigger value="notifications" startIcon={<Icon icon={IconBell} />}>Notifications</TabsTrigger>
+              <TabsTrigger value="preferences" startIcon={<Icon icon={IconSettings} />}>Preferences</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )),
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const tab of within(canvasElement).getAllByRole('tab')) {
+      const icon = tab.querySelector('svg')!.getBoundingClientRect()
+      const label = tab.querySelector('.truncate')!.getBoundingClientRect()
+      await expect(icon.right).toBeLessThan(label.left)
+      await expect(Math.abs(icon.top + icon.height / 2 - (label.top + label.height / 2))).toBeLessThan(1.5)
+    }
+  },
+}
+
 export const Vertical: Story = {
   render: () => (
     <Tabs defaultValue="overview" orientation="vertical" className="w-full max-w-lg">
@@ -309,4 +338,171 @@ export const ManyTabs: Story = {
       </TabsContent>
     </Tabs>
   ),
+}
+
+const tabNames = ['Overview', 'Tasks', 'Deliverables', 'Messages', 'Files', 'Settings']
+
+/** More tabs than fit: the list scrolls and the page does not. The focused tab comes into view. */
+export const MoreTabsThanFit: Story = {
+  name: 'Test: the tab list scrolls, not the page',
+  render: () => (
+    <div data-testid="narrow" style={{ width: 280 }}>
+      <Tabs defaultValue="overview">
+        <TabsList>
+          {tabNames.map((name) => (
+            <TabsTrigger key={name} value={name.toLowerCase()}>{name}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const narrow = canvas.getByTestId('narrow')
+    const list = canvas.getByRole('tablist')
+    await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth)
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+    await userEvent.click(canvas.getByRole('tab', { name: 'Overview' }))
+    // Every tab shows in full when the arrow keys reach it, in both directions.
+    const expectInView = (name: string) =>
+      waitFor(() => {
+        const tab = canvas.getByRole('tab', { name })
+        expect(tab).toHaveFocus()
+        const frame = list.getBoundingClientRect()
+        const { left, right } = tab.getBoundingClientRect()
+        expect(left).toBeGreaterThanOrEqual(frame.left - 1)
+        expect(right).toBeLessThanOrEqual(frame.right + 1)
+      })
+    for (const name of tabNames.slice(1)) {
+      await userEvent.keyboard('{ArrowRight}')
+      await expectInView(name)
+    }
+    for (const name of [...tabNames].reverse().slice(1)) {
+      await userEvent.keyboard('{ArrowLeft}')
+      await expectInView(name)
+    }
+  },
+}
+
+/** A flex parent with too little room must not squash the list: a scrolling box has no minimum size. */
+export const InTightFlexParents: Story = {
+  name: 'Test: a flex parent does not squash the list',
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['line', 'contained'] as const).map((variant) => (
+        <React.Fragment key={variant}>
+          <Tabs defaultValue="one" style={{ display: 'flex', flexDirection: 'column', height: 160, overflow: 'hidden' }}>
+            <TabsList variant={variant} aria-label={`${variant} column`}>
+              <TabsTrigger value="one">One</TabsTrigger>
+              <TabsTrigger value="two">Two</TabsTrigger>
+            </TabsList>
+            <div style={{ height: 600 }} />
+          </Tabs>
+          <Tabs defaultValue="one" style={{ display: 'flex', width: 360 }}>
+            <TabsList variant={variant} aria-label={`${variant} row`}>
+              <TabsTrigger value="one">One tab</TabsTrigger>
+              <TabsTrigger value="two">Two tab</TabsTrigger>
+            </TabsList>
+            <div style={{ width: '100%' }} />
+          </Tabs>
+        </React.Fragment>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const list of within(canvasElement).getAllByRole('tablist')) {
+      await expect(list.getBoundingClientRect().height).toBeGreaterThanOrEqual(32)
+      await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth)
+    }
+  },
+}
+
+/** A page that opens on a later tab shows that tab, not the start of the list. */
+export const OpensOnALaterTab: Story = {
+  name: 'Test: the chosen tab is in view at the start',
+  render: () => (
+    <div style={{ width: 280 }}>
+      <Tabs defaultValue="settings">
+        <TabsList>
+          {tabNames.map((name) => (
+            <TabsTrigger key={name} value={name.toLowerCase()}>{name}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole('tablist')
+    await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
+  },
+}
+
+/** The pill of a contained tab fills the tab, so its focus ring sits outside, and the scrolling list must not clip it. */
+export const ContainedFocusRing: Story = {
+  name: 'Test: the focus ring of a contained tab is not covered or cut',
+  render: () => (
+    <div style={{ width: 260 }}>
+      <Tabs defaultValue="Overview">
+        <TabsList variant="contained">
+          {tabNames.map((name) => (
+            <TabsTrigger key={name} value={name}>{name}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const list = canvas.getByRole('tablist')
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+    await userEvent.tab()
+    for (const [i, name] of tabNames.entries()) {
+      if (i > 0) await userEvent.keyboard('{ArrowRight}')
+      const tab = canvas.getByRole('tab', { name })
+      await waitFor(() => {
+        expect(tab).toHaveFocus()
+        expect(getComputedStyle(tab).getPropertyValue('--tw-ring-inset').trim()).not.toBe('inset')
+        // A 2px ring and its 1px offset, on both sides.
+        const frame = list.getBoundingClientRect()
+        const { left, right } = tab.getBoundingClientRect()
+        expect(left - frame.left).toBeGreaterThanOrEqual(3)
+        expect(frame.right - right).toBeGreaterThanOrEqual(3)
+      })
+    }
+  },
+}
+
+/** A line list takes the full row, but leaves room for what stands beside it. A set height is kept. */
+export const BesideOtherControls: Story = {
+  name: 'Test: the list leaves room for a button beside it',
+  render: () => (
+    <div style={{ width: 360, display: 'grid', gap: 24 }}>
+      {([3, 6] as const).map((count) => (
+        <div key={count} data-testid={`row-${count}`} style={{ display: 'flex', gap: 8 }}>
+          <Tabs defaultValue={tabNames[0]} style={{ display: 'contents' }}>
+            <TabsList>
+              {tabNames.slice(0, count).map((name) => (
+                <TabsTrigger key={name} value={name}>{name}</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <button type="button">Add</button>
+        </div>
+      ))}
+      <Tabs defaultValue="Overview">
+        <TabsList data-testid="own-height" className="h-8">
+          <TabsTrigger value="Overview">Overview</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const count of [3, 6]) {
+      const row = canvas.getByTestId(`row-${count}`)
+      await expect(within(row).getByRole('button').getBoundingClientRect().right).toBeLessThanOrEqual(row.getBoundingClientRect().right + 0.5)
+      await expect(within(row).getByRole('tablist').offsetHeight).toBe(40)
+    }
+    await expect(canvas.getByTestId('own-height').offsetHeight).toBe(32)
+  },
 }

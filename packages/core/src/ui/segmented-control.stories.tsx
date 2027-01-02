@@ -365,3 +365,30 @@ export const NarrowContainer: Story = {
     await expect(last).toHaveAttribute('aria-checked', 'true')
   },
 }
+
+/** Options longer than the container wrap inside their own segment instead of printing over each other. */
+export const LongOptions: Story = {
+  name: 'Test: long options stay inside their segment',
+  render: () => (
+    <div style={{ width: 280 }}>
+      <ControlledDemo
+        size="md"
+        options={[
+          { id: 'client', text: 'Everything the client can see, including shared files' },
+          { id: 'team', text: 'Only what the project team can see and comment on' },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const segments = within(canvasElement).getAllByRole('radio')
+    for (const segment of segments) {
+      const box = segment.getBoundingClientRect()
+      const text = within(segment).getByText(/can see/).getBoundingClientRect()
+      await expect(text.top).toBeGreaterThanOrEqual(box.top)
+      await expect(text.bottom).toBeLessThanOrEqual(box.bottom)
+      await expect(text.right).toBeLessThanOrEqual(box.right)
+    }
+    await expect(segments[1].getBoundingClientRect().top).toBeGreaterThanOrEqual(segments[0].getBoundingClientRect().bottom)
+  },
+}

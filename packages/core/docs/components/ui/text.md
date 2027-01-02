@@ -38,7 +38,7 @@ Headings, body copy, labels and captions from one type scale, each rendered as a
 - **Server-safe** (one of few components in the library that is). Can render in RSC trees without `"use client"`.
 - No context consumption, no context cascade — pure typography primitive.
 - **Semantic HTML by default:** Each variant maps to a meaningful HTML element (h1 through p, span, code). The `as` prop overrides for visual-only demotion: e.g. `<Text variant="heading-xl" as="div">` renders h2-sized text inside a div, useful when the element already has a heading ancestor but you want the visual weight.
-- **Other components don't use it:** CardTitle renders a `<div>`, Alert's title a `<p>`, EmptyState an `<h3>` and PageHeader an `<h1>`, each with its own type styles.
+- **Other components don't use it:** CardTitle renders a `<div>`, Alert's title a `<span>`, EmptyState an `<h3>` and PageHeader an `<h1>`, each with its own type styles.
 - Pairs with Code for inline code spans inside body text: `<Text>Call <Code>onClick</Code> to...</Text>`.
 
 ## Gotchas

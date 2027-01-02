@@ -1,6 +1,12 @@
 'use client'
 
-import { IconAlertCircle, IconAlertTriangle,IconCircleCheck, IconInfoCircle, IconX } from '@tabler/icons-react'
+import {
+  IconAlertCircleFilled,
+  IconAlertTriangleFilled,
+  IconCircleCheckFilled,
+  IconInfoCircleFilled,
+  IconX,
+} from '@tabler/icons-react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { AnimatePresence,motion } from 'framer-motion'
 import * as React from 'react'
@@ -11,21 +17,17 @@ import { motionProps,springs } from './lib/motion'
 import { cn } from './lib/utils'
 
 const bannerVariants = cva(
-  'flex flex-wrap items-center gap-ds-04 px-ds-06 py-ds-04 text-body-md font-medium border-b',
+  'flex flex-wrap items-center gap-ds-04 px-ds-06 py-ds-04 text-body-md font-medium border-b border-surface-border-strong bg-surface-panel text-surface-fg',
   {
     variants: {
-      // A banner is a full-bleed strip, so it takes the `soft` fill (step 3)
-      // rather than the fainter `subtle` a Card uses — the two are separate
-      // roles precisely so that difference survives.
+      // The strip looks the same for every kind of news. Only the icon has the
+      // colour; the hue arrives via `data-palette` on the element.
       color: {
-        info: 'bg-palette-soft border-palette-border text-palette-text',
-        success: 'bg-palette-soft border-palette-border text-palette-text',
-        warning: 'bg-palette-soft border-palette-border text-palette-text',
-        error: 'bg-palette-soft border-palette-border text-palette-text',
-        // Neutral is a plain strip, not a grey coloured one: surface ground,
-        // full-contrast label, icon stepped back.
-        neutral:
-          'bg-surface-panel border-surface-border-strong text-surface-fg [&>svg]:text-surface-fg-muted',
+        info: '',
+        success: '',
+        warning: '',
+        error: '',
+        neutral: '',
       },
     },
     defaultVariants: { color: 'info' },
@@ -33,15 +35,15 @@ const bannerVariants = cva(
 )
 
 const BANNER_ICONS: Record<string, React.ForwardRefExoticComponent<any>> = {
-  info:    IconInfoCircle,
-  success: IconCircleCheck,
-  warning: IconAlertTriangle,
-  error:   IconAlertCircle,
-  neutral: IconInfoCircle,
+  info:    IconInfoCircleFilled,
+  success: IconCircleCheckFilled,
+  warning: IconAlertTriangleFilled,
+  error:   IconAlertCircleFilled,
+  neutral: IconInfoCircleFilled,
 }
 
 /**
- * Props for Banner — a full-width notification strip with a colored icon, message, optional
+ * Props for Banner — a full-width, plain notification strip with a filled, colored icon, message, optional
  * action slot, and an optional dismiss button. Renders with `role="alert"`.
  *
  * **Colors:** `info` (default) | `success` | `warning` | `error` | `neutral`
@@ -103,7 +105,17 @@ const Banner = React.forwardRef<HTMLDivElement, BannerProps>(
               role="alert"
               {...motionProps(props)}
             >
-              <Icon icon={BannerIcon} size="md" className="shrink-0" />
+              <Icon
+                icon={BannerIcon}
+                size="md"
+                className={cn(
+                  'shrink-0',
+                  color === 'neutral'
+                    ? 'text-surface-fg-muted'
+                    : // High contrast turns step 9 into a fill colour: yellow on white for an error.
+                      'text-palette-solid forced-colors:text-[CanvasText]',
+                )}
+              />
               <div className="min-w-0 flex-1">{children}</div>
               {actions && (
                 <div className="flex shrink-0 items-center gap-ds-02 [&_button]:transition-colors [&_button]:duration-moderate-01 [&_button]:ease-productive-standard [&_button:hover]:bg-current/10">{actions}</div>

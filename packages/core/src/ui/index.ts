@@ -310,6 +310,7 @@ export {
   SidebarHeader,
   SidebarInput,
   SidebarInset,
+  type SidebarInsetProps,
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuBadge,

@@ -18,6 +18,9 @@ An app sidebar that collapses, with menu groups, active states and tooltips for 
     tooltip: ReactNode | string (shown when sidebar is collapsed)
     asChild: boolean (render as Slot — common with next/link)
 
+### SidebarInset
+    as: "main" | "div" | "section" (default "main"; use "div" when your app renders its own <main> inside, so the page has one main landmark)
+
 ## Compound Components
     SidebarProvider (context provider — must wrap everything)
       Sidebar (root panel)
@@ -69,7 +72,8 @@ An app sidebar that collapses, with menu groups, active states and tooltips for 
       </SidebarGroup>
     </SidebarContent>
   </Sidebar>
-  <SidebarInset>
+  {/* as="div" because the page brings its own <main>: one main landmark per page */}
+  <SidebarInset as="div">
     <SidebarTrigger />
     <main>Page content</main>
   </SidebarInset>

@@ -1,6 +1,6 @@
 import { IconEdit, IconMoodSmile,IconTrash } from '@tabler/icons-react'
-import { fireEvent,render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Message } from './message'
 
@@ -118,17 +118,92 @@ describe('Message', () => {
     expect(container.querySelector('.mention')).not.toBeNull()
   })
 
-  it('highlight="internal" has warning bg class', () => {
+  it.each(['flat', 'bubble'] as const)('highlight="internal" has no fill and no bubble (%s)', (variant) => {
     const { container } = render(
-      <Message highlight="internal">
-        <Message.Body>Internal note</Message.Body>
+      <Message variant={variant} placement="end" highlight="internal">
+        <Message.Content><Message.Body>Internal note</Message.Body></Message.Content>
       </Message>,
     )
-    const root = container.firstChild as HTMLElement
-    expect(root.className).toContain('bg-warning-2/50')
+    expect([...(container.firstChild as HTMLElement).classList].filter((c) => c.startsWith('bg-'))).toEqual([])
+    expect(container.innerHTML).not.toContain('rounded-bubble')
+    expect(container.firstChild).toHaveAttribute('data-highlight', 'internal')
+  })
+
+  it('an internal message says who reads it', () => {
+    render(
+      <Message highlight="internal"><Message.Content><Message.Author name="Dev" /></Message.Content></Message>,
+    )
+    expect(screen.getByText('Dev to the team')).toBeInTheDocument()
+  })
+
+  it('a grouped internal message still says who reads it to a screen reader', () => {
+    render(
+      <Message highlight="internal" grouped><Message.Content><Message.Author name="Dev" /></Message.Content></Message>,
+    )
+    expect(screen.getByText('Dev to the team')).toHaveClass('sr-only')
+  })
+
+  it('audience replaces or removes the words, and other messages have none', () => {
+    const { rerender } = render(
+      <Message highlight="internal"><Message.Author name="Dev" audience="टीम के लिए" /></Message>,
+    )
+    expect(screen.getByText('Dev टीम के लिए')).toBeInTheDocument()
+    rerender(<Message highlight="internal"><Message.Author name="Dev" audience={null} /></Message>)
+    expect(screen.getByText('Dev')).toBeInTheDocument()
+    rerender(<Message><Message.Author name="Dev" /></Message>)
+    expect(screen.getByText('Dev')).toBeInTheDocument()
+  })
+
+  // ── Undo ─────────────────────────────────────────────────────────────
+  describe('Undo', () => {
+    beforeEach(() => { vi.useFakeTimers({ now: new Date('2026-12-27T10:00:00Z') }) })
+    afterEach(() => { vi.useRealTimers() })
+
+    it('counts down, says the wait once to a screen reader and goes away', () => {
+      render(<Message.Undo to="Asha" sendsAt={new Date('2026-12-27T10:00:03Z')} onUndo={() => {}} />)
+      const spoken = () => document.querySelector('.sr-only')?.textContent
+      const seen = () => document.querySelector('[aria-hidden="true"]')?.textContent
+      expect(seen()).toBe('Goes to Asha in 3 seconds')
+      act(() => { vi.advanceTimersByTime(2000) })
+      expect(seen()).toBe('Goes to Asha in 1 second')
+      expect(spoken()).toBe('Goes to Asha in 3 seconds')
+      act(() => { vi.advanceTimersByTime(1000) })
+      expect(screen.queryByRole('button')).toBeNull()
+      expect(document.body.textContent).toBe('')
+    })
+
+    it('does not take back a message that has already gone, when the timer is late', () => {
+      const onUndo = vi.fn()
+      const { container } = render(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 2000)} onUndo={onUndo} />)
+      vi.setSystemTime(Date.now() + 5000)
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      expect(onUndo).not.toHaveBeenCalled()
+      expect(container.firstChild).toHaveFocus()
+      expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    })
+
+    it('says the new wait when the time of sending changes', () => {
+      const { rerender } = render(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 8000)} onUndo={vi.fn()} />)
+      rerender(<Message.Undo to="Asha" sendsAt={new Date(Date.now() + 17000)} onUndo={vi.fn()} />)
+      expect(screen.getAllByText('Goes to Asha in 17 seconds')).toHaveLength(2)
+    })
+
+    it('keeps focus at the message when the time runs out on the button', () => {
+      const { container } = render(
+        <Message.Undo to="Asha" sendsAt={new Date('2026-12-27T10:00:02Z')} onUndo={() => {}} />,
+      )
+      screen.getByRole('button', { name: 'Undo' }).focus()
+      act(() => { vi.advanceTimersByTime(2000) })
+      expect(container.firstChild).toHaveFocus()
+    })
   })
 
   // ── Author ───────────────────────────────────────────────────────────
+  it.each(['internal', undefined] as const)('Body keeps its open line height (highlight: %s)', (highlight) => {
+    render(<Message highlight={highlight}><Message.Body>Two lines</Message.Body></Message>)
+    expect(screen.getByText('Two lines')).toHaveClass('leading-relaxed')
+  })
+
   it('Author renders name and formatted timestamp', () => {
     render(
       <Message>

@@ -92,6 +92,12 @@ const selectedTextStyles = {
   solid: 'text-accent-fg',
 } as const
 
+// High contrast drops the thumb's fill, so the selected option takes the
+// system's selection colours there. On the thumb and the text, not on the
+// button: its focus outline must stay with the system.
+const FORCED_THUMB = 'forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight]'
+const FORCED_TEXT = 'forced-colors:forced-color-adjust-none forced-colors:text-[HighlightText]'
+
 /* ── SegmentedControl ──────────────────────────────────────── */
 
 const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>(
@@ -152,6 +158,10 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
       },
       [ref],
     )
+
+    // With nothing selected (a controlled value outside the options) the first
+    // option takes the Tab stop, or the keyboard could not reach the group.
+    const tabStop = options.some((o) => o.id === selected) ? selected : options[0]?.id
 
     // Keyboard navigation
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -222,12 +232,12 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
                 role="radio"
                 aria-checked={isSelected}
                 aria-label={option.ariaLabel}
-                tabIndex={isSelected ? 0 : -1}
+                tabIndex={option.id === tabStop ? 0 : -1}
                 disabled={disabled}
                 onClick={() => emit(option.id)}
                 className={cn(
                   'relative inline-flex max-w-full items-center justify-center gap-ds-02 rounded-control',
-                  'font-medium outline-hidden',
+                  'font-medium focus-visible:outline-hidden',
                   // `touch-target` adds a 44px min hit area via ::before without
                   // changing the visual (dense) height.
                   'touch-target',
@@ -253,6 +263,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
                     className={cn(
                       'absolute inset-0 rounded-control pointer-events-none',
                       thumbStyles[resolvedVariant],
+                      FORCED_THUMB,
                     )}
                     transition={thumbTransition}
                   />
@@ -260,13 +271,13 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
 
                 {/* Content — `relative` so it paints over the thumb */}
                 {option.icon && (
-                  <span className={cn('relative shrink-0 inline-flex items-center justify-center', iconSize)}>
+                  <span className={cn('relative shrink-0 inline-flex items-center justify-center', iconSize, isSelected && FORCED_TEXT)}>
                     <IconProvider size={size === 'lg' ? 'sm' : 'xs'}>
                       {normalizeIcon(option.icon)}
                     </IconProvider>
                   </span>
                 )}
-                {option.text != null && <span className="relative min-w-0 break-words">{option.text}</span>}
+                {option.text != null && <span className={cn('relative min-w-0 break-words', isSelected && FORCED_TEXT)}>{option.text}</span>}
               </button>
             )
           })}

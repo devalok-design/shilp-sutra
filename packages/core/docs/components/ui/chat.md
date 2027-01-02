@@ -34,12 +34,12 @@ Scrollable container with auto-scroll, load-more, empty state, and "N new" float
 
 ## Message (Compound)
 
-Compound component: `Message`, `Message.Avatar`, `Message.Content`, `Message.Author`, `Message.Body`, `Message.EditableBody`, `Message.Reactions`, `Message.Actions`, `Message.Action`.
+Compound component: `Message`, `Message.Avatar`, `Message.Content`, `Message.Author`, `Message.Body`, `Message.EditableBody`, `Message.Undo`, `Message.Reactions`, `Message.Actions`, `Message.Action`.
 
 ### Message (root) Props
     variant: "flat" | "bubble" (default: "flat")
     placement: "start" | "end" (default: "start")
-    highlight: "mention" | "internal" — "mention" styles in-content @tokens (any <span class="mention">) so they tint (accent-2/accent-11); the row itself stays flat. "internal" tints the whole row (warning-2) for system/internal notes. Both also expose a `data-highlight` attribute hook.
+    highlight: "mention" | "internal" — "mention" styles in-content @tokens (any <span class="mention">) so they tint (accent-2/accent-11); the row itself stays flat. "internal" is a note that only the team reads: set in from both sides, smaller, never in a bubble, and Message.Author adds "to the team" to the name. Both also expose a `data-highlight` attribute hook.
     grouped: boolean — hides avatar/author for consecutive messages (default: false)
     deleted: boolean — renders deleted placeholder (default: false)
     deletedText: string (default: "This message was deleted")
@@ -48,12 +48,13 @@ Compound component: `Message`, `Message.Avatar`, `Message.Content`, `Message.Aut
     src: string | null — avatar image URL
     fallback: string — initials text
     icon: ReactNode — custom icon instead of avatar
-    size: "sm" | "md" (default: "md")
+    size: "sm" | "md" (default: "md"; "sm" in a highlight="internal" message)
     children: ReactNode — fully custom avatar slot
 
 ### Message.Author Props
     name: string (REQUIRED)
     badge: ReactNode
+    audience: string | null — who reads the message, after the name: "Dev to the team". A highlight="internal" message says "to the team" by itself; pass your own words to translate it, or null to leave it out
     timestamp: Date
     formattedTimestamp: string — pre-formatted timestamp (overrides timestamp)
     timestampFormat: (date: Date) => string — custom formatter
@@ -67,6 +68,15 @@ Compound component: `Message`, `Message.Avatar`, `Message.Content`, `Message.Aut
     onCancel: () => void
     canEdit: boolean (default: false)
     renderContent: (content: string) => ReactNode — custom render for display mode
+
+### Message.Undo Props
+The seconds in which a message can still be taken back. Put it under the message.
+
+    to: string (REQUIRED) — who the message goes to: "Asha"
+    sendsAt: Date (REQUIRED) — when the message goes; the server holds it until then
+    onUndo: () => void (REQUIRED)
+    undoLabel: string (default: "Undo")
+    formatWait: (to: string, seconds: number) => string (default: "Goes to Asha in 8 seconds")
 
 ### Message.Reactions Props
     reactions: { emoji: string; count: number; reacted: boolean }[] (REQUIRED)
@@ -207,13 +217,15 @@ Animated bouncing dots with a text description of who is typing.
 - In MessageInput, Enter sends and Shift+Enter adds a line. Focus stays in the field. The field is named by `placeholder`.
 - Pressing Send with the keyboard disables the button, and focus is lost to the page. Move it back to the field in `onSubmit`. The `ref` is the wrapper, so find the `textarea` inside it.
 - `Message.Actions` shows on hover, and when focus is inside the message. On a touch screen it stays hidden until then.
+- `Message.Undo` is read once, with the seconds at that moment, and only inside a live region such as MessageList. The countdown is not read. If the time runs out while focus is on Undo, focus stays at the message.
 - `Message.EditableBody` opens with Enter or Space. Enter saves and Escape cancels. Leaving the field also saves.
 
 ## Do and don't
 - **Do** say who wrote each message. With `variant="bubble"` or `grouped`, put the name in VisuallyHidden, since the side, the colour and the gap don't reach a screen reader.
 - **Do** write a `placeholder` that works as the field's name: "Message Asha".
 - **Don't** use `SystemMessage variant="alert"` for everyday events, because it interrupts. Use the default `event`.
-- **Don't** use `highlight="internal"` alone to mark a private note. The tint is the one sign, so add a Badge that says "Internal".
+- **Do** keep `Message.Author` in a `highlight="internal"` message. Its "to the team" is what says who reads the note; with `grouped` it stays for screen readers.
+- **Don't** send from `Message.Undo`. It only shows the wait: hold the message on the server until `sendsAt`, or a closed tab loses it.
 
 ## Composability
 - **Chat is a kit of 7 primitives, not a monolithic ChatWindow.** Compose MessageList (scroll container) + Message/SystemMessage (row variants) + DateSeparator/UnreadSeparator (visual dividers) + MessageInput (composer) + TypingIndicator (presence).
@@ -237,6 +249,10 @@ Animated bouncing dots with a text description of who is typing.
 
 ## Changes
 ### Unreleased
+- **Added** `Message.Undo`: "Goes to Asha in 8 seconds" with an Undo button.
+- **Added** `audience` on `Message.Author`.
+- **Changed** `highlight="internal"` has no tint. The note is set in, smaller and without a bubble, and says "to the team" after the name.
+- **Changed** A bubble has an outline, so it shows on a white page and in high contrast.
 - **Added** `DateSeparator` gained `locale?: string` and `timeZone?: string` props — the default label previously always used `en-US` month names and the browser's local time zone.
 
 ### v0.29.0

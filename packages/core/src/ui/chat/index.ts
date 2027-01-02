@@ -11,6 +11,7 @@ export {
   type MessageEditableBodyProps,
   type MessageProps,
   type MessageReactionsProps,
+  type MessageUndoProps,
   useMessageContext,
 } from './message'
 export { MessageInput, type MessageInputProps } from './message-input'

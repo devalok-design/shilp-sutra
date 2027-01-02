@@ -1,7 +1,7 @@
 import { IconArrowRight,IconCheck, IconPlus } from '@tabler/icons-react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { describeConformance } from '../test-utils/conformance'
 import { Button } from './button'
@@ -242,5 +242,39 @@ describe('Button', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(button).toHaveAttribute('aria-busy', 'true')
     expect(button).not.toBeDisabled()
+  })
+
+  describe('measured width', () => {
+    let width: string
+    beforeEach(() => {
+      const real = window.getComputedStyle.bind(window)
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+        const style = real(el, pseudo)
+        return el.tagName === 'BUTTON' ? new Proxy(style, { get: (t, k) => (k === 'width' ? width : Reflect.get(t, k)) }) : style
+      })
+    })
+    afterEach(() => {
+      vi.restoreAllMocks()
+      Reflect.deleteProperty(document, 'fonts')
+    })
+    const wrapper = () => screen.getByRole('button').parentElement!
+
+    it('is rounded up, so a label that may be cut keeps its end when there is room', async () => {
+      width = '100.45px'
+      render(<Button><span className="truncate">Post to team</span></Button>)
+      await waitFor(() => expect(wrapper().style.width).toBe('101px'))
+    })
+
+    it('is taken again when the web font arrives', async () => {
+      let arrive = () => {}
+      const ready = new Promise<void>((resolve) => { arrive = resolve })
+      Object.defineProperty(document, 'fonts', { configurable: true, value: { status: 'loading', ready } })
+      width = '99.9px'
+      render(<Button>Post to team</Button>)
+      await waitFor(() => expect(wrapper().style.width).toBe('100px'))
+      width = '120.2px'
+      arrive()
+      await waitFor(() => expect(wrapper().style.width).toBe('121px'))
+    })
   })
 })

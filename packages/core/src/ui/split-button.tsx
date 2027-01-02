@@ -148,6 +148,21 @@ function ChevronDown({ className }: { className?: string }) {
   )
 }
 
+/**
+ * Text that has no room is cut at its end, not at both. Text runs that stand
+ * side by side stay one piece, as the browser lays them out.
+ */
+function cutText(children: React.ReactNode): React.ReactNode {
+  const parts: React.ReactNode[] = []
+  for (const child of React.Children.toArray(children)) {
+    const last = parts.length - 1
+    if (typeof child !== 'string' && typeof child !== 'number') parts.push(child)
+    else if (typeof parts[last] === 'string') parts[last] += String(child)
+    else parts.push(String(child))
+  }
+  return parts.map((part, i) => (typeof part === 'string' ? <span key={i} className="truncate">{part}</span> : part))
+}
+
 // ── Component ───────────────────────────────────────────────────
 
 const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
@@ -203,7 +218,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
           disabled={disabled}
           aria-label={dropdownLabel}
           className={cn(
-            'inline-flex items-center justify-center select-none',
+            'inline-flex shrink-0 items-center justify-center select-none',
             'transition-colors duration-fast-01 ease-productive-standard',
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-inset',
             'disabled:pointer-events-none disabled:opacity-action-disabled',
@@ -232,7 +247,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
         >
           <div
             className={cn(
-              'inline-flex items-stretch overflow-hidden',
+              'inline-flex min-w-0 items-stretch overflow-hidden',
               radiusClass[size],
               variant === 'solid' && 'shadow-raised',
               variant === 'outline' && `border ${getOutlineBorderColor(color)}`,
@@ -252,7 +267,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
               disabled={disabled}
               aria-label={ariaLabel}
               className={cn(
-                'inline-flex items-center justify-center font-semibold select-none whitespace-nowrap',
+                'inline-flex min-w-0 items-center justify-center font-semibold select-none whitespace-nowrap',
                 'transition-[colors,transform] duration-fast-01 ease-productive-standard',
                 'active:scale-[0.97]',
                 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-9 focus-visible:ring-inset',
@@ -263,7 +278,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, SplitButtonProps>(
                 primaryPadding[size],
               )}
             >
-              {children}
+              {cutText(children)}
             </button>
 
             {triggerSide === 'right' && (

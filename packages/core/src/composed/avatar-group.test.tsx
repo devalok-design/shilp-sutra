@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import { describeConformance } from '../test-utils/conformance'
 import { AvatarGroup, type AvatarUser } from './avatar-group'
@@ -49,6 +50,30 @@ describe('AvatarGroup', () => {
     render(<AvatarGroup users={users} max={3} onOverflowClick={onClick} />)
     await user.click(screen.getByText('+2'))
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('names each avatar with its visible initials plus the full name (WCAG 2.5.3)', async () => {
+    const { container } = render(
+      <AvatarGroup users={[{ name: 'Alice Smith' }]} max={4} showTooltip={false} />,
+    )
+    const button = screen.getByRole('button', { name: 'AS Alice Smith' })
+    expect(button).not.toHaveAttribute('aria-label')
+    const results = await axe(container, {
+      rules: { 'label-content-name-mismatch': { enabled: true } },
+    })
+    expect(results).toHaveNoViolations()
+  })
+
+  it('keeps aria-label on avatars drawn by renderAvatar', () => {
+    render(
+      <AvatarGroup
+        users={[{ name: 'Custom' }]}
+        max={4}
+        showTooltip={false}
+        renderAvatar={() => <div />}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Custom' })).toHaveAttribute('aria-label', 'Custom')
   })
 
   it('uses renderAvatar when provided', () => {
